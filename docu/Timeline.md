@@ -6,6 +6,49 @@
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
 
+## 1. Dezember 2026 — Version 0.0.0 — Weiteren Kartenleser als Kandidaten aufgenommen
+
+- Nutzerlink mit ASIN `B0H8CRTRMV` ohne Such-/Trackingparameter dokumentiert. Die übermittelte URL bezeichnet einen schwarzen Chipkartenleser für Personalausweis und Bankkarten; als weiteren Reader-Kandidaten aufgenommen.
+- Produktseite war nicht auslesbar; kontaktloses NFC, Tag-UID-Auslesung, Hersteller/Modell, Anschluss und Terminal-Unterstützung bleiben zu verifizieren. Keine Daten ähnlich benannter Angebote übernommen und keine Gleichsetzung mit dem ACR1252U vorgenommen.
+- Hardwareliste und Prüfplan, Projektdokumentation, Roadmap und README ergänzt. Reader-Auswahl bleibt bis zum Nachweis der benötigten Funktionen offen. Dokumentationsprüfung erfolgreich; keine Hardware bestellt oder getestet. Projektversion bleibt 0.0.0.
+
+## 1. Dezember 2026 — Version 0.0.0 — Produktverweis B0GWH8XZDP aufgenommen
+
+- Vollständigen Amazon-Produktlink mit ASIN `B0GWH8XZDP` ohne Such-/Trackingparameter in die zentrale Hardwareliste aufgenommen. Die Produktseite war nicht auslesbar; die Suche nach der ASIN lieferte keine Produktidentifikation.
+- Produktname, Kategorie und technische Daten bleiben offen. Keine Zuordnung zum Reader oder zu den Tags und keine Übernahme von Angaben anderer Artikel. Dokumentationsprüfung erfolgreich; Projektversion bleibt 0.0.0.
+
+## 1. Dezember 2026 — Version 0.0.0 — Eltichorix Anti-Metall-Tags ergänzt
+
+- Nutzerlink mit ASIN `B0HKVJ41SZ` ohne Such-/Trackingparameter aufgenommen. Laut URL-Bezeichnung handelt es sich um einen wiederbeschreibbaren Eltichorix-Artikel mit Anti-Metall-Schicht; als NFC-Tag-Kandidat für Aluminiumkarten `B0HGPYQF99` dokumentiert.
+- Produktseite war nicht auslesbar. Chiptyp, Funkstandard, UID-Eigenschaften, Maße und Schichtaufbau bleiben unbestätigt; weder Daten anderer Eltichorix-ASINs noch des NTAG215-Artikels übertragen.
+- Hardwareliste und Prüfplan sowie README, Projektdokumentation und Roadmap um den konkreten Kandidaten ergänzt. Produktdaten, Reader-Kompatibilität, Befestigung und Lesbarkeit auf Aluminium praktisch prüfen. Keine Hardware bestellt oder getestet; Projektversion bleibt 0.0.0.
+
+## 1. Dezember 2026 — Version 0.0.0 — Aluminiumkarten als möglichen NFC-Träger aufgenommen
+
+- Vollständigen Nutzer-Produktlink mit ASIN `B0HGPYQF99` ohne Such-/Trackingparameter in die Hardwareliste aufgenommen. Die URL-Bezeichnung nennt Aluminiumkarten/-blech zur Laserbeschriftung; die Produktseite bleibt nicht auslesbar und es gibt keine bestätigte integrierte NFC-Funktion.
+- Artikel als möglichen beschriftbaren Träger eingeordnet. Keine unbestätigten Produktmaße, Mengen, Beschichtungen oder Zuordnungen zu früheren Kurzlinks übernommen.
+- Einfluss von Metall auf NFC anhand der Herstellerinformationen von STMicroelectronics dokumentiert. Metallentkopplung, Befestigung und Lesbarkeit im fertigen Aufbau sowie Funktion nach der Beschriftung in den Hardware-Prüfplan aufgenommen.
+- README, Projektdokumentation und Roadmap ergänzt. Konkrete Produktdaten, Laserbeschriftbarkeit und NFC-Aufbau bleiben zu prüfen. Keine Hardware bestellt oder praktisch getestet; Projektversion bleibt 0.0.0.
+
+## 1. Dezember 2026 — Version 0.0.0 — Weiteren nicht auflösbaren Produktverweis ergänzt
+
+- Amazon-Kurzlink `https://link.amazon/B0clUO8Xd` aufgenommen. Direkter Webabruf und Suche liefern keine Produktidentifikation; Zuordnung und Beschreibung bleiben bis zum Produktnamen oder vollständigen Produktlink offen.
+- Roadmap und offene Hardwareentscheidungen auf die zentrale Liste der Kurzlinks bezogen. Dokumentationsprüfung erfolgreich; keine Hardware- oder Installationsänderung. Projektversion bleibt 0.0.0.
+
+## 1. Dezember 2026 — Version 0.0.0 — Weiteren Hardware-Produktlink aufgenommen
+
+- Nachgereichten Amazon-Kurzlink `https://link.amazon/B09VMNb1o` in die Hardwareliste aufgenommen. Direkter Webabruf und Suche konnten das Produkt nicht identifizieren; keine Produktbeschreibung oder Zuordnung zum Reader geraten.
+- Projektdokumentation und Roadmap auf fünf unterschiedliche, noch zuzuordnende Kurzlinks aktualisiert. Reader-Bestätigung und vollständiger Produktlink beziehungsweise Produktname bleiben offen. Projektversion bleibt 0.0.0.
+
+## 1. Dezember 2026 — Version 0.0.0 — Reader, Tags und Produktverweise dokumentiert
+
+- Hardwareliste im Betriebsleitfaden ergänzt: bisher besprochene Reader-Option ACS ACR1252U mit Herstellerbeschreibung sowie vom Nutzer verlinkte NTAG215-Tags unter Amazon-ASIN `B0CSW9R7P7`.
+- Reader-Daten anhand ACS und NTAG215-Chipdaten anhand NXP dokumentiert. Erwartete Kompatibilität als Ableitung aus den Funkstandards gekennzeichnet; konkrete Terminal-/Reader-/Tag-Kombination noch nicht getestet.
+- Vier unterschiedliche Amazon-Kurzlinks erhalten; den dreifach genannten Link nur einmal aufgenommen. Beide nachgereichten langen Produktlinks anhand derselben ASIN zu einem Produkt zusammengeführt und ohne Such-/Trackingparameter dokumentiert. Die Zuordnung der Kurzlinks zum Reader beziehungsweise zu Tags bleibt offen.
+- Amazon-Seiten waren nicht auslesbar und der Browserzugriff nicht verfügbar. Deshalb keine unbestätigten Angaben zu Liefermenge, Tag-Abmessungen, Material oder Klebeschicht übernommen und keine Reader-Zuordnung aus den Kurzlinks geraten.
+- Hardware-Prüfplan um Modell-/Anschlusskontrolle, UID-Auslesung, Reader-Wiederanlauf, Tagwechsel und Test im fertigen Schlüsselanhänger ergänzt. README, Projektdokumentation und Roadmap verweisen auf die Hardwareliste.
+- Offen: Reader-Bestätigung und Anschlussvariante, Produktnamen beziehungsweise vollständige Links für die verbleibenden Kurzverweise, Tag-Bauform und praktische Abnahme. Keine Hardware bestellt und keine Installation geändert. Projektversion bleibt 0.0.0.
+
 ## 1. Dezember 2026 — Version 0.0.0 — Zertifikatslösung für Terminals festgelegt
 
 - Nutzerentscheidung festgehalten: eigenes Client-Zertifikat je Terminal/Station mit mTLS ist verbindliche Geräteerkennung. Die Variantenwahl ist abgeschlossen.

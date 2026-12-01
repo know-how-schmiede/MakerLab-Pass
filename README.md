@@ -43,6 +43,8 @@ The detailed project documents are maintained in German.
 
 Flask and SQLAlchemy, SQLite with database migrations for the pilot, a responsive web interface and a Raspberry Pi with a USB NFC reader and kiosk display. The server targets a **Debian 13 LXC container under Proxmox**. Suggested pilot resources are **2 vCPU, 4 GB RAM and 32 GB SSD**, with **two Gunicorn web workers** and separate scheduled reminder and mail processes. These are starting estimates, to be measured during the pilot.
 
+The [hardware list and test plan](docu/Betrieb.md#hardware-nfc-reader-und-tags) describes the previously discussed ACS ACR1252U reader option, another user-linked card reader candidate (`B0H8CRTRMV`), the user-linked NTAG215 tags (`B0CSW9R7P7`), aluminium cards for possible use as an engraved carrier (`B0HGPYQF99`), an Eltichorix anti-metal tag candidate (`B0HKVJ41SZ`) and the original product links whose identity remains unresolved. NFC and tag UID reading support for the additional reader are unverified. Integrated NFC in the aluminium cards is unverified; the Eltichorix tag's chip specifications and its compatibility with the reader and aluminium carrier still need verification. The actual reader/tag/terminal combination still needs practical validation.
+
 ## Operations scripts
 
 The prepared scripts follow the separate installation, service and update steps used by NeoFab/NeoFab2. They print an end-of-run console summary. GitHub updates are noninteractive and can run daily through systemd, with backups, migrations and a readiness check.
