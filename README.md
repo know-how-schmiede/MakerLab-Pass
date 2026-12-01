@@ -1,0 +1,82 @@
+![MakerLab Pass — Safety training, certificates, and NFC check-in for makerspaces.](images/MakerLab%20Pass%20%E2%80%93%20NFC%20f%C3%BCr%20Makerspaces-2.png)
+
+# MakerLab Pass
+
+Safety training, certificates, and NFC check-in for makerspaces.
+
+**Version: 0.0.0** · **Status: specification, local design previews and prepared operations scripts; backend not yet implemented**
+
+MakerLab Pass is a planned participant portal and NFC status station for a university makerspace. Participants will complete safety training, submit PDF certificates and view their training records. Staff will review certificates, confirm practical training and manage activity permissions.
+
+## Planned features
+
+- Self-registration with allowed email domains, email verification and staff approval.
+- Participant profiles, faculties, study programmes and role-based administration.
+- Versioned training modules with reading confirmation, quizzes, practical instruction and expiry dates.
+- PDF certificate upload, review, recognition and deletion with dependent permission updates.
+- Personal and administrative views of expiring training records.
+- Automatic expiry reminder emails with configurable lead times, renewal links, a persistent outbox and bounded retries. SMTP and reminder rules will be configurable in the backend.
+- Internal chat between participants and staff/admins, with conversation history, unread counts and explicit read receipts. Messages left unread beyond a backend-configured delay will trigger a bundled email with a direct conversation link, in either direction. Suggested delay: 60 minutes.
+- NFC tags linked to participants and a kiosk displaying training and activity status.
+- Audit logging of system actions, including user creation and deletion, password resets, role changes, training management and certificate uploads and deletions.
+- English as the default interface language, with German planned as the first additional language.
+
+The pilot will cover one station, a small test group, general safety training, FDM 3D printing and CO₂ laser training. The station will display status only. Door opening and all decisions about building and room access remain exclusively with the university and are outside the project scope, including future extensions. Technical enablement of machine use may be considered later, subject to separate agreement with the university.
+
+## Documentation
+
+The detailed project documents are maintained in German.
+
+| Document | Contents |
+|---|---|
+| [Project specification](docu/MakerLab-Pass_Projektdokumentation.md) | Scope, roles, training, certificates, internal chat, email notifications, NFC check-in and pilot acceptance criteria |
+| [Roadmap](docu/Roadmap.md) | Planned milestones, dependencies and optional extensions |
+| [Timeline](docu/Timeline.md) | Recorded changes, with the newest entries first |
+| [Database design](docu/Datenbank.md) | Proposed schema, relationships, constraints and audit events |
+| [Installation and operations](docu/Betrieb.md) | Debian 13 LXC, suggested resources and defaults, workers, install/update scripts and recovery |
+| [Design guide and screenshots](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop screens and a mobile example |
+| [Project version](version.py) | Central version source, starting at `0.0.0` |
+| [License](LICENSE) | MIT license |
+
+## Proposed technology
+
+Flask and SQLAlchemy, SQLite with database migrations for the pilot, a responsive web interface and a Raspberry Pi with a USB NFC reader and kiosk display. The server targets a **Debian 13 LXC container under Proxmox**. Suggested pilot resources are **2 vCPU, 4 GB RAM and 32 GB SSD**, with **two Gunicorn web workers** and separate scheduled reminder and mail processes. These are starting estimates, to be measured during the pilot.
+
+## Operations scripts
+
+The prepared scripts follow the separate installation, service and update steps used by NeoFab/NeoFab2. They print an end-of-run console summary. GitHub updates are noninteractive and can run daily through systemd, with backups, migrations and a readiness check.
+
+```bash
+bash script/setupMakerLabPass --plan
+```
+
+The plan is available now and does not change installation targets. Actual installation is blocked until the backend runtime contract described in [the operations guide](docu/Betrieb.md) is implemented. No live server was installed or updated. The installer will propose defaults for the admin to accept or change; the public HTTPS URL and first admin account require explicit configuration.
+
+## Design preview
+
+The interface follows the existing Technik-MakerLab homepage: yellow accents, a dark header strip, a light background and clearly structured cards. [View the design guide and all four screenshots](docu/Design-Guide.md), or open the [local HTML preview](docu/design/index.html).
+
+![MakerLab Pass homepage design preview with example data](docu/screenshots/startseite-desktop.png)
+
+To serve the previews locally with Node.js:
+
+```bash
+node tools/preview-server.mjs
+```
+
+Open `http://127.0.0.1:8765/docu/design/index.html`. The previews use example data and do not send email or persist backend settings. Stop the preview server with Ctrl+C.
+
+## Local checks
+
+```bash
+node --test tests/operations.test.mjs
+node tools/check-docs.mjs
+```
+
+The operations tests use isolated fixtures and simulated host commands; they do not install services. To regenerate screenshots and check the preview layouts, run `node tools/capture-design.mjs` while the preview server is running. Chrome is required; set `CHROME_BIN` for a different executable location. Bash is required for operations tests; set `BASH_BIN` if needed.
+
+The backend is not implemented yet. Milestone versions in the roadmap are planning targets. The current project version is maintained in [version.py](version.py).
+
+## Project assets
+
+The README uses the existing [banner](images/MakerLab%20Pass%20%E2%80%93%20NFC%20f%C3%BCr%20Makerspaces-2.png). The [logo](images/MakerLab%20Pass%20mit%20NFC-Hexagon-1.png) is also available in `images/`.

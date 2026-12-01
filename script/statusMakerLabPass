@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+source "$SCRIPT_DIR/common.sh"
+start_summary Status
+main() {
+  [[ $# == 0 ]] || die 'Keine Argumente erwartet.'
+  [[ $EUID -eq 0 ]] || die 'Als root im Container ausfuehren.'
+  load_settings
+  require_install
+  runtime_at "$APP_DIR/current" maintenance-info
+  systemctl is-active --quiet "$SERVICE" || die 'Webdienst nicht aktiv.'
+  curl --fail --silent --max-time 3 "http://127.0.0.1:$PORT/health/ready"
+  printf '\n'
+  RESULT='Status geprueft; keine Aenderung ausgefuehrt'
+}
+main "$@"

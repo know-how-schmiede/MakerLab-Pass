@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+source "$SCRIPT_DIR/common.sh"
+start_summary Dienste
+main() {
+  [[ $# == 0 ]] || die 'Keine Argumente erwartet.'
+  require_host
+  load_settings
+  require_install
+  runtime_at "$APP_DIR/current" check
+  EXPECTED_REVISION=$(cat "$APP_DIR/current/REVISION")
+  write_units
+  start_runtime
+  RESULT='Webdienst bereit; Erinnerungs-, Versand- und Update-Timer konfiguriert'
+}
+main "$@"

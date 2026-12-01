@@ -1,0 +1,201 @@
+# MakerLab Pass
+
+*Safety training, certificates, and NFC check-in for makerspaces.*
+
+**GitHub-Repository** `makerlab-pass` · **Version** 0.0.0 · **Stand** 1. Dezember 2026 · **Projektentwurf für Codex**
+
+[README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Ziel und Pilotumfang
+
+MakerLab Pass verbindet ein Teilnehmerportal, die Verwaltung von Sicherheitseinweisungen und eine NFC-Station. Teilnehmende bearbeiten Einweisungen selbstständig, reichen PDF-Zertifikate ein und sehen ihre Freigaben. Die Station zeigt beim Scan den aktuellen Einweisungs- und Nutzungsstatus. Die Türöffnung und die Entscheidung über den Gebäude- und Raumzutritt bleiben ausschließlich in der Hoheit der Hochschule. Eine elektrische Türöffnung oder Anbindung an die Türsteuerung ist kein Bestandteil des Projekts, auch nicht als spätere Erweiterung. Als mögliche spätere Erweiterung kommt die technische Freischaltung der Maschinennutzung infrage.
+
+Für den Pilot sind eine Station, eine kleine Testgruppe sowie Grundunterweisung, FDM-3D-Druck und CO₂-Laser vorgesehen. Die bestehende FDM-Sicherheitseinweisung dient als mögliches Ausgangsmaterial. Die Hochschule legt je Einweisung Abschlussbedingungen, praktische Anteile und Wiederholungsfristen fest.
+
+## Registrierung, Profil und Sitzung
+
+- Teilnehmende registrieren sich selbst. Der System-Admin pflegt eine Liste erlaubter Anmelde-E-Mail-Domains, etwa `hs-pforzheim.de`. Der Server prüft die Domain bei Registrierung und E-Mail-Änderung. Die neue Adresse wird per Link bestätigt.
+- Selbst registrierte Konten erhalten die Rolle **Student / Participant**. Nach der E-Mail-Bestätigung kann ein Mitarbeiter, Admin oder System-Admin das Konto freischalten. Das Portal zeigt ausstehende Schritte an. Für das Portal ist kein NFC-Tag erforderlich.
+- Das Profil umfasst Vorname, Nachname, E-Mail, Geburtsdatum, Telefonnummer für Rückrufe, Personengruppe, Fakultät / Organisation und gegebenenfalls Studiengang. Geburtsdatum als Datum und Telefonnummer als Text speichern. Personengruppen sind Studierende, Mitarbeitende und Externe. Die Systemrolle wird separat verwaltet.
+- **Fakultät / Organisation** ist ein Pflichtfeld aus einer gepflegten Liste. Bei Neuanlage gilt **Fakultät für Technik** als konfigurierbare Vorauswahl. Beim Bearbeiten erscheint die gespeicherte Zuordnung.
+- Bei Auswahl einer Fakultät zeigt die Studiengangsliste deren aktive Studiengänge. Die Auswahl ist für Studierende verpflichtend. Bei Organisationen entfällt das Feld. Ein Wechsel setzt einen unpassenden Studiengang zurück. Der Server validiert die Kombination. Deaktivierte Einträge bleiben bei bestehenden Zuordnungen lesbar.
+- Der System-Admin kann die automatische Abmeldung und das Inaktivitätslimit einstellen, beispielsweise 30 Minuten. Der Server beendet abgelaufene Sitzungen. Gespeicherter Einweisungsfortschritt bleibt verfügbar.
+
+## Rollen und Rechte
+
+| Rolle | Rechte |
+|---|---|
+| System Admin | Vollzugriff einschließlich Systemeinstellungen, Rollen und geschützter Konten; Chat-Inhalte gemäß Gesprächsberechtigung |
+| Admin | Rechte von Staff sowie Benutzer und Einweisungen anlegen, bearbeiten und löschen beziehungsweise archivieren; eigene Gespräche mit Teilnehmenden führen |
+| Staff | Benutzer suchen, benötigte Daten einsehen, Teilnehmerkonten freischalten, digitale Module zuweisen, praktische Einweisungen bestätigen, Zertifikate prüfen, auslaufende Nachweise einsehen und eigene Gespräche mit Teilnehmenden führen |
+| Student / Participant | Registrieren, anmelden, eigenes Profil pflegen, freigeschaltete Module bearbeiten, eigene Nachweise einsehen, eigene Zertifikate hochladen oder löschen sowie Mitarbeitende/Admins anschreiben und in eigenen Gesprächen antworten |
+
+Der Server prüft Rolle und Datensatzberechtigung bei jeder geschützten Aktion. Rollenvergabe und Änderungen an System-Admin-Konten sind System-Admins vorbehalten. Kontostatus, NFC-Zuordnungen und Nachweise sind Verwaltungsdaten. Freischaltungen, Praxisbestätigungen, Zertifikatsprüfung und Widerruf werden mit Zeitpunkt und ausführender Person dokumentiert. Einweisungen mit Nachweisen werden archiviert. Die Behandlung weiterhin benötigter Nachweise beim Löschen eines Benutzerkontos ist vor dem Produktivbetrieb festzulegen.
+
+## Logging von Systemaktionen
+
+Das System führt ein serverseitiges Audit-Log für fachliche Änderungen und sicherheitsrelevante Kontoaktionen. Pro Ereignis werden Zeitpunkt in UTC, ausführendes Konto beziehungsweise Systemprozess, Aktion, betroffener Datensatz, Ergebnis und eine Vorgangskennung gespeichert. Bei Änderungen werden gezielt freigegebene alte und neue Werte erfasst, etwa beim Rollenwechsel. Fehler und verweigerte Aktionen erhalten einen bereinigten Fehlercode. Personenbezogene Angaben werden auf das für die Nachvollziehbarkeit nötige Maß begrenzt.
+
+Mindestens folgende Vorgänge sind zu protokollieren:
+
+- Benutzer registrieren, administrativ anlegen, bearbeiten, freischalten, sperren und löschen; E-Mail bestätigen oder ändern.
+- Passwort-Reset anfordern und abschließen sowie Passwort ändern; erfolgreiche und fehlgeschlagene Anmeldungen und sicherheitsrelevante Sitzungsbeendigungen.
+- Rollen zuweisen oder wechseln, einschließlich alter und neuer Rolle.
+- Einweisungen und Inhaltsversionen anlegen, bearbeiten, veröffentlichen und archivieren beziehungsweise löschen, soweit zulässig; Module zuweisen, Abschlüsse und Praxis bestätigen sowie Nachweise widerrufen.
+- Zertifikate hochladen, anerkennen, ablehnen und löschen, einschließlich damit verbundener Nachweiswiderrufe.
+- NFC-Tags zuordnen oder sperren sowie Freigaberegeln, Stammdaten und Systemeinstellungen ändern.
+- Gespräche anlegen, Nachrichten senden und aktiv als gelesen bestätigen sowie Chat-Infomails planen, verwerfen und versenden; dabei ausschließlich Metadaten protokollieren.
+
+Erfolgreiche Datenänderung und zugehöriger Audit-Eintrag werden in derselben Datenbanktransaktion gespeichert. Kann der Eintrag nicht gespeichert werden, darf die Änderung nicht als erfolgreich abgeschlossen werden. Fehlgeschlagene oder verweigerte Aktionen werden nach einem Rollback separat protokolliert. Externe Schritte wie E-Mail-Versand und Dateilöschung erhalten bei Bedarf eigene Ergebnisereignisse und werden über die Vorgangskennung zugeordnet.
+
+Passwörter, Passwort-Hashes, Reset- und Bestätigungs-Tokens, Sitzungsgeheimnisse und PDF-Inhalte dürfen nicht im Audit-Log stehen. Gelöschte Konten oder Zertifikate dürfen keine kaskadierende Löschung des Protokolls auslösen. Aufbewahrung, Anonymisierung und Bereinigung werden vor dem Produktivbetrieb festgelegt.
+
+Eine geschützte Verwaltungsansicht bietet Filter für Zeitraum, Aktion, ausführendes Konto, betroffenen Datensatz und Ergebnis. System-Admins dürfen das gesamte Protokoll lesen. Admins dürfen es innerhalb ihrer Verwaltungsrechte einsehen; geschützte System-Admin-Konten bleiben ausgenommen. Staff und Teilnehmende erhalten keinen allgemeinen Protokollzugriff. Über die Anwendung können Protokolleinträge weder bearbeitet noch gelöscht werden. Eine Historie sämtlicher NFC-Scans ist davon unabhängig und bleibt eine offene Entscheidung.
+
+## Digitale und praktische Einweisungen
+
+1. Teilnehmende wählen unter **My Training** ein freigeschaltetes Modul. Eine Modulfreischaltung erlaubt die Bearbeitung.
+2. Das Portal zeigt geordnete Seiten mit Text, Bildern und optionalen Videos. Der Server speichert besuchte Seiten je Teilnahme, damit die Bearbeitung fortgesetzt werden kann.
+3. Sind alle Pflichtseiten besucht, kann die Person die Lektüre ausdrücklich bestätigen. Zeitpunkt und Version werden gespeichert.
+4. Je nach Modul folgen Verständnisfragen, eine praktische Einweisung oder eine weitere Bestätigung durch das Team. Eine Ansprechperson und ein Weg für Rückfragen stehen beim Modul.
+5. Sind alle Voraussetzungen erfüllt, entsteht ein anerkannter Nachweis mit Abschlussdatum und Ablaufdatum. Die Frist beginnt mit dem anerkannten Abschluss. Das Team kann auch bereits absolvierte Präsenzeinweisungen erfassen.
+6. Jede Wiederholung erzeugt einen eigenen Nachweis. Frühere Abschlüsse bleiben nachvollziehbar. Bei sicherheitsrelevanten Änderungen kann das Team eine frühere Wiederholung verlangen.
+
+## PDF-Zertifikate, etwa aus SAM
+
+Ein Admin legt je Einweisung fest, ob externe Zertifikate zulässig sind und welche weiteren Schritte erforderlich bleiben. Teilnehmende laden das PDF bei der betreffenden Einweisung hoch. Das Portal zeigt **Pending review**. Berechtigte Mitarbeitende können das PDF geschützt einsehen, anerkennen oder begründet ablehnen. Bei Anerkennung erfassen sie Abschlussdatum und Ablaufdatum. Zusätzliche Praxis wird separat bestätigt.
+
+Vor dem Löschen zeigt das Portal, welche Freigaben dadurch entfallen. Beim Löschen endet der Dateizugriff und der verknüpfte Nachweis wird im selben fachlichen Vorgang widerrufen. Beim nächsten Scan wird die Freigabe neu berechnet. Ein anderer gültiger Nachweis für dieselbe Einweisung kann die Freigabe weiterhin tragen. Der Prüfverlauf dokumentiert den Widerruf.
+
+## Tätigkeiten, Freigaben und Ablaufanzeige
+
+| Tätigkeit | Beispiel für nötige Nachweise | Anzeige |
+|---|---|---|
+| Grundunterweisung für das MakerLab nachweisen | Grundunterweisung | Grundunterweisung gültig |
+| FDM-Drucker bedienen | Grundunterweisung und FDM-Einweisung | Selbstständig freigegeben |
+| CO₂-Laser bedienen | Grundunterweisung und Laser-Einweisung | Nur unter Aufsicht |
+
+Geräte oder Gerätegruppen können mehrere Tätigkeiten haben, etwa Bedienen und Einrichten. Alle je Tätigkeit erforderlichen Einweisungen müssen gültig sein. Der Server berücksichtigt den Personenstatus bei der Berechnung. Die Anzeige eines gültigen Nachweises oder einer Nutzungsfreigabe erteilt keine Zutrittsberechtigung und löst keine Türöffnung aus.
+
+- **Teilnehmerportal:** Eigene bald auslaufende Einweisungen mit Datum, verbleibenden Tagen und direktem Einstieg zur Wiederholung beziehungsweise Hinweis auf erforderliche Praxis.
+- **Verwaltung:** Betroffene Personen und Einweisungen nach Ablaufdatum sortiert. Filter für Einweisung, Fakultät / Organisation und Studiengang. Abgelaufene Nachweise sind separat abrufbar.
+- **NFC-Station:** Knapp vor Ablauf kann das Display bei noch gültiger Freigabe auf die Frist hinweisen. Nach Ablauf zeigt es die erforderliche Wiederholung an.
+- **Frist:** Standardmäßig 30 Kalendertage, konfigurierbar. Der Server berechnet den Status aus dem Ablaufdatum. Ein bereits anerkannter gültiger Ersatznachweis bestimmt die weitere Gültigkeit.
+
+## Automatische Ablaufbenachrichtigungen und E-Mail-Versand
+
+Teilnehmende erhalten automatisch eine E-Mail, wenn ein anerkannter Nachweis beziehungsweise ein anerkanntes Zertifikat innerhalb einer einstellbaren Dauer abläuft und erneuert werden muss. Standard sind 30 Kalendertage Vorwarnzeit; der System-Admin kann global 1–365 Tage und optional weitere Stufen festlegen, beispielsweise 7 und 1 Tag vor Ablauf. Admins können im Rahmen ihrer Einweisungsrechte abweichende Fristen je Einweisung pflegen. Die Vorwarnung ändert nicht die Gültigkeitsdauer. Eine Verlängerung erfordert einen neuen anerkannten Nachweis beziehungsweise die vorgesehene Wiederholung oder Praxis.
+
+Die Erinnerung berücksichtigt die tatsächlich verbleibende Freigabe je Person und Einweisungstyp. Ein anderer gültiger, länger laufender Nachweis verhindert eine verfrühte Verlängerungsaufforderung. Ungeprüfte oder abgelehnte PDFs lösen keine Ablaufmail aus. Ein gesonderter Hintergrundprozess prüft stündlich, legt fällige Nachrichten einmalig in einer dauerhaften Warteschlange ab und holt nach Ausfällen versäumte Prüfungen nach. Standardmäßig wird ab 08:00 Uhr in `Europe/Berlin` versendet; Uhrzeit und Zeitzone sind im Backend einstellbar. Nach längerer Unterbrechung wird nur die dringendste noch relevante Stufe nachgeholt. Bereits abgelaufene Nachweise erzeugen keine rückdatierte Vorwarnung.
+
+Vor dem Versand wird erneut geprüft, ob der Nachweis inzwischen verlängert, widerrufen oder gelöscht wurde, die Person gesperrt ist oder sich die bestätigte E-Mail-Adresse geändert hat. Überholte Nachrichten werden verworfen. Je Person, Einweisung, maßgeblichem Ablaufdatum und Erinnerungsstufe erfolgt nur eine fachliche Einplanung; ein weiterer gültiger Abschluss mit neuem Ablaufdatum beginnt einen neuen Erinnerungszyklus. SMTP-Versand kann bei einem Verbindungsabbruch nach Annahme durch den Mailserver technisch zu einer erneuten Zustellung führen; eine feste Message-ID unterstützt die Zuordnung.
+
+Die E-Mail enthält Einweisung, Ablaufdatum, verbleibende Tage, notwendige Schritte und einen Link zum Portal unter der konfigurierten HTTPS-Adresse. Für eigene Daten ist anschließend eine Anmeldung erforderlich. Keine PDF-Zertifikate oder weiteren Profildaten anhängen. Standardtexte sind englisch und später übersetzbar. Ein fehlgeschlagener Versand wird mit bereinigtem Grund angezeigt und begrenzt wiederholt; SMTP-Annahme bedeutet nicht bestätigte Zustellung beim Empfänger.
+
+Der System-Admin konfiguriert im Backend SMTP-Host, Port, Transport (`STARTTLS` oder direktes TLS), Benutzername, Passwort beziehungsweise Zugangstoken, Absendername, Absenderadresse und optional Reply-To. TLS-Zertifikate werden geprüft. Zugangsdaten werden verschlüsselt gespeichert, nie wieder vollständig angezeigt und bleiben bei leerem Passwortfeld unverändert. Eine ausdrückliche Aktion kann sie ersetzen oder entfernen. Nach Prüfung der Eingaben ist eine Testmail an eine angegebene Adresse möglich. Versand ist standardmäßig deaktiviert und wird nach erfolgreicher Testmail bewusst aktiviert. Warteschlangenstatus, letzter Versuch und bereinigte Fehler bleiben für berechtigte Verwaltung sichtbar.
+
+Änderungen an SMTP und Erinnerungsregeln, Testversand, Einplanung, Versand, Fehler und Verwerfen einer Erinnerung werden protokolliert. Geheimnisse, Mailinhalte und Reset-Links gehören nicht ins Audit-Log. Der Scheduler läuft unabhängig von den Web-Workern, damit mehrere Serverprozesse keine doppelten Erinnerungen erzeugen. Das konkrete Datenmodell steht in der [Datenbankdokumentation](Datenbank.md), Vorschlagswerte und Prozesse im [Betriebsleitfaden](Betrieb.md).
+
+## Interner Chat und E-Mail-Hinweise auf ungelesene Nachrichten
+
+MakerLab Pass erhält einen internen Messenger im WhatsApp-Stil: Gesprächsliste mit Ungelesen-Zähler, chronologischer Verlauf, Nachrichtenblasen, Absender, Zeitstempel und Status **Sent** beziehungsweise **Read**. Admins, System-Admins und Mitarbeitende können Teilnehmende direkt anschreiben; Teilnehmende können bei aktiven Mitarbeitenden oder Admins anfragen und antworten. Für den ersten Umfang sind Textgespräche zwischen jeweils einer teilnehmenden Person und einer Ansprechperson vorgesehen. Die Auswahl der Ansprechperson zeigt nur die dafür nötigen Dienstangaben. Ein Gespräch kann sich optional auf eine Einweisung oder ein Zertifikat beziehen und bildet damit einen konkreten Vorgang ab.
+
+Nachrichten bleiben nach Abmeldung verfügbar und werden im geöffneten Portal regelmäßig aktualisiert. Der Sender sieht **Sent**, sobald Nachricht und Empfängerzuordnung serverseitig gespeichert sind. **Read** setzt eine ausdrückliche Lesebestätigung der Oberfläche voraus: Das Gespräch ist geöffnet, das Browserfenster beziehungsweise der Tab ist im Vordergrund und die betreffende eingegangene Nachricht wird sichtbar angezeigt. Die Gesprächsübersicht, ein Hintergrundabruf, eine E-Mail-Vorschau oder das Öffnen des Links ohne angezeigten Chat setzen keinen Lesestatus. Der Status beschreibt diese Anzeige und bestätigt nicht das inhaltliche Verständnis. Lesebestätigungen werden pro Nachricht und Empfänger gespeichert und zwischen Geräten abgeglichen.
+
+Wird eine eingegangene Nachricht innerhalb einer im Backend eingestellten Dauer nicht aktiv gelesen, erhält der Empfänger automatisch eine Info-Mail. Das gilt für beide Richtungen: für Teilnehmende ebenso wie für die angeschriebene Ansprechperson. Vorschlagswert sind **60 Minuten**, einstellbar von 1 Minute bis 7 Tagen; der System-Admin kann Chat-Infomails separat aktivieren oder deaktivieren. Die Frist läuft ab dem serverseitigen Nachrichteneingang als verstrichene Zeit, unabhängig von der Zeitzone. Ein kurzer Hintergrundlauf berücksichtigt fällige Hinweise über den bestehenden Versandprozess; die tatsächliche Zustellung hängt auch von Queue und SMTP ab.
+
+Pro Gespräch und Empfänger wird eine zusammenhängende ungelesene Phase gebildet. Weitere Nachrichten werden gebündelt und verschieben die Frist der ältesten noch ungelesenen Nachricht nicht nach hinten. Standardmäßig gibt es einen Mail-Hinweis je Phase. Erst wenn alle eingegangenen Nachrichten gelesen sind, kann eine spätere neue Nachricht eine neue Phase mit eigener Frist eröffnen. Liest der Empfänger die Nachrichten vor dem Versand, wird der Hinweis verworfen. Unmittelbar vor jedem Versandversuch werden Lesestatus, Gesprächsberechtigung, Kontostatus, bestätigte E-Mail-Adresse und aktive Benachrichtigungseinstellungen erneut geprüft. Bei deaktiviertem SMTP erfolgen keine Versandversuche; nach Aktivierung werden nur noch relevante Hinweise nachgeholt. Friständerungen gelten für noch ausstehende Hinweise, erzeugen aber keine weiteren Mails für bereits benachrichtigte Phasen.
+
+Die Info-Mail enthält einen allgemeinen Hinweis auf ungelesene Nachrichten und einen direkten HTTPS-Link zum Vorgang, beispielsweise `/messages/<conversation-id>#message-<message-id>`. Nachrichtentext und Anhänge werden nicht per Mail verschickt. Ist eine Anmeldung erforderlich, führt sie anschließend zur verlinkten Unterhaltung zurück. Der Server prüft bei jedem Aufruf die Gesprächsmitgliedschaft und die Berechtigung für einen gegebenenfalls verknüpften Datensatz. Die Gesprächs-ID selbst erteilt keine Berechtigung. Chat-Inhalte sind nur für die berechtigten Gesprächsteilnehmer sichtbar; die Rolle Admin oder System-Admin allein eröffnet keinen allgemeinen Zugriff auf fremde Gespräche.
+
+Die vorhandene SMTP-Konfiguration, Versandwarteschlange und begrenzten Wiederholungsversuche werden gemeinsam genutzt. Audit-Ereignisse enthalten Gesprächs-/Nachrichtenreferenz, Akteur, Zeitpunkt und Ergebnis, jedoch keine Nachrichtentexte. Aufbewahrung, Archivierung und Löschung von Chats und Lesemetadaten werden vor Produktivbetrieb festgelegt. Diese Funktion ist Teil der Spezifikation in Version 0.0.0; Chat-Backend und Chat-Oberfläche sind noch zu implementieren.
+
+## NFC-Check-in
+
+Ein Raspberry Pi mit USB-NFC-Reader und Display betreibt einen lokalen Lesedienst und einen Browser im Kioskmodus. Der Lesedienst übermittelt die UID an die Check-in-API. Die Station erhält eigene, auf die Statusabfrage beschränkte Zugangsdaten.
+
+Das Team liest die werkseitige UID bei der Ausgabe aus und ordnet sie der Person zu. Der Sticker muss für den Check-in nicht beschrieben werden. Die Datenbank speichert die UID einheitlich in Großbuchstaben ohne Trennzeichen, etwa `04A37B2C916E80`. Kompatible Tags können unterschiedliche UID-Längen haben. Eine Person darf mehrere Tags besitzen. Jede UID ist eindeutig zugeordnet und einzeln sperrbar. Eine allgemeine Portal-URL auf dem Sticker ist optional.
+
+Geplant ist ein 3D-gedruckter Schlüsselanhänger mit NFC-Sticker. Für den Prototyp eignet sich eine Tasche mit separatem Deckel. Die Kombination aus konkretem Sticker, Reader, Raspberry Pi, Deckel und Schlüsselring wird getestet. Die technischen Daten der ursprünglich verlinkten Produkte sind offen. Als Reader-Option wurde der ACS ACR1252U besprochen.
+
+Der Kiosk zeigt Einweisungs- und Tätigkeitsstatus, verständliche Hinweise bei unbekannten oder gesperrten Tags und bei Verbindungsfehlern **Unable to verify training status**. Namen bleiben standardmäßig ausgeblendet. Nach kurzer Zeit erscheint wieder der Startbildschirm. Die Pilotversion dient als Statusanzeige und steuert weder Türen noch Maschinen.
+
+## Mögliche Erweiterung: Maschinennutzung
+
+In einer späteren Ausbaustufe könnte MakerLab Pass die Benutzung einzelner Maschinen anhand gültiger Einweisungen und der vorgesehenen Nutzungsfreigaben technisch ermöglichen. Ob und für welche Maschinen dies umgesetzt wird, ist mit der Hochschule gesondert festzulegen. Vor einer Umsetzung sind die maschinenspezifische Anbindung, eine geeignete Authentifizierung und das Verhalten bei fehlender Freigabe, Ablauf, Sperre oder Verbindungsfehlern zu klären. Erforderliche Aufsicht sowie bestehende Sicherheitsfunktionen der Maschinen bleiben verbindlich. Diese Erweiterung umfasst keine Türöffnung oder Steuerung des Gebäude- und Raumzutritts.
+
+## Sprache und Inhaltsversionen
+
+Englisch (`en`) ist Standard für Oberfläche, Kiosk, Meldungen und Standard-E-Mails. Übersetzungsschlüssel sind von Anfang an englisch, etwa `training.expiring_soon`. Deutsch (`de`) folgt als erste zusätzliche Oberflächensprache.
+
+Einweisungsinhalte sind unabhängig davon sprachfähig. Jede Version hat `language_code`, Versionsnummer, Titel, Beschreibung, Seiten und Fragen. Sprachfassungen können parallel veröffentlicht werden. Das Portal bevorzugt die Sprache der Oberfläche und bietet Englisch als Rückfall an, sofern veröffentlicht. Die Person kann vor Beginn eine verfügbare Fassung wählen. Eine begonnene Teilnahme und ihr Nachweis bleiben an die konkrete Version gebunden. Freigaberegeln beziehen sich auf den gemeinsamen Einweisungstyp.
+
+## Logisches Datenmodell
+
+Der eigenständige [Datenbankentwurf](Datenbank.md) beschreibt Felder, Beziehungen, Konsistenzregeln, Kontosicherheit und Audit-Ereignisse. Die folgende Tabelle dient als Übersicht; es gibt noch keine implementierten Modelle oder Migrationen.
+
+| Tabelle | Wesentliche Felder und Beziehungen |
+|---|---|
+| `people` | Namen, `date_of_birth`, `phone`, `person_group`, Status, `organization_unit_id`, optional `study_program_id`; Anmelde-E-Mail über das Konto |
+| `user_accounts` | `person_id`, Anmelde-E-Mail, Rolle, Kontostatus, Verifizierungszeitpunkt |
+| `account_tokens`, `sessions` | Zweckgebundene Token-Digests und Sitzungen mit Ablauf und Widerruf |
+| `organization_units`, `study_programs` | Name, Aktivstatus, Sortierung. Einheiten mit Typ `faculty` oder `organization`. Studiengänge mit `faculty_id` und Abschluss |
+| `nfc_tags` | Eindeutige UID, `person_id`, Status, Zuordnungs- und Sperrzeitpunkt |
+| `trainings`, `training_versions` | Einweisungstyp, Status und Zertifikatsregel. Je Version Sprache, Versionsnummer, Texte, Veröffentlichungsstatus, Gültigkeitsdauer und Abschlussbedingungen |
+| `training_pages`, `quiz_questions`, `quiz_options` | Geordnete Seiten mit Pflichtkennzeichen, Fragen je Version und Antwortoptionen mit Korrektheitskennzeichen |
+| `training_assignments` | Person, Einweisungstyp, zugewiesen durch, Zeitpunkt |
+| `training_attempts`, `page_progress` | Person, Version, Beginn, Lesebestätigung, bestandener Test, Praxisbestätigung und bestätigende Person. Fortschritt je Teilnahme und Seite |
+| `certificates` | Person, Einweisungstyp, private Dateireferenz, Uploadzeitpunkt, Prüfstatus, Prüfer, Prüfzeitpunkt, Ablehnungsgrund, Löschzeitpunkt |
+| `training_records` | Person, Einweisungstyp, konkrete Version soweit zutreffend, optional Teilnahme oder Zertifikat, Abschlussart, Abschlussdatum, Ablaufdatum, Bestätigung und Widerruf |
+| `equipment`, `activities`, `activity_requirements` | Gerät oder Gerätegruppe, Tätigkeit mit optionalem Gerät und Nutzungsmodus, benötigte Einweisungstypen |
+| `stations` | Identität und Zugangsdaten-Digest einer auf Statusabfragen beschränkten NFC-Station |
+| `system_settings`, `allowed_email_domains` | Einstellungen und erlaubte Domains |
+| `audit_events` | UTC-Zeitpunkt, Akteur, Aktion, Ziel, Ergebnis, Vorgangskennung und bereinigte Änderungsdetails |
+| `mail_settings`, `notification_rules`, `notification_jobs`, `mail_outbox` | Verschlüsselte SMTP-Konfiguration, Vorwarnfristen, eindeutige Erinnerungsplanung und dauerhafte Versandwarteschlange |
+| `conversations`, `conversation_members`, `chat_messages`, `chat_message_receipts` | Vorgänge, berechtigte Gesprächsteilnehmer, Nachrichten und aktive Lesebestätigungen je Empfänger |
+| `chat_notification_settings`, `chat_notification_jobs` | Einstellbare Ungelesen-Frist und gebündelte, gegen Doppelplanung gesicherte Chat-Infomails |
+
+Eindeutige Schlüssel für UID, Einweisung plus Sprache plus Versionsnummer und Teilnahme plus Seite. Fortschrittsseiten müssen zur bearbeiteten Version gehören. Abschlüsse und Widerrufe konsistent speichern, damit wiederholte oder gleichzeitige Aktionen keine doppelten Nachweise erzeugen.
+
+## Technischer Vorschlag und Umsetzung mit Codex
+
+Flask und SQLAlchemy in einem Debian-13-LXC unter Proxmox, SQLite im Pilotbetrieb mit Datenbankmigrationen, responsive Weboberfläche und Raspberry Pi mit USB-Reader als Kiosk. Als Startkonfiguration sind 2 vCPU, 4 GB RAM, 32 GB SSD, zwei Gunicorn-Web-Worker und ein separater Versandprozess vorgeschlagen. HTTPS, E-Mail-Versand, Dateispeicher und Sicherung für den vorgesehenen Betrieb konfigurieren. Einzelheiten und vorbereitete Installations-/Updateskripte stehen unter [Installation und Betrieb](Betrieb.md). Die Skripte orientieren sich am Aufbau von NeoFab/NeoFab2, zeigen nach Ende die wichtigsten Informationen in der Konsole und unterstützen ein nichtinteraktives GitHub-Update.
+
+Die Oberfläche orientiert sich an der vorhandenen Technik-MakerLab-Homepage: gelber Akzent, dunkle Kopfzeile, großzügige Typografie und helle Karten. Der [Design-Guide](Design-Guide.md) enthält Regeln und gerenderte Beispielansichten für Startseite, Teilnehmerportal und Mail-Konfiguration. Diese Ansichten sind lokale Designentwürfe mit Beispieldaten.
+
+Der aktuelle Stand ist die Spezifikation in Version 0.0.0. [README](../README.md), [Roadmap](Roadmap.md), [Timeline](Timeline.md) und [Datenbankentwurf](Datenbank.md) sind angelegt. Die Umsetzung folgt den vorläufigen Meilensteinen der Roadmap.
+
+1. Projektgerüst, englische Übersetzungsschlüssel, Datenmodell und transaktionales Audit-Logging umsetzen; Registrierung, Passwort-Reset, Rollen und Stammdaten ergänzen.
+2. Ein vollständiges Pilotmodul mit Fortschritt, Lesebestätigung, Test, Praxis und Abschluss umsetzen.
+3. Zertifikatsprüfung, Widerruf, Ablaufansichten, Freigaberegeln und automatische Erinnerungsmails mit Backend-Konfiguration ergänzen. Internen Chat mit Lesestatus und zeitgesteuerten Info-Mails auf derselben Versandwarteschlange aufbauen.
+4. Check-in-API mit simulierter UID prüfen. Danach den Reader und den gedruckten Anhänger erproben.
+5. Geschützte Audit-Ansicht, Betrieb und Sicherung ergänzen; Dokumentation und README mit dem tatsächlichen Implementierungsstand fortschreiben.
+
+### Abnahme für den Pilot
+
+- Registrierung und Freischaltung funktionieren mit erlaubter Domain. Eine nicht erlaubte Domain wird abgelehnt. Nach Ablauf der Sitzung sind geschützte Aktionen gesperrt.
+- Der Studiengang wird nach Fakultät gefiltert und serverseitig geprüft. Teilnehmer können nur auf eigene Daten zugreifen. Staff kann prüfen und freischalten.
+- Ein begonnenes Modul lässt sich fortsetzen. Lesebestätigung, Test und Praxis greifen wie konfiguriert. Eine Wiederholung erzeugt einen neuen Nachweis.
+- Ein PDF kann eingereicht, geprüft, anerkannt und gelöscht werden. Die davon abhängige Freigabe entfällt, wenn kein anderer gültiger Nachweis vorliegt.
+- Ablaufanzeige und Sprachfassungen funktionieren durchgängig. Gültige, unbekannte und gesperrte Tags sowie ein Serverausfall führen zu den vorgesehenen Kiosk-Anzeigen.
+- Die Pilotstation zeigt ausschließlich den Status an. Sie öffnet keine Türen und schaltet keine Maschinen frei. Der Gebäude- und Raumzutritt bleibt in der Hoheit der Hochschule.
+- Benutzeranlage und -löschung, Passwort-Reset, Rollenwechsel, Einweisungsanlage sowie Zertifikatsupload und -löschung erzeugen Audit-Einträge mit Akteur, Zeitpunkt, Aktion, Ziel und Ergebnis. Beim Rollenwechsel sind alte und neue Rolle nachvollziehbar. Fehler und verweigerte Aktionen sind erkennbar.
+- Datenänderung und Audit-Eintrag sind gemeinsam erfolgreich oder werden gemeinsam zurückgerollt. Konten- und Zertifikatslöschung entfernen keine Audit-Einträge. Das Protokoll enthält keine Geheimnisse oder PDF-Inhalte; Zugriff und Filter entsprechen den vorgesehenen Rechten.
+- Einstellbare Ablaufvorwarnungen werden automatisch geplant und versendet. Wiederholte Prüfläufe oder mehrere Web-Worker planen keine Duplikate. Ein gültiger Ersatznachweis, eine Verlängerung oder Löschung verhindert eine überholte Erinnerung; fällige Stufen werden nach einem Ausfall kontrolliert nachgeholt.
+- SMTP-Konfiguration, Testmail, Aktivierung und Fehleranzeige funktionieren im geschützten Backend. Secrets sind maskiert und fehlen in Logs. Versandfehler führen zu begrenzten Wiederholungen und einem nachvollziehbaren Status.
+- Teilnehmende können Mitarbeitende/Admins anschreiben und Antworten erhalten; Mitarbeitende/Admins können Gespräche mit Teilnehmenden beginnen. Fremde Gespräche und unberechtigte Vorgangsreferenzen sind serverseitig geschützt.
+- Nur im aktiven Chat sichtbar angezeigte Nachrichten erhalten eine Lesebestätigung. Gesprächsübersicht, Hintergrundabruf und Mail-Link allein markieren nichts als gelesen; mehrere Geräte zeigen denselben Lesestatus.
+- Nach Ablauf der konfigurierten Ungelesen-Frist erhalten auch angeschriebene Mitarbeitende/Admins eine Info-Mail mit direktem Vorgangslink. Nachrichtentexte fehlen in E-Mails und Logs. Vorzeitiges Lesen unterdrückt die Mail; Bündelung, Friständerungen, parallele Worker und SMTP-Wiederholungen erzeugen keine mehrfach geplanten Hinweise derselben ungelesenen Phase.
+- Installation, Servicebetrieb und Update funktionieren im Debian-13-LXC über die dokumentierten Skripte. Ein GitHub-Update benötigt keine Eingabe, sichert Daten und Konfiguration und prüft das neue Release. Konsolenübersichten enthalten Version, URL, Dienste, Timer, Pfade und nächste Schritte.
+- Responsive Oberflächen folgen dem Design-Guide; die Kernaufgaben sind mit Tastatur und auf Mobilgeräten bedienbar.
+
+### Offene Entscheidungen
+
+- Konkrete Abschlussbedingungen und Fristen je Einweisung, Freigaben je Gerätegruppe oder Modell und Zuständigkeit für Tag-Ausgabe und Sperre.
+- Pflichtstatus von Geburtsdatum und Telefonnummer sowie Aufbewahrung von Profilen, Nachweisen und PDFs.
+- Aufbewahrung, Anonymisierung und Bereinigung von Audit-Ereignissen einschließlich verbleibender Referenzen auf gelöschte Konten und Datensätze.
+- SMTP-Server und freigegebener Absender der Hochschule, öffentliche HTTPS-Adresse, Erinnerungsfristen und Betriebs-/Backuproutinen; Aufbewahrung der Versandmetadaten.
+- Gewünschte Ungelesen-Frist für Chat-Infomails (Vorschlag 60 Minuten), verfügbare Ansprechpersonen sowie Aufbewahrung, Archivierung und Löschung von Chat-Inhalten und Lesemetadaten.
+- Bedarf an individuellen Tätigkeitssperren und einer Check-in-Historie.
+- Endgültige Reader-/Tag-Kombination sowie spätere deutsche Übersetzungen.
+- Ob und für welche Maschinen eine spätere technische Freischaltung der Benutzung sinnvoll ist; Anforderungen und Zustimmung der Hochschule für diese Erweiterung.

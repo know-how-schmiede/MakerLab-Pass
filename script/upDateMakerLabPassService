@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Deliberately noninteractive; daily systemd timer uses the same entry point.
+set -Eeuo pipefail
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+source "$SCRIPT_DIR/common.sh"
+start_summary Update
+main() {
+  [[ $# == 0 ]] || die 'Keine Argumente erwartet; Update ist nichtinteraktiv.'
+  require_host
+  load_settings
+  require_install
+  local old target origin
+  old=$(cat "$APP_DIR/current/REVISION")
+  origin=$(git -C "$APP_DIR/repository" remote get-url origin)
+  [[ $origin == "$REPO_URL" ]] || die 'Git-Ursprung passt nicht zur Installation.'
+  [[ -z $(git -C "$APP_DIR/repository" status --porcelain) ]] || die 'Repository hat lokale Aenderungen.'
+  git -C "$APP_DIR/repository" fetch --no-tags origin "refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
+  target=$(git -C "$APP_DIR/repository" rev-parse --verify "refs/remotes/origin/$BRANCH^{commit}")
+  git -C "$APP_DIR/repository" merge-base --is-ancestor "$old" "$target" || die 'Kein Fast-Forward; keine Installation geaendert.'
+  if [[ $old == "$target" ]]; then
+    systemctl is-active --quiet "$SERVICE" || die 'Code bereits aktuell, Webdienst aber nicht aktiv; Diagnose erforderlich.'
+    EXPECTED_REVISION=$old
+    wait_ready
+    RESULT='Bereits aktuell und bereit; Dienste unveraendert'
+    return
+  fi
+  printf 'Update ohne Rueckfrage: %s -> %s\n' "$old" "$target"
+  # Build before stopping production. Missing runtime or failed pip leaves old service running.
+  build_release "$target"
+  printf '%s\n' "$target" > "$RELEASE/REVISION"
+  install -d -o root -g root -m 0700 "$BACKUP_ROOT"
+  BACKUP=$(mktemp -d "$BACKUP_ROOT/$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")
+  chmod 0700 "$BACKUP"
+  # After downtime starts, any error leaves all application processes stopped.
+  update_failed() {
+    local status=$?
+    trap - ERR
+    set +e
+    stop_runtime
+    RESULT='Update fehlgeschlagen; Anwendung angehalten; Wiederherstellung siehe Betrieb.md'
+    exit "$status"
+  }
+  trap update_failed ERR
+  stop_runtime
+  tar -C / -czf "$BACKUP/state.tar.gz" var/lib/makerlab-pass etc/makerlab-pass
+  install -d -m 0700 "$BACKUP/units"
+  cp -a /etc/systemd/system/makerlab-pass*.service /etc/systemd/system/makerlab-pass*.timer "$BACKUP/units/"
+  local dropin
+  for dropin in /etc/systemd/system/makerlab-pass*.d; do
+    [[ ! -d $dropin ]] || cp -a "$dropin" "$BACKUP/units/"
+  done
+  printf '%s\n' "$old" > "$BACKUP/revision.txt"
+  readlink -f "$APP_DIR/current" > "$BACKUP/release.txt"
+  tar -tzf "$BACKUP/state.tar.gz" >/dev/null
+  BACKUP_STATE=vollstaendig
+  runtime_at "$RELEASE" migrate
+  runtime_at "$RELEASE" check
+  select_release "$RELEASE"
+  EXPECTED_REVISION=$target
+  write_units
+  start_runtime
+  trap - ERR
+  RESULT='Update erfolgreich; Migration, Commit und lokale Bereitschaft geprueft'
+}
+# Function is fully parsed before any installed script file can change.
+main "$@"

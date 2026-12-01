@@ -1,0 +1,242 @@
+# Datenbankentwurf
+
+[README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
+
+**Version:** 0.0.0 · **Stand:** 1. Dezember 2026 · **Status:** logischer Entwurf, noch keine implementierte Datenbank
+
+## Grundlagen
+
+Geplant sind SQLAlchemy-Modelle und versionierte Datenbankmigrationen mit SQLite im Pilotbetrieb. Die zentrale Projektversion steht in [version.py](../version.py); der Migrationsstand wird separat verwaltet. Das Schema bildet Personen, Konten, Einweisungen, Nachweise, Nutzungsregeln, NFC-Stationen und Systemaktionen ab. Türsteuerung und Gebäude- oder Raumzutrittsberechtigungen gehören nicht zum Modell.
+
+Alle Tabellen erhalten eine stabile Primärschlüsselspalte `id`, soweit kein zusammengesetzter Schlüssel angegeben ist. Fremdschlüssel werden als solche geprüft. Zeitpunkte werden einheitlich in UTC gespeichert; Geburts-, Abschluss- und Ablaufdaten sind Datumswerte. Die Anzeige richtet sich nach der konfigurierten Zeitzone. Ein Nachweis ist bis einschließlich Ablaufdatum gültig, sofern er nicht widerrufen ist. Statuswerte werden durch feste zulässige Werte und Constraints begrenzt.
+
+`created_at` und `updated_at` dienen bei veränderlichen Datensätzen der technischen Verwaltung. Das Audit-Log hält zusätzlich die fachlichen Änderungen fest. Veröffentlichung friert eine Inhaltsversion ein; Änderungen erfordern eine neue Version. PDFs liegen in privatem Dateispeicher, die Datenbank enthält ausschließlich deren Referenzen und Metadaten.
+
+## Personen, Konten und Stammdaten
+
+| Tabelle | Wesentliche Felder | Beziehungen und Regeln |
+|---|---|---|
+| `organization_units` | `id`, `name`, `unit_type`, `is_active`, `sort_order` | Typ `faculty` oder `organization`; verwendete Einträge deaktivieren statt löschen |
+| `study_programs` | `id`, `faculty_id`, `name`, `degree`, `is_active`, `sort_order` | Gehört zu einer Einheit vom Typ `faculty` |
+| `people` | `id`, `first_name`, `last_name`, `date_of_birth`, `phone`, `person_group`, `status`, `organization_unit_id`, `study_program_id` | Organisation verpflichtend; Studiengang bei Studierenden erforderlich und zur Fakultät passend; Telefonnummer als Text |
+| `user_accounts` | `id`, `person_id`, `email`, `email_normalized`, `password_hash`, `role`, `status`, `email_verified_at` | Eine Person hat höchstens ein Konto; `person_id` und normalisierte Anmelde-E-Mail eindeutig |
+| `account_tokens` | `id`, `account_id`, `purpose`, `token_digest`, `pending_email`, `expires_at`, `used_at`, `revoked_at` | Zwecke: E-Mail-Bestätigung, E-Mail-Wechsel oder Passwort-Reset; Digest eindeutig; Token nur einmal und vor Ablauf verwendbar |
+| `sessions` | `id`, `account_id`, `session_digest`, `created_at`, `last_seen_at`, `expires_at`, `revoked_at` | Sitzungsreferenz nur als Digest; absolute Laufzeit und Inaktivitätslimit serverseitig prüfen |
+| `allowed_email_domains` | `id`, `domain_normalized`, `is_active` | Domain eindeutig; Registrierung und E-Mail-Wechsel serverseitig prüfen |
+| `system_settings` | `id`, `key`, `value_json`, `updated_at`, `updated_by_account_id` | Einstellungsschlüssel eindeutig; typisierte Validierung; keine Geheimnisse in allgemeinen Einstellungen |
+
+Die Anmelde-E-Mail wird ausschließlich am Konto gepflegt und im Profil daraus angezeigt. `pending_email` wird erst nach Bestätigung übernommen. Rolle und Personengruppe sind unabhängig: Rollen sind `system_admin`, `admin`, `staff` und `participant`; Personengruppen sind Studierende, Mitarbeitende und Externe. Die Fakultät für Technik ist eine konfigurierbare Vorauswahl. Sie wird über Konfiguration oder Stammdaten referenziert und nicht als feste Datenbank-ID vorausgesetzt.
+
+Passwörter werden nur als geeignete Passwort-Hashes gespeichert. Reset- und Bestätigungs-Tokens sowie Sitzungsgeheimnisse werden nicht im Klartext persistiert. Passwort-Reset, Tokenverbrauch und erforderliche Sitzungswiderrufe sind als zusammengehöriger Vorgang auszuführen. Gegenüber nicht angemeldeten Personen darf die Reset-Antwort keine Kontoexistenz offenlegen.
+
+## Einweisungen, Inhalte und Fortschritt
+
+| Tabelle | Wesentliche Felder | Beziehungen und Regeln |
+|---|---|---|
+| `trainings` | `id`, `code`, `status`, `external_certificates_allowed` | Stabiler sprachunabhängiger Einweisungstyp; `code` eindeutig |
+| `training_versions` | `id`, `training_id`, `language_code`, `version_number`, `title`, `description`, `status`, `validity_days`, `requires_quiz`, `requires_practice`, `requires_staff_confirmation`, `published_at` | Kombination aus Einweisung, Sprache und Versionsnummer eindeutig; positive Gültigkeitsdauer |
+| `training_pages` | `id`, `training_version_id`, `position`, `title`, `content`, `is_required` | Eindeutige Seitenposition je Version; Inhalte können Bilder und optionale Videos referenzieren |
+| `quiz_questions` | `id`, `training_version_id`, `position`, `question_text`, `question_type` | Geordnete Fragen einer konkreten Version |
+| `quiz_options` | `id`, `question_id`, `position`, `answer_text`, `is_correct` | Antwortoption gehört genau zu einer Frage; Korrektheitskennzeichen nicht ungeprüft an Teilnehmende ausliefern |
+| `training_assignments` | `id`, `person_id`, `training_id`, `assigned_by_account_id`, `assigned_at` | Eine aktive Modulzuweisung je Person und Einweisungstyp |
+| `training_attempts` | `id`, `person_id`, `training_version_id`, `started_at`, `reading_confirmed_at`, `quiz_passed_at`, `practice_confirmed_at`, `practice_confirmed_by_account_id`, `staff_confirmed_at`, `staff_confirmed_by_account_id`, `completed_at` | Wiederholungen erzeugen neue Teilnahmen; Bestätigungen nur durch berechtigte Konten |
+| `page_progress` | `attempt_id`, `page_id`, `visited_at` | Zusammengesetzter Primärschlüssel aus Teilnahme und Seite; Seite muss zur Version der Teilnahme gehören |
+
+Fortschritt und Nachweis beziehen sich auf die tatsächlich bearbeitete Sprach- und Inhaltsversion. Die fachliche Freigabe bezieht sich auf den gemeinsamen Einweisungstyp. Ein Seitenbesuch allein erzeugt keinen anerkannten Nachweis. Die Abschlussbedingungen müssen vollständig erfüllt sein. Bewertungsregeln und gegebenenfalls benötigte Antworttabellen für Quizversuche werden bei der Umsetzung des Testmoduls konkretisiert; im Ausgangsentwurf wird das bestandene Ergebnis mit Zeitpunkt gespeichert.
+
+## Zertifikate und anerkannte Nachweise
+
+| Tabelle | Wesentliche Felder | Beziehungen und Regeln |
+|---|---|---|
+| `certificates` | `id`, `person_id`, `training_id`, `file_storage_key`, `uploaded_at`, `review_status`, `reviewed_by_account_id`, `reviewed_at`, `rejection_reason`, `deleted_at` | Private PDF-Referenz; Status `pending`, `accepted`, `rejected` oder `deleted`; Dateizugriff nach Löschung sperren |
+| `training_records` | `id`, `person_id`, `training_id`, `training_version_id`, `attempt_id`, `certificate_id`, `completion_type`, `completed_on`, `expires_on`, `confirmed_by_account_id`, `revoked_at`, `revoked_by_account_id`, `revocation_reason` | Abschlussart `digital`, `in_person` oder `external_certificate`; Version und Quelle je Abschlussart optional beziehungsweise verpflichtend |
+
+Ein Nachweis aus einer digitalen Teilnahme muss zu deren Person und Einweisung passen. Ein externer Nachweis verweist auf ein anerkanntes Zertifikat derselben Person und Einweisung. Eine zusätzlich erforderliche Praxis bleibt unabhängig davon zu bestätigen. Pro Teilnahme beziehungsweise Zertifikat wird höchstens ein Nachweis angelegt; nullable Quellen erhalten jeweils einen eindeutigen Index. Präsenznachweise können ohne Teilnahme oder PDF erfasst werden. Das Ablaufdatum darf nicht vor dem Abschlussdatum liegen.
+
+Wiederholungen erzeugen eigene Nachweise. Beim Löschen eines Zertifikats werden `deleted_at`, Dateizugriffssperre, Widerruf des zugehörigen Nachweises und Audit-Ereignisse gemeinsam gespeichert. Die physische Dateilöschung wird kontrolliert nachgeführt; ein Fehler dabei darf die Datei nicht wieder zugänglich machen. Andere gültige Nachweise können eine Freigabe weiter tragen.
+
+## Geräte, Nutzungsregeln und NFC
+
+| Tabelle | Wesentliche Felder | Beziehungen und Regeln |
+|---|---|---|
+| `equipment` | `id`, `name`, `equipment_type`, `parent_equipment_id`, `is_active` | Geräte und Gerätegruppen; optionale Gruppenzuordnung, keine Zyklen |
+| `activities` | `id`, `code`, `name`, `equipment_id`, `usage_mode`, `is_active` | Tätigkeit etwa Bedienen oder Einrichten; Modus etwa selbstständig oder unter Aufsicht |
+| `activity_requirements` | `activity_id`, `training_id` | Zusammengesetzter Primärschlüssel; alle zugeordneten Einweisungstypen müssen durch gültige Nachweise erfüllt sein |
+| `nfc_tags` | `id`, `uid_normalized`, `person_id`, `status`, `assigned_at`, `blocked_at`, `blocked_by_account_id` | UID eindeutig, Großbuchstaben ohne Trennzeichen; mehrere Tags je Person möglich |
+| `stations` | `id`, `name`, `credential_digest`, `status`, `created_at`, `revoked_at` | Eigene widerrufbare Zugangsdaten, auf Statusabfragen beschränkt; keine Verwaltungsrechte |
+
+Die Freigabe wird aus Personenstatus, Tätigkeit und gültigen, nicht widerrufenen Nachweisen berechnet. Es wird kein dauerhaftes Freigabe-Boolean als zweite Wahrheit gepflegt. Bei gesperrtem Tag oder nicht prüfbarer Verbindung wird keine Freigabe bestätigt. Der Pilot zeigt nur den Status an; er steuert keine Maschine und keine Tür.
+
+Eine dauerhafte Historie aller NFC-Scans ist nicht automatisch Bestandteil des Audit-Logs. Ihr Bedarf, Umfang und ihre Aufbewahrung bleiben gesondert zu klären. Eine spätere Maschinenanbindung benötigt einen eigenen Entwurf für Authentifizierung, technische Zustände und Fehlerverhalten.
+
+## Audit-Log für Systemaktionen
+
+`audit_events` protokolliert fachliche Änderungen und sicherheitsrelevante Kontoaktionen serverseitig. Es wird zusätzlich zu technischen Betriebslogs geführt. Ereignisse werden nur angefügt; die Anwendung bietet keine Bearbeitung oder Löschung einzelner Einträge.
+
+| Feld | Inhalt |
+|---|---|
+| `id` | Stabile Ereignis-ID |
+| `occurred_at` | Ereigniszeitpunkt in UTC |
+| `actor_type` | `account`, `station`, `system` oder `anonymous` |
+| `actor_account_id`, `actor_station_id` | Optionale Fremdschlüssel auf den Akteur; bei physischer Löschung `SET NULL` |
+| `actor_reference` | Stabile interne Referenz zur Nachvollziehbarkeit nach Löschung; keine Kopie von Name oder E-Mail |
+| `action` | Fester Ereignisschlüssel aus dem Ereigniskatalog |
+| `target_type`, `target_id` | Art und stabile ID des betroffenen Datensatzes; keine löschabhängige Fremdschlüsselbeziehung |
+| `outcome` | `success`, `failure` oder `denied` |
+| `correlation_id` | Gemeinsame Vorgangskennung für zusammengehörige Ereignisse |
+| `changes_json` | Explizit erlaubte alte und neue Werte, beispielsweise alte und neue Rolle |
+| `reason_code` | Bereinigter Grund- oder Fehlercode; keine ungefilterten Fehlermeldungen |
+
+### Vorgesehener Ereigniskatalog
+
+| Bereich | Beispiele für Ereignisschlüssel |
+|---|---|
+| Benutzer | `user.registered`, `user.created`, `user.updated`, `user.approved`, `user.blocked`, `user.deleted` |
+| E-Mail und Passwort | `email.verified`, `email.change_requested`, `email.changed`, `password.reset_requested`, `password.reset_completed`, `password.changed` |
+| Anmeldung und Sitzung | `auth.login_succeeded`, `auth.login_failed`, `auth.authorization_denied`, `session.logged_out`, `session.revoked`, `session.expired` |
+| Rollen | `role.changed` mit altem und neuem Rollenwert |
+| Einweisungen | `training.created`, `training.updated`, `training.archived`, `training.deleted`, `training_version.created`, `training_version.updated`, `training_version.published`, `training_version.archived`, `training_version.deleted`, `training.assigned` |
+| Teilnahme und Nachweise | `training.reading_confirmed`, `training.quiz_passed`, `training.practice_confirmed`, `training.staff_confirmed`, `training.completed`, `training_record.created`, `training_record.revoked` |
+| Zertifikate | `certificate.uploaded`, `certificate.accepted`, `certificate.rejected`, `certificate.deleted`, `certificate.file_deleted` |
+| NFC und Stationen | `nfc_tag.assigned`, `nfc_tag.blocked`, `station.created`, `station.credentials_rotated`, `station.revoked` |
+| Verwaltung | `activity_requirement.changed`, `organization_unit.changed`, `study_program.changed`, `allowed_email_domain.changed`, `system_setting.changed`, `audit_log.viewed` |
+
+Die Schlüssel beschreiben die Aktion; das Ergebnis steht separat in `outcome`. Ein verweigerter Rollenwechsel kann beispielsweise als `role.changed` mit `denied` erfasst werden und beschreibt dann keine tatsächlich ausgeführte Änderung. Eine Reset-Anfrage ist kein Nachweis eines erfolgreichen Passwortwechsels; dafür ist `password.reset_completed` vorgesehen. Ein Abschluss oder eine Löschung mit Folgewirkungen erzeugt mehrere Ereignisse unter derselben Vorgangskennung.
+
+### Konsistenz, Zugriff und Datenminimierung
+
+- Erfolgreiche fachliche Änderung und Audit-Ereignis werden in derselben Datenbanktransaktion geschrieben. Schlägt das Logging fehl, wird auch die Änderung zurückgerollt. Fehlgeschlagene beziehungsweise verweigerte Vorgänge werden nach dem Rollback in einer eigenen Transaktion protokolliert.
+- E-Mail-Versand und physische Dateilöschung sind keine Datenbanktransaktionen. Ergebnisereignisse müssen den tatsächlichen Ausgang wiedergeben; eine Vorgangskennung verbindet die Schritte.
+- Protokolliert werden interne IDs und gezielt freigegebene Änderungen. Keine Passwörter, Passwort-Hashes, Token-Digests, Tokens, Sitzungsgeheimnisse, vollständigen Anfrageinhalte oder PDF-Inhalte speichern. IP-Adressen und vollständige Profilkopien sind im Ausgangsentwurf nicht vorgesehen.
+- Unbekannte oder nicht angemeldete Akteure können ohne Kontoreferenz protokolliert werden. Bei fehlgeschlagenen Anmeldungen werden keine beliebigen eingegebenen E-Mail-Adressen in das Log übernommen.
+- System-Admins lesen das gesamte Protokoll. Admins erhalten eine auf ihre Verwaltungsrechte begrenzte Ansicht, ohne geschützte System-Admin-Konten. Staff und Teilnehmende erhalten keinen allgemeinen Zugriff. Die Einschränkung wird serverseitig auch bei Filtern umgesetzt.
+- Konten- und Zertifikatslöschung löschen keine Ereignisse. Verbleibende Referenzen sind weiterhin potenziell personenbezogen. Fristen, Anonymisierung und eine kontrollierte Bereinigung sind vor dem Produktivbetrieb mit der Hochschule festzulegen; eine unbegrenzte Aufbewahrung wird nicht vorausgesetzt.
+- Die Anwendung verhindert normale Änderungen am Log. Ein zusätzlicher Schutz gegen direkte Datenbankmanipulation ist eine gesonderte Betriebsentscheidung; der Entwurf behauptet keine Manipulationssicherheit.
+
+## Ablaufbenachrichtigungen und Versandwarteschlange
+
+Die Frist bezieht sich auf den anerkannten Nachweis, nicht auf das bloße Upload-Datum eines PDFs. Bei mehreren gültigen Nachweisen derselben Person und Einweisung bestimmt der am längsten gültige nicht widerrufene Nachweis das maßgebliche Ablaufdatum. Ein neuer anerkannter Abschluss kann dadurch eine vorgemerkte Erinnerung überflüssig machen.
+
+| Tabelle | Wesentliche Felder | Regeln |
+|---|---|---|
+| `mail_settings` | `id`, `enabled`, `host`, `port`, `transport`, `username`, `secret_ciphertext`, `from_name`, `from_address`, `reply_to`, `updated_at`, `updated_by_account_id`, `last_test_at`, `last_test_result` | Eine aktive Konfiguration; Änderung nur durch System-Admin; Transport `starttls` oder `tls`; Zertifikatsprüfung verpflichtend |
+| `notification_rules` | `id`, `training_id`, `enabled`, `threshold_days_json`, `send_after_local_time`, `timezone`, `updated_at`, `updated_by_account_id` | Eine globale Regel ohne `training_id`, höchstens eine Abweichung je Einweisung; eindeutige Indizes für beide Fälle; sortierte, unterschiedliche Vorwarnstufen 1–365 Tage; Standard `[30]`, ab 08:00 Uhr, `Europe/Berlin` |
+| `notification_jobs` | `id`, `person_id`, `training_id`, `effective_expires_on`, `threshold_days`, `status`, `planned_at`, `cancelled_at`, `outbox_id` | Eindeutig auf Person, Einweisung, Ablaufdatum und Vorwarnstufe; Status `queued`, `sent`, `cancelled` oder `failed`; Relation zur Outbox eindeutig |
+| `mail_outbox` | `id`, `recipient_account_id`, `recipient_email`, `template_key`, `payload_ciphertext`, `message_id`, `status`, `attempt_count`, `next_attempt_at`, `lease_token`, `lease_until`, `created_at`, `sent_at`, `last_error_code` | Dauerhafte Queue auch für Verifizierung/Reset nutzbar; Status `queued`, `sending`, `sent`, `failed`, `cancelled`; Message-ID eindeutig; begrenzte Reservierung gegen parallelen Versand |
+
+SMTP-Geheimnisse und sensible Queue-Nutzdaten werden verschlüsselt gespeichert. Der Schlüssel liegt in der lokalen Laufzeitkonfiguration außerhalb des Git-Repositories und muss mitgesichert werden. Ein leeres Passwortfeld im Backend bedeutet keine Änderung; Entfernen und Ersetzen sind ausdrückliche Aktionen. Protokolle enthalten weder Schlüssel noch Tokens, Mailtexte oder SMTP-Passwörter.
+
+### Planungs- und Versandablauf
+
+1. Ein einzelner stündlicher Prozess liest die Backend-Regeln und die aktuelle Zeit in der eingestellten Zeitzone. Außerhalb des Versandzeitfensters werden keine Erinnerungen versendet. Eine verpasste Prüfung wird beim nächsten Lauf nachgeholt.
+2. Für aktive Personen mit bestätigter Mailadresse das maßgebliche Ablaufdatum berechnen. Nur noch gültige, anerkannte Nachweise berücksichtigen. Liegt es innerhalb des Vorwarnfensters, wird die dringendste fällige, noch nicht eingeplante Stufe gewählt. Nach längerer Unterbrechung werden ältere überholte Stufen nicht zusätzlich versendet.
+3. `notification_jobs`, `mail_outbox` und das Audit-Ereignis in einer Transaktion anlegen. Der eindeutige Schlüssel verhindert doppelte Planung auch bei konkurrierenden Prozessen. Eine neue Regel oder SMTP-Aktivierung darf keine unkontrollierte Neuplanung bereits versendeter Stufen auslösen.
+4. Der Versandprozess reserviert fällige Einträge atomar mit Ablaufzeit und eindeutiger Reservierungskennung. Nach einem Absturz dürfen nur abgelaufene Reservierungen erneut übernommen werden. SMTP-Aufrufe finden außerhalb langer Datenbanktransaktionen statt.
+5. Unmittelbar vor Versand Kontostatus, bestätigte Empfängeradresse, aktive Regel und weiterhin bestehende Verlängerungsnotwendigkeit erneut prüfen. Bei Verlängerung, Widerruf, Löschung oder geänderter Empfängeradresse den alten Auftrag abbrechen und gegebenenfalls einen aktuellen Auftrag planen. Beim Kontolöschen noch offene Nachrichten vor dem Entfernen der Referenz abbrechen.
+6. SMTP-Annahme als `sent` speichern und die zugehörige Erinnerung abschließen. Fehler bereinigt protokollieren; standardmäßig insgesamt höchstens 5 Versuche mit 1, 5, 30 und 120 Minuten Abstand. Dauerhafte Fehler werden zur manuellen Prüfung als `failed` markiert. Veraltete Nachrichten werden auch vor einem erneuten Versuch verworfen.
+
+SMTP erlaubt bei einem Abbruch nach Serverannahme keine allgemeine Garantie exakt einer Zustellung. Stabile Message-IDs und fachliche Deduplizierung begrenzen Doppelversand, ersetzen aber keine Zustellbestätigung. Bei deaktiviertem Versand erfolgen keine SMTP-Aufrufe; nach Aktivierung werden nur noch relevante Erinnerungen nachgeholt. Weitere transaktionale E-Mails dürfen durch diese Einstellung nicht als erfolgreich versendet gemeldet werden.
+
+Zusätzliche Audit-Aktionen: `mail_settings.changed`, `notification_rule.changed`, `mail.test_requested`, `mail.test_sent`, `notification.queued`, `notification.cancelled`, `mail.sent` und `mail.failed`. Änderungen an Geheimnissen werden nur als geändert/entfernt protokolliert. Outbox-Indizes sind für Status plus Fälligkeit, Reservierungsablauf und Empfängerkonto vorzusehen. Aufbewahrung und Bereinigung der Mailmetadaten sind vor dem Produktivbetrieb festzulegen.
+
+### Mehrere Web-Worker
+
+Alle Worker nutzen dieselbe lokale SQLite-Datenbank mit WAL, aktivierten Fremdschlüsseln, `busy_timeout` von zunächst 5 Sekunden und kurzen Schreibtransaktionen. Mailversand und Scheduler gehören nicht in den Startpfad der Flask-App. Die gemeinsame Datenbank verwaltet Sitzungen und die Queue; prozesslokale Speicherlisten sind dafür ungeeignet. Bei anhaltenden Schreibkonflikten auf PostgreSQL umstellen und die Migration gesondert testen. Der Betriebsplan schlägt zunächst zwei Web-Worker und einen zeitweise aktiven Versandprozess vor.
+
+## Interner Chat, Lesestatus und verzögerte Info-Mails
+
+Gespräche verbinden im ersten Umfang genau ein Teilnehmerkonto mit einer aktiven Ansprechperson aus Staff, Admin oder System-Admin. Die Gesprächsmitgliedschaft wird zusätzlich zur aktuellen Konto- und Rollenberechtigung geprüft. Weder allgemeine Benutzerverwaltung noch ein System-Admin-Status eröffnen allein Zugriff auf sämtliche Chat-Inhalte. Eine optionale Einweisungs-/Zertifikatsreferenz darf nur gesetzt und angezeigt werden, wenn beide Gesprächspartner für den Vorgang berechtigt sind.
+
+| Tabelle | Wesentliche Felder | Regeln |
+|---|---|---|
+| `conversations` | `id`, `subject`, `created_by_account_id`, `context_type`, `context_id`, `created_at`, `last_message_at` | Stabile Gesprächs-ID für den direkten Link; optionaler fachlicher Kontext wird serverseitig typ- und berechtigungsgeprüft |
+| `conversation_members` | `id`, `conversation_id`, `account_id`, `member_kind`, `joined_at`, `left_at` | Konto je Gespräch eindeutig; genau eine teilnehmende Person und eine berechtigte Ansprechperson; ausgeschiedene oder gesperrte Konten dürfen nicht senden oder Inhalte abrufen |
+| `chat_messages` | `id`, `conversation_id`, `sequence_number`, `sender_member_id`, `client_message_id`, `body_text`, `sent_at` | Nachrichtenfolge je Gespräch eindeutig und serverseitig vergeben; Absender gehört zum Gespräch; Kombination aus Absender-Mitgliedschaft und Client-ID eindeutig gegen doppelte Sendewiederholungen |
+| `chat_message_receipts` | `message_id`, `recipient_member_id`, `read_at` | Zusammengesetzter Primärschlüssel; Empfänger gehört zum selben Gespräch und ist nicht der Absender; `read_at = NULL` bedeutet ungelesen |
+| `chat_notification_settings` | `id`, `enabled`, `unread_delay_minutes`, `updated_at`, `updated_by_account_id` | Eine globale Konfiguration, Änderung durch System-Admin; Vorschlag 60 Minuten, zulässig 1–10080 Minuten; SMTP muss zusätzlich aktiviert sein |
+| `chat_notification_jobs` | `id`, `conversation_id`, `recipient_member_id`, `episode_number`, `first_unread_message_id`, `due_at`, `status`, `outbox_id`, `notified_at`, `episode_closed_at` | Eindeutig auf Gespräch, Empfänger und Phase; höchstens eine nicht abgeschlossene Phase je Gespräch/Empfänger über einen partiellen eindeutigen Index; Outbox-Verknüpfung optional und eindeutig |
+
+Nachricht, Empfänger-Lesedatensatz, neue beziehungsweise aktualisierte ungelesene Phase und Audit-Ereignis werden in derselben Transaktion gespeichert. **Sent** bedeutet diese erfolgreiche Speicherung. Der Server setzt `read_at` ausschließlich über eine berechtigte Bestätigung des Empfängers. Diese sendet die Oberfläche erst, wenn die betreffende eingegangene Nachricht im geöffneten, sichtbaren und fokussierten Chat angezeigt wird. Abrufen der Gesprächsliste, Vorladen, Versand einer Antwort oder Abruf durch den Sender setzen keine Lesebestätigung. Bestätigungen sind idempotent, unveränderlich in Richtung gelesen und über alle Geräte geteilt. Die Ungelesen-Anzahl wird aus den Empfänger-Datensätzen berechnet.
+
+### Ungelesene Phase und Mailplanung
+
+1. Die erste ungelesene eingegangene Nachricht eröffnet je Empfänger eine neue Phase mit fortlaufender `episode_number`. `due_at` ist der UTC-Eingangszeitpunkt der ältesten noch ungelesenen Nachricht plus die konfigurierte Wartezeit. Zusätzliche Nachrichten verschieben diese Frist nicht nach hinten.
+2. Der bestehende kurze Versandlauf `send-mail --limit 20` plant zunächst fällige Chat-Hinweise. Er ist unabhängig von der stündlichen Ablaufprüfung und dem morgendlichen Versandfenster für Zertifikatsvorwarnungen. Wartezeit wird in verstrichenen Minuten gerechnet; der Vorgang darf nach Ausfällen nachgeholt werden.
+3. Fälligkeit, aktive Einstellungen, Kontostatus, bestätigte Empfängeradresse, Gesprächsberechtigung und weiterhin ungelesene Nachrichten in einer Transaktion prüfen. Für eine Phase genau einen `mail_outbox`-Eintrag mit Vorlage `chat.unread` anlegen und `outbox_id` atomar setzen. Gleichzeitige Worker dürfen keinen zweiten Auftrag anlegen.
+4. Vor jedem tatsächlichen SMTP-Versuch dieselben Voraussetzungen erneut prüfen. Gelesene beziehungsweise unberechtigt gewordene Vorgänge verwerfen; eine geänderte bestätigte Empfängeradresse aktualisieren oder über eine kontrollierte Neuplanung übernehmen. Mailnutzdaten enthalten nur neutrale Hinweisangaben und den direkten HTTPS-Link, keine Chat-Texte oder Gesprächsbetreffe.
+5. Nach SMTP-Annahme Phase auf `notified` setzen. Weitere Nachrichten während derselben ungelesenen Phase erzeugen keinen weiteren Mail-Hinweis. Werden alle eingegangenen Nachrichten gelesen, die Phase mit `episode_closed_at` abschließen und gegebenenfalls noch offene Queue-Einträge auf `cancelled` setzen. Eine spätere neue Nachricht darf eine neue Phase eröffnen.
+
+Teilweises Lesen aktualisiert die Referenz auf die älteste noch ungelesene Nachricht; eine bereits erfolgte Benachrichtigung wird dadurch nicht zurückgesetzt. Friständerungen berechnen nur noch ausstehende Fälligkeiten neu. Bei deaktiviertem SMTP oder deaktivierten Chat-Hinweisen wird nichts versendet; nach Aktivierung nur weiterhin relevante Phasen berücksichtigen. Wiederholungen verwenden denselben Auftrag und die bestehende SMTP-Fehlerbehandlung. Auch hier kann eine nach Mailserverannahme erfolgte Lesebestätigung die bereits versendete E-Mail nicht zurückholen.
+
+Der direkte Link hat beispielsweise die Form `/messages/<conversation-id>#message-<message-id>`. Der Login übernimmt ausschließlich ein geprüftes internes Rücksprungziel; fremde Rücksprung-URLs werden abgewiesen. Nach Anmeldung werden Mitgliedschaft und gegebenenfalls die Kontextberechtigung erneut geprüft. Die verlinkte Unterhaltung beziehungsweise Nachricht wird angezeigt; erst deren aktive Anzeige führt zur Lesebestätigung.
+
+### Protokollierung, Indizes und Aufbewahrung
+
+Audit-Aktionen: `conversation.created`, `chat.message_sent`, `chat.message_read`, `chat_notification_settings.changed`, `chat_notification.queued`, `chat_notification.cancelled` und die vorhandenen `mail.sent`/`mail.failed`. Gespeichert werden IDs, Akteur, Zeitpunkt und Ergebnis. Keine Nachrichtentexte, Betreffe oder Linkinhalte ins Audit-Log kopieren. Eine gebündelte Lesebestätigung darf ein gemeinsames Audit-Ereignis für mehrere gelesene Nachrichten erzeugen.
+
+Indizes vorsehen für Gespräch plus Nachrichtenfolge, Mitgliedschaft je Konto, ungelesene Empfängerdatensätze sowie Status plus Fälligkeit der Chat-Aufträge. Fremdschlüssel und fachliche Prüfungen müssen verhindern, dass Sender, Empfänger oder Referenznachricht aus verschiedenen Gesprächen kombiniert werden. Kontosperre, Rollen-/Mitgliedschaftsverlust und Kontolöschung widerrufen Zugriff und ausstehende Mail-Hinweise. Historische Mitgliedsreferenzen bleiben bis zur festgelegten Bereinigung erhalten; eine physische Kontolöschung kann `account_id` auf NULL setzen, ohne Nachrichten automatisch kaskadierend zu löschen. Ungelesene Aufträge für gelöschte Empfänger müssen vorher beendet sein.
+
+Aufbewahrung und Löschung von Chat-Inhalten, Lesebestätigungen und Versandmetadaten sind vor dem Produktivbetrieb festzulegen. Der Ausgangsentwurf enthält Textnachrichten; Dateien, Gruppenfunktionen und weitere Nachrichtenarten sind nicht spezifiziert.
+
+## Beziehungen im Überblick
+
+```mermaid
+erDiagram
+    organization_units ||--o{ study_programs : contains
+    organization_units ||--o{ people : groups
+    study_programs o|--o{ people : assigns
+    people ||--o| user_accounts : has
+    people ||--o{ nfc_tags : owns
+    user_accounts ||--o{ account_tokens : receives
+    user_accounts ||--o{ sessions : opens
+    trainings ||--o{ training_versions : versions
+    training_versions ||--o{ training_pages : contains
+    training_versions ||--o{ training_attempts : attempted
+    people ||--o{ training_attempts : starts
+    training_attempts ||--o{ page_progress : tracks
+    people ||--o{ certificates : submits
+    trainings ||--o{ certificates : accepts
+    people ||--o{ training_records : holds
+    trainings ||--o{ training_records : qualifies
+    certificates o|--o| training_records : supports
+    training_attempts o|--o| training_records : produces
+    equipment o|--o{ activities : offers
+    activities ||--o{ activity_requirements : requires
+    trainings ||--o{ activity_requirements : satisfies
+    user_accounts o|--o{ audit_events : acts
+    stations o|--o{ audit_events : acts
+    trainings o|--o| notification_rules : overrides
+    people ||--o{ notification_jobs : receives
+    trainings ||--o{ notification_jobs : expires
+    notification_jobs o|--|| mail_outbox : queues
+    user_accounts o|--o{ mail_outbox : receives
+    conversations ||--|{ conversation_members : includes
+    user_accounts o|--o{ conversation_members : participates
+    conversations ||--o{ chat_messages : contains
+    conversation_members ||--o{ chat_messages : sends
+    chat_messages ||--|{ chat_message_receipts : tracks
+    conversation_members ||--o{ chat_message_receipts : reads
+    conversations ||--o{ chat_notification_jobs : notifies
+    conversation_members ||--o{ chat_notification_jobs : receives
+    chat_notification_jobs o|--o| mail_outbox : queues
+```
+
+Das Diagramm zeigt die wichtigsten Beziehungen; optionale Quellen und Akteure werden zusätzlich durch die beschriebenen fachlichen Regeln geprüft.
+
+## Indizes, Löschung und Migrationen
+
+- Eindeutige Indizes: normalisierte E-Mail, Konto je Person, NFC-UID, Einweisungscode, Tätigkeitsschlüssel, Einstellungsschlüssel, Domain, Token-Digest und Sitzungs-Digest sowie die beschriebenen zusammengesetzten Schlüssel.
+- Suchindizes: Person und Einweisung bei Nachweisen, Ablaufdatum und Widerruf, Zertifikats-Prüfstatus, Einweisungszuweisungen und Kontostatus. Audit-Ansichten benötigen Indizes für Zeitpunkt, Akteur mit Zeitpunkt, Ziel mit Zeitpunkt, Aktion mit Zeitpunkt und Vorgangskennung.
+- SQLite-Fremdschlüsselprüfung muss für jede Verbindung aktiviert sein. Versionen und Nachweise dürfen nicht durch Kaskaden unbemerkt verschwinden. Vorhandene Verwendungen blockieren das physische Löschen; Archivierung beziehungsweise Deaktivierung bleibt der Regelfall.
+- Ein späterer Kontolöschvorgang muss Sitzungen und Tokens widerrufen, NFC-Tags sperren und die festgelegten Regeln für Profile und Nachweise anwenden. Audit-Akteursreferenzen verwenden `SET NULL` statt `CASCADE`; erforderliche Aufbewahrung und Anonymisierung werden gesondert umgesetzt.
+- Schemaänderungen erfolgen ausschließlich über nachvollziehbare Migrationen. Datenbank und private PDF-Ablage sind konsistent zu sichern; Wiederherstellung und Migration werden mit Testdaten geprüft.
+
+## Prüfung bei der Implementierung
+
+Zu prüfen sind insbesondere eindeutige UIDs und E-Mails, die Zuordnung Studiengang/Fakultät, Versionsbindung des Fortschritts, einmaliger Tokenverbrauch, wiederholbare Abschlüsse, doppelte Abschlussanfragen, Zertifikatslöschung mit Widerruf sowie Audit-Rollback bei Schreibfehlern. Ein Rollenwechsel muss alte und neue Rolle erfassen. Konto- und Zertifikatslöschung müssen den berechtigten Audit-Verlauf erhalten. Protokollfilter dürfen keine fremden oder geschützten Datensätze offenlegen und keine Geheimnisse enthalten.
+
+Für Ablaufmails zusätzlich Fristgrenzen, Zeitzone, Ersatznachweise, Verlängerung unmittelbar vor Versand, deaktivierte Regeln/SMTP, Kontolöschung, geänderte Mailadresse, konkurrierende Planer, Wiederanlauf nach Ausfall, abgelaufene Reservierungen und SMTP-Fehler prüfen. Mehrere Web-Worker dürfen keine doppelten Aufträge erzeugen; Zugangsdaten und Mailnutzdaten dürfen in keiner Logausgabe erscheinen.
+
+Für Chats beide Kommunikationsrichtungen, fremde Gesprächs- und Kontextzugriffe, gefälschte Lesebestätigungen sowie Sichtbarkeit/Fokus auf mehreren Geräten prüfen. Hintergrundabrufe und Inbox-Ansichten müssen ungelesen bleiben. Fristgrenze, teilweises Lesen, Lesen während der Queue-Wartezeit, Bündelung, neue Phase nach vollständigem Lesen, Friständerung, deaktivierter Versand, Rollenwechsel und parallele Planung dürfen keine verfrühten oder doppelt geplanten Hinweise auslösen. Der direkte Link muss nach Login zum berechtigten Vorgang führen; fremde Rücksprung-URLs sind abzulehnen.
+
+Dieser Entwurf dokumentiert Anforderungen. Modelle, Migrationen und diese Laufzeitprüfungen stehen noch aus; die Reihenfolge ist in der [Roadmap](Roadmap.md) festgehalten.

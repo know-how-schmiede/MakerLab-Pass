@@ -1,0 +1,107 @@
+# Design-Guide
+
+[README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
+
+**Version:** 0.0.0 · **Stand:** 1. Dezember 2026 · **Status:** lokale Gestaltungsentwürfe mit Beispieldaten
+
+## Bezug zur MakerLab-Homepage
+
+Als Vorlage dient das vorhandene Projekt `technik-makerspace-website` für die Technik-MakerLab-Homepage. Gelesen wurden insbesondere `src/styles/global.css`, `src/layouts/Base.astro` und `src/pages/index.astro`. Übernommen werden der gelbe Markenakzent, die dunkle schmale Kopfzeile mit gelber Trennlinie, die helle Grundfläche, Systemschriften, großzügige Überschriften, klare Handlungsbuttons und Karten mit feinen Konturen. Die Gestaltung wird auf die Aufgaben Einweisungen, Nachweise, Ablauf und Verwaltung übertragen.
+
+Die Startseite erklärt den Dienst und führt zur nächsten sinnvollen Handlung. Nach dem Login stehen Aufgaben und Status im Vordergrund. Die bestehende MakerLab-Pass-Bildmarke bleibt erhalten; sie wird nicht durch ein fremdes Hochschul-Logo ersetzt. Es werden keine Fotos oder weiteren Bildmotive aus dem Referenzprojekt kopiert. Die dunkle Pass-Karte ist direkt mit HTML/CSS gestaltet.
+
+Die folgenden Screenshots sind echte Browser-Renderings der lokalen HTML-Entwürfe. Sie zeigen **keine bereits implementierte Anwendung**. Alle Personen, Datensätze, Termine und Mailadressen sind Beispiele. Für die spätere Anwendung gilt weiterhin Englisch als Standardsprache, Deutsch folgt als zusätzliche Sprache.
+
+## Farben und Typografie
+
+| Token | Farbe | Verwendung |
+|---|---|---|
+| `--accent` | `#ffc20a` | Primäre Aktion, Trennlinie, Markierung der aktiven Navigation |
+| `--accent-hover` | `#e5ad00` | Hover auf primären Aktionen |
+| `--ink` | `#292927` | Text, dunkle Kopf-/Fußzeile, Pass-Karte |
+| `--muted` | `#55524d` | Erläuterungen und sekundäre Beschriftungen |
+| `--bg` | `#f7f6f2` | Helle Grundfläche gemäß MakerLab-Referenz |
+| `--white` | `#ffffff` | Formulare und Datenkarten |
+| `--line` | `#dedbd3` | Kartenkonturen und Tabellenlinien |
+| `--yellow-soft` | `#fff5d6` | Handlungsbedarf und erläuternde Hinweise |
+| `--green` | `#226044` | Text für gültige Nachweise, mit heller grüner Fläche |
+| `--red` | `#a12c2c` | Fehler beziehungsweise gesperrte Zustände, mit heller roter Fläche |
+
+Gelb erhält dunkle Schrift; weiße Schrift auf Gelb ist nicht vorgesehen. Status wird immer mit verständlichem Text erklärt. Rot und Grün allein dürfen keine Bedeutung tragen. Ziel sind mindestens 4,5:1 Kontrast für normalen Text und 3:1 für große Schrift beziehungsweise wichtige Bedienelemente; Kontraste beim späteren Ausbau erneut prüfen.
+
+Die Schriftfamilie ist `system-ui, -apple-system, "Segoe UI", sans-serif`, ohne externe Font-Dienste. Fließtext ist 16 px, wichtige Einführungen 18 px, Beschriftungen und sekundäre Angaben mindestens 14 px. Hauptüberschriften skalieren bis etwa 75 px auf der öffentlichen Desktop-Startseite und werden mobil kleiner. Überschriften erhalten kompakte Zeilenhöhen; Fließtext bleibt mit etwa 1,6 gut lesbar.
+
+## Layout und Komponenten
+
+- Inhalt maximal 1200 px breit, zentriert; außen mindestens 32 px auf Desktop und 18 px mobil.
+- Desktop-Startseite mit zweigeteiltem Einstieg: links Zweck und nächste Handlung, rechts eine beispielhafte Statuskarte. Darunter drei Schnellzugriffe und ein kurzer Ablauf.
+- Teilnehmerportal mit prominenter fälliger Aufgabe, Statusübersicht, Nachweistabelle und erklärenden nächsten Schritten. Die Anerkennung eines PDFs muss klar von einem bloßen Upload getrennt bleiben.
+- Interner Chat mit Gesprächsliste, Ungelesen-Zählern, chronologischen Nachrichtenblasen, Zeitstempeln und klaren Statusangaben **Sent**/**Read**. Mitarbeitende/Admins und Teilnehmende erreichen eigene Gespräche unter **Messages**; ein Link aus einer Info-Mail öffnet den zugehörigen Vorgang nach Anmeldung.
+- Verwaltung mit eindeutig beschrifteten Formularfeldern und einer begleitenden Statuskarte. Vorwarnfrist, Wiederholungsfrist einer Einweisung und Versandaktivierung dürfen nicht verwechselt werden.
+- Primärer Button mit gelber Fläche und dunkler Schrift; sekundäre Aktion mit Kontur. Keine Pfeile als reine Buttondekoration.
+- Karten mit 4–8 px Rundung und feinen Rahmen. Schatten werden sparsam eingesetzt; der versetzte helle Hintergrund ist auf die illustrative Pass-Karte begrenzt.
+- Formulare mit sichtbaren Labels, verständlichen Hilfetexten und konkreten Fehlermeldungen am Feld. Pflichtfelder und Fehler auch textlich kennzeichnen.
+
+## Verhalten und Zugänglichkeit
+
+Ab etwa 1000 px werden zweispaltige Anwendungsbereiche untereinander angeordnet. Unter 640 px wechseln die Schnellzugriffe und Formularfelder auf eine Spalte; die Hauptnavigation wird zu einem aufklappbaren Menü. Eine breite Nachweistabelle darf innerhalb ihres eigenen Bereichs horizontal scrollen, aber nicht die gesamte Seite verbreitern.
+
+Alle wichtigen Aufgaben sind per Tastatur erreichbar. Fokus wird mit dunkler Kontur und gelbem Außenrand sichtbar. Interaktive Ziele sind mindestens etwa 44 px hoch. Ein Sprunglink führt direkt zum Inhalt. Statusrückmeldungen verwenden einen zugänglichen Live-Bereich. Ein Passwortfeld zeigt niemals das gespeicherte SMTP-Geheimnis an. Der echte Backendzugriff wird serverseitig kontrolliert; sichtbare Navigation ersetzt keine Berechtigungsprüfung.
+
+Im Chat werden Nachrichten erst nach sichtbarer Anzeige im aktiven Gespräch als gelesen bestätigt; Hintergrundaktualisierung und Gesprächsliste verändern diesen Status nicht. Neue Nachrichten und Lesestatus sind auch für Bildschirmleseprogramme verständlich anzukündigen. Mobil führt die Gesprächsliste in eine eigene Gesprächsansicht; Eingabefeld und Sendeaktion bleiben erreichbar. Die Backend-Einstellung für die Ungelesen-Frist wird in Minuten mit verständlicher Daueranzeige beschriftet und von der Zertifikatsvorwarnung in Tagen getrennt dargestellt.
+
+Im späteren Produkt erhalten Teilnehmende keine Administrationslinks. Die Entwurfsnavigation erlaubt den Wechsel zwischen Beispielrollen lediglich für den Designvergleich. Die Entwurfsmarkierung wird im echten Portal durch den tatsächlichen Anwendungszustand ersetzt. Versionsangaben werden aus der zentralen Projektversion abgeleitet; die lokalen statischen Entwürfe sind auf 0.0.0 datiert.
+
+## Beispielansichten
+
+Die vorhandenen Screenshots zeigen Startseite, Teilnehmerportal und Mail-Konfiguration vor der Chat-Erweiterung. Eine eigene Chat-Ansicht und die neue Backend-Einstellung sind als Gestaltungsvorgaben oben aufgenommen und noch nicht als HTML-Entwurf oder Screenshot umgesetzt.
+
+### Öffentliche Startseite
+
+Zweck, nächste Handlung und ein anschaulicher Trainingsstatus greifen die Struktur der MakerLab-Homepage auf. Eine Nutzungsfreigabe wird nicht als Türberechtigung dargestellt.
+
+![Startseite als Desktop-Designentwurf](screenshots/startseite-desktop.png)
+
+[HTML-Entwurf öffnen](design/index.html) · [PNG in Originalgröße](screenshots/startseite-desktop.png)
+
+### Teilnehmerportal
+
+Die bevorstehende Verlängerung steht vor der Tabelle. Anerkannte Nachweise, erforderliche Aufsicht und noch ungeprüfte Uploads werden getrennt bezeichnet. Der Beispieldatensatz ist auf den 1. Dezember 2026 bezogen.
+
+![Teilnehmerportal als Desktop-Designentwurf](screenshots/teilnehmerportal-desktop.png)
+
+[HTML-Entwurf öffnen](design/dashboard.html) · [PNG in Originalgröße](screenshots/teilnehmerportal-desktop.png)
+
+### Backend für Mail und Erinnerungen
+
+SMTP-Einstellungen, Vorwarnfrist, lokale Versandzeit und Zeitzone werden gemeinsam gezeigt. Die Statuskarte erklärt Versandaktivierung und Queue. Die Testaktion im Entwurf ist nur eine lokale Rückmeldung und führt keine Verbindung zum Mailserver aus. Die spätere echte Testmail benötigt zusätzlich eine angegebene Empfängeradresse, Berechtigungsprüfung und ein Audit-Ereignis.
+
+![Backend für Mail und Ablaufbenachrichtigungen als Designentwurf](screenshots/mail-backend-desktop.png)
+
+[HTML-Entwurf öffnen](design/mail-settings.html) · [PNG in Originalgröße](screenshots/mail-backend-desktop.png)
+
+### Mobile Startseite
+
+Die 390 px breite Ansicht ordnet Inhalt, Pass-Karte und Schnellzugriffe untereinander an. Das Menü bleibt erreichbar; Texte und Statusangaben bleiben im Bildschirm.
+
+<img src="screenshots/startseite-mobil.png" alt="Mobile Startseite als Designentwurf bei 390 Pixel Breite" width="390">
+
+[Mobile PNG in Originalgröße](screenshots/startseite-mobil.png)
+
+## Lokale Vorschau und reproduzierbare Screenshots
+
+Die HTML-Dateien lassen sich direkt öffnen. Für die reproduzierbare Browserprüfung mit Node.js und Chrome:
+
+```bash
+node tools/preview-server.mjs
+```
+
+Die lokale Vorschau liegt unter `http://127.0.0.1:8765/docu/design/index.html`. In einer zweiten Konsole:
+
+```bash
+node tools/capture-design.mjs
+```
+
+Der Screenshot-Generator verwendet eine eigene temporäre Chrome-Sitzung, rendert alle drei Desktopansichten und die mobile Startseite und überschreibt die entsprechenden PNGs unter `docu/screenshots/`. Unter anderen Systemen `CHROME_BIN` auf die lokale Chrome-/Chromium-Programmdatei setzen. Er prüft zusätzlich fehlende Bilder, horizontale Seitenüberläufe in allen drei mobilen Layouts und die lokale Rückmeldung des Mailformulars. Es gibt keine echten SMTP-Aufrufe oder Speicherung von Zugangsdaten. Die Vorschau wird mit Strg+C beendet und dient nicht als Produktionsserver.
+
+Noch offen sind Tests mit realen Bildschirmleseprogrammen, vollständigen Fehlerzuständen und echten Backenddaten. Designentwürfe und Screenshots ersetzen diese spätere Anwendungsabnahme nicht.
