@@ -17,11 +17,12 @@ MakerLab Pass is a planned participant portal and NFC status station for a unive
 - Personal and administrative views of expiring training records.
 - Automatic expiry reminder emails with configurable lead times, renewal links, a persistent outbox and bounded retries. SMTP and reminder rules will be configurable in the backend.
 - Internal chat between participants and staff/admins, with conversation history, unread counts and explicit read receipts. Messages left unread beyond a backend-configured delay will trigger a bundled email with a direct conversation link, in either direction. Suggested delay: 60 minutes.
-- NFC tags linked to participants and a kiosk displaying training and activity status.
+- NFC tags linked to participants and a terminal at the door: MakerLab Pass logo while idle, certificate/training status after a scan, and optional staff login for user search, certificate viewing and certificate confirmation only. Full administration uses a separate link from a workplace PC.
+- Terminal device authentication is specified to require a dedicated client certificate per station using mTLS. A fixed IP is optional for additional network rules and cannot replace the certificate.
 - Audit logging of system actions, including user creation and deletion, password resets, role changes, training management and certificate uploads and deletions.
 - English as the default interface language, with German planned as the first additional language.
 
-The pilot will cover one station, a small test group, general safety training, FDM 3D printing and CO₂ laser training. The station will display status only. Door opening and all decisions about building and room access remain exclusively with the university and are outside the project scope, including future extensions. Technical enablement of machine use may be considered later, subject to separate agreement with the university.
+The pilot will cover one station, a small test group, general safety training, FDM 3D printing and CO₂ laser training. The terminal provides public status display and a restricted staff dashboard; the server must enforce this restriction even for admin accounts using the terminal. Door opening and all decisions about building and room access remain exclusively with the university and are outside the project scope, including future extensions. Technical enablement of machine use may be considered later, subject to separate agreement with the university.
 
 ## Documentation
 

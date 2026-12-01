@@ -44,6 +44,10 @@ Die Schriftfamilie ist `system-ui, -apple-system, "Segoe UI", sans-serif`, ohne 
 
 ## Verhalten und Zugänglichkeit
 
+Das Türterminal erhält eine eigene reduzierte Oberfläche. Im Ruhezustand erscheint ausschließlich das vorhandene MakerLab-Pass-Logo, ohne Kopfzeile, Menü oder Dashboard. Nach einem Teilnehmer-Scan zeigt es gut lesbar, welche Zertifikate gültig, abgelaufen oder erforderlich und noch nicht vorhanden sind; Namen bleiben öffentlich standardmäßig ausgeblendet. Anschließend kehrt es zur reinen Logoanzeige zurück. Die Anzeigedauer ist noch festzulegen.
+
+Ein Mitarbeiter-Scan bietet optional eine Anmeldung an. Das Terminal-Dashboard enthält ausschließlich Benutzersuche, Zertifikatsansicht, Zertifikatsbestätigung und Abmeldung. Es gibt dort keine Navigation zu den übrigen Verwaltungsfunktionen oder zum Chat. Der vollständige Verwaltungszugang wird über einen gesonderten Link am Arbeitsplatz-PC genutzt; die Terminalrechte müssen zusätzlich serverseitig durchgesetzt werden. Abmeldung und Inaktivitätsablauf entfernen Personendaten und führen zum Logo zurück. Anmeldemethode, Zeitlimit und Bedienung weiterer Scans während einer Sitzung sind noch offen.
+
 Ab etwa 1000 px werden zweispaltige Anwendungsbereiche untereinander angeordnet. Unter 640 px wechseln die Schnellzugriffe und Formularfelder auf eine Spalte; die Hauptnavigation wird zu einem aufklappbaren Menü. Eine breite Nachweistabelle darf innerhalb ihres eigenen Bereichs horizontal scrollen, aber nicht die gesamte Seite verbreitern.
 
 Alle wichtigen Aufgaben sind per Tastatur erreichbar. Fokus wird mit dunkler Kontur und gelbem Außenrand sichtbar. Interaktive Ziele sind mindestens etwa 44 px hoch. Ein Sprunglink führt direkt zum Inhalt. Statusrückmeldungen verwenden einen zugänglichen Live-Bereich. Ein Passwortfeld zeigt niemals das gespeicherte SMTP-Geheimnis an. Der echte Backendzugriff wird serverseitig kontrolliert; sichtbare Navigation ersetzt keine Berechtigungsprüfung.
@@ -54,7 +58,7 @@ Im späteren Produkt erhalten Teilnehmende keine Administrationslinks. Die Entwu
 
 ## Beispielansichten
 
-Die vorhandenen Screenshots zeigen Startseite, Teilnehmerportal und Mail-Konfiguration vor der Chat-Erweiterung. Eine eigene Chat-Ansicht und die neue Backend-Einstellung sind als Gestaltungsvorgaben oben aufgenommen und noch nicht als HTML-Entwurf oder Screenshot umgesetzt.
+Die vorhandenen Screenshots zeigen Startseite, Teilnehmerportal und Mail-Konfiguration vor der Chat- und Terminal-Erweiterung. Eigene Chat- und Terminalansichten sowie die neue Backend-Einstellung sind als Gestaltungsvorgaben oben aufgenommen und noch nicht als HTML-Entwurf oder Screenshot umgesetzt.
 
 ### Öffentliche Startseite
 

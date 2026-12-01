@@ -6,6 +6,31 @@
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
 
+## 1. Dezember 2026 — Version 0.0.0 — Zertifikatslösung für Terminals festgelegt
+
+- Nutzerentscheidung festgehalten: eigenes Client-Zertifikat je Terminal/Station mit mTLS ist verbindliche Geräteerkennung. Die Variantenwahl ist abgeschlossen.
+- Feste IP als optionale Ergänzung für Netzregeln eingeordnet; kein reiner IP-Betriebsmodus und kein Rückfall auf IP-Freigabe vorgesehen. Persönliche Mitarbeiteranmeldung bleibt getrennt.
+- README, Betrieb, Projektdokumentation, Roadmap und Prüfkriterien auf die verbindliche Lösung angepasst. Im logischen Datenbankentwurf Stationsgeheimnis durch registrierte Stationszertifikate mit Fingerabdruck, Gültigkeit und Sperre ersetzt; mehrere Zertifikate zur Rotation vorgesehen.
+- Offen bleiben Implementierung, Zertifikatsverwaltung, Browser-/Lesedienst-Anbindung, konkrete Netz-/Proxyregeln und praktische Abnahme. Keine Zertifikate ausgestellt und keine Installation geändert. Projektversion bleibt 0.0.0.
+
+## 1. Dezember 2026 — Version 0.0.0 — Varianten zur Terminal-Geräteerkennung
+
+- Nutzer-Vorschläge feste Terminal-IP und Zertifikat auf dem Terminal aufgenommen. Empfehlung als offener Entwurf dokumentiert: eigenes Client-Zertifikat je Station (mTLS), ergänzt um eine feste IP für Netzregeln; keine endgültige Auswahl getroffen.
+- TLS-Geräteprüfung von Anwendungssitzung und persönlicher Mitarbeiteranmeldung getrennt. Aktive Stations-/Zertifikatszuordnung und Sitzungsbindung sollen bei jeder neuen Sitzung und jedem geschützten Aufruf geprüft werden.
+- Proxy-Vertrauensgrenze, Schutz privater Schlüssel, Zertifikatsverwaltung und Abweisung gesperrter Geräte auch bei bestehenden Sitzungen beschrieben. Fehlendes Zertifikat darf keinen vollständigen Arbeitsplatz-Zugang eröffnen; kein automatischer Rückfall auf IP-Freigabe.
+- Betrieb, Projektdokumentation, Datenbankentwurf, Roadmap und Pilot-Prüfkriterien ergänzt. Technische Grundlagen anhand offizieller NGINX-Dokumentation und des OWASP Session Management Cheat Sheet geprüft.
+- Offen: endgültige Variantenwahl und Umsetzung einschließlich Zertifikatsverwaltung, Browser-/Lesedienst-Anbindung, Netz-/Proxyregeln und praktischer Abnahme. Keine Zertifikate ausgestellt, keine Laufzeitkonfiguration oder Installation geändert. Projektversion bleibt 0.0.0.
+
+## 1. Dezember 2026 — Version 0.0.0 — Türterminal und getrennter Verwaltungszugang
+
+- Hardwareaufteilung konkretisiert: zentraler Server unter Proxmox, Türterminal mit Bildschirm und NFC-Reader sowie normaler Arbeitsplatz-PC für die vollständige rollenabhängige Verwaltung über einen zweiten Admin-Link. Das konkrete Terminalgerät bleibt offen; Raspberry Pi ist weiterhin ein Vorschlag.
+- Ausschließliche Logoanzeige im Ruhezustand, Zertifikatsstatus nach Teilnehmer-Scan und optionale Mitarbeiteranmeldung nach Mitarbeiter-Scan festgehalten.
+- Terminalumfang auf Benutzer suchen, Zertifikate anzeigen und Zertifikate bestätigen begrenzt. Alle weiteren Funktionen bleiben am Terminal gesperrt, auch für Admins und System-Admins.
+- Serverseitige Prüfung von Sitzungskontext, Stationsbindung und Rollen-/Datensatzrechten vorgesehen. Getrennte Links allein genügen nicht; direkte Verwaltungsaufrufe und die Übernahme vollständiger Arbeitsplatz-Sitzungen sind ebenfalls abzudecken.
+- Datenbankentwurf um Terminalkontext und Stationsbezug für Sitzungen sowie Mitarbeiter- und Stationsbezug bei Bestätigungen ergänzt. README, Projektdokumentation, Roadmap, Betrieb und Design-Guide aufeinander abgestimmt.
+- Dokumentationsprüfung erfolgreich: 134 lokale Verweise, UTF-8, Version 0.0.0 und Timeline-Reihenfolge geprüft. Keine Laufzeitimplementierung oder Installation geändert.
+- Offen: Terminalhardware, genaue Bedeutung der Zertifikatsbestätigung, Anmeldemethode, Anzeigedauer, Inaktivitätslimit und weitere Scans während einer Mitarbeitersitzung. Oberfläche und serverseitige Zugangstrennung implementieren; danach Rechte, Abmeldung, Neustart und Verbindungsfehler im Pilot prüfen. Vorhandene Screenshots enthalten noch keine Terminalansichten.
+
 ## 1. Dezember 2026 — Version 0.0.0 — Interner Chat und Hinweise auf ungelesene Nachrichten
 
 - Internen Textchat im Messenger-Stil als Funktion aufgenommen: Admins/Mitarbeitende schreiben Teilnehmenden; Teilnehmende können bei Mitarbeitenden/Admins anfragen und antworten.

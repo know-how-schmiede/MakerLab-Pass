@@ -21,7 +21,7 @@ Alle Tabellen erhalten eine stabile Primärschlüsselspalte `id`, soweit kein zu
 | `people` | `id`, `first_name`, `last_name`, `date_of_birth`, `phone`, `person_group`, `status`, `organization_unit_id`, `study_program_id` | Organisation verpflichtend; Studiengang bei Studierenden erforderlich und zur Fakultät passend; Telefonnummer als Text |
 | `user_accounts` | `id`, `person_id`, `email`, `email_normalized`, `password_hash`, `role`, `status`, `email_verified_at` | Eine Person hat höchstens ein Konto; `person_id` und normalisierte Anmelde-E-Mail eindeutig |
 | `account_tokens` | `id`, `account_id`, `purpose`, `token_digest`, `pending_email`, `expires_at`, `used_at`, `revoked_at` | Zwecke: E-Mail-Bestätigung, E-Mail-Wechsel oder Passwort-Reset; Digest eindeutig; Token nur einmal und vor Ablauf verwendbar |
-| `sessions` | `id`, `account_id`, `session_digest`, `created_at`, `last_seen_at`, `expires_at`, `revoked_at` | Sitzungsreferenz nur als Digest; absolute Laufzeit und Inaktivitätslimit serverseitig prüfen |
+| `sessions` | `id`, `account_id`, `session_digest`, `context`, `station_id`, `created_at`, `last_seen_at`, `expires_at`, `revoked_at` | Sitzungsreferenz nur als Digest; Kontext `portal`, `admin` oder `terminal_staff`; bei `terminal_staff` ist `station_id` erforderlich, sonst leer; absolute Laufzeit und Inaktivitätslimit serverseitig prüfen |
 | `allowed_email_domains` | `id`, `domain_normalized`, `is_active` | Domain eindeutig; Registrierung und E-Mail-Wechsel serverseitig prüfen |
 | `system_settings` | `id`, `key`, `value_json`, `updated_at`, `updated_by_account_id` | Einstellungsschlüssel eindeutig; typisierte Validierung; keine Geheimnisse in allgemeinen Einstellungen |
 
@@ -63,9 +63,14 @@ Wiederholungen erzeugen eigene Nachweise. Beim Löschen eines Zertifikats werden
 | `activities` | `id`, `code`, `name`, `equipment_id`, `usage_mode`, `is_active` | Tätigkeit etwa Bedienen oder Einrichten; Modus etwa selbstständig oder unter Aufsicht |
 | `activity_requirements` | `activity_id`, `training_id` | Zusammengesetzter Primärschlüssel; alle zugeordneten Einweisungstypen müssen durch gültige Nachweise erfüllt sein |
 | `nfc_tags` | `id`, `uid_normalized`, `person_id`, `status`, `assigned_at`, `blocked_at`, `blocked_by_account_id` | UID eindeutig, Großbuchstaben ohne Trennzeichen; mehrere Tags je Person möglich |
-| `stations` | `id`, `name`, `credential_digest`, `status`, `created_at`, `revoked_at` | Eigene widerrufbare Zugangsdaten, auf Statusabfragen beschränkt; keine Verwaltungsrechte |
+| `stations` | `id`, `name`, `status`, `created_at`, `revoked_at` | Stationsidentität für Statusabfragen und den Einstieg zur Mitarbeiteranmeldung; Gerätenachweis über registrierte Client-Zertifikate; allein keine Verwaltungsrechte |
+| `station_certificates` | `id`, `station_id`, `fingerprint_sha256`, `valid_from`, `valid_until`, `created_at`, `revoked_at` | SHA-256-Fingerabdruck eindeutig; Zertifikat gehört genau einer Station; mehrere Zertifikate je Station zur Rotation möglich; Gültigkeit und Sperre bei jedem geschützten Aufruf prüfen |
 
-Die Freigabe wird aus Personenstatus, Tätigkeit und gültigen, nicht widerrufenen Nachweisen berechnet. Es wird kein dauerhaftes Freigabe-Boolean als zweite Wahrheit gepflegt. Bei gesperrtem Tag oder nicht prüfbarer Verbindung wird keine Freigabe bestätigt. Der Pilot zeigt nur den Status an; er steuert keine Maschine und keine Tür.
+Die Freigabe wird aus Personenstatus, Tätigkeit und gültigen, nicht widerrufenen Nachweisen berechnet. Es wird kein dauerhaftes Freigabe-Boolean als zweite Wahrheit gepflegt. Bei gesperrtem Tag oder nicht prüfbarer Verbindung wird keine Freigabe bestätigt. Die Statusabfrage steuert keine Maschine und keine Tür.
+
+Zusätzlich zur öffentlichen Statusanzeige ist eine optionale Mitarbeitersitzung am Türterminal vorgesehen. Deren effektive Rechte sind die Schnittmenge aus Rolle, Datensatzberechtigung und Terminalumfang: Benutzer suchen, Zertifikate anzeigen und Zertifikate bestätigen. Auch Admins erhalten in diesem Kontext keine weiteren Funktionen. Kontext und Stationsbindung werden serverseitig festgelegt und dürfen nicht durch Request-Parameter aufgewertet werden. Der konkrete Anmeldeablauf und die technische Abgrenzung zum vollständigen Arbeitsplatz-Zugang sind noch offen; ein NFC-Scan erzeugt keine allgemeine Admin-Sitzung. Stationssperre, Kontosperre, Rollenänderung, Abmeldung und Fristablauf müssen beim nächsten geschützten Aufruf berücksichtigt werden. Terminalbestätigungen referenzieren im Audit-Ereignis sowohl `actor_account_id` als auch `actor_station_id`.
+
+Die Geräteerkennung über ein eigenes Client-Zertifikat je Station mit mTLS ist verbindlich festgelegt. `station_certificates` ersetzt im Entwurf das bisherige Stationsgeheimnis `credential_digest`; der Zertifikatsfingerabdruck ist kein Geheimnis und ersetzt nicht die kryptografische Prüfung durch den Proxy. Private Zertifikatsschlüssel gehören nicht in die Datenbank. Die Anwendung muss die vom vertrauenswürdigen Proxy geprüfte Zertifikatsidentität bei jeder neuen Sitzung und jedem geschützten Aufruf einer aktiven Station zuordnen und Gültigkeit sowie Sperrstatus aktuell prüfen. Eine feste IP bleibt optional für zusätzliche Netzregeln; ein IP-basierter Ersatz für mTLS ist nicht vorgesehen. Dieser Stand ist weiterhin ein logischer Entwurf ohne implementierte Tabellen oder Migrationen.
 
 Eine dauerhafte Historie aller NFC-Scans ist nicht automatisch Bestandteil des Audit-Logs. Ihr Bedarf, Umfang und ihre Aufbewahrung bleiben gesondert zu klären. Eine spätere Maschinenanbindung benötigt einen eigenen Entwurf für Authentifizierung, technische Zustände und Fehlerverhalten.
 
@@ -78,7 +83,7 @@ Eine dauerhafte Historie aller NFC-Scans ist nicht automatisch Bestandteil des A
 | `id` | Stabile Ereignis-ID |
 | `occurred_at` | Ereigniszeitpunkt in UTC |
 | `actor_type` | `account`, `station`, `system` oder `anonymous` |
-| `actor_account_id`, `actor_station_id` | Optionale Fremdschlüssel auf den Akteur; bei physischer Löschung `SET NULL` |
+| `actor_account_id`, `actor_station_id` | Optionale Fremdschlüssel auf den Akteur; bei Terminalaktionen `actor_type = account` und zusätzlich Stationsreferenz; bei physischer Löschung `SET NULL` |
 | `actor_reference` | Stabile interne Referenz zur Nachvollziehbarkeit nach Löschung; keine Kopie von Name oder E-Mail |
 | `action` | Fester Ereignisschlüssel aus dem Ereigniskatalog |
 | `target_type`, `target_id` | Art und stabile ID des betroffenen Datensatzes; keine löschabhängige Fremdschlüsselbeziehung |
@@ -189,6 +194,8 @@ erDiagram
     people ||--o{ nfc_tags : owns
     user_accounts ||--o{ account_tokens : receives
     user_accounts ||--o{ sessions : opens
+    stations o|--o{ sessions : binds
+    stations ||--o{ station_certificates : registers
     trainings ||--o{ training_versions : versions
     training_versions ||--o{ training_pages : contains
     training_versions ||--o{ training_attempts : attempted

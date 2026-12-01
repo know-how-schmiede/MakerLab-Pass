@@ -6,11 +6,38 @@
 
 ## Zielsystem und aktueller Stand
 
-Der Server läuft in einem **Debian-13-LXC-Container unter Proxmox**. Die Skripte werden im Container ausgeführt. Proxmox, Netzwerk und der vorgeschaltete HTTPS-Reverse-Proxy werden separat administriert. Ein unprivilegierter LXC ohne Docker, Nesting oder privilegierte Gerätefreigaben genügt für den Webserver; der NFC-Leser bleibt am Raspberry Pi.
+Der Server läuft in einem **Debian-13-LXC-Container unter Proxmox**. Die Skripte werden im Container ausgeführt. Proxmox, Netzwerk und der vorgeschaltete HTTPS-Reverse-Proxy werden separat administriert. Ein unprivilegierter LXC ohne Docker, Nesting oder privilegierte Gerätefreigaben genügt für den Webserver; der NFC-Leser bleibt lokal am Türterminal.
 
 Die Betriebswerkzeuge sind vorbereitet, das Fach-Backend ist noch nicht implementiert. Deshalb zeigt `setupMakerLabPass --plan` bereits die Vorschläge an; `--apply` bricht bei fehlendem Backend vor Installationsänderungen ab. Es wird kein funktionsfähiges Teilnehmerportal vorgetäuscht. Eine vollständige Installation, Migration und Wiederherstellung muss später in einem Debian-13-Testcontainer abgenommen werden.
 
 Als lokale Ablaufreferenzen wurden die Skripte `setupNeoFab`, `setupNeoFabService`, `upDateNeoFabService` und `common.sh` aus dem vorhandenen NeoFab2-Checkout gelesen. Übernommen werden getrennte Schritte, ein eigener Dienstbenutzer, persistente Daten außerhalb des Codes und eine abschließende Konsolenübersicht. Für MakerLab Pass kommen nichtinteraktive Updates und getrennte Releases hinzu. Rechnerpfade oder Zugangsdaten von NeoFab werden nicht übernommen.
+
+## Türterminal und Arbeitsplatz-Zugang
+
+Die geplante Aufteilung besteht aus dem zentralen Server unter Proxmox, einem Türterminal mit NFC-Reader und Bildschirm sowie normalen Arbeitsplatz-PCs für die vollständige rollenabhängige Verwaltung. Der Reader ist lokal am Terminal angeschlossen. Raspberry Pi und USB-Reader sind bisherige Vorschläge; das konkrete Terminalgerät ist noch nicht festgelegt.
+
+Das Terminal zeigt im Ruhezustand ausschließlich das MakerLab-Pass-Logo. Ein Teilnehmer-Scan zeigt den Zertifikatsstatus. Ein Mitarbeiter-Scan bietet optional eine Anmeldung an; anschließend sind ausschließlich Benutzersuche, Zertifikatsansicht und Zertifikatsbestätigung verfügbar. Alle anderen Funktionen werden über einen zweiten Admin-Link am Arbeitsplatz-PC bedient. Die detaillierten Rechte und offenen Anmeldeentscheidungen stehen in der [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md).
+
+Für die Umsetzung sind eine serverseitig eingeschränkte, stationsgebundene Mitarbeitersitzung und eine wirksame Trennung vom vollständigen Verwaltungszugang erforderlich. Stationszugangsdaten allein erlauben keine Verwaltungsaktion. Auch eine Anmeldung mit Admin-Rechten darf die Terminalbeschränkung nicht erweitern. Eine versteckte Navigation oder ein abweichender URL-Pfad genügt nicht; direkte Verwaltungsaufrufe und die Übernahme einer Arbeitsplatz-Sitzung sind in der Terminalumgebung ebenfalls zu unterbinden. Wie Anwendungsprüfung, Terminalkonfiguration und gegebenenfalls Netz-/Proxyregeln dafür zusammenspielen, ist noch zu entwerfen. Die vorhandenen Installationsskripte setzen diese Trennung noch nicht um.
+
+Abmeldung und Inaktivitätsablauf führen zur reinen Logoanzeige zurück und beenden die Sitzung serverseitig. Anzeigedauer und Terminal-Inaktivitätslimit sind noch offen; der allgemeine Portalvorschlag von 30 Minuten ist dafür keine Festlegung. Bei Verbindungsverlust darf das Terminal keine alten Scan-Ergebnisse als aktuelle Freigabe anzeigen und keine Bestätigungen ausführen. Vor dem Pilot sind Neustart in die Logoanzeige, Reader-Anbindung, optionale Mitarbeiteranmeldung, Sitzungstrennung und Verweigerung sämtlicher anderer Funktionen praktisch zu prüfen.
+
+### Festgelegte Geräteerkennung: Client-Zertifikat mit mTLS
+
+Der Nutzer hat ein eigenes Client-Zertifikat je Station mit gegenseitiger TLS-Authentifizierung (mTLS) als verbindliche Geräteerkennung festgelegt. Eine feste IP beziehungsweise DHCP-Reservierung bleibt eine optionale Ergänzung für Netzregeln und ersetzt den Zertifikatsnachweis nicht.
+
+| Bestandteil | Festlegung |
+|---|---|
+| Feste IP | Optional für Netzregeln anhand der serverseitig ermittelten Quelladresse. Sie ist kein kryptografischer Gerätenachweis; gemeinsame NAT-/Proxy-Adressen können mehrere Geräte zusammenfassen. IPv4, IPv6 und vorgeschaltete Proxies müssen bei solchen Regeln berücksichtigt werden. |
+| Client-Zertifikat | Browser und lokaler NFC-Lesedienst weisen sich gegenüber dem Terminal-Endpunkt mit einem der Station zugeordneten Zertifikat und dem zugehörigen privaten Schlüssel aus. Eine gültige Zertifikatskette allein genügt nicht: Das Zertifikat muss zusätzlich als aktiv für diese Station registriert sein. |
+
+Bei mTLS erfolgt die kryptografische Geräteprüfung im TLS-Verbindungsaufbau am HTTPS-Reverse-Proxy, nicht durch das erneute Herunterladen einer Zertifikatsdatei je Web-Sitzung. Bei jeder neuen Anwendungssitzung und jedem geschützten Terminalaufruf prüft die Anwendung die vertrauenswürdig übermittelte Geräteidentität, aktuelle Stations-/Zertifikatsfreigabe und Ablaufzeit sowie die Bindung der Sitzung an diese Station. Ein vorhandenes Sitzungs-Cookie genügt ohne den passenden Gerätenachweis nicht. Zertifikatsablauf oder Stationssperre müssen auch bei bestehenden Verbindungen und Sitzungen weitere geschützte Aufrufe verhindern. Das Verhalten wiederaufgenommener TLS-Verbindungen gehört zur Abnahme.
+
+Der Proxy entfernt vom Client gesetzte Identitätsheader und setzt sie ausschließlich nach erfolgreicher Prüfung selbst. Das Backend darf diese Angaben nur vom festgelegten Proxy annehmen und nicht direkt vom Terminal erreichbar sein. Private Schlüssel bleiben geschützt auf dem Terminal und werden weder in Git noch in der Anwendungsdatenbank gespeichert. Ausgabe, Erneuerung, Sperre und Austausch von Zertifikaten sowie die automatische Auswahl im Kioskbrowser und die Anbindung des Lesedienstes sind noch zu entwerfen. Das Gerätezertifikat ersetzt die persönliche Mitarbeiteranmeldung nicht.
+
+Ein fehlendes oder ungültiges Zertifikat darf das Terminal nicht zum normalen Arbeitsplatz hochstufen. Der vollständige Admin-Zugang muss aus der Terminalumgebung auch ohne mitgesendetes Zertifikat gesperrt bleiben, etwa über Netz-/Proxyregeln für die feste Terminaladresse oder ein getrenntes Terminalnetz. Ein separater Terminal-Hostname ist hierfür eine mögliche Ergänzung; Hostname und Cookie-Trennung allein reichen nicht. Ein reiner IP-Betriebsmodus oder ein Rückfall auf IP-Freigabe ist nicht vorgesehen.
+
+Vor Freigabe prüfen: registriertes und fremdes Zertifikat, fehlendes/abgelaufenes/gesperrtes Zertifikat, Sperre während einer laufenden Sitzung, manipulierte Proxyheader, Cookie einer anderen Station, IP-Wechsel und gemeinsame NAT-Adresse sowie der Versuch, vom Terminal ohne Zertifikat den Arbeitsplatz-Admin-Zugang aufzurufen. Grundlagen: [NGINX-Client-Zertifikatsprüfung](https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_verify_client), [NGINX-IP-Zugriffsregeln](https://nginx.org/en/docs/http/ngx_http_access_module.html) und [OWASP zur Bindung von Sitzungen an IP-Adressen](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#binding-the-session-id-to-other-user-properties).
 
 ## Vorgeschlagene Maschinenressourcen
 

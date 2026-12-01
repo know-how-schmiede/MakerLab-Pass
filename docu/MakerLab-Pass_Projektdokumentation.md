@@ -32,6 +32,8 @@ Für den Pilot sind eine Station, eine kleine Testgruppe sowie Grundunterweisung
 
 Der Server prüft Rolle und Datensatzberechtigung bei jeder geschützten Aktion. Rollenvergabe und Änderungen an System-Admin-Konten sind System-Admins vorbehalten. Kontostatus, NFC-Zuordnungen und Nachweise sind Verwaltungsdaten. Freischaltungen, Praxisbestätigungen, Zertifikatsprüfung und Widerruf werden mit Zeitpunkt und ausführender Person dokumentiert. Einweisungen mit Nachweisen werden archiviert. Die Behandlung weiterhin benötigter Nachweise beim Löschen eines Benutzerkontos ist vor dem Produktivbetrieb festzulegen.
 
+Am Türterminal gelten zusätzlich die weiter unten beschriebenen Terminalrechte. Auch Admins und System-Admins erhalten dort ausschließlich Benutzersuche, Zertifikatsansicht und Zertifikatsbestätigung. Weitergehende Rollenrechte sind nur über den gesonderten Verwaltungszugang am Arbeitsplatz-PC verfügbar.
+
 ## Logging von Systemaktionen
 
 Das System führt ein serverseitiges Audit-Log für fachliche Änderungen und sicherheitsrelevante Kontoaktionen. Pro Ereignis werden Zeitpunkt in UTC, ausführendes Konto beziehungsweise Systemprozess, Aktion, betroffener Datensatz, Ergebnis und eine Vorgangskennung gespeichert. Bei Änderungen werden gezielt freigegebene alte und neue Werte erfasst, etwa beim Rollenwechsel. Fehler und verweigerte Aktionen erhalten einen bereinigten Fehlercode. Personenbezogene Angaben werden auf das für die Nachvollziehbarkeit nötige Maß begrenzt.
@@ -112,13 +114,31 @@ Die vorhandene SMTP-Konfiguration, Versandwarteschlange und begrenzten Wiederhol
 
 ## NFC-Check-in
 
-Ein Raspberry Pi mit USB-NFC-Reader und Display betreibt einen lokalen Lesedienst und einen Browser im Kioskmodus. Der Lesedienst übermittelt die UID an die Check-in-API. Die Station erhält eigene, auf die Statusabfrage beschränkte Zugangsdaten.
+Der Server läuft zentral unter Proxmox; an der Tür steht ein Kiosk beziehungsweise Terminal mit Bildschirm und NFC-Reader. Als bisheriger Hardwarevorschlag bleibt ein Raspberry Pi mit USB-NFC-Reader bestehen; das konkrete Terminalmodell ist noch offen. Ein lokaler Lesedienst übermittelt die UID an die Check-in-API, ein Browser zeigt die Terminaloberfläche im Kioskmodus. Die Station erhält eigene, auf Statusabfragen und das Anstoßen des Mitarbeiter-Anmeldeablaufs beschränkte Zugangsdaten. Stationszugangsdaten allein berechtigen zu keiner Benutzersuche oder Zertifikatsverwaltung.
+
+### Anzeige und eingeschränkter Mitarbeiterzugang
+
+| Zustand | Anzeige und erlaubte Funktionen |
+|---|---|
+| Ruhezustand | Ausschließlich das MakerLab-Pass-Logo; kein öffentliches Dashboard und keine allgemeine Navigation |
+| Teilnehmer-NFC erkannt | Übersicht, welche Zertifikate beziehungsweise Einweisungen gültig sind; abgelaufene oder fehlende erforderliche Nachweise sind erkennbar |
+| Mitarbeiter-NFC erkannt | Optionaler Einstieg zur Anmeldung am eingeschränkten Mitarbeiter-Dashboard; der Scan öffnet keine Verwaltung automatisch |
+| Mitarbeitende angemeldet | Benutzer suchen, Zertifikate anzeigen und Zertifikate im Rahmen der eigenen fachlichen Berechtigung bestätigen |
+| Abmeldung oder Inaktivität | Sitzung serverseitig beenden, angezeigte Personendaten entfernen und zur reinen Logoanzeige zurückkehren |
+
+Alle übrigen Funktionen bleiben am Terminal gesperrt, insbesondere Benutzeranlage und Profilbearbeitung, Kontofreischaltung, Rollenverwaltung, NFC-Zuordnung, Modulverwaltung, Chat, Audit-Ansicht und Systemeinstellungen. Ob eine Zertifikatsbestätigung eine PDF-Anerkennung oder auch einen anderen Nachweistyp umfasst, wird vor der Umsetzung fachlich konkretisiert; daraus entstehen keine zusätzlichen Terminalfunktionen.
+
+Die vollständige rollenabhängige Verwaltung wird über einen zweiten, gesonderten Admin-Link am normalen Arbeitsplatz-PC angeboten. Vorgesehene Routen sind beispielsweise `/terminal` und `/admin`; die endgültigen URLs sind noch offen. Ein anderer Link oder ausgeblendete Schaltflächen bilden keine Berechtigungsgrenze. Der Server prüft bei jedem Terminalaufruf Rolle, Datensatzrecht, Stationsbindung und den eingeschränkten Sitzungskontext. Auch ein direkter Aufruf einer anderen Verwaltungsroute oder API darf diese Beschränkung nicht umgehen. Der Terminalbetrieb erhält keinen allgemeinen Admin-Login und übernimmt keine vollständige Arbeitsplatz-Sitzung. Die technische Durchsetzung dieser Zugangstrennung ist vor der Implementierung festzulegen.
+
+Für die Erkennung des Terminalgeräts ist ein eigenes Client-Zertifikat je Station mit mTLS verbindlich festgelegt. Eine feste IP bleibt optional für ergänzende Netzregeln; sie ersetzt das Zertifikat nicht. Das Zertifikat wird beim TLS-Verbindungsaufbau geprüft. Jede Anwendungssitzung und jeder geschützte Aufruf müssen zusätzlich zur aktiven Station und deren aktuellem Freigabestatus passen. Die Geräteerkennung ersetzt die Mitarbeiteranmeldung nicht. Ein fehlendes Zertifikat darf weder einen Wechsel zum Arbeitsplatz-Kontext noch den Zugriff auf dessen vollständige Verwaltung ermöglichen. Festlegung, Proxy-Vertrauensgrenze und Nachtests stehen unter [Installation und Betrieb](Betrieb.md).
+
+Die konkrete Anmeldemethode nach einem Mitarbeiter-Scan ist offen. Als Vorschlag dient eine zusätzliche persönliche Anmeldung nach dem Scan; die NFC-Erkennung allein ist noch nicht als ausreichende Authentifizierung festgelegt. Anzeigedauer nach einem Teilnehmer-Scan, Inaktivitätslimit für Mitarbeitende und das Verhalten bei weiteren Scans während einer Mitarbeitersitzung sind ebenfalls noch festzulegen. Ein weiterer Scan darf weder die angemeldete Person wechseln noch eine Bestätigung ohne ausdrückliche Aktion auslösen. Zertifikatsbestätigungen werden mit dem angemeldeten Mitarbeiterkonto, Stationsbezug und Zeitpunkt im Audit-Log erfasst.
 
 Das Team liest die werkseitige UID bei der Ausgabe aus und ordnet sie der Person zu. Der Sticker muss für den Check-in nicht beschrieben werden. Die Datenbank speichert die UID einheitlich in Großbuchstaben ohne Trennzeichen, etwa `04A37B2C916E80`. Kompatible Tags können unterschiedliche UID-Längen haben. Eine Person darf mehrere Tags besitzen. Jede UID ist eindeutig zugeordnet und einzeln sperrbar. Eine allgemeine Portal-URL auf dem Sticker ist optional.
 
 Geplant ist ein 3D-gedruckter Schlüsselanhänger mit NFC-Sticker. Für den Prototyp eignet sich eine Tasche mit separatem Deckel. Die Kombination aus konkretem Sticker, Reader, Raspberry Pi, Deckel und Schlüsselring wird getestet. Die technischen Daten der ursprünglich verlinkten Produkte sind offen. Als Reader-Option wurde der ACS ACR1252U besprochen.
 
-Der Kiosk zeigt Einweisungs- und Tätigkeitsstatus, verständliche Hinweise bei unbekannten oder gesperrten Tags und bei Verbindungsfehlern **Unable to verify training status**. Namen bleiben standardmäßig ausgeblendet. Nach kurzer Zeit erscheint wieder der Startbildschirm. Die Pilotversion dient als Statusanzeige und steuert weder Türen noch Maschinen.
+Der Kiosk zeigt Einweisungs- und Tätigkeitsstatus, verständliche Hinweise bei unbekannten oder gesperrten Tags und bei Verbindungsfehlern **Unable to verify training status**. Namen bleiben bei öffentlichen Scan-Ergebnissen standardmäßig ausgeblendet. Nach kurzer Zeit erscheint wieder ausschließlich das Logo. Bei einem Verbindungsfehler werden keine alten Ergebnisse als aktuell gültig dargestellt und keine Zertifikatsbestätigungen angenommen. Die Pilotversion umfasst Statusanzeige und eingeschränkten Mitarbeiterzugang und steuert weder Türen noch Maschinen.
 
 ## Mögliche Erweiterung: Maschinennutzung
 
@@ -148,7 +168,7 @@ Der eigenständige [Datenbankentwurf](Datenbank.md) beschreibt Felder, Beziehung
 | `certificates` | Person, Einweisungstyp, private Dateireferenz, Uploadzeitpunkt, Prüfstatus, Prüfer, Prüfzeitpunkt, Ablehnungsgrund, Löschzeitpunkt |
 | `training_records` | Person, Einweisungstyp, konkrete Version soweit zutreffend, optional Teilnahme oder Zertifikat, Abschlussart, Abschlussdatum, Ablaufdatum, Bestätigung und Widerruf |
 | `equipment`, `activities`, `activity_requirements` | Gerät oder Gerätegruppe, Tätigkeit mit optionalem Gerät und Nutzungsmodus, benötigte Einweisungstypen |
-| `stations` | Identität und Zugangsdaten-Digest einer auf Statusabfragen beschränkten NFC-Station |
+| `stations`, `station_certificates` | Stationsidentität und registrierte Client-Zertifikate mit Fingerabdruck, Gültigkeitszeitraum und Sperrstatus für mTLS; keine Verwaltungsrechte allein durch Gerätenachweis |
 | `system_settings`, `allowed_email_domains` | Einstellungen und erlaubte Domains |
 | `audit_events` | UTC-Zeitpunkt, Akteur, Aktion, Ziel, Ergebnis, Vorgangskennung und bereinigte Änderungsdetails |
 | `mail_settings`, `notification_rules`, `notification_jobs`, `mail_outbox` | Verschlüsselte SMTP-Konfiguration, Vorwarnfristen, eindeutige Erinnerungsplanung und dauerhafte Versandwarteschlange |
@@ -178,7 +198,11 @@ Der aktuelle Stand ist die Spezifikation in Version 0.0.0. [README](../README.md
 - Ein begonnenes Modul lässt sich fortsetzen. Lesebestätigung, Test und Praxis greifen wie konfiguriert. Eine Wiederholung erzeugt einen neuen Nachweis.
 - Ein PDF kann eingereicht, geprüft, anerkannt und gelöscht werden. Die davon abhängige Freigabe entfällt, wenn kein anderer gültiger Nachweis vorliegt.
 - Ablaufanzeige und Sprachfassungen funktionieren durchgängig. Gültige, unbekannte und gesperrte Tags sowie ein Serverausfall führen zu den vorgesehenen Kiosk-Anzeigen.
-- Die Pilotstation zeigt ausschließlich den Status an. Sie öffnet keine Türen und schaltet keine Maschinen frei. Der Gebäude- und Raumzutritt bleibt in der Hoheit der Hochschule.
+- Das Terminal zeigt im Ruhezustand ausschließlich das Logo und nach einem Teilnehmer-Scan die vorgesehenen Zertifikatszustände. Mitarbeiter-Scans bieten eine optionale Anmeldung; ohne Anmeldung ist keine Verwaltung möglich.
+- Angemeldete Mitarbeitende können am Terminal ausschließlich Benutzer suchen, Zertifikate ansehen und berechtigte Zertifikatsbestätigungen ausführen. Direkte URL-/API-Aufrufe, Admin-/System-Admin-Konten, übernommene Arbeitsplatz-Sitzungen und manipulierte Kontextangaben erweitern diese Rechte nicht. Der gesonderte Arbeitsplatz-Zugang bietet die jeweils rollenabhängige vollständige Verwaltung.
+- Die festgelegte mTLS-Geräteerkennung weist fremde, fehlende, abgelaufene und gesperrte Zertifikate ab; eine Sperre greift auch während einer laufenden Sitzung. Manipulierte Proxyheader und Cookies anderer Stationen erlauben keinen Zugriff. Ohne Zertifikat bleibt der vollständige Admin-Zugang aus der Terminalumgebung ebenfalls gesperrt; eine IP-Freigabe ersetzt den Gerätenachweis nicht. Ergänzende Netzregeln sind einschließlich Quelladressenermittlung, IPv4/IPv6 und NAT-/Proxyverhalten zu prüfen.
+- Abmeldung und Inaktivitätsablauf beenden die Mitarbeitersitzung serverseitig und entfernen Personendaten vom Display. Weitere Scans wechseln den Akteur nicht und lösen keine unbeabsichtigte Bestätigung aus. Bestätigungen sind im Audit-Log mit Mitarbeiterkonto und Station nachvollziehbar. Bei Serverausfall werden keine alten Ergebnisse als gültig angezeigt und keine Bestätigungen angenommen.
+- Die Pilotstation öffnet keine Türen und schaltet keine Maschinen frei. Der Gebäude- und Raumzutritt bleibt in der Hoheit der Hochschule.
 - Benutzeranlage und -löschung, Passwort-Reset, Rollenwechsel, Einweisungsanlage sowie Zertifikatsupload und -löschung erzeugen Audit-Einträge mit Akteur, Zeitpunkt, Aktion, Ziel und Ergebnis. Beim Rollenwechsel sind alte und neue Rolle nachvollziehbar. Fehler und verweigerte Aktionen sind erkennbar.
 - Datenänderung und Audit-Eintrag sind gemeinsam erfolgreich oder werden gemeinsam zurückgerollt. Konten- und Zertifikatslöschung entfernen keine Audit-Einträge. Das Protokoll enthält keine Geheimnisse oder PDF-Inhalte; Zugriff und Filter entsprechen den vorgesehenen Rechten.
 - Einstellbare Ablaufvorwarnungen werden automatisch geplant und versendet. Wiederholte Prüfläufe oder mehrere Web-Worker planen keine Duplikate. Ein gültiger Ersatznachweis, eine Verlängerung oder Löschung verhindert eine überholte Erinnerung; fällige Stufen werden nach einem Ausfall kontrolliert nachgeholt.
@@ -198,4 +222,6 @@ Der aktuelle Stand ist die Spezifikation in Version 0.0.0. [README](../README.md
 - Gewünschte Ungelesen-Frist für Chat-Infomails (Vorschlag 60 Minuten), verfügbare Ansprechpersonen sowie Aufbewahrung, Archivierung und Löschung von Chat-Inhalten und Lesemetadaten.
 - Bedarf an individuellen Tätigkeitssperren und einer Check-in-Historie.
 - Endgültige Reader-/Tag-Kombination sowie spätere deutsche Übersetzungen.
+- Konkretes Terminalgerät und Bildschirmbedienung, Mitarbeiter-Anmeldemethode nach NFC-Erkennung, Dauer der Ergebnisanzeige, Terminal-Inaktivitätslimit und Scan-Verhalten während einer Mitarbeitersitzung; genaue Bedeutung der Zertifikatsbestätigung und technische Durchsetzung der Trennung vom Arbeitsplatz-Zugang.
+- Umsetzung der festgelegten mTLS-Geräteerkennung: Zertifikatsverwaltung, Browser-/Lesedienst-Anbindung, Proxy-Vertrauen und Sperre des Arbeitsplatz-Zugangs aus der Terminalumgebung konkretisieren; ergänzende Netzregeln und gegebenenfalls feste IP festlegen.
 - Ob und für welche Maschinen eine spätere technische Freischaltung der Benutzung sinnvoll ist; Anforderungen und Zustimmung der Hochschule für diese Erweiterung.
