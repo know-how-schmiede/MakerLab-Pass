@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Betrieb](Betrieb.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.1.1 · **Stand:** 2. Dezember 2026 · **Status:** Setup implementiert und lokal simuliert; LXC-Abnahme offen
+**Version:** 0.1.2 · **Stand:** 2. Dezember 2026 · **Status:** Setup und sichtbare RDP-Anzeige bestätigt; Serverbereitschaft und Wiederanlauf offen
 
 Der Nutzer hat Chromium, Openbox und Windows-Remotedesktop (xrdp) ausgewählt. Der separate Debian-13-LXC bekommt einen virtuellen Bildschirm mit TigerVNC. Ein systemd-Dienst startet Bildschirm, Openbox und Chromium bereits beim Containerstart. xrdp verbindet Windows mit dieser laufenden Sitzung. Das Schließen der Remotedesktop-Verbindung beendet den Browser nicht. Sichtbar startet nur Chromium; ein Desktop-Panel oder Dateimanager wird nicht gestartet.
 
@@ -104,21 +104,50 @@ Serverupdates verwenden weiterhin das Server-Updateskript. Dieses kopiert keine 
 
 ## Prüfplan und tatsächlicher Stand
 
-Lokal sind Shell-Syntax, schreibfreie Vorschau, Bestätigungsabbruch, Zielkonflikte, URL-/Auflösungsprüfung, ein simulierter Installationslauf, erzeugte Konfiguration und Browser-Wiederanlauf mit simulierten Netzwerkzuständen geprüft. Linux-Konten, Dateibesitz/-rechte, Debian-Paketinstallation, Chromium-Sandbox, systemd und xrdp wurden dabei auf dem Windows-Entwicklungsrechner simuliert. Eine reale LXC-Installation oder sichtbare RDP-Abnahme wurde nicht durchgeführt.
+Lokal sind Shell-Syntax, schreibfreie Vorschau, Bestätigungsabbruch, Zielkonflikte, URL-/Auflösungsprüfung, ein simulierter Installationslauf, erzeugte Konfiguration und Browser-Wiederanlauf mit simulierten Netzwerkzuständen geprüft. Linux-Konten, Dateibesitz/-rechte, Debian-Paketinstallation, Chromium-Sandbox, systemd und xrdp wurden dabei auf dem Windows-Entwicklungsrechner simuliert.
+
+Am 2. Dezember 2026 hat der Nutzer aus dem Container `makerLab-Pass01T` die Abschlussmeldung „Kiosk eingerichtet; sichtbare Anzeige, Neustart und Wiederanlauf noch im LXC pruefen“ mit Exit-Code 0 und Quellversion 0.1.1 übermittelt. Gemeldet werden Server `http://192.168.1.167:8080`, Bildschirm `1280x800`, RDP TCP 3389 und VNC auf localhost:5901. Die anschließende Vorschau war ebenfalls erfolgreich und meldete keine Zieländerung. Das belegt den erfolgreichen Setupabschluss laut Skript; die genannten Portbindungen sind darin Konfigurationsangaben und noch kein unabhängiger Listenernachweis. Die anschließende Nutzeraufnahme zeigt die RDP-Verbindung zu 192.168.1.199 mit der MakerLab-Pass-Seite ohne Browserleisten. Der Server zeigt weiterhin Version 0.1.0 und „Setup needs attention“. Damit ist die sichtbare Fernanzeige bestätigt; Serverbereitschaft, separate Status-/Listenerprüfung, TLS-/Passwortprüfung, Neustart und Wiederanlauf bleiben offen. Die äußere RDP-Fensterleiste und Scrollbalken sind sichtbar; eine optimale Auflösungsanpassung ist noch nicht abgenommen. Der anschließende Serverbefund bestätigt erfolgreiche Datenbankprüfung und einen aktiven Dienst, aber `640 root:root` für `REVISION`: Das Dienstkonto kann die Revisionskennung nicht lesen. Die [gezielte Serverreparatur](Installation-und-Updates.md#revisionsdatei-ist-für-den-webdienst-nicht-lesbar) ist inzwischen mit Status-Exit-Code 0, Antwortrevision 5a1ee6fb00074d0cd20a07bacfaaa640f5803ad2 und einer Aufnahme mit „Application ready“ bestätigt. Die manuelle Reparatur lässt den Server auf 0.1.0; die lokal vorbereitete Skriptkorrektur ab 0.1.2 und der Versionswechsel sind noch nicht installiert. Das Kiosk-Setup nicht erneut ausführen.
 
 | Prüfung im separaten Kiosk-LXC | Erwartung | Stand |
 |---|---|---|
-| Installation und Passwortabfrage | Erfolg ohne Änderung am Server-LXC; keine Passwörter im Repository | Offen |
-| Fernanzeige | Richtiger TLS-Fingerabdruck, falsches Passwort verweigert, richtiges Passwort zeigt Chromium | Offen |
-| Netzwerkports | RDP erreichbar; VNC 5901 ausschließlich auf Loopback | Offen |
-| Vollbild | Nur Chromium sichtbar, Statusseite und Version lesbar | Offen |
-| Container neu starten | Bildschirm und Browser starten ohne vorherige RDP-Anmeldung; anschließend per RDP sichtbar | Offen |
+| Installation und Passwortabfrage | Erfolg ohne Änderung am Server-LXC; keine Passwörter im Repository | Setupabschluss mit Exit-Code 0 vom Nutzer übermittelt; Passwortdialog und Serverunverändertheit nicht separat nachgewiesen |
+| Fernanzeige | Richtiger TLS-Fingerabdruck, falsches Passwort verweigert, richtiges Passwort zeigt Chromium | Sichtbare Seite über RDP zu 192.168.1.199 durch Nutzeraufnahme belegt; TLS- und Negativtest offen |
+| Netzwerkports | RDP erreichbar; VNC 5901 ausschließlich auf Loopback | Nutzerstatus bestätigt RDP auf *:3389 sowie VNC ausschließlich auf 127.0.0.1:5901 und [::1]:5901; Firewallregeln nicht separat geprüft |
+| Vollbild | Nur Chromium sichtbar, Statusseite und Version lesbar | Neue RDP-Aufnahme zeigt Seite ohne Browserleisten mit „Application ready“, Serverversion 0.1.0. RDP-Verbindungsleiste sichtbar; keine vollständige Auflösungsabnahme |
+| Container neu starten | Bildschirm und Browser starten ohne vorherige RDP-Anmeldung; anschließend per RDP sichtbar | Konsolenanmeldung, RDP-Aufnahme mit „Application ready“, aktive Units, Serververbindung OK und vollständige Browser-Prozesskette belegt. Genauer Startzeitpunkt vor RDP-Anmeldung nicht separat protokolliert |
 | RDP schließen und erneut verbinden | Dieselbe laufende Anzeige bleibt erhalten | Offen |
-| Browser beenden | Chromium öffnet die konfigurierte Seite automatisch wieder | Offen |
-| Serververbindung unterbrechen und wiederherstellen | Verbindungsfehler und anschließende erneute Seitenanzeige; keine erfundene Buchung | Offen |
+| Browser beenden | Chromium öffnet die konfigurierte Seite automatisch wieder | Erfolgreich: Nutzer beendet Chromium gezielt, nach 15 Sekunden neue PIDs ab 826 statt zuvor 465 und erneut sichtbare Seite über RDP bestätigt |
+| Serververbindung unterbrechen und wiederherstellen | Verbindungsfehler und anschließende erneute Seitenanzeige; keine erfundene Buchung | Nutzer meldet im Anschluss an die Testanleitung wieder funktionierende Remote-Anzeige; Stop-/Start- und Statusausgabe sowie genaue Fehleranzeige nicht übermittelt |
 | Browser/Unit/Logs | Sandbox aktiv; keine dauerhaft wiederholten Startfehler | Offen |
 | Spätere Terminalanbindung | mTLS einschließlich Zertifikatssperre, simulierte UIDs und reale Hardware separat abnehmen | Noch nicht implementiert |
 
 Das erfolgreiche Server-Erstsetup in Version 0.1.0 hat der Nutzer am 2. Dezember 2026 bestätigt. Ein tatsächlich neuer Serverstand mit Datenerhalt und Neustart sowie die vertiefte Wiederherstellung bleiben gesondert offen.
+
+Nach der Aufforderung zum Kiosk-Neustart hat der Nutzer die Anmeldung an `makerLab-Pass01T` und eine neue RDP-Aufnahme zu `192.168.1.199` übermittelt. Die Seite zeigt nun auch innerhalb der Fernanzeige „Application ready“. Die zwei angeforderten Status-/Prozessausgaben wurden noch nicht mitgeliefert; der Startzeitpunkt des Browsers vor der RDP-Verbindung ist damit noch nicht separat nachgewiesen. Die Aufnahme wurde im Chat geprüft; keine neue Bilddatei angelegt.
+
+Die anschließend übermittelte Statusausgabe bestätigt Kioskversion 0.1.1, aktive Dienste `makerlab-pass-kiosk.service` und `xrdp.service`, erfolgreiche Verbindung zum Server und die vorgesehenen Listener: VNC nur auf IPv4-/IPv6-Loopback, RDP auf Port 3389. In der Kopie des Aufrufs `pgrep -u makerlab-kiosk -x chromium` sind keine Prozessnummern enthalten. Daraus allein wird kein Browserabsturz abgeleitet: Die exakte Namensprüfung erfasst nur Prozesse mit genau diesem Namen; zunächst die vollständige Prozessliste des Kioskkontos prüfen.
+
+Die nachgereichte vollständige Ausgabe bestätigt Chromium unter `makerlab-kiosk`: Hauptprozess PID 465 als Kind von `browser.sh` PID 183, gestartet innerhalb der D-Bus-/Openbox-Sitzung unter `tigervncserver` PID 88. Renderer-, GPU- und Hilfsprozesse sind ebenfalls sichtbar. Auch die exakte `pgrep`-Abfrage liefert nun PIDs; der zuvor unvollständige Auszug ist kein offener Browserfehler mehr. Die Prozesskette ist bestätigt, eine zeitliche Gegenüberstellung von Boot und erster RDP-Anmeldung liegt nicht vor.
+
+Für die noch offene Wiederanlaufprüfung im Kiosk-Container ausschließlich die Chromium-Prozesse des Kioskkontos beenden, etwa 15 Sekunden warten und prüfen:
+
+```bash
+pkill -TERM -u makerlab-kiosk -x chromium
+sleep 15
+pgrep -u makerlab-kiosk -x chromium
+```
+
+In der RDP-Anzeige soll nach einer kurzen Unterbrechung dieselbe Serverseite wieder erscheinen; neue PIDs belegen den neu gestarteten Browser. Der Nutzer hat die Befehle inzwischen ausgeführt und nach 15 Sekunden neue Chromium-PIDs ab 826 statt zuvor 465 übermittelt. Anschließend bestätigt er, dass die Seite auch über Remote wieder funktioniert. Automatischer Prozessneustart und sichtbare Seitenwiederherstellung sind damit im realen Kiosk-LXC nachgewiesen.
+
+Für die noch offene Serverunterbrechungsprüfung die RDP-Anzeige geöffnet lassen und in der **Server-Konsole** den Webdienst gezielt kurz stoppen und wieder starten. Dieser Test unterbricht die Webseite für etwa 15 Sekunden; es werden keine Daten gelöscht und kein Anwendungsupdate ausgeführt:
+
+```bash
+systemctl stop makerlab-pass.service
+sleep 15
+systemctl start makerlab-pass.service
+bash /opt/makerlab-pass/current/script/statusMakerLabPass
+```
+
+Während der Unterbrechung soll der Kiosk den Verbindungsfehler zeigen und nach dem Dienststart ohne manuellen Browserstart wieder „Application ready“ anzeigen. Im Anschluss an diese Anleitung meldet der Nutzer, dass es über Remote ebenfalls funktioniert. Dies ist als Rückmeldung zur funktionierenden Anzeige dokumentiert; die Stop-/Start- und abschließende Statusausgabe sowie die konkrete Anzeige während des Ausfalls wurden nicht mitgeliefert. Eine vollständige unabhängige Abnahme dieses Fehlerpfads bleibt damit offen.
 
 Technische Grundlagen: [Debian: tigervncserver](https://manpages.debian.org/trixie/tigervnc-standalone-server/tigervncserver.1.en.html), [Debian: xrdp-Konfiguration](https://manpages.debian.org/trixie/xrdp/xrdp.ini.5.en.html), [Debian: Chromium](https://manpages.debian.org/trixie/chromium/chromium.1.en.html). Fester VNC-Zielport und `libvnc.so` verbinden xrdp mit dem beim Boot gestarteten Bildschirm; eine erst bei RDP-Anmeldung erzeugte Sitzung würde den gewünschten Browserstart beim Containerboot nicht erfüllen.

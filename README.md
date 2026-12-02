@@ -4,9 +4,9 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.1.1** · **Status: server installation confirmed by the user; separate kiosk setup implemented, LXC kiosk acceptance pending**
+**Version: 0.1.2** · **Status: server installation confirmed by the user; separate kiosk setup implemented, LXC kiosk acceptance pending**
 
-MakerLab Pass is being built as a participant portal and NFC status station for a university makerspace. Version 0.1.1 adds setup for a separate kiosk test container to the installation foundation and working status homepage from 0.1.0. Registration, web sign-in, training, certificates, chat and attendance are planned features.
+MakerLab Pass is being built as a participant portal and NFC status station for a university makerspace. Version 0.1.1 added setup for a separate kiosk test container. The locally prepared 0.1.2 fixes release-revision read permissions in first installation and updates; the reported installed versions remain server 0.1.0 and kiosk 0.1.1. Registration, web sign-in, training, certificates, chat and attendance are planned features.
 
 ## First installation in a homeoffice LXC
 
@@ -58,7 +58,7 @@ The detailed project documents are maintained in German.
 | [Installation and updates for beginners](docu/Installation-und-Updates.md) | German walkthrough for the Proxmox console, first setup, manual updates, Debian maintenance and troubleshooting |
 | [Kiosk test terminal](docu/Kiosk-Testterminal.md) | Separate Debian LXC with Chromium, Openbox, an always-on virtual screen and Windows Remote Desktop; setup and acceptance checks |
 | [Design guide and screenshots](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop screens and a mobile example |
-| [Project version](version.py) | Central version source, currently `0.1.1` |
+| [Project version](version.py) | Central version source, currently `0.1.2` |
 | [License](LICENSE) | MIT license |
 
 ## Proposed technology
@@ -67,7 +67,7 @@ Flask and SQLAlchemy, SQLite with database migrations for the pilot, a responsiv
 
 The [hardware list and test plan](docu/Betrieb.md#hardware-nfc-reader-und-tags) describes the previously discussed ACS ACR1252U reader option, another user-linked card reader candidate (`B0H8CRTRMV`), the user-linked NTAG215 tags (`B0CSW9R7P7`), aluminium cards for possible use as an engraved carrier (`B0HGPYQF99`), an Eltichorix anti-metal tag candidate (`B0HKVJ41SZ`) and the original product links whose identity remains unresolved. NFC and tag UID reading support for the additional reader are unverified. Integrated NFC in the aluminium cards is unverified; the Eltichorix tag's chip specifications and its compatibility with the reader and aluminium carrier still need verification. The actual reader/tag/terminal combination still needs practical validation.
 
-The user has confirmed the server installation. A real update between different server revisions, data retention and restart still need acceptance. Version 0.1.1 provides a [separate kiosk setup](docu/Kiosk-Testterminal.md) using the user-selected Chromium, Openbox and Windows Remote Desktop (xrdp). A persistent TigerVNC screen starts the browser at container boot. The kiosk opens the server status page; its real LXC installation, visible display and recovery still need acceptance. Station mTLS, terminal functions and NFC hardware follow separately.
+The user has confirmed the server installation. A real update between different server revisions, data retention and restart still need acceptance. Version 0.1.1 provides a [separate kiosk setup](docu/Kiosk-Testterminal.md) using the user-selected Chromium, Openbox and Windows Remote Desktop (xrdp). A persistent TigerVNC screen starts the browser at container boot. The user has supplied the successful kiosk installer summary (exit code 0, version 0.1.1). A user screenshot now confirms the visible page over RDP to the kiosk. After correcting the revision file permissions, the user supplied a successful server status (exit code 0) and an “Application ready” screenshot at version 0.1.0. Kiosk services, listener bindings and automatic browser recovery with restored RDP display are also confirmed. Detailed outage, TLS and remaining acceptance checks are tracked in the kiosk guide. Station mTLS, terminal functions and NFC hardware follow separately.
 
 ## Operations scripts
 

@@ -28,6 +28,8 @@ main() {
   # Build before stopping production. Missing runtime or failed pip leaves old service running.
   build_release "$target"
   printf '%s\n' "$target" > "$RELEASE/REVISION"
+  # The worker reads this public commit ID on every readiness request.
+  chmod 0644 "$RELEASE/REVISION"
   install -d -o root -g root -m 0700 "$BACKUP_ROOT"
   BACKUP=$(mktemp -d "$BACKUP_ROOT/$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")
   chmod 0700 "$BACKUP"

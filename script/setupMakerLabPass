@@ -57,6 +57,9 @@ main() {
   install -d -o root -g "$APP_USER" -m 0750 "$CONFIG_DIR"
   build_release "$revision"
   printf '%s\n' "$revision" > "$RELEASE/REVISION"
+  # Created after build_release's chmod, under umask 027: root-owned metadata
+  # must remain readable by the unprivileged web service.
+  chmod 0644 "$RELEASE/REVISION"
   # Runtime writes the configuration as app user; root installs the final file.
   runtime_at "$RELEASE" init-config --output "$DATA_DIR/initial-config.toml" --data-dir "$DATA_DIR" --public-url "$PUBLIC_URL" --mode "$DEPLOY_MODE"
   install -o root -g "$APP_USER" -m 0640 "$DATA_DIR/initial-config.toml" "$CONFIG_FILE"

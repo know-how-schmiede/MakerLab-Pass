@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.1.1 · **Stand:** 2. Dezember 2026 · **Status:** lokale Gestaltungsentwürfe und erste Backend-Statusseite
+**Version:** 0.1.2 · **Stand:** 2. Dezember 2026 · **Status:** lokale Gestaltungsentwürfe und erste Backend-Statusseite
 
 ## Bezug zur MakerLab-Homepage
 
@@ -31,6 +31,10 @@ Bei laufender lokaler Anwendung lassen sich diese Bilder mit `node tools/capture
 ![Nutzeraufnahme der erreichbaren LXC-Startseite in Version 0.1.0 mit offener Bereitschaftsprüfung](screenshots/lxc-homeoffice-0.1.0-bereitschaft-offen.png)
 
 Die Originalaufnahme wurde unverändert übernommen. Die darin sichtbare Netzwerkadresse gehört ausschließlich zur Homeoffice-Testumgebung. Diese Aufnahme dokumentiert den beobachteten Fehlerzustand und wird getrennt von den lokal erzeugten Aufnahmen mit „Application ready“ geführt. Diagnosebefehle stehen in der [Einsteigeranleitung](Installation-und-Updates.md#dienst-und-letzte-meldungen-anzeigen).
+
+Die anschließende Nutzeraufnahme der RDP-Sitzung zu `192.168.1.199` bestätigt die sichtbare Kiosk-Webanzeige ohne Browserleisten. Die Seite meldet weiterhin Serverversion 0.1.0 und „Setup needs attention“. Diese Beobachtung aktualisiert den Teststand nach der zuvor bestätigten Installation: Fernanzeige funktioniert, Serverbereitschaft ist offen. Die Aufnahme wurde im Chat geprüft; hier wurde keine zusätzliche Bilddatei angelegt. Kiosk-Setupversion 0.1.1 und angezeigte Serverversion 0.1.0 sind getrennte Stände. Das äußere RDP-Fenster und Scrollbalken sind sichtbar; eine optimale Auflösungsanpassung ist noch zu prüfen.
+
+Nach der gezielten Rechtekorrektur an `REVISION` zeigt eine weitere Nutzeraufnahme aus dem Arbeitsplatzbrowser unter `http://192.168.1.167:8080` „Application ready“ in Serverversion 0.1.0. Zusätzlich liegt der erfolgreiche Statuslauf mit Exit-Code 0 vor. Damit ist die Serverbereitschaft nach der Reparatur bestätigt. Auch diese Aufnahme wurde im Chat geprüft, ohne eine neue Bilddatei anzulegen; sie ist kein neuer RDP- oder Kiosk-Neustartnachweis.
 
 ## Farben und Typografie
 

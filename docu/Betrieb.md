@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.1.1 · **Stand:** 2. Dezember 2026
+**Version:** 0.1.2 · **Stand:** 2. Dezember 2026
 
 Für die erste Arbeit mit Linux gibt es eine eigene [Installations- und Update-Anleitung für Einsteiger](Installation-und-Updates.md). Sie erklärt die Konsolenbedienung, die Setup-Rückfragen und die Diagnosebefehle Schritt für Schritt. Dieser Betriebsleitfaden enthält die ergänzenden technischen Hintergründe und den Wiederherstellungsplan.
 
@@ -50,7 +50,7 @@ Die [Roadmap](Roadmap.md) sieht die Einrichtung und Betriebssystem-Aktualisierun
 
 Für den Testbetrieb ist in 0.1.1 das Erstsetup `script/setupMakerLabPassKiosk` implementiert. Die bestätigte Auswahl ist Chromium, Openbox und Windows-Remotedesktop (xrdp). Ein dauerhafter TigerVNC-Bildschirm startet per systemd unabhängig von einer RDP-Anmeldung; als sichtbare Anwendung läuft ausschließlich Chromium. Der Browser greift auf den separaten Server-LXC zu, zunächst über die Statusseite und später über die Terminal-URL. Vorschau, Bestätigungsabbruch, Zielschutz, Installationssimulation und Browser-Wiederanlauf sind lokal geprüft. Ressourcenvorschlag und offene reale Nachweise stehen in der [Kiosk-Anleitung mit Prüfplan](Kiosk-Testterminal.md). Die vorgeschlagenen Serverressourcen sind keine bestätigte Dimensionierung des Kiosk-LXC.
 
-Im echten Kiosk-LXC noch zu prüfen sind Browser-Autostart nach Containerneustart, sichtbare Vollbildanzeige, Erreichbarkeit des Servers, Browser-Wiederanlauf, Verbindungsfehler und RDP-Passwort-/TLS-Prüfung. mTLS-Stationsidentität, simulierte NFC-UIDs und reale Hardware folgen nach ihrer Implementierung separat. Die lokale Simulation ersetzt keine LXC- oder Hardwareabnahme. Betriebssystem-Updates beider Container und Anwendungsupdates des Servers werden getrennt dokumentiert. Ein realer Kiosk-Container wurde durch Codex nicht installiert oder aktualisiert.
+Im echten Kiosk-LXC noch zu prüfen sind Browser-Autostart nach Containerneustart, sichtbare Vollbildanzeige, Erreichbarkeit des Servers, Browser-Wiederanlauf, Verbindungsfehler und RDP-Passwort-/TLS-Prüfung. mTLS-Stationsidentität, simulierte NFC-UIDs und reale Hardware folgen nach ihrer Implementierung separat. Die lokale Simulation ersetzt keine LXC- oder Hardwareabnahme. Betriebssystem-Updates beider Container und Anwendungsupdates des Servers werden getrennt dokumentiert. Der Nutzer hat den Setupabschluss im Kiosk-LXC `makerLab-Pass01T` mit Version 0.1.1 und Exit-Code 0 übermittelt. Die nachfolgende Vorschau war ebenfalls erfolgreich. Die Nutzeraufnahme bestätigt inzwischen die sichtbare RDP-Anzeige unter 192.168.1.199. Auf der Server-Startseite sind Version 0.1.0 und „Setup needs attention“ sichtbar; die Serverbereitschaft ist erneut zu prüfen. Separate Status-/Listenerprüfung, TLS-Prüfung und Wiederanlauf stehen noch aus; Codex hat den Container nicht selbst bedient.
 
 ### USB NFC Reader am Testterminal
 
@@ -226,6 +226,8 @@ Systemd verwaltet `makerlab-pass.service` und bei Aktivierung den Update-Timer. 
 Die erzeugten Units sind skriptverwaltet. Lokale Ergänzungen über systemd-Drop-ins pflegen; Port und Worker in der root-eigenen Installationskonfiguration ändern und anschließend das Service-Skript ausführen. Diensteinstellungen werden dabei neu erzeugt. Ein erforderliches SMTP-Geheimnis wird verschlüsselt in Backend-Einstellungen gespeichert; der dazugehörige Schlüssel liegt in der root-verwalteten Laufzeitkonfiguration außerhalb des Git-Repositories. Die konkrete Verschlüsselung ist noch zu implementieren.
 
 ## Nichtinteraktiver Updateablauf
+
+**Rechtekorrektur ab 0.1.2:** Nach dem Schreiben der Revisionskennung setzen Erstinstallation und Update den Modus der root-eigenen Datei `REVISION` ausdrücklich auf `0644`. In 0.1.0/0.1.1 entstand sie unter umask `027` mit `0640 root:root`; der Webdienst konnte sie trotz erfolgreicher Datenbankprüfung nicht lesen und meldete fehlende Bereitschaft. Der Nutzer hat genau diesen Zustand im Server-LXC nachgewiesen. Die [gezielte Reparatur und der erste Wechsel auf das korrigierte Updateskript](Installation-und-Updates.md#revisionsdatei-ist-für-den-webdienst-nicht-lesbar) sind dokumentiert. Beim ersten Update aus 0.1.0/0.1.1 das neue Skript aus dem aktualisierten Download-Checkout aufrufen, sobald der korrigierte Stand veröffentlicht ist; der alte installierte Updater würde sonst seine bereits geladenen fehlerhaften Funktionen ausführen. Die manuelle Reparatur ist im realen LXC nachgewiesen: Der Nutzer übermittelt Status-Exit-Code 0, die laufende Revision 5a1ee6fb00074d0cd20a07bacfaaa640f5803ad2 und eine Aufnahme mit „Application ready“. Installierte Serverversion bleibt 0.1.0. Der tatsächliche Versionswechsel auf die korrigierten Skripte bleibt offen.
 
 ```bash
 bash /opt/makerlab-pass/current/script/upDateMakerLabPassService

@@ -2,9 +2,75 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.1.1
+**Aktuelle Version:** 0.1.2
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 2. Dezember 2026 — Version 0.1.2 — Remote Rückmeldung aufgenommen und Korrekturstand zur Veröffentlichung vorbereitet
+
+- Im Anschluss an die Anleitung zur kurzen Serverunterbrechung meldet der Nutzer erneut die funktionierende Remote-Anzeige. Die Rückmeldung ist aufgenommen; konkrete Stop-/Start-Ausgabe, Ausfallanzeige und abschließender Serverstatus wurden nicht mitgeliefert. Keine vollständige unabhängige Fehlerpfadabnahme daraus abgeleitet.
+- Aktuellen Projektstatus auf die belegten Tests abgeglichen: Serverreparatur und Bereitschaft, sichtbare RDP-Anzeige, aktive Kiosk-Dienste, Loopback-Bindung und automatischer Browser-Wiederanlauf mit erneuter Anzeige sind bestätigt. Einzelne Startzeit-/Auflösungs-/TLS-Nachweise sowie weitere Betriebs- und Hardwaretests bleiben offen.
+- Korrekturstand 0.1.2 mit ausdrücklich lesbarer `REVISION` bei Erstinstallation und Update sowie dokumentiertem ersten Wechsel über das neue Updateskript für die Veröffentlichung vorbereitet. Die bereits erfolgreichen 31 lokalen Betriebs-/Kiosk-/Backendtests gelten unverändert; Dokumentations- und Formatierungsprüfung erneut erfolgreich. Noch kein GitHub-Push dieses Korrekturstands und keine Installation von 0.1.2 im Nutzer-LXC ausgeführt.
+
+## 2. Dezember 2026 — Version 0.1.2 — Sichtbare Wiederherstellung nach Browserende bestätigt
+
+- Nach dem bereits nachgewiesenen automatischen Chromium-Prozessneustart bestätigt der Nutzer auch die wieder funktionierende Remote-Anzeige. Browser-Wiederanlauf einschließlich sichtbarer Serverseite damit im realen Kiosk-LXC erfolgreich geprüft.
+- Prüfplan und lokale Testumgebung auf den vollständigen Browser-Wiederanlauf abgeglichen. Nächster noch offener Funktionsnachweis ist die kurze Serverunterbrechung mit selbstständiger Wiederherstellung der Kiosk-Anzeige; die manuellen Testschritte sind dokumentiert, aber noch nicht als durchgeführt gewertet.
+- Nur Dokumentation ergänzt, Version bleibt 0.1.2. Dokumentations- und Formatierungsprüfung erfolgreich. Kein Serverdienst durch Codex gestoppt, keine Installation verändert und kein GitHub-Push ausgeführt.
+
+## 2. Dezember 2026 — Version 0.1.2 — Automatischen Chromium Neustart nach Beenden nachgewiesen
+
+- Nutzer beendet die Chromium-Prozesse des Kioskkontos mit `pkill -TERM -u makerlab-kiosk -x chromium`, wartet 15 Sekunden und übermittelt neue Chromium-PIDs ab 826 statt zuvor 465. Der automatische Prozessneustart nach gezieltem Browserende ist damit im realen Kiosk-LXC nachgewiesen.
+- Die erneut sichtbare Seite nach genau diesem Wiederanlauftest ist noch vom Nutzer zu bestätigen. Prozesswiederanlauf und sichtbare Seitenwiederherstellung im Prüfplan getrennt gehalten; weitere Verbindungs-/Sicherheits-/Hardwaretests bleiben offen.
+- Nur Dokumentation und lokale Testumgebung ergänzt, Version bleibt 0.1.2. Dokumentations- und Formatierungsprüfung erfolgreich. Kein weiterer Prozess durch Codex beendet, keine Installation verändert und kein GitHub-Push ausgeführt.
+
+## 2. Dezember 2026 — Version 0.1.2 — Chromium Prozesskette des Kiosks bestätigt
+
+- Nutzer übermittelt erneut erfolgreichen Kioskstatus, nun vollständige Chromium-PIDs und die Prozessliste des Kioskkontos. Nachgewiesen sind `tigervncserver` PID 88, D-Bus-/Openbox-Sitzung, `browser.sh` PID 183 und dessen Chromium-Hauptprozess PID 465 einschließlich Renderer-/GPU-/Hilfsprozessen.
+- Browserprozessprüfung damit erfolgreich; der zuvor unvollständige `pgrep`-Auszug begründet keinen anhaltenden Fehler. Als nächster Funktionsnachweis ist das gezielte Beenden der Chromium-Prozesse des Kioskkontos mit anschließender automatischer Wiederanzeige vorgesehen. Die genaue Startzeit vor der ersten RDP-Anmeldung ist nicht separat protokolliert.
+- Prüfplan und lokale Testumgebung fortgeschrieben. Nur Dokumentation geändert, Version bleibt 0.1.2. Dokumentations- und Formatierungsprüfung erfolgreich; keine Prozesse durch Codex beendet und kein neuer GitHub-Push ausgeführt.
+
+## 2. Dezember 2026 — Version 0.1.2 — Aktive Kiosk Dienste und Loopback Bindung nachgewiesen
+
+- Nutzer übermittelt den Kioskstatus mit installierter Version 0.1.1, aktiven Diensten `makerlab-pass-kiosk.service` und `xrdp.service` sowie Serververbindung „OK“.
+- Tatsächliche Listener belegt: VNC ausschließlich auf `127.0.0.1:5901` und `[::1]:5901`, RDP auf `*:3389`. Dies bestätigt die vorgesehenen Bindungen; keine zusätzliche Firewallabnahme daraus abgeleitet.
+- In der Kopie des exakten Chromium-Prozessaufrufs sind keine PIDs enthalten. Die Browser-Prozessprüfung bleibt offen; als nächster Diagnoseschritt ist die vollständige Prozessliste des Kioskkontos vorgesehen. Kein Absturz und kein erfolgreicher Browserstart vor einer RDP-Anmeldung allein aus der leeren Kopie behauptet.
+- Prüfplan und lokale Testumgebung ergänzt, Dokumentations- und Formatierungsprüfung erfolgreich. Version bleibt 0.1.2; keine Runtime- oder Installationsänderung und kein GitHub-Push ausgeführt.
+
+## 2. Dezember 2026 — Version 0.1.2 — Bereite Anwendung auch in der Kiosk Fernanzeige bestätigt
+
+- Im angeforderten Kiosk-Neustarttest übermittelt der Nutzer die Konsolenanmeldung an `makerLab-Pass01T` und eine neue RDP-Aufnahme zu `192.168.1.199`. Sichtbar sind die Seite ohne Browserleisten, Serverversion 0.1.0 und „Application ready“. Die Serverreparatur ist damit auch in der Kiosk-Anzeige sichtbar.
+- Die angeforderten Ausgaben des Kiosk-Statusskripts und der Chromium-Prozessprüfung wurden noch nicht übermittelt. Der genaue Browserstart vor einer RDP-Anmeldung nach Containerboot bleibt separat nachzuweisen; keine vollständige Neustartabnahme allein aus Logintext und Bild abgeleitet.
+- Kiosk-Prüfplan und lokale Testumgebung ergänzt; nur Dokumentation geändert. Version bleibt 0.1.2, installierte Stände weiter Server 0.1.0 und Kiosk 0.1.1. Dokumentations- und Formatierungsprüfung erfolgreich. Keine neue Installation, kein Neustart durch Codex und kein GitHub-Push ausgeführt.
+
+## 2. Dezember 2026 — Version 0.1.2 — Serverbereitschaft nach gezielter Rechtekorrektur bestätigt
+
+- Nutzer führt im Server-LXC `chmod 0644 /opt/makerlab-pass/current/REVISION` aus und übermittelt danach einen erfolgreichen Statuslauf: Version 0.1.0, Schema `0001`, aktiver Webdienst, Exit-Code 0 und Antwortrevision `5a1ee6fb00074d0cd20a07bacfaaa640f5803ad2`.
+- Neue Nutzeraufnahme des Arbeitsplatzbrowsers unter `http://192.168.1.167:8080` zeigt „Application ready“. Die zuvor offene Serverbereitschaft und die gezielte Reparatur sind damit nachgewiesen. Die Aufnahme wurde im Chat geprüft; keine neue Bilddatei angelegt. Aktuell installierte Serverversion bleibt 0.1.0, Kiosk-Setupversion 0.1.1; die lokale Quellversion 0.1.2 wurde noch nicht veröffentlicht oder installiert.
+- Dokumentation, Prüfplan und lokale Testumgebung auf den erfolgreichen Befund abgeglichen. Die Anzeige von null aktiven Timern entspricht dem bestätigten Homeoffice-Modus mit ausgeschalteten automatischen Updates und noch deaktivierten Mail-/Erinnerungsmodulen.
+- Offen bleiben der erste Anwendungsupdate-Test mit dem korrigierten Skript, Datenerhalt und Serverneustart sowie Kiosk-Browserstart vor einer RDP-Anmeldung nach Containerneustart, Wiederverbindung, Browser-/Verbindungswiederanlauf und die weiteren Sicherheits-/Hardwareprüfungen. Dokumentations- und Formatierungsprüfung erfolgreich; keine weitere Änderung im Nutzer-LXC durch Codex ausgeführt.
+
+## 2. Dezember 2026 — Version 0.1.2 — Leserechte der Revisionsdatei für Installation und Updates korrigiert
+
+- Nutzer übermittelt aus dem Server-LXC Version 0.1.0, erfolgreiche Datenbankprüfung mit Schema `0001`, aktiven Webdienst, fehlgeschlagenen Bereitschaftsstatus mit Exit-Code 22 sowie `640 root:root` für `/opt/makerlab-pass/current/REVISION`. Der Webdienst unter `makerlab-pass` kann die Datei dadurch nicht lesen. Das Schließen des Windows-RDP-Clients ist davon unabhängig; ein Wiederverbindungsnachweis liegt noch nicht vor.
+- Ursache in den Betriebsskripten bestätigt: `REVISION` wird nach `build_release` unter umask `027` angelegt und erhält deshalb zunächst unzureichende Leserechte. Erstinstallation und Update setzen nun unmittelbar nach dem Schreiben ausdrücklich Modus `0644`. Eigentümer bleibt root; Datenbank-, Konfigurations- und Sicherungsrechte bleiben unverändert.
+- Zentrale Quellversion auf 0.1.2 erhöht. Gezielte Reparatur des laufenden Serverstands mit `chmod 0644` ausschließlich für `REVISION` dokumentiert. Kein Dienstneustart dafür nötig, da die Datei pro Bereitschaftsanfrage neu gelesen wird. Für den ersten späteren Versionswechsel aus 0.1.0/0.1.1 das neue Updateskript aus dem aktualisierten Download-Checkout verwenden; der alte installierte Updater enthält den Fehler weiterhin.
+- Lokal geprüft: Installations- und erfolgreicher Updatepfad mit restriktiver umask, Lesefreigabe vor Runtime-/Bereitschaftsprüfung sowie die bisherigen Betriebs-/Kioskprüfungen. Auf Windows wird die explizite Rechtefreigabe im Test nachvollzogen; eine zusätzliche tatsächliche POSIX-Modusprüfung ist für Linux enthalten und hier nicht ausgeführt. Backend-, Dokumentations- und Formatierungsprüfungen erfolgreich. Keine neue Installation oder Rechteänderung im Nutzer-LXC durch Codex ausgeführt.
+- Offen: Rückmeldung nach der gezielten Serverreparatur, Bereitschaft und sichtbares „Application ready“, tatsächlicher Versionswechsel mit Datenerhalt und Neustart sowie die übrigen Kiosk-Nachtests. Korrektur lokal vorbereitet, noch nicht nach GitHub übertragen. Installierte Stände bleiben laut Nachweis Server 0.1.0 und Kiosk 0.1.1.
+
+## 2. Dezember 2026 — Version 0.1.1 — Sichtbare RDP Anzeige bestätigt und Serverbereitschaft wieder offen
+
+- Nutzer bestätigt die Remote-Verbindung und zeigt eine Aufnahme der RDP-Sitzung zu Kiosk-IP `192.168.1.199`. Die MakerLab-Pass-Seite ist ohne Browserleisten sichtbar; äußere RDP-Fensterleiste und Scrollbalken bleiben erkennbar. Sichtbare Fernanzeige damit belegt; keine vollständige Auflösungs-, TLS-, Passwort- oder Neustartabnahme daraus abgeleitet.
+- Die Seite zeigt Serverversion 0.1.0 und weiterhin „Setup needs attention“. Kiosk-Setupversion 0.1.1 und angezeigte Serverversion getrennt dokumentiert. Die frühere Bestätigung des Setupabschlusses ersetzt nicht die aktuell offene Serverbereitschaft.
+- Arbeitsanweisung, Prüfplan, Roadmap, aktueller Projektstatus und lokale Testumgebung fortgeschrieben. Nächster Diagnoseschritt ist die Statusprüfung im Server-LXC einschließlich Leserechten der Datei `REVISION`. Der Installer schreibt diese Datei nach der allgemeinen Freigabe der Release-Dateien unter restriktiver umask; dies ist ein konkreter Prüfhinweis, aber noch kein Nachweis der tatsächlichen Dateirechte auf dem Nutzerrechner. Keine Serverdateien verändert.
+- Version bleibt 0.1.1. Dokumentations- und Formatierungsprüfung erfolgreich. Serverbereitschaft, separate Listenerprüfung, Containerneustart, Browser-/Verbindungswiederanlauf sowie TLS-/Passwortprüfung bleiben offen.
+
+## 2. Dezember 2026 — Version 0.1.1 — Erfolgreichen Kiosk Setupabschluss im LXC aufgenommen
+
+- Commit `ae86c90` nach ausdrücklicher Nutzerfreigabe nach GitHub auf `main` übertragen und Remote-Revision geprüft. Das zuvor fehlende Kiosk-Skript ist damit veröffentlicht.
+- Nutzer übermittelt aus `makerLab-Pass01T` den erfolgreichen Setupabschluss mit Exit-Code 0 und Quellversion 0.1.1. Gemeldete Konfiguration: Server `http://192.168.1.167:8080`, Bildschirm 1280x800, RDP TCP 3389 und VNC localhost:5901. Anschließendes `git pull` meldet aktuell; die erneute Vorschau endet ebenfalls mit Exit-Code 0 ohne Zieländerung.
+- Arbeitsanweisung, Prüfplan, Roadmap und aktueller Projektstatus abgeglichen. Der Setupabschluss ist bestätigt; Kiosk-IP, unabhängige Dienst-/Listenerprüfung, sichtbare Vollbildanzeige, TLS-/Passwortprüfung, Containerneustart sowie Browser-/Verbindungswiederanlauf bleiben offen. Keine vollständige Kiosk-Abnahme oder tatsächliche Portbindung allein aus der Abschlussübersicht abgeleitet.
+- Nur Dokumentation und lokale Testumgebung fortgeschrieben; Version bleibt 0.1.1. Dokumentations- und Formatierungsprüfung erfolgreich. Kein erneuter Installationslauf und keine Containeränderung durch Codex ausgeführt.
 
 ## 2. Dezember 2026 — Version 0.1.1 — Fehlendes Kiosk Skript beim ersten Download eingegrenzt
 

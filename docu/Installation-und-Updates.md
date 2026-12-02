@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.1.1 · **Stand:** 2. Dezember 2026
+**Version:** 0.1.2 · **Stand:** 2. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
@@ -177,6 +177,8 @@ Falls diese Meldung erneut erscheint, mit [Dienst und letzte Meldungen anzeigen]
 
 Dieser Abschnitt setzt eine erfolgreich abgeschlossene Installation voraus. Führe für ein Update nicht nochmals `setupMakerLabPass --apply` aus. Das Updateskript kennt die gespeicherten Installationswerte und benötigt weder die IP-Variable noch einen Wechsel in den Download-Ordner.
 
+**Einmalige Ausnahme für den Wechsel aus 0.1.0/0.1.1:** Das dort installierte Updateskript enthält den unten beschriebenen [REVISION-Rechtefehler](#revisionsdatei-ist-für-den-webdienst-nicht-lesbar). Die laufende Installation zuerst gezielt reparieren und prüfen. Sobald der korrigierte Stand ab 0.1.2 auf GitHub verfügbar ist, im sauberen Download-Ordner `/root/MakerLab-Pass` mit `git pull --ff-only` aktualisieren und die dortige Version prüfen. Dieses erste Update mit `bash /root/MakerLab-Pass/script/upDateMakerLabPassService` ausführen. Dadurch läuft bereits das korrigierte Updateskript. Der alte installierte Updater lädt seine Funktionen vor dem Versionswechsel und würde sonst auch beim ersten Update auf 0.1.2 erneut eine unlesbare Revisionsdatei anlegen. Nach dem erfolgreichen Wechsel kann der normale installierte Updatebefehl unten verwendet werden. Lokale Vorbereitungen sind noch keine Veröffentlichung auf GitHub.
+
 ### Vor dem Update
 
 Melde dich als root in der Container-Konsole an und prüfe den aktuellen Zustand:
@@ -277,6 +279,21 @@ Bei Erfolg erscheint eine längere Git-Kennung. Sie bezeichnet den laufenden Pro
 | Lokal antwortet `curl`, am PC erscheint aber keine Webseite | Tatsächliche Container-IP, Port, Netzwerkverbindung und Proxmox-/Container-Firewall für TCP 8080 prüfen. |
 | `curl` meldet HTTP 503 oder keine Verbindung | Die Anwendung ist nicht bereit oder nicht erreichbar. Dienststatus und Journal prüfen. |
 | `No space left on device` | Speicherplatz ist erschöpft. Platzbedarf und Sicherungsaufbewahrung gezielt klären. |
+
+### Revisionsdatei ist für den Webdienst nicht lesbar
+
+Der Nutzerbefund vom 2. Dezember 2026 zeigt eine erfolgreiche Datenbankprüfung mit Schema `0001`, einen aktiven Webdienst und einen Statusfehler mit Exit-Code 22. Gleichzeitig meldet `stat` für `/opt/makerlab-pass/current/REVISION` den Zustand `640 root:root`. Der Dienst läuft als `makerlab-pass` und kann diese Datei damit nicht lesen. Die Webseite zeigt deshalb „Setup needs attention“.
+
+Ursache ist ein Fehler der Installations-/Updateskripte aus 0.1.0/0.1.1: Sie erstellen `REVISION` nach der allgemeinen Freigabe der Release-Dateien unter umask `027`. Der lokal vorbereitete Stand 0.1.2 setzt direkt nach dem Schreiben ausdrücklich Modus `0644`. Die Revisionskennung enthält keine Zugangsdaten. Konfigurationsdateien, Datenbank und Sicherungen behalten ihre bisherigen Schutzrechte.
+
+Bei genau diesem Befund als root in der **Server-Konsole** die eine Datei korrigieren und den Status erneut prüfen:
+
+```bash
+chmod 0644 /opt/makerlab-pass/current/REVISION
+bash /opt/makerlab-pass/current/script/statusMakerLabPass
+```
+
+Der Webdienst liest die Datei bei jeder Bereitschaftsanfrage neu; dafür ist kein Dienstneustart erforderlich. Bei Erfolg soll die Statusübersicht `Status geprueft`, Exit-Code 0 und die laufende Git-Revisionskennung zeigen. Danach die Webseite neu laden; erwartet wird „Application ready“. Die gezielte Rechtekorrektur ändert weder die installierte Version noch den Datenbestand und aktualisiert auch das alte Updateskript nicht. Der Nutzer hat diese Reparatur anschließend bestätigt: Status-Exit-Code 0, aktiver Dienst, Antwortrevision 5a1ee6fb00074d0cd20a07bacfaaa640f5803ad2 und eine Aufnahme mit „Application ready“. Die installierte Serverversion bleibt 0.1.0; dies ist eine Rechtekorrektur und noch kein Anwendungsupdate.
 
 ### Falls ein Update fehlschlägt
 

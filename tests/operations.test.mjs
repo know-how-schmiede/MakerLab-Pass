@@ -19,6 +19,23 @@ const updateSource = readFileSync(path.join(root, 'script/upDateMakerLabPassServ
 const updateDefinition = updateSource.slice(updateSource.indexOf('start_summary Update'), updateSource.lastIndexOf('main "$@"'));
 const setupSource = readFileSync(path.join(root, 'script/setupMakerLabPass'), 'utf8');
 const setupDefinition = setupSource.slice(setupSource.indexOf('start_summary Installation'), setupSource.lastIndexOf('main "$@"'));
+// Git Bash does not enforce Linux DAC. Record the permission transition there;
+// on Linux also verify the resulting mode rather than relying on the shim alone.
+const revisionPermissions = `
+chmod() {
+  command chmod "$@"
+  if [[ $* == "0644 $RELEASE/REVISION" ]]; then
+    printf '%s\\n' "$RELEASE/REVISION" > "$TEST_DIR/readable-revision"
+  fi
+}
+assert_revision_readable() {
+  [[ -f $TEST_DIR/readable-revision ]]
+  [[ $(cat "$TEST_DIR/readable-revision") == "$RELEASE/REVISION" ]]
+  if [[ $(uname -s) == Linux ]]; then
+    [[ $(stat -c %a "$RELEASE/REVISION") == 644 ]]
+  fi
+}
+`;
 
 test('all shell entry points parse', () => {
   for (const filename of ['common.sh', 'setupMakerLabPass', 'setupMakerLabPassService', 'upDateMakerLabPassService', 'statusMakerLabPass']) {
@@ -116,7 +133,7 @@ start_runtime
 
 test('confirmed first install configures homeoffice and starts the checked homepage', () => {
   const dir = temp();
-  const result = run(`${common}${setupDefinition}
+  const result = run(`${common}${setupDefinition}${revisionPermissions}
 APP_DIR="$TEST_DIR/app"
 CONFIG_DIR="$TEST_DIR/config"
 DATA_DIR="$TEST_DIR/data"
@@ -124,7 +141,7 @@ CONFIG_FILE="$CONFIG_DIR/config.toml"
 DEPLOY_FILE="$CONFIG_DIR/deployment.env"
 SCRIPT_DIR="$PWD/script"
 require_runtime() { :; }
-require_host() { :; }
+require_host() { umask 027; }
 id() { return 1; }
 prompt() {
   if [[ $1 == confirm ]]; then printf -v "$1" JA; else printf -v "$1" '%s' "$3"; fi
@@ -153,6 +170,7 @@ install() {
 }
 build_release() { RELEASE="$APP_DIR/releases/test-revision"; mkdir -p "$RELEASE"; }
 runtime_at() {
+  assert_revision_readable
   local release=$1 command=$2
   printf '%s\\n' "$command" >> "$TEST_DIR/steps"
   if [[ $command == init-config ]]; then
@@ -162,7 +180,7 @@ runtime_at() {
 }
 select_release() { printf 'selected\\n' >> "$TEST_DIR/steps"; }
 write_units() { printf 'units\\n' >> "$TEST_DIR/steps"; }
-start_runtime() { [[ $EXPECTED_REVISION == test-revision ]]; printf 'ready\\n' >> "$TEST_DIR/steps"; }
+start_runtime() { assert_revision_readable; [[ $EXPECTED_REVISION == test-revision ]]; printf 'ready\\n' >> "$TEST_DIR/steps"; }
 curl() { printf 'homepage\\n' >> "$TEST_DIR/steps"; }
 main --apply --homeoffice --public-url http://192.168.10.20:8080
 `, { TEST_DIR: dir });
@@ -172,6 +190,48 @@ main --apply --homeoffice --public-url http://192.168.10.20:8080
   assert.match(readFileSync(`${dir}/config/deployment.env`, 'utf8'), /AUTO_UPDATE=no/);
   assert.equal(readFileSync(`${dir}/app/releases/test-revision/REVISION`, 'utf8'), 'test-revision\n');
   assert.match(readFileSync(`${dir}/steps`, 'utf8'), /init-config\nmigrate\ncheck\nselected\nunits\nready\nhomepage/);
+});
+
+test('new update makes revision readable before migration and readiness under umask 027', () => {
+  const dir = temp();
+  mkdirSync(`${dir}/current`, { recursive: true });
+  writeFileSync(`${dir}/current/REVISION`, 'old\n');
+  const result = run(`${common}${updateDefinition}${revisionPermissions}
+APP_DIR="$TEST_DIR"
+BACKUP_ROOT="$TEST_DIR/backups"
+require_host() { umask 027; }
+load_settings() { :; }
+require_install() { :; }
+git() {
+  case "$*" in
+    *'remote get-url origin'*) printf '%s' "$REPO_URL" ;;
+    *'rev-parse --verify'*) printf target ;;
+    *) return 0 ;;
+  esac
+}
+build_release() { RELEASE="$TEST_DIR/candidate"; mkdir -p "$RELEASE"; }
+install() { while [[ $# -gt 1 ]]; do shift; done; mkdir -p "$1"; }
+tar() { :; }
+cp() { :; }
+readlink() { printf '%s/current\\n' "$TEST_DIR"; }
+stop_runtime() { printf 'stopped\\n' >> "$TEST_DIR/steps"; }
+runtime_at() {
+  assert_revision_readable
+  printf '%s\\n' "$2" >> "$TEST_DIR/steps"
+}
+select_release() { printf 'selected\\n' >> "$TEST_DIR/steps"; }
+write_units() { :; }
+start_runtime() {
+  assert_revision_readable
+  [[ $EXPECTED_REVISION == target ]]
+  printf 'ready\\n' >> "$TEST_DIR/steps"
+}
+main
+`, { TEST_DIR: dir });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Update erfolgreich/);
+  assert.equal(readFileSync(`${dir}/candidate/REVISION`, 'utf8'), 'target\n');
+  assert.match(readFileSync(`${dir}/steps`, 'utf8'), /stopped\nmigrate\ncheck\nselected\nready/);
 });
 
 test('noninteractive unchanged update verifies readiness without stopping service', () => {
