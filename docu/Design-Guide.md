@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.0.0 · **Stand:** 1. Dezember 2026 · **Status:** lokale Gestaltungsentwürfe mit Beispieldaten
+**Version:** 0.0.0 · **Stand:** 2. Dezember 2026 · **Status:** lokale Gestaltungsentwürfe mit Beispieldaten
 
 ## Bezug zur MakerLab-Homepage
 
@@ -41,6 +41,16 @@ Die Schriftfamilie ist `system-ui, -apple-system, "Segoe UI", sans-serif`, ohne 
 - Primärer Button mit gelber Fläche und dunkler Schrift; sekundäre Aktion mit Kontur. Keine Pfeile als reine Buttondekoration.
 - Karten mit 4–8 px Rundung und feinen Rahmen. Schatten werden sparsam eingesetzt; der versetzte helle Hintergrund ist auf die illustrative Pass-Karte begrenzt.
 - Formulare mit sichtbaren Labels, verständlichen Hilfetexten und konkreten Fehlermeldungen am Feld. Pflichtfelder und Fehler auch textlich kennzeichnen.
+
+## Geplanter Ausbau für Studierenden Dashboard und Anwesenheitslevel
+
+Eine separate Dashboard-Seite kann die freigegebene aktuelle Anwesenheit von Studierenden, die freiwillige Monats-Challenge und freigegebene Anwesenheitslevel darstellen. Mitarbeitende werden nicht angezeigt und ihre Stunden nicht gewertet. Die Logoanzeige des NFC-Terminals bleibt eine eigene Ansicht. Publikum und Zugang zum Dashboard sind noch festzulegen.
+
+Im Profil drei voneinander unabhängige, zunächst ausgeschaltete Freigaben mit klaren Beschriftungen vorsehen: Anwesenheitsanzeige, Monats-Challenge und öffentliche Ranganzeige. Vorname oder Alias als Anzeigenamen erläutern. Ohne jeweilige Freigabe keine individuelle Dashboard-Zeile anzeigen. Deaktivierung muss die betreffende Anzeige aktualisieren; die Umsetzung darf keine ausgeblendeten Personendaten über die API ausliefern.
+
+Die Monatsstunden und das kumulative Anwesenheitslevel in getrennten Bereichen zeigen. Einen Rang etwa als „Anwesenheitslevel: Maker“ beschriften; ein Fortschrittsbalken benötigt zusätzlich einen lesbaren Text zur erreichten Zeit und nächsten Stufe. Die Werte Rookie 0 h, Explorer 10 h, Maker 50 h, Veteran 150 h und Senior Maker 300 h sind noch unbestätigte Entwurfswerte. Farben oder Rangabzeichen dürfen keine Maschinenfreigabe oder bestätigte Fachkompetenz suggerieren.
+
+Leere Listen, fehlende Freigaben, unvollständige Besuche, Ladezustände und Verbindungsausfälle verständlich darstellen. Für Entwürfe und Screenshots ausschließlich synthetische Daten verwenden. Die vorhandenen Screenshots enthalten diesen Ausbau noch nicht. Anforderungen und Prüfkriterien stehen in der [Arbeitsanweisung für Codex](Arbeitsanweisung-Codex.md).
 
 ## Verhalten und Zugänglichkeit
 

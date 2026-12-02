@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.0.0 · **Stand:** 1. Dezember 2026
+**Version:** 0.0.0 · **Stand:** 2. Dezember 2026
 
 ## Zielsystem und aktueller Stand
 
@@ -11,6 +11,24 @@ Der Server läuft in einem **Debian-13-LXC-Container unter Proxmox**. Die Skript
 Die Betriebswerkzeuge sind vorbereitet, das Fach-Backend ist noch nicht implementiert. Deshalb zeigt `setupMakerLabPass --plan` bereits die Vorschläge an; `--apply` bricht bei fehlendem Backend vor Installationsänderungen ab. Es wird kein funktionsfähiges Teilnehmerportal vorgetäuscht. Eine vollständige Installation, Migration und Wiederherstellung muss später in einem Debian-13-Testcontainer abgenommen werden.
 
 Als lokale Ablaufreferenzen wurden die Skripte `setupNeoFab`, `setupNeoFabService`, `upDateNeoFabService` und `common.sh` aus dem vorhandenen NeoFab2-Checkout gelesen. Übernommen werden getrennte Schritte, ein eigener Dienstbenutzer, persistente Daten außerhalb des Codes und eine abschließende Konsolenübersicht. Für MakerLab Pass kommen nichtinteraktive Updates und getrennte Releases hinzu. Rechnerpfade oder Zugangsdaten von NeoFab werden nicht übernommen.
+
+## Frühe Installation, Updates und Kiosk-Testcontainer
+
+Die [Roadmap](Roadmap.md) sieht die Einrichtung und Betriebssystem-Aktualisierung des Server-LXC bereits zu Beginn vor. Sobald das Projektgerüst und der Runtime-Vertrag vorliegen, werden in 0.1.0 die Anwendung installiert und ein Update zwischen zwei Testständen einschließlich Datenerhalt und Dienstneustart geprüft. Die vollständige Fehler- und Wiederherstellungsabnahme folgt in 0.6.0; sie ersetzt diese frühen Tests nicht. Ohne Backend bleibt die Anwendungsinstallation gesperrt.
+
+Für den Testbetrieb wird in 0.1.1 ein eigener LXC als Kiosk-Terminal eingerichtet. Eine minimale grafische Sitzung mit festzulegender Fernanzeige simuliert den angeschlossenen Bildschirm; als sichtbare Anwendung startet ausschließlich ein Webbrowser automatisch im Kioskmodus. Der Browser greift auf den separaten Server-LXC zu, zunächst über eine Testseite und später über die Terminal-URL. Browser, Fernanzeige, Autostart und Ressourcenbedarf sind noch festzulegen. Die bisher vorgeschlagenen Serverressourcen sind keine bestätigte Dimensionierung des Kiosk-LXC.
+
+Zu prüfen sind Browser-Autostart nach Containerneustart, sichtbare Vollbildanzeige, Erreichbarkeit des Servers, Browser-Wiederanlauf, Verbindungsfehler und anschließend die festgelegte mTLS-Stationsidentität. NFC-Eingaben werden zunächst über simulierte Test-UIDs geprüft. Die Simulation ersetzt nicht die spätere Prüfung von Raspberry-Pi-Hardware, Bildschirmbedienung und realem Reader. Betriebssystem-Updates beider Container und Anwendungsupdates des Servers werden getrennt dokumentiert. Die vorhandenen Skripte richten diesen Kiosk-LXC noch nicht ein; es wurde noch kein Container installiert oder aktualisiert.
+
+### USB NFC Reader am Testterminal
+
+Ein echter Reader kann zusätzlich zur UID-Simulation am Terminal-LXC erprobt werden. Vor der Einrichtung sind Proxmox-Version, Reader-Modell, Treiber und physischer Anschlussort festzustellen. Bei Anschluss am Proxmox-Host ist eine gezielte Gerätefreigabe an den Terminal-LXC vorgesehen; Proxmox beschreibt hierfür die Option `dev[n]` mit Gerätepfad und Zugriffsrechten in der [offiziellen Container-Konfiguration](https://github.com/proxmox/pve-docs/blob/master/generated/pct.conf.5-opts.adoc). Die konkrete Konfiguration ist für die eingesetzte Version zu prüfen; keine pauschale Freigabe sämtlicher USB-Geräte vorsehen.
+
+Steckt der Reader am entfernten Arbeitsplatz-PC, verbindet die Fernanzeige ihn nicht automatisch mit dem Container. Dafür wäre ein dortiger Lesedienst oder eine separat einzurichtende Netzwerkweiterleitung erforderlich. [USB/IP](https://www.kernel.org/doc/html/latest/usb/usbip_protocol.html) ist eine mögliche Technik; eine Auswahl oder getestete Einrichtung liegt noch nicht vor.
+
+Für einen passenden PC/SC-/CCID-Reader soll im Terminal-LXC ein Hintergrunddienst die UID auslesen und an die MakerLab-Pass-API übermitteln. Der Browser bleibt die sichtbare Anwendung. Die konkreten Kandidaten aus der Hardwareliste sind weiterhin praktisch zu prüfen; die Möglichkeit der Gerätefreigabe bestätigt noch keine Reader-Kompatibilität.
+
+Zum Prüfplan gehören Host- und Containerneustart, Browser-/Lesedienst-Wiederanlauf, Abziehen und erneutes Einstecken, Tagwechsel sowie fehlender Reader oder Serververbindung. Dabei die Gerätezuordnung nach erneutem Einstecken kontrollieren und Fehler erkennbar anzeigen. Quelle/Ziel der Gerätefreigabe, Treiber und Prüfergebnisse dokumentieren. Die [Arbeitsanweisung für Codex](Arbeitsanweisung-Codex.md) ordnet diese Schritte in die Umsetzung ein.
 
 ## Türterminal und Arbeitsplatz-Zugang
 

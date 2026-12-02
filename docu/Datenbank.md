@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.0.0 · **Stand:** 1. Dezember 2026 · **Status:** logischer Entwurf, noch keine implementierte Datenbank
+**Version:** 0.0.0 · **Stand:** 2. Dezember 2026 · **Status:** logischer Entwurf, noch keine implementierte Datenbank
 
 ## Grundlagen
 
@@ -63,7 +63,7 @@ Wiederholungen erzeugen eigene Nachweise. Beim Löschen eines Zertifikats werden
 | `activities` | `id`, `code`, `name`, `equipment_id`, `usage_mode`, `is_active` | Tätigkeit etwa Bedienen oder Einrichten; Modus etwa selbstständig oder unter Aufsicht |
 | `activity_requirements` | `activity_id`, `training_id` | Zusammengesetzter Primärschlüssel; alle zugeordneten Einweisungstypen müssen durch gültige Nachweise erfüllt sein |
 | `nfc_tags` | `id`, `uid_normalized`, `person_id`, `status`, `assigned_at`, `blocked_at`, `blocked_by_account_id` | UID eindeutig, Großbuchstaben ohne Trennzeichen; mehrere Tags je Person möglich |
-| `stations` | `id`, `name`, `status`, `created_at`, `revoked_at` | Stationsidentität für Statusabfragen und den Einstieg zur Mitarbeiteranmeldung; Gerätenachweis über registrierte Client-Zertifikate; allein keine Verwaltungsrechte |
+| `stations` | `id`, `name`, `status`, `created_at`, `revoked_at` | Stationsidentität für Statusabfragen, begrenzte Anwesenheitsbuchungen und den Einstieg zur Mitarbeiteranmeldung; Gerätenachweis über registrierte Client-Zertifikate; allein keine Verwaltungsrechte |
 | `station_certificates` | `id`, `station_id`, `fingerprint_sha256`, `valid_from`, `valid_until`, `created_at`, `revoked_at` | SHA-256-Fingerabdruck eindeutig; Zertifikat gehört genau einer Station; mehrere Zertifikate je Station zur Rotation möglich; Gültigkeit und Sperre bei jedem geschützten Aufruf prüfen |
 
 Die Freigabe wird aus Personenstatus, Tätigkeit und gültigen, nicht widerrufenen Nachweisen berechnet. Es wird kein dauerhaftes Freigabe-Boolean als zweite Wahrheit gepflegt. Bei gesperrtem Tag oder nicht prüfbarer Verbindung wird keine Freigabe bestätigt. Die Statusabfrage steuert keine Maschine und keine Tür.
@@ -72,7 +72,24 @@ Zusätzlich zur öffentlichen Statusanzeige ist eine optionale Mitarbeitersitzun
 
 Die Geräteerkennung über ein eigenes Client-Zertifikat je Station mit mTLS ist verbindlich festgelegt. `station_certificates` ersetzt im Entwurf das bisherige Stationsgeheimnis `credential_digest`; der Zertifikatsfingerabdruck ist kein Geheimnis und ersetzt nicht die kryptografische Prüfung durch den Proxy. Private Zertifikatsschlüssel gehören nicht in die Datenbank. Die Anwendung muss die vom vertrauenswürdigen Proxy geprüfte Zertifikatsidentität bei jeder neuen Sitzung und jedem geschützten Aufruf einer aktiven Station zuordnen und Gültigkeit sowie Sperrstatus aktuell prüfen. Eine feste IP bleibt optional für zusätzliche Netzregeln; ein IP-basierter Ersatz für mTLS ist nicht vorgesehen. Dieser Stand ist weiterhin ein logischer Entwurf ohne implementierte Tabellen oder Migrationen.
 
-Eine dauerhafte Historie aller NFC-Scans ist nicht automatisch Bestandteil des Audit-Logs. Ihr Bedarf, Umfang und ihre Aufbewahrung bleiben gesondert zu klären. Eine spätere Maschinenanbindung benötigt einen eigenen Entwurf für Authentifizierung, technische Zustände und Fehlerverhalten.
+Für 0.5.0 ist zusätzlich eine fachliche Besuchsdokumentation mit Person, Station, Kommen-Zeit und optionaler Gehen-Zeit geplant. Mehrere Besuche pro Tag sind möglich; pro Person darf höchstens ein Besuch gleichzeitig offen sein. Vergessene Abmeldungen bleiben erkennbar. Berechtigte Korrekturen benötigen Begründung und Änderungsverlauf. Dieser eigene Datenbestand dient der Auslastungsauswertung und berechtigten Anwesenheitsnachweisen für einen möglichen Versicherungsfall; konkrete Tabellen, Migrationen, Rechte und Aufbewahrungsregeln sind noch zu entwerfen. Anforderungen und Prüfkriterien stehen in der [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md#anwesenheit-mit-kommen--und-gehen-zeit).
+
+Eine dauerhafte Historie aller NFC-Scans ist davon unabhängig und nicht automatisch Bestandteil der Besuchsdokumentation oder des Audit-Logs. Ihr Bedarf, Umfang und ihre Aufbewahrung bleiben gesondert zu klären. Eine spätere Maschinenanbindung benötigt einen eigenen Entwurf für Authentifizierung, technische Zustände und Fehlerverhalten.
+
+## Datenbedarf für Studierenden Dashboard und Anwesenheitslevel
+
+Der optionale Ausbau verwendet die Besuchsdokumentation als Grundlage. Die [Arbeitsanweisung für Codex](Arbeitsanweisung-Codex.md) beschreibt Umsetzung und Prüfkriterien; konkrete Tabellen und Migrationen sind noch zu entwerfen.
+
+| Datenbereich | Anforderungen an den späteren Entwurf |
+|---|---|
+| Besuche und Korrekturen | Person, Station, Kommen-/Gehen-Zeit; höchstens ein offener Besuch; Änderungen mit ursprünglichen/neuen Werten, Akteur, Zeitpunkt und Begründung |
+| Profilfreigaben | Separate, anfangs ausgeschaltete Freigaben für Anwesenheitsanzeige, Monats-Challenge und öffentliche Ranganzeige; Zeitpunkt und Freigabetextversion je Zweck |
+| Anzeigename | Auswahl Vorname oder Alias; nur im freigegebenen Kontext ausliefern; keine internen Personen-/Konto-IDs oder NFC-UIDs veröffentlichen |
+| Wertungsberechtigung | Personengruppe getrennt von Rolle prüfen; Mitarbeitende und Externe ausschließen; Doppelstatus und historische Statuswechsel vorab regeln |
+| Monatsstunden und Gesamtzeit | Aus zulässigen abgeschlossenen/korrigierten Besuchen ableiten; Monatsintervalle in der festgelegten Zeitzone abgrenzen; Korrekturen berücksichtigen |
+| Anwesenheitslevel | Rang aus anrechenbarer Gesamtzeit und ausgewählter Stufendefinition ableiten; keine zweite unabhängige Stundenwahrheit und keine Verknüpfung mit Freigaberechten |
+
+Besuchsdaten, Freigaben und abgeleitete Anzeigen getrennt behandeln. Öffentliche API-Antworten bereits serverseitig auf freigegebene Felder begrenzen; das Ausblenden im Browser reicht nicht. Zwischengespeicherte Anzeigen müssen nach Deaktivierung und Korrekturen aktualisiert werden. Aufbewahrung der Besuchs-, Freigabe- und Wertungsdaten sowie gegebenenfalls historische Rangstände sind vor Verwendung echter Daten festzulegen. Ein Alias wird nicht als vollständige Anonymisierung behandelt.
 
 ## Audit-Log für Systemaktionen
 

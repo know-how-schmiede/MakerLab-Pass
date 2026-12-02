@@ -2,22 +2,41 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.0.0 · **Stand:** 1. Dezember 2026
+**Aktuelle Version:** 0.0.0 · **Stand:** 2. Dezember 2026
 
 Die Roadmap beschreibt geplante Arbeit. In 0.0.0 liegen die Dokumentation, lokale HTML-Designentwürfe mit Screenshots und vorbereitete Betriebsskripte vor; das Fach-Backend ist noch nicht implementiert. Die echte Installation ist bis zum fertigen Runtime-Vertrag gesperrt. Zielversionen sind vorläufig und haben keine zugesagten Termine. Die zentrale Projektversion steht in [version.py](../version.py). Tatsächliche Änderungen werden in der [Timeline](Timeline.md) mit den neuesten Einträgen zuerst festgehalten.
 
 | Zielversion | Status | Umfang | Abschlusskriterium |
 |---|---|---|---|
 | 0.0.0 | Vorbereitet | Spezifikation einschließlich Audit-Logging, Ablaufmails und internem Chat, Datenbankentwurf, Roadmap, Timeline, Betriebsleitfaden, Skripte und Designentwürfe mit Screenshots | Ausgangsstand verlinkt; lokale Vorschau und ausgewählte Skriptfehlerpfade geprüft; reale LXC-Abnahme offen |
-| 0.1.0 | Geplant | Flask-Projektgerüst, SQLAlchemy-Modelle, Migrationen, englische Übersetzungsschlüssel, Audit-Grundgerüst und Runtime-Vertrag für die Skripte | Anwendung startet; reproduzierbare Hash-Lockdatei, WSGI und Runtime-CLI liegen vor; Installation im Debian-13-LXC geprüft |
+| 0.1.0 | Geplant | Frühe Einrichtung und Betriebssystem-Updates des Server-LXC; Flask-Projektgerüst, SQLAlchemy-Modelle, Migrationen, englische Übersetzungsschlüssel, Audit-Grundgerüst und Runtime-Vertrag; Erstinstallation und erster Anwendungsupdate-Test | Anwendung startet; reproduzierbare Hash-Lockdatei, WSGI und Runtime-CLI liegen vor; Erstinstallation, Update auf einen neuen Teststand, Datenerhalt und Neustart im Debian-13-LXC geprüft |
+| 0.1.1 | Geplant | Eigener LXC-Container für das Kiosk-Testterminal mit grafischer Sitzung und automatisch gestartetem Webbrowser im Kioskmodus als Simulation eines Raspberry Pi mit Bildschirm | Browser öffnet nach Containerstart ohne manuellen Programmstart die Test-/Terminal-URL; Anzeige über eine festgelegte grafische Fernanzeige erreichbar; Verbindung zum separaten Server-LXC und Browser-Wiederanlauf geprüft |
 | 0.2.0 | Geplant | Registrierung, E-Mail-Bestätigung, Passwort-Reset, Sitzungen, Rollen, Kontofreischaltung, Organisationen und Studiengänge | Rollen- und Datensatzrechte greifen; Kontoaktionen einschließlich Rollenwechsel und Löschung werden protokolliert |
 | 0.3.0 | Geplant | Einweisungen mit Sprachversionen, Pflichtseiten, Lesebestätigung, Test, Praxis und wiederholbaren Nachweisen | Ein vollständiges Pilotmodul funktioniert einschließlich Fortschritt und Audit-Verlauf |
 | 0.4.0 | Geplant | PDF-Upload und Prüfung, Löschung und Widerruf, Freigaberegeln, Ablaufansichten, automatische Erinnerungsmails, SMTP-Backend und Outbox | Zertifikatsänderungen aktualisieren Freigaben; Vorwarnfrist ist einstellbar; Testmail, Wiederholung und Unterdrückung überholter Erinnerungen sind geprüft |
-| 0.5.0 | Geplant | NFC-Zuordnung und Sperre, Stationszugang, Check-in-API, Logo-Ruhezustand und eingeschränkter Mitarbeiterzugang am Türterminal | Scans zeigen Zertifikatszustände korrekt; optionale Mitarbeiteranmeldung erlaubt nur Suche, Zertifikatsansicht und -bestätigung; serverseitige Trennung vom vollständigen Arbeitsplatz-Zugang und Sitzungsende geprüft |
+| 0.5.0 | Geplant | NFC-Zuordnung und Sperre, Stationszugang, Check-in-/Check-out-API, Anwesenheit mit Kommen-/Gehen-Zeiten und Auslastungsauswertung, Logo-Ruhezustand und eingeschränkter Mitarbeiterzugang am Türterminal | Ankunft und Verlassen werden je Besuch zugeordnet gespeichert; Mehrfachscans, vergessene Abmeldung und Korrekturen geprüft; Auslastung und berechtigte Anwesenheitsabfrage nachvollziehbar; Zertifikatsanzeige, begrenzter Mitarbeiterzugang und Sitzungstrennung geprüft |
 | 0.5.1 | Geplant | Interner Textchat zwischen Teilnehmenden und Mitarbeitenden/Admins, Gesprächsliste, aktive Lesebestätigungen und gebündelte Info-Mails mit einstellbarer Ungelesen-Frist | Kommunikation in beide Richtungen, Gesprächsrechte, geräteübergreifender Lesestatus, direkte Vorgangslinks nach Login und Unterdrückung überholter Mail-Hinweise geprüft |
-| 0.6.0 | Geplant | Audit-Ansicht mit Filtern; Abnahme von Installations-, Service- und Updateskripten, Konsolenübersichten, mehreren Web-Workern und Sicherung/Wiederherstellung | Protokollzugriff geschützt; GitHub-Update ohne Benutzereingriff einschließlich Migration und Bereitschaft geprüft; Fehlerfälle und Wiederherstellung im LXC erprobt |
+| 0.6.0 | Geplant | Audit-Ansicht mit Filtern; vertiefte Betriebsabnahme auf Basis der frühen Installations-/Updatetests: Skripte, Konsolenübersichten, mehrere Web-Worker und Sicherung/Wiederherstellung | Protokollzugriff geschützt; GitHub-Update ohne Benutzereingriff einschließlich Migration und Bereitschaft geprüft; Fehlerfälle und Wiederherstellung im LXC erprobt |
 | 0.9.0 | Geplant | Pilot mit Grundunterweisung, FDM und CO₂-Laser, einer Station und kleiner Testgruppe | Abnahmekriterien der Projektdokumentation sind geprüft; offene Punkte sind festgehalten |
 | 1.0.0 | Geplant | Für den vereinbarten Betrieb freigegebener Umfang und Betriebsdokumentation | Hochschule hat Inhalte, Zuständigkeiten und Betrieb abgestimmt; Pilotmängel sind behoben |
+
+Die [Arbeitsanweisung für Codex](Arbeitsanweisung-Codex.md) konkretisiert die folgenden Anforderungen, offenen Entscheidungen und Prüfkriterien für die Umsetzung.
+
+## Früher LXC-Testbetrieb
+
+- Bereits zu Beginn den Server-LXC bereitstellen und dessen Betriebssystem aktualisieren. Sobald der Runtime-Vertrag aus 0.1.0 vorliegt, die Anwendung installieren und den Updateweg mit zwei aufeinanderfolgenden Testständen prüfen. Die bestehende Sperre einer Anwendungsinstallation ohne Backend bleibt bestehen.
+- Den Kiosk in 0.1.1 in einem eigenen LXC abbilden. Als sichtbare Anwendung startet nur der Webbrowser automatisch; eine minimale grafische Sitzung und deren Fernanzeige bilden den Bildschirm ab. Browser, Anzeigeverfahren und Autostart-Konfiguration vor der Einrichtung festlegen. Bis die Terminaloberfläche implementiert ist, zunächst eine Testseite verwenden, danach auf die echte Terminal-URL umstellen.
+- Browserstart, Vollbildanzeige, Serververbindung, Neustart und Verbindungsfehler früh im Zusammenspiel beider Container testen. Die festgelegte mTLS-Stationsidentität anschließend auch am Testterminal einsetzen. NFC zunächst mit simulierten Test-UIDs prüfen; reale Reader, Raspberry-Pi-Hardware und Bildschirmbedienung bleiben Teil der späteren Hardwareabnahme.
+- Betriebssystem-Updates für beide Container und Anwendungsupdates für den Server getrennt dokumentieren. Die vertiefte Fehler- und Wiederherstellungsabnahme in 0.6.0 ergänzt die frühen Tests.
+- Optional den realen USB-NFC-Reader im Kiosk-LXC testen. Anschlussort und Modell zuerst klären; bei Anschluss am Proxmox-Host gezielte Gerätefreigabe prüfen, bei Anschluss am entfernten PC einen gesonderten Lesedienst beziehungsweise eine Netzwerkweiterleitung entwerfen. USB-Zugriff ist nicht allein durch die Fernanzeige eingerichtet. Details und Nachtests stehen im [Betriebsleitfaden](Betrieb.md#usb-nfc-reader-am-testterminal).
+
+## Anwesenheit und Auslastung
+
+- Studierende melden sich beim Eintreten am Terminal an und beim Beenden ihrer Arbeiten beziehungsweise Verlassen wieder ab. Pro Besuch werden Person, Station, Kommen-Zeit und Gehen-Zeit gespeichert; mehrere Besuche pro Tag sind möglich. Die Anwesenheitsabmeldung ist von der Abmeldung einer Browser-/Mitarbeitersitzung getrennt.
+- Aus den Besuchsintervallen werden aktuelle Anwesenheit, Besuchszahlen, Aufenthaltsdauer und zeitlicher Verlauf der Auslastung ermittelt. Personenbezogene Anwesenheitsnachweise sollen für die Klärung eines möglichen Versicherungsfalls durch berechtigte Mitarbeitende abrufbar sein; eine Anerkennung durch einen Versicherer wird damit nicht zugesagt.
+- Ankunft und Verlassen müssen eindeutig bestätigt werden. Wiederholte Scans dürfen keine versehentliche Abmeldung oder doppelten Besuche erzeugen. Konkrete Terminalbedienung und NFC-Zuordnung zu Kommen/Gehen vor der Umsetzung festlegen.
+- Vergessene Abmeldungen bleiben als unvollständige Besuche erkennbar. Nachträge und Korrekturen benötigen berechtigte Mitarbeitende, Begründung und Änderungsverlauf; keine erfundene Gehen-Zeit. Unvollständige Intervalle in Auswertungen gesondert kennzeichnen.
+- Vor dem Pilot mit echten Anwesenheitsdaten Zugriffsrechte, Zweck, Aufbewahrung, Löschung und benötigte Auswertungen beziehungsweise Exporte mit der Hochschule abstimmen. Personenlisten gehören nicht auf die öffentliche Kioskanzeige. Diese Besuchsdokumentation ist ein eigener fachlicher Datenbestand neben dem Audit-Log und einer gegebenenfalls später beschlossenen Historie sämtlicher NFC-Scans.
 
 ## Abhängigkeiten und offene Festlegungen
 
@@ -32,11 +51,33 @@ Die Roadmap beschreibt geplante Arbeit. In 0.0.0 liegen die Dokumentation, lokal
 - Vor dem Chat-Pilot: Ansprechpersonen, Ungelesen-Frist (Vorschlag 60 Minuten) und Aufbewahrung der Gesprächs-/Lesedaten festlegen. Chat-Infomails verwenden die SMTP-/Outbox-Grundlage aus 0.4.0 und sind für beide Kommunikationsrichtungen vorgesehen.
 - Vor automatischen Produktionsupdates: stabilen GitHub-Branch mit Release-Prüfungen, Sicherungsziel und Fehlerüberwachung festlegen; mindestens 2 vCPU / 4 GB RAM / 32 GB SSD als Pilotvorschlag messen und anpassen.
 - Die reale Oberfläche nach dem [Design-Guide](Design-Guide.md) aufbauen und mit echten Formular-, Fehler- und Berechtigungszuständen prüfen.
-- Eine Check-in-Historie und individuelle Tätigkeitssperren sind gesonderte offene Entscheidungen. Das Audit-Log für Systemaktionen ist bereits Teil des geplanten Funktionsumfangs.
+- Anwesenheit mit Kommen-/Gehen-Zeiten ist in 0.5.0 eingeplant; offen bleiben die beschriebenen Bedien-, Berechtigungs- und Aufbewahrungsregeln. Eine vollständige Historie sämtlicher NFC-Scans und individuelle Tätigkeitssperren bleiben gesonderte offene Entscheidungen. Das Audit-Log für Systemaktionen ist bereits Teil des geplanten Funktionsumfangs.
 
 ## Mögliche spätere Erweiterungen
 
+- Freiwilliges Studierenden-Dashboard mit aktueller Anwesenheit, Monats-Challenge und Erfahrungsrängen gemäß dem folgenden Entwurf. Aufbauend auf den Besuchsdaten aus 0.5.0; noch ohne zugesagte Zielversion.
 - Deutsche Oberfläche und weitere Sprachfassungen der Einweisungen.
 - Technische Freischaltung der Maschinennutzung auf Grundlage gültiger Nachweise. Umfang, Authentifizierung, maschinenspezifische Anbindung, Aufsicht und Fehlerverhalten sind vorab mit der Hochschule zu vereinbaren.
+
+### Entwurf: Studierenden-Dashboard, Challenge und Erfahrungsränge
+
+- Öffentliche Anwesenheitsanzeige, Monats-Challenge und Erfahrungsränge berücksichtigen ausschließlich Studierende. Mitarbeitende werden dort nicht angezeigt; ihre Anwesenheitsstunden fließen nicht in die Wertung ein. Die Zuordnung bei gleichzeitigem Studierenden- und Mitarbeiterstatus sowie bei Statuswechseln ist vor der Umsetzung festzulegen.
+- Das Dashboard ist eine eigene Übersichtsseite; die vereinbarte reine Logoanzeige des NFC-Terminals im Ruhezustand bleibt bestehen. Zugang und Publikum des Dashboards sind noch festzulegen.
+- Im Profil separate, standardmäßig ausgeschaltete Freigaben für aktuelle Anwesenheit, Monats-Challenge und öffentliche Ranganzeige vorsehen. Vorname oder Alias sind wählbar; ohne Freigabe keine individuelle Anzeige. Ein Alias wird nicht als vollständige Anonymisierung behandelt. Deaktivierung entfernt die jeweilige öffentliche Anzeige; geschützte Besuchsdokumentation und deren Regeln bleiben getrennt. Datenschutzkonzept und Freigabetexte vor Einführung mit der Hochschule prüfen.
+- Die Monats-Challenge vergleicht die anrechenbaren Stunden im jeweiligen Kalendermonat. Der Erfahrungsrang wächst dagegen mit der insgesamt anrechenbaren Anwesenheitszeit seit einem noch festzulegenden Startpunkt und wird nicht monatlich zurückgesetzt. Rang, optionaler Fortschrittsbalken und verbleibende Zeit bis zur nächsten Stufe können im persönlichen Portal und bei Freigabe im Dashboard erscheinen.
+- Nur abgeschlossene oder nachvollziehbar korrigierte Besuche anrechnen; offene Besuche und vergessene Abmeldungen erzeugen keine unbegrenzten Stunden. Korrekturen müssen Monatswertung und Rang neu berechnen. Zeiten über Monatsgrenzen dem jeweiligen Monat zuordnen. Zeitzone, Wertungsbeginn, Rundung, Gleichstände und Umgang mit Statuswechseln noch festlegen.
+- Rangnamen und Schwellen sind Vorschläge zur Diskussion, keine freigegebenen Regeln:
+
+| Vorgeschlagener Rang | Insgesamt anrechenbare Anwesenheitszeit |
+|---|---|
+| Rookie | ab 0 Stunden |
+| Explorer | ab 10 Stunden |
+| Maker | ab 50 Stunden |
+| Veteran | ab 150 Stunden |
+| Senior Maker | ab 300 Stunden |
+
+Der Rang beschreibt ausschließlich erfasste Anwesenheitszeit. Er bewertet keine Fachkompetenz und verleiht keine Einweisung, Maschinenfreigabe, Verwaltungsrolle oder sonstigen Berechtigungen. Die Bezeichnung im Dashboard soll dies als „Anwesenheitslevel“ kenntlich machen.
+
+Vor einer Umsetzung prüfen: Ausschluss von Mitarbeitenden, getrennte Freigaben und deren Deaktivierung, Schutz nicht freigegebener Namen auch in API-Antworten, Monatswechsel, doppelte Scans, offene Besuche, Korrekturen und Ranggrenzen. Die Abstimmung mit der Hochschule sowie die Auswahl von Rangnamen und Schwellen bleiben offen.
 
 Türöffnung und Gebäude- beziehungsweise Raumzutritt bleiben ausschließlich in der Hoheit der Hochschule. Eine Türsteuerung ist auch als Erweiterung ausgeschlossen.

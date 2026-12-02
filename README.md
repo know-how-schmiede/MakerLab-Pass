@@ -19,8 +19,11 @@ MakerLab Pass is a planned participant portal and NFC status station for a unive
 - Internal chat between participants and staff/admins, with conversation history, unread counts and explicit read receipts. Messages left unread beyond a backend-configured delay will trigger a bundled email with a direct conversation link, in either direction. Suggested delay: 60 minutes.
 - NFC tags linked to participants and a terminal at the door: MakerLab Pass logo while idle, certificate/training status after a scan, and optional staff login for user search, certificate viewing and certificate confirmation only. Full administration uses a separate link from a workplace PC.
 - Terminal device authentication is specified to require a dedicated client certificate per station using mTLS. A fixed IP is optional for additional network rules and cannot replace the certificate.
+- Student attendance check-in and check-out with arrival/departure times per visit, occupancy and usage reports, and restricted attendance records for a possible insurance case. Missing check-outs and authorised corrections must remain traceable; access and retention rules are to be agreed with the university.
 - Audit logging of system actions, including user creation and deletion, password resets, role changes, training management and certificate uploads and deletions.
 - English as the default interface language, with German planned as the first additional language.
+
+An optional later extension is a student-only dashboard with voluntary presence display, a monthly attendance challenge and cumulative attendance levels such as Rookie through Senior Maker. Staff hours are excluded. Public visibility would use separate profile opt-ins and a first name or alias. Rank names, thresholds and a target release remain undecided; attendance levels grant no training or equipment permissions. See the [roadmap](docu/Roadmap.md) for the proposal.
 
 The pilot will cover one station, a small test group, general safety training, FDM 3D printing and CO₂ laser training. The terminal provides public status display and a restricted staff dashboard; the server must enforce this restriction even for admin accounts using the terminal. Door opening and all decisions about building and room access remain exclusively with the university and are outside the project scope, including future extensions. Technical enablement of machine use may be considered later, subject to separate agreement with the university.
 
@@ -32,6 +35,7 @@ The detailed project documents are maintained in German.
 |---|---|
 | [Project specification](docu/MakerLab-Pass_Projektdokumentation.md) | Scope, roles, training, certificates, internal chat, email notifications, NFC check-in and pilot acceptance criteria |
 | [Roadmap](docu/Roadmap.md) | Planned milestones, dependencies and optional extensions |
+| [Codex work instructions](docu/Arbeitsanweisung-Codex.md) | Implementation sequence, confirmed requirements, open decisions and acceptance checks for LXC, attendance, dashboard and levels |
 | [Timeline](docu/Timeline.md) | Recorded changes, with the newest entries first |
 | [Database design](docu/Datenbank.md) | Proposed schema, relationships, constraints and audit events |
 | [Installation and operations](docu/Betrieb.md) | Debian 13 LXC, suggested resources and defaults, workers, install/update scripts and recovery |
@@ -44,6 +48,8 @@ The detailed project documents are maintained in German.
 Flask and SQLAlchemy, SQLite with database migrations for the pilot, a responsive web interface and a Raspberry Pi with a USB NFC reader and kiosk display. The server targets a **Debian 13 LXC container under Proxmox**. Suggested pilot resources are **2 vCPU, 4 GB RAM and 32 GB SSD**, with **two Gunicorn web workers** and separate scheduled reminder and mail processes. These are starting estimates, to be measured during the pilot.
 
 The [hardware list and test plan](docu/Betrieb.md#hardware-nfc-reader-und-tags) describes the previously discussed ACS ACR1252U reader option, another user-linked card reader candidate (`B0H8CRTRMV`), the user-linked NTAG215 tags (`B0CSW9R7P7`), aluminium cards for possible use as an engraved carrier (`B0HGPYQF99`), an Eltichorix anti-metal tag candidate (`B0HKVJ41SZ`) and the original product links whose identity remains unresolved. NFC and tag UID reading support for the additional reader are unverified. Integrated NFC in the aluminium cards is unverified; the Eltichorix tag's chip specifications and its compatibility with the reader and aluminium carrier still need verification. The actual reader/tag/terminal combination still needs practical validation.
+
+The roadmap schedules server LXC setup, operating system updates, application installation and a first application update test in 0.1.0. A separate kiosk test LXC follows in 0.1.1, with a minimal graphical session and an automatically started browser to simulate a Raspberry Pi with a connected display. Display access and browser configuration remain to be selected; real NFC hardware is tested separately.
 
 ## Operations scripts
 

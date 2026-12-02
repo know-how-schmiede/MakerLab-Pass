@@ -6,6 +6,30 @@
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
 
+## 2. Dezember 2026 — Version 0.0.0 — Arbeitsanweisung für Codex erstellt und Anforderungen abgeglichen
+
+- Arbeitsanweisung unter `docu/Arbeitsanweisung-Codex.md` angelegt: Reihenfolge für frühen Server-/Kiosk-LXC-Betrieb, USB-NFC-Test, Besuche, Profilfreigaben, Dashboard, Monatswertung und Anwesenheitslevel beschrieben.
+- Nutzerentscheidungen einschließlich Ausschluss von Mitarbeitenden festgehalten. Personengruppe von Kontorolle getrennt; Doppelstatus, Wertungsbeginn, Rangnamen/-schwellen und weitere offene Regeln als noch zu klären ausgewiesen.
+- Datenbankentwurf um Datenbedarf für Besuche, Freigaben und abgeleitete Wertungen ergänzt. Design-Guide um die geplanten Dashboard-/Profilzustände erweitert; keine neuen Screenshots oder Laufzeitoberflächen erstellt.
+- USB-Anschluss am Proxmox-Host gegenüber entferntem Arbeitsplatz-PC im Betriebsleitfaden unterschieden; gezielte Gerätefreigabe, lokaler Lesedienst und konkrete Reader-/Wiederanlaufprüfungen dokumentiert. Keine Gerätefreigabe eingerichtet oder Hardwareabnahme behauptet.
+- README, Roadmap und Projektdokumentation verlinken die Arbeitsanweisung. Dokumentationsprüfung und Prüfung auf Formatierungsfehler ausgeführt; offene LXC-, Hardware- und Funktionsnachweise bleiben in der Arbeitsanweisung benannt. Projektversion bleibt 0.0.0.
+
+## 2. Dezember 2026 — Version 0.0.0 — Studierenden-Dashboard und Erfahrungsränge als Entwurf ergänzt
+
+- Nutzerentscheidung dokumentiert: öffentliche Anwesenheitsanzeige und Challenge ausschließlich für Studierende; Mitarbeitende und deren Stunden bleiben ausgeschlossen. Behandlung von Doppelstatus und Statuswechseln noch offen.
+- Optionalen Ausbau um Monats-Challenge und kumulatives Anwesenheitslevel aufgenommen. Rookie, Explorer, Maker, Veteran und Senior Maker mit Stundenschwellen als unbestätigte Vorschläge festgehalten; keine Zielversion zugesagt.
+- Separate, zunächst ausgeschaltete Profilfreigaben für Anwesenheitsanzeige, Challenge und öffentliche Ranganzeige vorgesehen. Eigene Dashboard-Seite von der unveränderten Logoanzeige am NFC-Terminal getrennt; Publikum und Datenschutzabstimmung bleiben offen.
+- Anwesenheitslevel ausdrücklich von Qualifikation und Berechtigungen getrennt. Offene Besuche, Korrekturen, Monatswechsel, Ranggrenzen und Schutz ausgeblendeter Namen als spätere Prüfpunkte aufgenommen.
+- Roadmap, Projektdokumentation und README ergänzt. Nur Dokumentation geändert; keine Dashboard-, Challenge- oder Rangfunktion implementiert. Projektversion bleibt 0.0.0.
+
+## 2. Dezember 2026 — Version 0.0.0 — Frühen LXC-Testbetrieb und Anwesenheit eingeplant
+
+- Server-LXC-Einrichtung und Betriebssystem-Updates an den Projektanfang gesetzt; Erstinstallation und erster Anwendungsupdate-Test einschließlich Datenerhalt und Neustart bereits in 0.1.0 eingeplant. Die vertiefte Fehler- und Wiederherstellungsabnahme bleibt in 0.6.0.
+- Eigenen Kiosk-Testcontainer in 0.1.1 aufgenommen: minimale grafische Sitzung mit Fernanzeige und automatisch gestarteter Browser als Simulation eines Raspberry Pi mit Bildschirm. Browser-/Anzeigeverfahren und Ressourcen bleiben festzulegen; NFC zunächst simuliert, reale Hardware später separat prüfen.
+- Anwesenheitsbuchungen mit Kommen-/Gehen-Zeiten je Besuch, Auslastungsauswertung und geschützten personenbezogenen Nachweisen für einen möglichen Versicherungsfall in 0.5.0 eingeplant. Mehrfachscans, vergessene Abmeldungen und nachvollziehbare Korrekturen in die Anforderungen und Pilotabnahme aufgenommen.
+- Roadmap, Projektdokumentation, Betriebsleitfaden, Datenbankentwurf und README abgeglichen. Bedienung, Rechte, Aufbewahrung, Löschung und Auswertungen/Exporte vor dem Pilot mit echten Anwesenheitsdaten abstimmen. Eine vollständige Historie aller NFC-Scans bleibt eine separate offene Entscheidung.
+- Dokumentationsprüfung erfolgreich: lokale Verweise, UTF-8, Formatierung, Version und Timeline-Reihenfolge geprüft. Nur Planung und Dokumentation geändert; keine Container installiert oder aktualisiert und keine Laufzeitfunktion implementiert. Projektversion bleibt 0.0.0.
+
 ## 1. Dezember 2026 — Version 0.0.0 — Weiteren Kartenleser als Kandidaten aufgenommen
 
 - Nutzerlink mit ASIN `B0H8CRTRMV` ohne Such-/Trackingparameter dokumentiert. Die übermittelte URL bezeichnet einen schwarzen Chipkartenleser für Personalausweis und Bankkarten; als weiteren Reader-Kandidaten aufgenommen.

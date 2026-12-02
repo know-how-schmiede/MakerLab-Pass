@@ -2,7 +2,7 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.0.0 · **Stand** 1. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.0.0 · **Stand** 2. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
 
@@ -114,7 +114,25 @@ Die vorhandene SMTP-Konfiguration, Versandwarteschlange und begrenzten Wiederhol
 
 ## NFC-Check-in
 
-Der Server läuft zentral unter Proxmox; an der Tür steht ein Kiosk beziehungsweise Terminal mit Bildschirm und NFC-Reader. Als bisheriger Hardwarevorschlag bleibt ein Raspberry Pi mit USB-NFC-Reader bestehen; das konkrete Terminalmodell ist noch offen. Ein lokaler Lesedienst übermittelt die UID an die Check-in-API, ein Browser zeigt die Terminaloberfläche im Kioskmodus. Die Station erhält eigene, auf Statusabfragen und das Anstoßen des Mitarbeiter-Anmeldeablaufs beschränkte Zugangsdaten. Stationszugangsdaten allein berechtigen zu keiner Benutzersuche oder Zertifikatsverwaltung.
+Der Server läuft zentral unter Proxmox; an der Tür steht ein Kiosk beziehungsweise Terminal mit Bildschirm und NFC-Reader. Als bisheriger Hardwarevorschlag bleibt ein Raspberry Pi mit USB-NFC-Reader bestehen; das konkrete Terminalmodell ist noch offen. Ein lokaler Lesedienst übermittelt die UID an die Check-in-/Check-out-API, ein Browser zeigt die Terminaloberfläche im Kioskmodus. Die Station erhält eigene, auf Statusabfragen, die vorgesehenen Anwesenheitsbuchungen und das Anstoßen des Mitarbeiter-Anmeldeablaufs beschränkte Zugangsdaten. Stationszugangsdaten allein berechtigen zu keiner Benutzersuche oder Zertifikatsverwaltung.
+
+### Anwesenheit mit Kommen- und Gehen-Zeit
+
+Studierende melden sich beim Eintreten an und nach Beendigung ihrer Arbeiten beziehungsweise beim Verlassen ab. Je Besuch werden Person, Station, Ankunftszeit und Gehen-Zeit gespeichert; mehrere Besuche am selben Tag sind möglich. Die Anwesenheitsabmeldung ist eine eigene Aktion und wird nicht durch das Ende einer Browser- oder Mitarbeitersitzung ausgelöst. Die genaue Bedienung am NFC-Terminal wird vor der Umsetzung festgelegt; wiederholte Scans dürfen keine versehentlichen Statuswechsel oder doppelten Besuche erzeugen. Der Stationszugang wird um die dafür erforderlichen, begrenzten Anwesenheitsbuchungen erweitert.
+
+Die Besuchsintervalle dienen zur Dokumentation der MakerLab-Auslastung: aktuelle Anwesenheit, Besuchszahlen, Aufenthaltsdauer und zeitlicher Verlauf. Berechtigte Mitarbeitende sollen personenbezogene Anwesenheitsnachweise für die Klärung eines möglichen Versicherungsfalls abrufen können. Eine Anerkennung durch einen Versicherer wird damit nicht zugesagt. Personenbezogene Listen und Auswertungen sind am öffentlichen Terminal nicht zugänglich.
+
+Vergessene Abmeldungen bleiben als unvollständig markiert und werden in Auswertungen gesondert behandelt. Korrekturen und Nachträge durch berechtigte Mitarbeitende benötigen Begründung und Änderungsverlauf; eine tatsächliche Gehen-Zeit darf nicht aus einem Sitzungsablauf abgeleitet werden. Zweck, Zugriffsrechte, Aufbewahrung, Löschung sowie benötigte Auswertungen und Exporte werden vor dem Pilot mit echten Anwesenheitsdaten mit der Hochschule abgestimmt. Die Besuchsdokumentation ist ein eigener fachlicher Datenbestand neben dem Audit-Log; eine vollständige Historie sämtlicher NFC-Scans bleibt eine separate offene Entscheidung. Die Umsetzung ist in 0.5.0 vorgesehen.
+
+### Optionaler Ausbau: Dashboard und Anwesenheitslevel für Studierende
+
+Als noch nicht zur Umsetzung freigegebener Ausbau ist eine eigene Dashboard-Seite mit freiwilliger Anwesenheitsanzeige, Monats-Challenge und spielerischen Erfahrungsrängen vorgesehen. Ausschließlich Studierende werden angezeigt und gewertet; Mitarbeiterstunden bleiben ausgeschlossen. Die Behandlung von Doppelstatus und Statuswechseln ist noch festzulegen. Die reine Logoanzeige des NFC-Terminals im Ruhezustand bleibt bestehen.
+
+Für aktuelle Anwesenheit, Monats-Challenge und öffentliche Ranganzeige sind getrennte, standardmäßig ausgeschaltete Freigaben im Profil vorgesehen; wahlweise mit Vorname oder Alias. Ohne Freigabe erfolgt keine individuelle Anzeige. Ein Alias wird nicht als vollständige Anonymisierung behandelt. Publikum, Datenschutzkonzept und Freigabetexte sind vor Einführung mit der Hochschule abzustimmen. Die geschützte Besuchsdokumentation bleibt davon getrennt.
+
+Die Challenge wertet anrechenbare Stunden je Kalendermonat aus, während das Anwesenheitslevel aus der insgesamt anrechenbaren Zeit seit einem noch festzulegenden Startpunkt entsteht. Offene Besuche zählen nicht unbegrenzt weiter; Korrekturen wirken auf Monatswertung und Rang. Der Rang begründet weder Fachkompetenz noch Einweisungen, Maschinenfreigaben oder weitere Rechte. Vorschläge von Rookie bis Senior Maker, mögliche Stundenschwellen und offene Prüfungen stehen in der [Roadmap](Roadmap.md#entwurf-studierenden-dashboard-challenge-und-erfahrungsränge). Namen, Schwellen und Zielversion sind noch nicht beschlossen.
+
+Die [Arbeitsanweisung für Codex](Arbeitsanweisung-Codex.md) konkretisiert diesen Ausbau einschließlich serverseitiger Freigabeprüfung, Datenbedarf, Berechnung und Abnahmekriterien. Sie enthält außerdem die Schritte für den frühen LXC-Betrieb und die optionale Anbindung eines echten USB-NFC-Readers an den Kiosk-Testcontainer. Bestätigte Anforderungen und noch offene Entscheidungen werden dort getrennt geführt.
 
 ### Anzeige und eingeschränkter Mitarbeiterzugang
 
@@ -191,14 +209,16 @@ Die Oberfläche orientiert sich an der vorhandenen Technik-MakerLab-Homepage: ge
 
 Der aktuelle Stand ist die Spezifikation in Version 0.0.0. [README](../README.md), [Roadmap](Roadmap.md), [Timeline](Timeline.md) und [Datenbankentwurf](Datenbank.md) sind angelegt. Die Umsetzung folgt den vorläufigen Meilensteinen der Roadmap.
 
-1. Projektgerüst, englische Übersetzungsschlüssel, Datenmodell und transaktionales Audit-Logging umsetzen; Registrierung, Passwort-Reset, Rollen und Stammdaten ergänzen.
+1. Server-LXC früh einrichten und Betriebssystem aktualisieren; Projektgerüst, englische Übersetzungsschlüssel, Datenmodell, transaktionales Audit-Logging und Runtime-Vertrag umsetzen. Bereits in 0.1.0 Erstinstallation und Update auf einen neuen Teststand mit Datenerhalt und Neustart prüfen. In 0.1.1 einen separaten Kiosk-LXC mit minimaler grafischer Sitzung, Fernanzeige und automatisch gestartetem Browser als Raspberry-Pi-/Bildschirmsimulation ergänzen; zunächst Testseite, später Terminaloberfläche. Danach Registrierung, Passwort-Reset, Rollen und Stammdaten ergänzen.
 2. Ein vollständiges Pilotmodul mit Fortschritt, Lesebestätigung, Test, Praxis und Abschluss umsetzen.
 3. Zertifikatsprüfung, Widerruf, Ablaufansichten, Freigaberegeln und automatische Erinnerungsmails mit Backend-Konfiguration ergänzen. Internen Chat mit Lesestatus und zeitgesteuerten Info-Mails auf derselben Versandwarteschlange aufbauen.
-4. Check-in-API mit simulierter UID prüfen. Danach den Reader und den gedruckten Anhänger erproben.
+4. Check-in-/Check-out-API, Anwesenheit und Auslastungsauswertung im Kiosk-LXC mit simulierten UIDs prüfen. Danach den Reader und den gedruckten Anhänger am realen Terminal erproben.
 5. Geschützte Audit-Ansicht, Betrieb und Sicherung ergänzen; Dokumentation und README mit dem tatsächlichen Implementierungsstand fortschreiben.
 
 ### Abnahme für den Pilot
 
+- Server-LXC ist früh installiert und auf einen neuen Teststand aktualisiert worden; vorhandene Testdaten bleiben erhalten. Der separate Kiosk-LXC startet den Browser automatisch, zeigt die Test-/Terminalseite über die festgelegte Fernanzeige und verbindet sich mit dem Server. Neustart und Verbindungsfehler werden geprüft; reale Terminalhardware und NFC-Reader werden zusätzlich abgenommen.
+- Anwesenheitsbuchungen speichern Kommen-/Gehen-Zeiten je Besuch korrekt. Mehrfachscans erzeugen keine doppelten Besuche oder unbeabsichtigten Statuswechsel. Vergessene Abmeldungen sind erkennbar; berechtigte Korrekturen mit Begründung bleiben nachvollziehbar. Auslastungsauswertungen kennzeichnen unvollständige Besuche; personenbezogene Nachweise sind geschützt und erscheinen nicht auf dem öffentlichen Terminal.
 - Registrierung und Freischaltung funktionieren mit erlaubter Domain. Eine nicht erlaubte Domain wird abgelehnt. Nach Ablauf der Sitzung sind geschützte Aktionen gesperrt.
 - Der Studiengang wird nach Fakultät gefiltert und serverseitig geprüft. Teilnehmer können nur auf eigene Daten zugreifen. Staff kann prüfen und freischalten.
 - Ein begonnenes Modul lässt sich fortsetzen. Lesebestätigung, Test und Praxis greifen wie konfiguriert. Eine Wiederholung erzeugt einen neuen Nachweis.
@@ -226,7 +246,7 @@ Der aktuelle Stand ist die Spezifikation in Version 0.0.0. [README](../README.md
 - Aufbewahrung, Anonymisierung und Bereinigung von Audit-Ereignissen einschließlich verbleibender Referenzen auf gelöschte Konten und Datensätze.
 - SMTP-Server und freigegebener Absender der Hochschule, öffentliche HTTPS-Adresse, Erinnerungsfristen und Betriebs-/Backuproutinen; Aufbewahrung der Versandmetadaten.
 - Gewünschte Ungelesen-Frist für Chat-Infomails (Vorschlag 60 Minuten), verfügbare Ansprechpersonen sowie Aufbewahrung, Archivierung und Löschung von Chat-Inhalten und Lesemetadaten.
-- Bedarf an individuellen Tätigkeitssperren und einer Check-in-Historie.
+- Bedienung der geplanten Anwesenheitsbuchungen, Zugriffsrechte, Aufbewahrung, Löschung und benötigte Auswertungen/Exporte; Umgang mit vergessenen Abmeldungen und Korrekturen. Der Bedarf an individuellen Tätigkeitssperren und einer vollständigen Historie sämtlicher NFC-Scans bleibt gesondert offen.
 - Endgültige Reader-/Tag-Kombination: ACS ACR1252U oder weiterer Reader-Kandidat `B0H8CRTRMV`; Modell, Anschlussvariante, NFC-/UID-Auslesung und Terminal-Kompatibilität vor der Auswahl prüfen. Produktzuordnung der in der Hardwareliste gesammelten Amazon-Kurzlinks sowie Bauform/Abmessungen des verlinkten NTAG215-Artikels `B0CSW9R7P7` klären. Aluminiumkarten `B0HGPYQF99`: konkrete Material-/Maßangaben, Laserbeschriftung und NFC-Aufbau auf Metall klären und praktisch prüfen. Spätere deutsche Übersetzungen bleiben offen.
 - Konkretes Terminalgerät und Bildschirmbedienung, Mitarbeiter-Anmeldemethode nach NFC-Erkennung, Dauer der Ergebnisanzeige, Terminal-Inaktivitätslimit und Scan-Verhalten während einer Mitarbeitersitzung; genaue Bedeutung der Zertifikatsbestätigung und technische Durchsetzung der Trennung vom Arbeitsplatz-Zugang.
 - Umsetzung der festgelegten mTLS-Geräteerkennung: Zertifikatsverwaltung, Browser-/Lesedienst-Anbindung, Proxy-Vertrauen und Sperre des Arbeitsplatz-Zugangs aus der Terminalumgebung konkretisieren; ergänzende Netzregeln und gegebenenfalls feste IP festlegen.

@@ -1,0 +1,112 @@
+# Arbeitsanweisung für Codex zur Umsetzung von MakerLab Pass
+
+[README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
+
+**Projektversion:** 0.0.0 · **Stand:** 2. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+
+Diese Anweisung richtet sich an Codex und beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Aktuell bestehen Spezifikation, lokale Designentwürfe und vorbereitete Betriebsskripte; das Backend ist noch nicht implementiert. Die Anweisung ist kein Nachweis einer Installation oder abgeschlossenen Funktion.
+
+## Verbindliche Anforderungen und offene Entscheidungen
+
+Vor Änderungen die Projektdokumentation, Roadmap, den betroffenen Datenbank-/Betriebsabschnitt und vorhandene Arbeitsbereichsanweisungen lesen. Bestehende Änderungen erhalten. Die Roadmap bestimmt die Reihenfolge; diese Anweisung ersetzt keine übrigen Projektfunktionen wie Einweisungen, Zertifikate, Rollen, Audit-Log und Chat.
+
+| Bereich | Umzusetzende Anforderung |
+|---|---|
+| Server | Debian-13-LXC unter Proxmox früh einrichten und Betriebssystem aktualisieren; Erstinstallation und ersten Anwendungsupdate-Test bereits mit 0.1.0 durchführen |
+| Testterminal | Eigener LXC mit minimaler grafischer Sitzung, Fernanzeige und automatisch gestartetem Kioskbrowser in 0.1.1; Simulation eines Raspberry Pi mit Bildschirm |
+| Anwesenheit | Kommen-/Gehen-Zeiten je Studierendenbesuch, nachvollziehbare Korrekturen und Auslastungsauswertung in 0.5.0 |
+| Dashboard | Eigene Übersichtsseite mit freiwilliger Anwesenheitsanzeige ausschließlich für Studierende; Mitarbeitende nicht anzeigen |
+| Challenge | Ausschließlich Studierende und deren anrechenbare Stunden je Kalendermonat werten; Mitarbeiterstunden ausschließen |
+| Anwesenheitslevel | Über die insgesamt anrechenbare Zeit aufbauen; getrennt von Monatswertung, Qualifikationen und Berechtigungen |
+| Sichtbarkeit | Separate, standardmäßig ausgeschaltete Freigaben für Anwesenheitsanzeige, Monats-Challenge und öffentliche Ranganzeige; Vorname oder Alias |
+| Terminal | Ruhezustand zeigt weiterhin ausschließlich das Logo; Mitarbeiterverwaltung am Terminal bleibt auf die vereinbarten Funktionen begrenzt |
+
+Das Dashboard einschließlich Challenge und Rängen bleibt ein optionaler Ausbau nach der Besuchsdokumentation, ohne zugesagte Zielversion. Die Aufnahme in die Arbeitsanweisung legt keine der folgenden offenen Regeln fest:
+
+| Entscheidung | Vor dem abhängigen Arbeitsschritt klären |
+|---|---|
+| Umgebung | Proxmox-Version, Host, Container-IDs, Netz, HTTPS-Adressen, Sicherungsziel und erlaubte administrative Zugänge |
+| Kiosk | Browser, grafische Sitzung, Fernanzeige, Autostart und Ressourcenbedarf |
+| Reader | Endgültiges Modell, NFC-/UID-Unterstützung, Anschlussort am Host oder entfernten PC und erforderlicher Treiber |
+| Anwesenheit | Eindeutige Bedienung für Kommen/Gehen, Korrekturrechte und Umgang mit vergessenen Abmeldungen |
+| Öffentlichkeit | Publikum und Zugang zum Dashboard sowie mögliche Anzeige einer Gesamtanzahl |
+| Personenzuordnung | Doppelstatus Studierende/Mitarbeitende, historische Statuswechsel und deren Auswirkung auf Wertungen |
+| Wertung | Startpunkt der Zeiterfassung für Ränge, rückwirkende Anrechnung, Monatszeitzone, Rundung und Gleichstände |
+| Ränge | Namen und Stundenschwellen; Vorschläge unten sind noch nicht bestätigt |
+| Datenschutz | Zwecke und Rechtsgrundlagen der Erfassung und Veröffentlichung, Freigabetexte, Widerruf, Zugriffsrechte, Aufbewahrung, Löschung und Exporte mit der Hochschule abstimmen |
+
+Offene fachliche Regeln vor ihrer Umsetzung gezielt klären. Unabhängige Arbeiten und Prüfungen mit synthetischen Testdaten fortsetzen. Bereits bestätigte Entscheidungen weiterverwenden; keine Pfade, Geräte oder Regeln aus anderen Projekten übernehmen.
+
+## Frühen Serverbetrieb umsetzen
+
+1. Vorhandene Installations-, Service- und Updateskripte prüfen. Den vollständigen [Runtime-Vertrag](Betrieb.md#verbindlicher-runtime-vertrag-für-die-spätere-implementierung) einschließlich Hash-Lockdatei, WSGI, Runtime-CLI und Bereitschaftsprüfung implementieren. Die Installationssperre bei fehlendem Backend beibehalten.
+2. Den Server-LXC früh bereitstellen und dessen Betriebssystem aktualisieren. Betriebssystem-Updates von Anwendungsupdates unterscheiden und getrennt dokumentieren.
+3. Die erste funktionsfähige Anwendung im Test-LXC installieren. Danach einen zweiten Teststand über den vorgesehenen Updateweg einspielen; Neustart, Versions-/Revisionsanzeige, Migration und Erhalt vorhandener Testdaten prüfen. Ein unveränderter Updatelauf allein genügt nicht als Update-Test.
+4. Quelle und Zielstand, Umgebung, Ergebnis und offene Nachtests in der Timeline festhalten. Die vertiefte Fehler- und Wiederherstellungsabnahme aus 0.6.0 anschließend weiterverfolgen.
+
+## Kiosk und NFC im Testcontainer vorbereiten
+
+1. Einen separaten Kiosk-LXC einrichten. Als sichtbare Anwendung ausschließlich den Browser automatisch starten; notwendige grafische Sitzung und Hintergrunddienste getrennt konfigurieren. Die Fernanzeige stellt den simulierten Bildschirm bereit.
+2. Zunächst eine Testseite auf dem Server-LXC öffnen. Sobald vorhanden, auf die Terminaloberfläche umstellen. Containerneustart, Browser-Wiederanlauf, Vollbildanzeige und Verbindungsfehler prüfen.
+3. Die festgelegte Stationsidentität mit eigenem Client-Zertifikat und mTLS auch im Testbetrieb anwenden. Private Schlüssel lokal schützen; keine Schlüssel, Tokens oder Zugangsdaten ins Repository oder in Konsolenausgaben aufnehmen.
+4. NFC zunächst mit simulierten Test-UIDs prüfen. Bei realem Reader den Anschlussort feststellen: Gerät am Proxmox-Host gezielt an den Terminal-LXC durchreichen; Gerät am entfernten PC benötigt einen gesonderten Lesedienst oder eine festzulegende Netzwerkweiterleitung. Fernanzeige allein ist keine eingerichtete USB-Verbindung.
+5. Für einen passenden PC/SC-/CCID-Reader den Treiber und Lesedienst im Terminal-LXC einrichten. Der Lesedienst liest die UID und ruft die vorgesehene API auf; der Browser übernimmt die Anzeige. Gerätezugriff auf den benötigten Reader begrenzen und die Konfiguration für die konkrete Proxmox-Version prüfen.
+6. Host-/Containerneustart, Abziehen und erneutes Einstecken, Tagwechsel und Fehler ohne Verbindung testen. Erst danach die Kombination aus realer Terminalhardware, Reader, Tags und Bildschirm zusätzlich abnehmen. USB-Passthrough und konkrete Reader-Kompatibilität sind noch nicht praktisch bestätigt.
+
+## Anwesenheit als fachlichen Datenbestand implementieren
+
+Besuche getrennt von Browser-/Mitarbeitersitzungen und Audit-Ereignissen modellieren. Person, Station, Kommen-Zeit und optional Gehen-Zeit speichern; Zeitpunkte entsprechend dem Datenbankentwurf in UTC führen. Mehrere Besuche am Tag zulassen, aber höchstens einen offenen Besuch je Person. Ende darf nicht vor Beginn liegen.
+
+Check-in und Check-out serverseitig eindeutig verarbeiten. Wiederholte Anfragen, Mehrfachscans und parallele Worker dürfen keinen doppelten Besuch oder unbeabsichtigten Statuswechsel erzeugen. Das konkrete Bedienverfahren erst nach Festlegung umsetzen; ein beliebiger Wiederholungsscan darf nicht stillschweigend als Gehen interpretiert werden.
+
+Vergessene Abmeldungen als unvollständig anzeigen. Ein Browser-Timeout, Verbindungsabbruch oder Tageswechsel setzt keine behauptete Gehen-Zeit. Korrekturen nur mit entsprechender Berechtigung und Begründung zulassen; ursprüngliche Werte, neue Werte, Akteur und Zeitpunkt nachvollziehbar halten. Fachliche Änderung und zugehörigen Audit-Eintrag gemeinsam speichern.
+
+Aktuelle Anwesenheit, Besuchszahlen, Aufenthaltsdauer und zeitlichen Auslastungsverlauf aus Besuchsintervallen ableiten. Unvollständige Besuche in Auswertungen kenntlich machen. Geschützte personenbezogene Nachweise für mögliche Versicherungsfälle nur den festgelegten Berechtigten bereitstellen; keine Anerkennung durch Versicherer behaupten.
+
+## Dashboard und Profilfreigaben implementieren
+
+Die Personengruppe von der Kontorolle unterscheiden: `participant` allein bedeutet im vorhandenen Datenmodell nicht zwingend Studierende. Eine zentrale serverseitige Regel für zulässige Studierendenanzeige und Wertung entwerfen; die offene Doppelstatus-/Statuswechselregel dabei berücksichtigen. Keine Mitarbeitenden oder Externen allein wegen vorhandener Besuchszeiten aufnehmen.
+
+Für die drei Zwecke Anwesenheitsanzeige, Monats-Challenge und öffentliche Ranganzeige jeweils eigene Freigabe, Zeitpunkt und verwendete Textversion speichern. Alle Freigaben beginnen ausgeschaltet. Publikum, sichtbare Angaben und Deaktivierung verständlich erläutern. Keine Freigabe als Voraussetzung für MakerLab-Nutzung, Einweisungen oder Betreuung vorsehen. Der Datenschutzabgleich ist vor dem Einsatz mit echten Personen abzuschließen.
+
+Vorname oder Alias nur für den jeweils freigegebenen Zweck ausliefern. Ohne Freigabe die individuelle Zeile weglassen; keine wiedererkennbare Ersatzzeile mit Stundenwerten veröffentlichen. Ein Alias gilt im Projekt nicht als vollständige Anonymisierung. Interne Personen-/Konto-IDs, NFC-UIDs, genaue Besuchszeiten und private Profile gehören nicht in die Dashboard-Antwort.
+
+Deaktivierung serverseitig wirksam machen und zwischengespeicherte Anzeigen aktualisieren. Ohne Freigabe dürfen Namen und individuelle Werte auch nicht über direkte API-Aufrufe oder alte Dashboard-Daten abrufbar bleiben. Bereits gesehene oder fotografierte Anzeigen lassen sich technisch nicht zurückholen. Die Aufbewahrung der geschützten Besuchsdaten nach den dafür festgelegten Regeln behandeln.
+
+Das Dashboard als eigene Seite nach dem Design-Guide aufbauen. Die Kiosk-Logoanzeige und der beschränkte Mitarbeiterzugang erhalten keine zusätzliche öffentliche Personenliste. Persönliche Auswertungen zeigen ausschließlich die eigenen Daten; Verwaltungsansichten verwenden gesonderte serverseitige Rechte.
+
+## Monatswertung und Anwesenheitslevel berechnen
+
+Nur abgeschlossene oder nachvollziehbar korrigierte, zulässige Besuchsintervalle anrechnen. Offene Besuche nicht als endlos laufende Challenge-Zeit behandeln. Eine gemeinsame Berechnung für Profil, Dashboard und Auswertung verwenden; Korrekturen müssen alle betroffenen Ergebnisse aktualisieren.
+
+Für die Monats-Challenge den Anteil jedes Intervalls innerhalb des jeweiligen Kalendermonats summieren. Monatsgrenzen in der noch festzulegenden Wertungszeitzone bestimmen, die Dauer aus den UTC-Zeitpunkten berechnen und erst für die Anzeige nach der vereinbarten Regel runden. Ranggrenzen nicht anhand bereits gerundeter Stunden prüfen.
+
+Das Anwesenheitslevel aus der gesamten anrechenbaren Zeit seit dem festgelegten Startpunkt ableiten. Es wird nicht monatlich zurückgesetzt und erteilt keine fachlichen oder administrativen Rechte. Ausschließlich ein persönlicher Fortschrittsbalken oder eine zusätzlich freigegebene öffentliche Ranganzeige soll den Weg zur nächsten Stufe darstellen.
+
+| Unbestätigter Rangvorschlag | Schwelle |
+|---|---|
+| Rookie | 0 Stunden |
+| Explorer | 10 Stunden |
+| Maker | 50 Stunden |
+| Veteran | 150 Stunden |
+| Senior Maker | 300 Stunden |
+
+Diese Werte bis zur Auswahl durch den Nutzer nur als Entwurfs-/Testdaten verwenden. Die Anzeige als „Anwesenheitslevel“ beschriften; Erfahrungszeit darf nicht mit nachgewiesener Kompetenz verwechselt werden.
+
+## Prüfkriterien und Abschluss eines Arbeitspakets
+
+| Bereich | Erforderliche Nachweise bei der Implementierung |
+|---|---|
+| Installation und Update | Erstinstallation, tatsächlich neuer Teststand, Migration, Datenerhalt, richtige Revision und Dienstneustart |
+| Kiosk und Reader | Browser-Autostart, sichtbare Anzeige, Serverausfall, mTLS-Sperre, UID-Auslesung, Wiederanlauf nach Neustart und erneutem Einstecken |
+| Besuche | Eindeutiger Check-in/-out, Mehrfachscans, parallele Anfragen, mehrere Besuche am Tag und höchstens ein offener Besuch |
+| Korrekturen | Fehlende Gehen-Zeit erkennbar, unberechtigte Änderung verweigert, begründete Änderung nachvollziehbar und Wertungen aktualisiert |
+| Studierendenkreis | Mitarbeitende/Externe ausgeschlossen; freigegebene Doppelstatus-/Statuswechselregel greift |
+| Freigaben | Alle aus, jede einzeln an/aus, Vorname/Alias, direkte API-Aufrufe und Aktualisierung nach Deaktivierung |
+| Berechnung | Exakte Ranggrenze und knapp darunter, Monats-/Jahreswechsel, Zeitumstellung, unvollständige Intervalle und Rundung |
+| Rechte | Fremde private Besuche gesperrt; Rang verändert weder Zertifikate noch Rollen oder Maschinenfreigaben |
+| Oberfläche | Tastaturbedienung, mobile Darstellung, verständliche Zustände bei leerer Liste, Fehler und Fortschritt |
+
+Bei reinen Dokumentationsänderungen `node tools/check-docs.mjs` und `git diff --check` ausführen. Bei Skriptänderungen zusätzlich die betroffenen Betriebsskripttests ausführen; bei Backend-Implementierung die oben genannten relevanten fachlichen und Berechtigungsfälle testen. Keine realen Studierendendaten in Testfixtures oder Screenshots verwenden.
+
+Nach jedem Arbeitspaket Code, Schema, Betriebshinweise und Prüfergebnisse konsistent fortschreiben. Änderungen mit Datum und zentraler Version aus `version.py` oben in der Timeline ergänzen. Dort zwischen implementiert, lokal geprüft und im LXC beziehungsweise an echter Hardware abgenommen unterscheiden. Offene Entscheidungen und Nachtests konkret benennen; keine bloß geplante Funktion als fertig melden.
