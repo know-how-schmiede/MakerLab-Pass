@@ -37,6 +37,10 @@ Das Dashboard einschließlich Challenge und Rängen bleibt ein optionaler Ausbau
 
 Offene fachliche Regeln vor ihrer Umsetzung gezielt klären. Unabhängige Arbeiten und Prüfungen mit synthetischen Testdaten fortsetzen. Bereits bestätigte Entscheidungen weiterverwenden; keine Pfade, Geräte oder Regeln aus anderen Projekten übernehmen.
 
+## Freigabe für lokale Netzwerkadressen
+
+Der Nutzer hat am 2. Dezember 2026 ausdrücklich freigegeben, die im aktuellen Screenshot sichtbare lokale Homeoffice-IP-Adresse unverändert in das GitHub-Repository `know-how-schmiede/MakerLab-Pass` zu übertragen. Diese Freigabe gilt in diesem Projekt auch für künftig in Dokumentation und Screenshots sichtbare lokale Netzwerkadressen; dafür ist keine erneute Rückfrage erforderlich. Konkrete Testumgebungen weiterhin als solche kennzeichnen und deren Adressen nicht als Standard für andere Rechner oder Projekte übernehmen.
+
 ## Frühen Serverbetrieb umsetzen
 
 1. Vorhandene Installations-, Service- und Updateskripte prüfen. Den vollständigen [Runtime-Vertrag](Betrieb.md#verbindlicher-runtime-vertrag-für-die-spätere-implementierung) einschließlich Hash-Lockdatei, WSGI, Runtime-CLI und Bereitschaftsprüfung implementieren. Die Installationssperre bei fehlendem Backend beibehalten.

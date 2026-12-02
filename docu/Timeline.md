@@ -6,6 +6,12 @@
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
 
+## 2. Dezember 2026 — Version 0.1.0 — GitHub Freigabe für lokale Netzwerkadressen festgehalten
+
+- Nutzer hat die GitHub-Übertragung des Original-Screenshots einschließlich der sichtbaren lokalen Homeoffice-Adresse ausdrücklich freigegeben. Die Freigabe gilt in diesem Projekt auch künftig für lokale Netzwerkadressen in Dokumentation und Screenshots.
+- Freigabe in der Codex-Arbeitsanweisung dauerhaft dokumentiert. Die unveränderte Aufnahme und ihre Dokumentationsverweise sind damit zur Übertragung in das Projekt-Repository freigegeben. Die offene Bereitschaftsprüfung des LXC bleibt davon unberührt.
+- Nur Dokumentation ergänzt; Version bleibt 0.1.0. Dokumentations- und Formatierungsprüfung erfolgreich.
+
 ## 2. Dezember 2026 — Version 0.1.0 — Nutzer Screenshot des LXC Teststands aufgenommen
 
 - Vom Nutzer bereitgestellte Originalaufnahme unverändert unter `docu/screenshots/lxc-homeoffice-0.1.0-bereitschaft-offen.png` gespeichert und in Design-Guide sowie Einsteigeranleitung eingebunden.
