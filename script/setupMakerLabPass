@@ -5,12 +5,19 @@ source "$SCRIPT_DIR/common.sh"
 start_summary Installation
 
 main() {
-  local mode=${1:---plan} confirm revision
-  [[ $# -le 1 && ( $mode == --plan || $mode == --apply ) ]] || die 'Aufruf: setupMakerLabPass [--plan|--apply]'
+  local mode=--plan confirm revision requested_url=''
+  while [[ $# -gt 0 ]]; do
+    case $1 in
+      --plan|--apply) mode=$1; shift ;;
+      --homeoffice) DEPLOY_MODE=homeoffice; AUTO_UPDATE=no; shift ;;
+      --public-url) [[ $# -ge 2 ]] || die '--public-url benoetigt eine Adresse.'; requested_url=$2; shift 2 ;;
+      *) die 'Aufruf: setupMakerLabPass [--plan|--apply] [--homeoffice] [--public-url URL]' ;;
+    esac
+  done
   printf 'Vorschlag: Debian 13 LXC, 2 vCPU, 4 GB RAM, 32 GB Disk, 2 Web-Worker.\n'
   printf 'Quelle: %s | Branch: %s | Ziel: %s\n' "$REPO_URL" "$BRANCH" "$APP_DIR"
   if [[ $mode == --plan ]]; then
-    printf 'Nur Vorschau; keine Zielaenderung. Oeffentliche HTTPS-URL wird bei Installation erfragt.\n'
+    printf 'Nur Vorschau; keine Zielaenderung. Modus: %s | URL: %s\n' "$DEPLOY_MODE" "${requested_url:-wird bei Installation erfragt}"
     if [[ -s $SCRIPT_DIR/../tools/runtime.py && -s $SCRIPT_DIR/../requirements.lock && -s $SCRIPT_DIR/../wsgi.py ]]; then
       printf 'Backend-Dateien vorhanden; Laufzeitpruefung erfolgt bei Installation.\n'
     else
@@ -26,32 +33,43 @@ main() {
   prompt BRANCH 'Git-Branch' main
   prompt PORT 'HTTP-Port im internen Container-Netz' 8080
   prompt WORKERS 'Web-Worker' 2
-  prompt PUBLIC_URL 'Oeffentliche HTTPS-Adresse (Reverse Proxy muss vorhanden sein)' ''
-  prompt AUTO_UPDATE 'GitHub-Update automatisch taeglich ausfuehren? yes/no' yes
+  if [[ $DEPLOY_MODE == homeoffice ]]; then
+    prompt PUBLIC_URL 'Interne Testadresse: http://Container-IP:Port' "$requested_url"
+  else
+    prompt PUBLIC_URL 'Oeffentliche HTTPS-Adresse (Reverse Proxy muss vorhanden sein)' "$requested_url"
+  fi
+  prompt AUTO_UPDATE 'GitHub-Update automatisch taeglich ausfuehren? yes/no' "$AUTO_UPDATE"
   validate_settings
-  printf 'Installation: %s | %s | Port %s | Worker %s | Auto-Update %s\n' "$APP_DIR" "$PUBLIC_URL" "$PORT" "$WORKERS" "$AUTO_UPDATE"
+  [[ -z $(git -C "$SCRIPT_DIR/.." status --porcelain --untracked-files=normal) ]] || die 'Setup-Checkout hat lokale Aenderungen; zuerst einen geprueften GitHub-Stand verwenden.'
+  revision=$(git -C "$SCRIPT_DIR/.." rev-parse HEAD)
+  [[ $(git ls-remote --exit-code "$REPO_URL" "refs/heads/$BRANCH" | cut -f1) == "$revision" ]] || die 'Setup-Checkout und GitHub-Branch unterscheiden sich. Checkout zuerst aktualisieren.'
+  printf 'Installation: %s | Modus %s | %s | Port %s | Worker %s | Auto-Update %s\n' "$APP_DIR" "$DEPLOY_MODE" "$PUBLIC_URL" "$PORT" "$WORKERS" "$AUTO_UPDATE"
+  printf 'Version der Setup-Quelle: '; sed -n 's/^__version__ = "\([^"]*\)"/\1/p' "$SCRIPT_DIR/../version.py"
   prompt confirm 'Mit diesen Werten installieren? JA/nein' nein
   [[ $confirm == JA ]] || { RESULT='Installation abgebrochen; keine Installation ausgefuehrt'; return; }
   apt-get update
   DEBIAN_FRONTEND=noninteractive apt-get install -y python3 python3-venv python3-pip git curl ca-certificates util-linux
-  useradd --system --user-group --home-dir "$DATA_DIR" --shell /usr/sbin/nologin "$APP_USER"
   install -d -o root -g root -m 0755 "$APP_DIR" "$APP_DIR/releases"
+  git clone --single-branch --branch "$BRANCH" -- "$REPO_URL" "$APP_DIR/repository"
+  [[ $(git -C "$APP_DIR/repository" rev-parse HEAD) == "$revision" ]] || die 'GitHub-Branch wurde waehrend der Installation geaendert. Installation vor Dienstkontoanlage angehalten.'
+  useradd --system --user-group --home-dir "$DATA_DIR" --shell /usr/sbin/nologin "$APP_USER"
   install -d -o "$APP_USER" -g "$APP_USER" -m 0750 "$DATA_DIR"
   install -d -o root -g "$APP_USER" -m 0750 "$CONFIG_DIR"
-  git clone --single-branch --branch "$BRANCH" -- "$REPO_URL" "$APP_DIR/repository"
-  revision=$(git -C "$APP_DIR/repository" rev-parse HEAD)
   build_release "$revision"
   printf '%s\n' "$revision" > "$RELEASE/REVISION"
   # Runtime writes the configuration as app user; root installs the final file.
-  runtime_at "$RELEASE" init-config --output "$DATA_DIR/initial-config.toml" --data-dir "$DATA_DIR" --public-url "$PUBLIC_URL"
+  runtime_at "$RELEASE" init-config --output "$DATA_DIR/initial-config.toml" --data-dir "$DATA_DIR" --public-url "$PUBLIC_URL" --mode "$DEPLOY_MODE"
   install -o root -g "$APP_USER" -m 0640 "$DATA_DIR/initial-config.toml" "$CONFIG_FILE"
   rm -- "$DATA_DIR/initial-config.toml"
-  printf 'REPO_URL=%q\nBRANCH=%q\nPORT=%q\nWORKERS=%q\nPUBLIC_URL=%q\nAUTO_UPDATE=%q\n' "$REPO_URL" "$BRANCH" "$PORT" "$WORKERS" "$PUBLIC_URL" "$AUTO_UPDATE" > "$DEPLOY_FILE"
+  printf 'REPO_URL=%q\nBRANCH=%q\nPORT=%q\nWORKERS=%q\nPUBLIC_URL=%q\nAUTO_UPDATE=%q\nDEPLOY_MODE=%q\n' "$REPO_URL" "$BRANCH" "$PORT" "$WORKERS" "$PUBLIC_URL" "$AUTO_UPDATE" "$DEPLOY_MODE" > "$DEPLOY_FILE"
   chmod 0600 "$DEPLOY_FILE"
   runtime_at "$RELEASE" migrate
   runtime_at "$RELEASE" check
-  runtime_at "$RELEASE" create-admin
   select_release "$RELEASE"
-  RESULT='Basisinstallation abgeschlossen; Dienste mit setupMakerLabPassService einrichten'
+  EXPECTED_REVISION=$revision
+  write_units
+  start_runtime
+  curl --fail --silent --max-time 5 "http://127.0.0.1:$PORT/" >/dev/null
+  RESULT="Installation abgeschlossen. Webseite im Browser oeffnen: $PUBLIC_URL"
 }
 main "$@"

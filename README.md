@@ -4,9 +4,23 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.0.0** · **Status: specification, local design previews and prepared operations scripts; backend not yet implemented**
+**Version: 0.1.0** · **Status: first installable Flask application with a status homepage, SQLite migrations and systemd setup; LXC acceptance pending**
 
-MakerLab Pass is a planned participant portal and NFC status station for a university makerspace. Participants will complete safety training, submit PDF certificates and view their training records. Staff will review certificates, confirm practical training and manage activity permissions.
+MakerLab Pass is being built as a participant portal and NFC status station for a university makerspace. Version 0.1.0 provides the installation foundation and a working status homepage. Registration, web sign-in, training, certificates, chat and attendance are planned features.
+
+## First installation in a homeoffice LXC
+
+In the Proxmox console of a fresh Debian 13 container, as root:
+
+```bash
+apt-get update
+apt-get install -y git ca-certificates
+git clone https://github.com/know-how-schmiede/MakerLab-Pass.git /root/MakerLab-Pass
+cd /root/MakerLab-Pass
+bash script/setupMakerLabPass --apply --homeoffice --public-url http://CONTAINER-IP:8080
+```
+
+Replace `CONTAINER-IP` with the container's private IPv4 address. Accept or change the prompts, then enter `JA` to install. The installer creates a dedicated service account, installs locked dependencies, migrates the database, starts the web service and checks the homepage. Open the printed address in a browser on your PC; the Proxmox console itself does not display a graphical webpage. Automatic application updates default to off in homeoffice mode. This mode serves the initial status page over private HTTP; production mode requires an HTTPS reverse proxy. See [installation and operations](docu/Betrieb.md) for checks and diagnostics.
 
 ## Planned features
 
@@ -40,7 +54,7 @@ The detailed project documents are maintained in German.
 | [Database design](docu/Datenbank.md) | Proposed schema, relationships, constraints and audit events |
 | [Installation and operations](docu/Betrieb.md) | Debian 13 LXC, suggested resources and defaults, workers, install/update scripts and recovery |
 | [Design guide and screenshots](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop screens and a mobile example |
-| [Project version](version.py) | Central version source, starting at `0.0.0` |
+| [Project version](version.py) | Central version source, currently `0.1.0` |
 | [License](LICENSE) | MIT license |
 
 ## Proposed technology
@@ -53,13 +67,13 @@ The roadmap schedules server LXC setup, operating system updates, application in
 
 ## Operations scripts
 
-The prepared scripts follow the separate installation, service and update steps used by NeoFab/NeoFab2. They print an end-of-run console summary. GitHub updates are noninteractive and can run daily through systemd, with backups, migrations and a readiness check.
+The scripts follow the installation, service and update steps used by NeoFab/NeoFab2. First installation now also starts the web service; the separate service script can reapply its configuration. They print an end-of-run console summary. GitHub updates are noninteractive and can run daily through systemd, with backups, migrations and a readiness check. Mail and reminder timers remain disabled until those modules exist.
 
 ```bash
 bash script/setupMakerLabPass --plan
 ```
 
-The plan is available now and does not change installation targets. Actual installation is blocked until the backend runtime contract described in [the operations guide](docu/Betrieb.md) is implemented. No live server was installed or updated. The installer will propose defaults for the admin to accept or change; the public HTTPS URL and first admin account require explicit configuration.
+The plan does not change installation targets. The runtime entry points and hash lock are now included. No live LXC installation or update has been verified yet. The initial page exposes no administration or personal records; an optional first administrator can be provisioned through the runtime CLI, while web sign-in follows in 0.2.0.
 
 ## Design preview
 
@@ -79,12 +93,13 @@ Open `http://127.0.0.1:8765/docu/design/index.html`. The previews use example da
 
 ```bash
 node --test tests/operations.test.mjs
+python -m unittest discover -s tests -p 'test_*.py' -v
 node tools/check-docs.mjs
 ```
 
 The operations tests use isolated fixtures and simulated host commands; they do not install services. To regenerate screenshots and check the preview layouts, run `node tools/capture-design.mjs` while the preview server is running. Chrome is required; set `CHROME_BIN` for a different executable location. Bash is required for operations tests; set `BASH_BIN` if needed.
 
-The backend is not implemented yet. Milestone versions in the roadmap are planning targets. The current project version is maintained in [version.py](version.py).
+The Python checks need Python 3.13 and the dependencies from `requirements.lock` in a virtual environment. The backend currently covers the installation foundation; the domain modules and real LXC update/recovery acceptance remain open. The current project version is maintained in [version.py](version.py).
 
 ## Project assets
 

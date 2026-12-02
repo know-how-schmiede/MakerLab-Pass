@@ -12,6 +12,6 @@ main() {
   EXPECTED_REVISION=$(cat "$APP_DIR/current/REVISION")
   write_units
   start_runtime
-  RESULT='Webdienst bereit; Erinnerungs-, Versand- und Update-Timer konfiguriert'
+  RESULT='Webdienst bereit; Mail-/Erinnerungstimer bleiben bis zur Implementierung deaktiviert'
 }
 main "$@"

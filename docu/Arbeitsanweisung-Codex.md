@@ -2,9 +2,9 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.0.0 · **Stand:** 2. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.1.0 · **Stand:** 2. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
-Diese Anweisung richtet sich an Codex und beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Aktuell bestehen Spezifikation, lokale Designentwürfe und vorbereitete Betriebsskripte; das Backend ist noch nicht implementiert. Die Anweisung ist kein Nachweis einer Installation oder abgeschlossenen Funktion.
+Diese Anweisung richtet sich an Codex und beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Version 0.1.0 enthält den ersten installierbaren Backendstand mit Statusseite, Konto-/Audit-Grundlage, Migration und Runtime-CLI. Der Debian-13-Testcontainer ist laut Nutzer erstellt; seine tatsächliche Installation und Updateabnahme stehen noch aus. Die Homeoffice-Anleitung steht im [Betriebsleitfaden](Betrieb.md#erste-installation-im-homeoffice). Registrierung und Fachmodule sind weiterhin umzusetzen.
 
 ## Verbindliche Anforderungen und offene Entscheidungen
 

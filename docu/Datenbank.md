@@ -2,11 +2,11 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.0.0 · **Stand:** 2. Dezember 2026 · **Status:** logischer Entwurf, noch keine implementierte Datenbank
+**Version:** 0.1.0 · **Stand:** 2. Dezember 2026 · **Status:** Fachentwurf; erste Konto-/Audit-Grundlage implementiert
 
 ## Grundlagen
 
-Geplant sind SQLAlchemy-Modelle und versionierte Datenbankmigrationen mit SQLite im Pilotbetrieb. Die zentrale Projektversion steht in [version.py](../version.py); der Migrationsstand wird separat verwaltet. Das Schema bildet Personen, Konten, Einweisungen, Nachweise, Nutzungsregeln, NFC-Stationen und Systemaktionen ab. Türsteuerung und Gebäude- oder Raumzutrittsberechtigungen gehören nicht zum Modell.
+SQLAlchemy, SQLite und Alembic sind ab 0.1.0 enthalten. Migration `0001` implementiert zunächst die Grundtabellen `people`, `user_accounts` und `audit_events` für eine optionale erste Adminanlage. Die im Folgenden beschriebenen vollständigen Profile, Rollenabläufe und übrigen Tabellen sind weiterhin der Fachentwurf; sie werden schrittweise ergänzt. Die zentrale Projektversion steht in [version.py](../version.py); der Migrationsstand wird separat verwaltet. Türsteuerung und Gebäude- oder Raumzutrittsberechtigungen gehören nicht zum Modell.
 
 Alle Tabellen erhalten eine stabile Primärschlüsselspalte `id`, soweit kein zusammengesetzter Schlüssel angegeben ist. Fremdschlüssel werden als solche geprüft. Zeitpunkte werden einheitlich in UTC gespeichert; Geburts-, Abschluss- und Ablaufdaten sind Datumswerte. Die Anzeige richtet sich nach der konfigurierten Zeitzone. Ein Nachweis ist bis einschließlich Ablaufdatum gültig, sofern er nicht widerrufen ist. Statuswerte werden durch feste zulässige Werte und Constraints begrenzt.
 
@@ -263,4 +263,4 @@ Für Ablaufmails zusätzlich Fristgrenzen, Zeitzone, Ersatznachweise, Verlänger
 
 Für Chats beide Kommunikationsrichtungen, fremde Gesprächs- und Kontextzugriffe, gefälschte Lesebestätigungen sowie Sichtbarkeit/Fokus auf mehreren Geräten prüfen. Hintergrundabrufe und Inbox-Ansichten müssen ungelesen bleiben. Fristgrenze, teilweises Lesen, Lesen während der Queue-Wartezeit, Bündelung, neue Phase nach vollständigem Lesen, Friständerung, deaktivierter Versand, Rollenwechsel und parallele Planung dürfen keine verfrühten oder doppelt geplanten Hinweise auslösen. Der direkte Link muss nach Login zum berechtigten Vorgang führen; fremde Rücksprung-URLs sind abzulehnen.
 
-Dieser Entwurf dokumentiert Anforderungen. Modelle, Migrationen und diese Laufzeitprüfungen stehen noch aus; die Reihenfolge ist in der [Roadmap](Roadmap.md) festgehalten.
+Dieser Entwurf dokumentiert den vollständigen Zielumfang. Die erste Konto-/Audit-Grundlage mit Migration und lokalen Tests ist enthalten; weitere Modelle, Migrationen und die beschriebenen fachlichen Laufzeitprüfungen stehen noch aus. Die Reihenfolge ist in der [Roadmap](Roadmap.md) festgehalten.

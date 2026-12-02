@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.0.0 · **Stand:** 2. Dezember 2026 · **Status:** lokale Gestaltungsentwürfe mit Beispieldaten
+**Version:** 0.1.0 · **Stand:** 2. Dezember 2026 · **Status:** lokale Gestaltungsentwürfe und erste Backend-Statusseite
 
 ## Bezug zur MakerLab-Homepage
 
@@ -11,6 +11,18 @@ Als Vorlage dient das vorhandene Projekt `technik-makerspace-website` für die T
 Die Startseite erklärt den Dienst und führt zur nächsten sinnvollen Handlung. Nach dem Login stehen Aufgaben und Status im Vordergrund. Die bestehende MakerLab-Pass-Bildmarke bleibt erhalten; sie wird nicht durch ein fremdes Hochschul-Logo ersetzt. Es werden keine Fotos oder weiteren Bildmotive aus dem Referenzprojekt kopiert. Die dunkle Pass-Karte ist direkt mit HTML/CSS gestaltet.
 
 Die folgenden Screenshots sind echte Browser-Renderings der lokalen HTML-Entwürfe. Sie zeigen **keine bereits implementierte Anwendung**. Alle Personen, Datensätze, Termine und Mailadressen sind Beispiele. Für die spätere Anwendung gilt weiterhin Englisch als Standardsprache, Deutsch folgt als zusätzliche Sprache.
+
+## Erste installierbare Startseite
+
+Die Flask-Startseite in `makerlab_pass/templates/index.html` und `makerlab_pass/static/site.css` verwendet die vorhandene Bildmarke, Farbwelt und Systemschriften. Sie zeigt die Version aus `version.py`, den Betriebsmodus und die tatsächliche Datenbank-/Release-Bereitschaft. Anmeldung und Fachmodule werden als folgende Schritte beschrieben und nicht als bereits nutzbare Funktionen angeboten. Die bisherigen Vorschau-Screenshots unterhalb dieses Dokuments zeigen weiterhin die getrennten Designentwürfe.
+
+Die folgenden beiden Aufnahmen zeigen die lokal gestartete Anwendung mit Testdatenbank, keine bereits abgenommene LXC-Installation:
+
+![Installationsseite auf dem Desktop](screenshots/installation-desktop.png)
+
+![Installationsseite auf dem Mobilgerät](screenshots/installation-mobil.png)
+
+Bei laufender lokaler Anwendung lassen sich diese Bilder mit `node tools/capture-runtime.mjs` erneuern. Standardadresse ist `http://127.0.0.1:8766`; abweichende Adresse über `PREVIEW_URL`, Chrome-/Chromium-Pfad über `CHROME_BIN` setzen. Der Test prüft HTTP-Erfolg, Version, Bereitschaft, Bilder und horizontale Überläufe bei 1440 und 390 Pixeln.
 
 ## Farben und Typografie
 

@@ -2,13 +2,41 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.0.0 · **Stand:** 2. Dezember 2026
+**Version:** 0.1.0 · **Stand:** 2. Dezember 2026
 
 ## Zielsystem und aktueller Stand
 
 Der Server läuft in einem **Debian-13-LXC-Container unter Proxmox**. Die Skripte werden im Container ausgeführt. Proxmox, Netzwerk und der vorgeschaltete HTTPS-Reverse-Proxy werden separat administriert. Ein unprivilegierter LXC ohne Docker, Nesting oder privilegierte Gerätefreigaben genügt für den Webserver; der NFC-Leser bleibt lokal am Türterminal.
 
-Die Betriebswerkzeuge sind vorbereitet, das Fach-Backend ist noch nicht implementiert. Deshalb zeigt `setupMakerLabPass --plan` bereits die Vorschläge an; `--apply` bricht bei fehlendem Backend vor Installationsänderungen ab. Es wird kein funktionsfähiges Teilnehmerportal vorgetäuscht. Eine vollständige Installation, Migration und Wiederherstellung muss später in einem Debian-13-Testcontainer abgenommen werden.
+Version 0.1.0 liefert eine installierbare Flask-Anwendung mit Status-Startseite, SQLAlchemy-Grundmodellen, Alembic-Migration und Runtime-CLI. `setupMakerLabPass --plan` bleibt schreibfrei; `--apply` installiert nach Bestätigung und startet nun auch den Webdienst. Registrierung, Web-Anmeldung und die übrigen Fachmodule fehlen noch. Der Nutzer hat den Debian-13-LXC für den Homeoffice-Test erstellt und verwendet die Proxmox-Konsole als root. Die bestätigte Rechneradresse steht ausschließlich in der ignorierten lokalen Projektkonfiguration `.local/test-environment.json`; sie ist kein allgemeiner Standard. Eine reale Installation, ein Update und die Wiederherstellung sind noch abzunehmen.
+
+### Erste Installation im Homeoffice
+
+In der Proxmox-Konsole des Debian-13-LXC als root ausführen. `CONTAINER-IP` durch die private IPv4-Adresse dieses Containers ersetzen:
+
+```bash
+apt-get update
+apt-get install -y git ca-certificates
+git clone https://github.com/know-how-schmiede/MakerLab-Pass.git /root/MakerLab-Pass
+cd /root/MakerLab-Pass
+bash script/setupMakerLabPass --plan --homeoffice --public-url http://CONTAINER-IP:8080
+bash script/setupMakerLabPass --apply --homeoffice --public-url http://CONTAINER-IP:8080
+```
+
+Falls der Checkout bereits besteht, darin zunächst `git status --short` prüfen und einen sauberen Stand mit `git pull --ff-only` aktualisieren; nicht erneut in denselben Ordner klonen. Setup-Checkout und gewählter GitHub-Branch müssen denselben Commit enthalten. Bei den Rückfragen können Branch `main`, Port `8080`, zwei Worker und automatische Updates `no` mit Enter übernommen werden. Die URL ausdrücklich prüfen und erst dann `JA` eingeben. Leere oder ablehnende Bestätigung führt vor Paket-/Installationsänderungen zum Abbruch. Das Setup aktualisiert Paketlisten und installiert benötigte Pakete; ein vollständiges Betriebssystem-Upgrade ist ein eigener administrativer Vorgang.
+
+Nach Erfolg im Browser am Arbeitsplatz-PC `http://CONTAINER-IP:8080` öffnen. Die Proxmox-Konsole zeigt die Adresse und den Dienststatus, öffnet aber keinen grafischen Browser. Die Startseite zeigt Projektversion und tatsächliche Bereitschaft. Sie bietet noch keine Web-Anmeldung und verarbeitet keine Anwesenheitsbuchungen. Homeoffice-HTTP ist auf private IPv4-Adressen und denselben Port wie der Webdienst begrenzt; der Produktionsmodus verlangt weiterhin HTTPS am Reverse Proxy. Der separate Kiosk-LXC folgt in 0.1.1.
+
+Bei Problemen im Container prüfen:
+
+```bash
+bash /opt/makerlab-pass/current/script/statusMakerLabPass
+systemctl status makerlab-pass.service --no-pager
+journalctl -u makerlab-pass.service -n 80 --no-pager
+curl --fail http://127.0.0.1:8080/health/ready
+```
+
+Liefert die lokale Bereitschaft den installierten Commit, aber der PC erreicht die Seite nicht, Container-IP, Bridge/VLAN und Proxmox-/Container-Firewall für TCP 8080 prüfen. In einem fehlgeschlagenen Teillauf die gemeldeten Pfade und das Journal gezielt prüfen; vorhandene Installationsverzeichnisse nicht pauschal löschen. Das Setup überschreibt keine bestehende Installation.
 
 Als lokale Ablaufreferenzen wurden die Skripte `setupNeoFab`, `setupNeoFabService`, `upDateNeoFabService` und `common.sh` aus dem vorhandenen NeoFab2-Checkout gelesen. Übernommen werden getrennte Schritte, ein eigener Dienstbenutzer, persistente Daten außerhalb des Codes und eine abschließende Konsolenübersicht. Für MakerLab Pass kommen nichtinteraktive Updates und getrennte Releases hinzu. Rechnerpfade oder Zugangsdaten von NeoFab werden nicht übernommen.
 
@@ -120,7 +148,7 @@ Zwei synchrone Gunicorn-Web-Worker sind ein bewusst kleiner Anfangswert. SMTP-Ve
 
 ## Vorschlagswerte für die Installation
 
-Der Admin kann beim Setup die Werte mit Enter übernehmen oder ändern. Die öffentliche HTTPS-Adresse muss ausdrücklich angegeben werden, da sie für E-Mail-Links erforderlich ist. Es gibt keine geratenen Zugangsdaten und kein Standard-Adminpasswort.
+Der Admin kann beim Setup die Werte mit Enter übernehmen oder ändern. Im Produktionsmodus wird eine HTTPS-Adresse angegeben; im ausdrücklich gewählten Homeoffice-Modus eine private HTTP-Adresse mit dem internen Port. Es gibt keine geratenen Zugangsdaten und kein Standard-Adminpasswort.
 
 | Einstellung | Vorschlag | Pflege |
 |---|---|---|
@@ -142,7 +170,7 @@ Der Admin kann beim Setup die Werte mit Enter übernehmen oder ändern. Die öff
 | Wiederholungen bei Versandfehlern | 5 Versuche, Wartezeiten 1 / 5 / 30 / 120 Minuten | Backend |
 | SMTP | zunächst deaktiviert, keine vorbelegten Zugangsdaten | Backend; Aktivierung nach erfolgreicher Testmail |
 | SMTP-TLS | STARTTLS / Port 587 als Vorschlag; alternativ TLS / 465 | Backend; Zertifikatsprüfung immer aktiv |
-| Automatisches GitHub-Update | `yes`, täglich ab 03:30 Uhr Berlin plus bis zu 15 Minuten Streuung | Setup; mit `no` abwählbar |
+| Automatisches GitHub-Update | Produktion `yes`, Homeoffice `no`; bei Aktivierung täglich ab 03:30 Uhr Berlin plus bis zu 15 Minuten Streuung | Setup; ausdrücklich auswählbar |
 | PDF-Uploadlimit | 10 MiB je Datei | Backend und Reverse Proxy aufeinander abstimmen |
 
 Vorwarnfrist und Wiederholungsfristen einer Einweisung sind unabhängig. Eine Erinnerungsmail verlängert keinen Nachweis. Die Hochschul-Mailservervorgaben bestimmen tatsächlichen SMTP-Host, Port, Authentifizierung und Absender.
@@ -155,7 +183,7 @@ Die Namen orientieren sich an NeoFab/NeoFab2. Alle Shell-Dateien werden mit LF a
 
 | Skript | Aufgabe |
 |---|---|
-| [setupMakerLabPass](../script/setupMakerLabPass) | Standardmäßig schreibfreie Vorschau; `--apply` fragt Werte ab und installiert nach Bestätigung |
+| [setupMakerLabPass](../script/setupMakerLabPass) | Standardmäßig schreibfreie Vorschau; `--apply` installiert nach Bestätigung und startet die Webseite; `--homeoffice --public-url URL` erlaubt den lokalen HTTP-Test |
 | [setupMakerLabPassService](../script/setupMakerLabPassService) | Webdienst, Ablaufprüfung, Versand und Update-Timer konfigurieren und Bereitschaft prüfen |
 | [upDateMakerLabPassService](../script/upDateMakerLabPassService) | Nichtinteraktives Update vom konfigurierten GitHub-Branch mit Sicherung und Migration |
 | [statusMakerLabPass](../script/statusMakerLabPass) | Status, Version, Admin-Metadaten und Bereitschaft anzeigen; keine Passwörter ausgeben |
@@ -167,7 +195,7 @@ Aktuell ausführbare Vorschau aus dem Checkout:
 bash script/setupMakerLabPass --plan
 ```
 
-Nach Implementierung des Runtime-Vertrags im Debian-13-Container, als root und aus einem geprüften Checkout:
+Im Produktionsmodus mit vorhandenem HTTPS-Reverse-Proxy, als root und aus einem geprüften Checkout:
 
 ```bash
 bash script/setupMakerLabPass --apply
@@ -175,7 +203,7 @@ bash /opt/makerlab-pass/current/script/setupMakerLabPassService
 bash /opt/makerlab-pass/current/script/statusMakerLabPass
 ```
 
-Der erste System-Admin wird interaktiv angelegt. Danach werden SMTP und Erinnerungseinstellungen im Backend gepflegt und mit einer ausdrücklich ausgelösten Testmail geprüft. Der Installer versendet selbst keine E-Mail.
+Das Setup legt noch keinen Admin automatisch an, weil die Web-Anmeldung erst in 0.2.0 folgt. Optional lässt sich ein erster System-Admin bereits interaktiv über `create-admin` mit verdeckter Passworteingabe vorbereiten. Dabei werden Passwort-Hash und Audit-Eintrag gespeichert. Die späteren SMTP-/Erinnerungseinstellungen sind noch nicht verfügbar; das Setup versendet keine E-Mail.
 
 ## Dateiaufbau und Dienste
 
@@ -189,7 +217,7 @@ Der erste System-Admin wird interaktiv angelegt. Danach werden SMTP und Erinneru
 | `/var/lib/makerlab-pass` | Datenbank, private PDFs und Anwendungsdaten; für das Dienstkonto schreibbar |
 | `/var/backups/makerlab-pass/<zeit>-<kennung>` | Root-private Updatesicherung, Modus 0700 |
 
-Systemd verwaltet `makerlab-pass.service`, `makerlab-pass-reminders.service/.timer`, `makerlab-pass-mail.service/.timer` und `makerlab-pass-update.service/.timer`. Der Erinnerungsprozess erzeugt fällige Nachrichten; der Versandprozess verarbeitet die Warteschlange. Beide sind kurzlebige Einzelprozesse. Ein systemd-Timer startet denselben bereits aktiven Dienst nicht erneut. [systemd-Timerverhalten](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html).
+Systemd verwaltet `makerlab-pass.service` und bei Aktivierung den Update-Timer. Unit-Dateien für Erinnerungen und Versand werden vorbereitet, deren Timer bleiben in 0.1.0 deaktiviert. Die späteren Prozesse sollen als kurzlebige Einzelprozesse arbeiten. Ein systemd-Timer startet denselben bereits aktiven Dienst nicht erneut. [systemd-Timerverhalten](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html).
 
 Die erzeugten Units sind skriptverwaltet. Lokale Ergänzungen über systemd-Drop-ins pflegen; Port und Worker in der root-eigenen Installationskonfiguration ändern und anschließend das Service-Skript ausführen. Diensteinstellungen werden dabei neu erzeugt. Ein erforderliches SMTP-Geheimnis wird verschlüsselt in Backend-Einstellungen gespeichert; der dazugehörige Schlüssel liegt in der root-verwalteten Laufzeitkonfiguration außerhalb des Git-Repositories. Die konkrete Verschlüsselung ist noch zu implementieren.
 
@@ -205,7 +233,7 @@ Der tägliche Timer führt genau diesen Befehl aus, ohne Rückfrage und ohne Pas
 2. Wenn der Commit unverändert ist, ohne Dienstunterbrechung abschließen. Sonst ein separates Release bauen und Abhängigkeiten aus einer vollständigen Hash-Lockdatei installieren. Bei einem Fehler läuft der alte Dienst weiter.
 3. Erinnerungs- und Versandtimer sowie alle Anwendungsprozesse anhalten. Datenverzeichnis, Konfiguration, Units und bisherige Release-Referenz sichern. Der automatische Update-Timer wird nicht als Teil der Anwendung gestoppt; seine Wartungssperre verhindert parallele Läufe.
 4. Migration und fachliche Prüfungen mit dem neuen Release ausführen. `current` umschalten, Units aktualisieren und Webdienst starten.
-5. Lokale Bereitschaft einschließlich des erwarteten Git-Commits prüfen; erst danach Erinnerungs- und Versandtimer aktivieren.
+5. Lokale Bereitschaft einschließlich des erwarteten Git-Commits prüfen. Erinnerungs- und Versandtimer bleiben in 0.1.0 deaktiviert; ihre spätere Aktivierung gehört zur Umsetzung der jeweiligen Module.
 6. Ergebnis, Version, Commit über den Statusendpunkt, URL, Workerzahl, Dienststatus, Timer, Pfade, Sicherung und Diagnosebefehle in der Konsole beziehungsweise im Journal anzeigen. Secrets werden ausgelassen.
 
 Nach einem Fehler ab dem Anhalten bleiben Web- und Hintergrundprozesse gestoppt. Das Skript meldet einen Fehler und den Sicherungspfad. Es gibt keinen unbeaufsichtigten Datenbank-Downgrade. Netzwerk- oder Buildfehler vor dem Stopp verändern die laufende Anwendung nicht. Das Update ist im Erfolgsfall vollständig unbeaufsichtigt; ein Fehler benötigt eine gezielte Diagnose. Release-Prüfungen im GitHub-Branch sind vor Aktivierung im Produktivbetrieb erforderlich. Betriebssystemupdates sind ein eigener administrativer Vorgang.
@@ -218,7 +246,7 @@ Keine bloße Git-Rücksetzung gegen eine bereits migrierte Datenbank durchführe
 
 ## Verbindlicher Runtime-Vertrag für die spätere Implementierung
 
-Die Skripte verlangen `requirements.lock` (vollständig aufgelöst, Versionspins und Hashes), `wsgi.py` mit `app`, `version.py` und `tools/runtime.py`. Diese Backend-Dateien sind in 0.0.0 bewusst noch nicht als funktionslose Attrappen angelegt. Fehlende Dateien verhindern eine Installation.
+Die Skripte verlangen `requirements.lock` (vollständig aufgelöst, Versionspins und Hashes), `wsgi.py` mit `app`, `version.py` und `tools/runtime.py`. Diese Dateien sind ab 0.1.0 für die erste Statusseite enthalten. Fehlende Dateien verhindern weiterhin eine Installation. Der folgende Vertrag enthält auch spätere Mailfunktionen: `prepare-reminders` und `send-mail` brechen derzeit ausdrücklich mit einem Fehler ab; ihre Timer sind deaktiviert. Die übrigen Befehle sind implementiert, Web-Anmeldung und die Fachmodule stehen noch aus.
 
 `tools/runtime.py` muss mit dem Python-Interpreter des Releases folgende Befehle bereitstellen und bei Fehlern einen Exit-Code ungleich null liefern:
 
@@ -236,7 +264,7 @@ Die Skripte verlangen `requirements.lock` (vollständig aufgelöst, Versionspins
 
 ## Noch offene Betriebsabnahme
 
-Shell-Syntax, schreibfreie Vorschau und ausgewählte Fehlerpfade werden lokal geprüft. Eine vollständige Installation ist erst nach Implementierung des Runtime-Vertrags möglich. In einem Debian-13-LXC sind danach Erstinstallation, zweiter Servicelauf, unverändertes Update, tatsächliches Update, fehlgeschlagene Migration, Wiederherstellung, Timer nach Neustart, SMTP-Ausfall und mehrere parallele Web-Worker zu prüfen. Ressourcenvorschläge anhand gemessener CPU-/RAM-Nutzung, Latenzen, Datenbank-Wartezeiten und Versandrückstand anpassen.
+Shell-Syntax, schreibfreie Vorschau, Installationsabbruch, private HTTP-Konfiguration und ausgewählte Updatefehlerpfade werden lokal geprüft. Backendtests prüfen Konfiguration, Migration mit Datenerhalt, Datenbankbereitschaft, erste Startseite und optionale Adminanlage mit Audit. Im Debian-13-LXC bleiben Erstinstallation, zweiter Servicelauf, unverändertes Update, tatsächliches Update, fehlgeschlagene Migration, Wiederherstellung und mehrere Web-Worker abzunehmen. Tests für Mailtimer, SMTP-Ausfall und Versandrückstand folgen mit deren Implementierung. Ressourcenvorschläge anhand gemessener CPU-/RAM-Nutzung, Latenzen und Datenbank-Wartezeiten anpassen.
 
 Für Chat-Infomails zusätzlich kurze und lange Ungelesen-Fristen, Versand an Teilnehmende und an Mitarbeitende/Admins, Lesen vor SMTP-Versand, Wiederanlauf nach Ausfall und Bündelung unter mehreren Web-Workern prüfen. Die bestehende Service-Struktur kann dafür weiterverwendet werden; die im Runtime-Vertrag beschriebene Chat-Planung ist noch zu implementieren.
 

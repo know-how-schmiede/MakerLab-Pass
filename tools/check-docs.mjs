@@ -5,6 +5,9 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const decoder = new TextDecoder('utf-8', { fatal: true });
+const version = await readFile(path.join(root, 'version.py'), 'utf8');
+const currentVersion = version.match(/__version__ = "([0-9]+\.[0-9]+\.[0-9]+)"/)?.[1];
+assert.ok(currentVersion, 'Missing central semantic project version');
 const files = [];
 async function collect(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -21,7 +24,9 @@ for (const filename of files) {
   assert.ok(!content.includes('\ufffd'), `Invalid character: ${filename}`);
   assert.ok(!/[ \t]+$/m.test(content), `Trailing whitespace: ${filename}`);
   if (filename.endsWith('.md')) {
-    assert.ok(content.includes('0.0.0'), `Missing version: ${filename}`);
+    assert.ok(/\b\d+\.\d+\.\d+\b/.test(content), `Missing version: ${filename}`);
+    const header = content.split('\n').find(line => line.startsWith('**') && /Version|version/.test(line));
+    if (header) assert.ok(header.includes(currentVersion), `Stale version header: ${filename}`);
     assert.equal((content.match(/```/g) || []).length % 2, 0, `Unmatched code fence: ${filename}`);
   }
   const targets = [
@@ -30,6 +35,8 @@ for (const filename of files) {
   ];
   for (const raw of targets) {
     if (/^(https?:|mailto:|data:)/.test(raw)) continue;
+    // Flask template links are verified against rendered responses in backend tests.
+    if (raw.includes('{{')) continue;
     const [target, fragment] = raw.split('#');
     if (!target && !fragment) continue;
     const resolved = target ? path.resolve(path.dirname(filename), decodeURIComponent(target)) : filename;
@@ -41,8 +48,6 @@ for (const filename of files) {
     }
   }
 }
-const version = await readFile(path.join(root, 'version.py'), 'utf8');
-assert.match(version, /__version__ = "0\.0\.0"/);
 const timeline = await readFile(path.join(root, 'docu/Timeline.md'), 'utf8');
 const headings = [...timeline.matchAll(/^## (.+)$/gm)].map((match) => match[1]);
 const monthNames = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -55,4 +60,4 @@ const dates = headings.map((heading) => {
 });
 assert.ok(dates.every((date, index) => index === 0 || dates[index - 1] >= date), 'Timeline dates must be newest first');
 assert.match(headings.at(-1), /Ausgangsentwurf/);
-console.log(`Passed: ${files.length} Markdown/HTML documents, ${linkCount} local links/images/anchors, UTF-8, whitespace, version 0.0.0 and newest-first Timeline.`);
+console.log(`Passed: ${files.length} Markdown/HTML documents, ${linkCount} local links/images/anchors, UTF-8, whitespace, central version ${currentVersion} and newest-first Timeline.`);

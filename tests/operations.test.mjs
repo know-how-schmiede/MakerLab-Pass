@@ -17,6 +17,8 @@ const temp = () => shellPath(mkdtempSync(path.join(testRoot, 'operations-')));
 const common = 'source script/common.sh\n';
 const updateSource = readFileSync(path.join(root, 'script/upDateMakerLabPassService'), 'utf8');
 const updateDefinition = updateSource.slice(updateSource.indexOf('start_summary Update'), updateSource.lastIndexOf('main "$@"'));
+const setupSource = readFileSync(path.join(root, 'script/setupMakerLabPass'), 'utf8');
+const setupDefinition = setupSource.slice(setupSource.indexOf('start_summary Installation'), setupSource.lastIndexOf('main "$@"'));
 
 test('all shell entry points parse', () => {
   for (const filename of ['common.sh', 'setupMakerLabPass', 'setupMakerLabPassService', 'upDateMakerLabPassService', 'statusMakerLabPass']) {
@@ -25,16 +27,17 @@ test('all shell entry points parse', () => {
   }
 });
 
-test('installation plan works without root, dependencies or a backend', () => {
+test('installation plan works without root and detects the available backend', () => {
   const result = run('bash script/setupMakerLabPass --plan');
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /keine Zielaenderung/);
-  assert.match(result.stdout, /Backend fehlt noch/);
+  assert.match(result.stdout, /Backend-Dateien vorhanden/);
   assert.match(result.stdout, /ZUSAMMEN|MAKERLAB PASS/);
 });
 
 test('missing backend rejects apply before host or package changes', () => {
-  const result = run('bash script/setupMakerLabPass --apply');
+  const dir = temp();
+  const result = run(`${common}require_runtime "$TEST_DIR"`, { TEST_DIR: dir });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Backend noch nicht installationsfaehig/);
   assert.doesNotMatch(result.stderr, /Als root|Debian 13 erforderlich/);
@@ -45,6 +48,130 @@ test('invalid deployment settings are rejected', () => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Port 1024 bis 65535/);
   assert.doesNotMatch(result.stdout, /UNREACHABLE/);
+});
+
+test('homeoffice allows private HTTP only and requires matching ports', () => {
+  for (const address of ['10.0.0.2', '172.16.0.2', '192.168.10.20']) {
+    const result = run(`${common}DEPLOY_MODE=homeoffice\nPUBLIC_URL=http://${address}:8080\nvalidate_settings\n`);
+    assert.equal(result.status, 0, result.stderr);
+  }
+  for (const url of ['http://8.8.8.8:8080', 'http://192.168.0.999:8080', 'http://192.168.0.2:8081', 'http://user:pass@192.168.0.2:8080']) {
+    const result = run(`${common}DEPLOY_MODE=homeoffice\nPUBLIC_URL='${url}'\nvalidate_settings\n`);
+    assert.notEqual(result.status, 0, url);
+  }
+  const production = run(`${common}PUBLIC_URL=http://192.168.0.2:8080\nvalidate_settings\n`);
+  assert.notEqual(production.status, 0);
+});
+
+test('homeoffice plan is read-only and does not change target paths', () => {
+  const result = run('bash script/setupMakerLabPass --plan --homeoffice --public-url http://192.168.10.20:8080');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /keine Zielaenderung/);
+  assert.match(result.stdout, /homeoffice/);
+  assert.match(result.stdout, /192\.168\.10\.20:8080/);
+});
+
+test('empty installation confirmation aborts before package or target changes', () => {
+  const dir = temp();
+  const result = run(`${common}${setupDefinition}
+APP_DIR="$TEST_DIR/app"
+CONFIG_DIR="$TEST_DIR/config"
+DATA_DIR="$TEST_DIR/data"
+SCRIPT_DIR="$PWD/script"
+require_runtime() { :; }
+require_host() { :; }
+id() { return 1; }
+prompt() { printf -v "$1" '%s' "$3"; }
+git() {
+  case "$*" in
+    *'status --porcelain'*) return 0 ;;
+    *'ls-remote'*) printf 'test-revision\\trefs/heads/main\\n' ;;
+    *'rev-parse HEAD'*) printf test-revision ;;
+    *) return 0 ;;
+  esac
+}
+apt-get() { touch "$TEST_DIR/packages"; }
+useradd() { touch "$TEST_DIR/account"; }
+main --apply --homeoffice --public-url http://192.168.10.20:8080
+`, { TEST_DIR: dir });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Installation abgebrochen/);
+  for (const name of ['app', 'config', 'data', 'packages', 'account']) {
+    assert.equal(existsSync(`${dir}/${name}`), false, name);
+  }
+});
+
+test('web startup checks readiness and disables unimplemented background jobs', () => {
+  const result = run(`${common}
+systemctl() { printf 'SYSTEMCTL %s\\n' "$*"; }
+wait_ready() { printf 'READY_CHECKED\\n'; }
+start_runtime
+`);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /start makerlab-pass.service/);
+  assert.match(result.stdout, /READY_CHECKED/);
+  assert.match(result.stdout, /disable --now makerlab-pass-reminders.timer makerlab-pass-mail.timer/);
+  assert.doesNotMatch(result.stdout, /enable --now/);
+});
+
+test('confirmed first install configures homeoffice and starts the checked homepage', () => {
+  const dir = temp();
+  const result = run(`${common}${setupDefinition}
+APP_DIR="$TEST_DIR/app"
+CONFIG_DIR="$TEST_DIR/config"
+DATA_DIR="$TEST_DIR/data"
+CONFIG_FILE="$CONFIG_DIR/config.toml"
+DEPLOY_FILE="$CONFIG_DIR/deployment.env"
+SCRIPT_DIR="$PWD/script"
+require_runtime() { :; }
+require_host() { :; }
+id() { return 1; }
+prompt() {
+  if [[ $1 == confirm ]]; then printf -v "$1" JA; else printf -v "$1" '%s' "$3"; fi
+}
+git() {
+  case "$*" in
+    *'status --porcelain'*) return 0 ;;
+    *'ls-remote'*) printf 'test-revision\\trefs/heads/main\\n' ;;
+    *'rev-parse HEAD'*) printf test-revision ;;
+    *) return 0 ;;
+  esac
+}
+apt-get() { printf 'packages\\n' >> "$TEST_DIR/steps"; }
+useradd() { printf 'account\\n' >> "$TEST_DIR/steps"; }
+install() {
+  if [[ $1 == -d ]]; then
+    shift
+    while [[ $# -gt 0 ]]; do
+      case $1 in -o|-g|-m) shift 2 ;; *) mkdir -p "$1"; shift ;; esac
+    done
+  else
+    local previous='' last='' value
+    for value in "$@"; do previous=$last; last=$value; done
+    cp "$previous" "$last"
+  fi
+}
+build_release() { RELEASE="$APP_DIR/releases/test-revision"; mkdir -p "$RELEASE"; }
+runtime_at() {
+  local release=$1 command=$2
+  printf '%s\\n' "$command" >> "$TEST_DIR/steps"
+  if [[ $command == init-config ]]; then
+    printf 'mode = "homeoffice"\\n' > "$DATA_DIR/initial-config.toml"
+    [[ "$*" == *'--mode homeoffice'* ]]
+  fi
+}
+select_release() { printf 'selected\\n' >> "$TEST_DIR/steps"; }
+write_units() { printf 'units\\n' >> "$TEST_DIR/steps"; }
+start_runtime() { [[ $EXPECTED_REVISION == test-revision ]]; printf 'ready\\n' >> "$TEST_DIR/steps"; }
+curl() { printf 'homepage\\n' >> "$TEST_DIR/steps"; }
+main --apply --homeoffice --public-url http://192.168.10.20:8080
+`, { TEST_DIR: dir });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Installation abgeschlossen/);
+  assert.match(readFileSync(`${dir}/config/deployment.env`, 'utf8'), /DEPLOY_MODE=homeoffice/);
+  assert.match(readFileSync(`${dir}/config/deployment.env`, 'utf8'), /AUTO_UPDATE=no/);
+  assert.equal(readFileSync(`${dir}/app/releases/test-revision/REVISION`, 'utf8'), 'test-revision\n');
+  assert.match(readFileSync(`${dir}/steps`, 'utf8'), /init-config\nmigrate\ncheck\nselected\nunits\nready\nhomepage/);
 });
 
 test('noninteractive unchanged update verifies readiness without stopping service', () => {

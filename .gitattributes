@@ -5,3 +5,6 @@ script/* text eol=lf
 *.timer text eol=lf
 *.md text eol=lf
 *.py text eol=lf
+*.lock text eol=lf
+*.in text eol=lf
+*.mjs text eol=lf

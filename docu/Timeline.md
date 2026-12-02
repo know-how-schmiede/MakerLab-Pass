@@ -2,9 +2,18 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.0.0
+**Aktuelle Version:** 0.1.0
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 2. Dezember 2026 — Version 0.1.0 — Ersten Installationsstand mit Webseite implementiert
+
+- Nutzer hat einen Debian-13-LXC im Homeoffice erstellt und arbeitet als root über die Proxmox-Konsole. Bestätigte Testadresse ausschließlich in ignorierter lokaler Konfiguration gespeichert. GitHub-Commit und Push für diesen Stand ausdrücklich beauftragt.
+- Flask-Startseite, WSGI, reproduzierbare Hash-Lockdatei, SQLAlchemy-Grundmodelle für Personen/Konten/Audit und Alembic-Migration `0001` implementiert. Startseite zeigt zentrale Version und tatsächliche Bereitschaft; Anmeldung und Fachmodule bleiben offen.
+- Runtime-CLI für sichere Konfiguration, Migration, Prüfung, optionale interaktive Adminanlage und Diagnose umgesetzt. Adminpasswort nur als Hash, Kontoanlage und Audit gemeinsam gespeichert. Nicht verfügbare Mailbefehle melden einen Fehler; zugehörige Timer bleiben deaktiviert.
+- Setup um ausdrücklichen Homeoffice-Modus mit privater HTTP-Adresse, Quellenprüfung, Dienststart und Webseitenprüfung erweitert. Produktionsmodus behält HTTPS bei. Automatische Updates im Homeoffice standardmäßig aus; echte Installation verlangt weiterhin `JA` im Skript.
+- README, Betriebsanleitung, Arbeitsanweisung, Datenbankentwurf, Design-Guide und Roadmap auf tatsächlichen Umfang abgeglichen. Der Meilenstein 0.1.0 bleibt bis zu den offenen Modellen/Übersetzungsarbeiten und der realen LXC-Installations-/Updateabnahme in Umsetzung.
+- Lokal geprüft: Backend-Konfiguration, Migrationen mit Datenerhalt, Statusseite/Bereitschaft, optionale Adminanlage sowie Skriptvorschau, Abbruch und ausgewählte Updatefehlerpfade. Browserprüfung der tatsächlichen Startseite mit separatem Headless-Chrome bei 1440 und 390 Pixeln; Screenshots im Design-Guide ergänzt. Installation, Neustart und Update im echten LXC bleiben offen.
 
 ## 2. Dezember 2026 — Version 0.0.0 — Arbeitsanweisung für Codex erstellt und Anforderungen abgeglichen
 

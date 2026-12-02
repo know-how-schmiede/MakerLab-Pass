@@ -16,6 +16,7 @@ PORT=8080
 WORKERS=2
 PUBLIC_URL=''
 AUTO_UPDATE=yes
+DEPLOY_MODE=production
 export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false SSH_ASKPASS=/bin/false
 
 die() { printf 'FEHLER: %s\n' "$*" >&2; return 1; }
@@ -47,7 +48,7 @@ summary() {
   printf '  bash %s/current/script/upDateMakerLabPassService\n' "$APP_DIR"
   printf '  journalctl -u %s -n 80 --no-pager\n' "$SERVICE"
   printf ' Details/Wiederherstellung: docu/Betrieb.md\n'
-  printf ' SMTP und Erinnerungsfristen: im Backend konfigurieren; keine Geheimnisse in dieser Ausgabe.\n'
+  printf ' SMTP/Erinnerungen: noch nicht verfuegbar; zugehoerige Timer sind deaktiviert.\n'
   printf '============================================================\n'
   exit "$status"
 }
@@ -55,7 +56,7 @@ start_summary() { ACTION=$1; RESULT='Abgebrochen oder fehlgeschlagen'; trap summ
 require_runtime() {
   local base=$1 file
   for file in requirements.lock wsgi.py tools/runtime.py version.py; do
-    [[ -s $base/$file ]] || die "Backend noch nicht installationsfaehig: $file fehlt. Version 0.0.0 ist ein Entwurf; siehe docu/Betrieb.md."
+    [[ -s $base/$file ]] || die "Backend noch nicht installationsfaehig: $file fehlt; siehe docu/Betrieb.md."
   done
 }
 require_host() {
@@ -74,7 +75,19 @@ validate_settings() {
   git check-ref-format --branch "$BRANCH" >/dev/null
   [[ $PORT =~ ^[0-9]{4,5}$ ]] && ((10#$PORT >= 1024 && 10#$PORT <= 65535)) || die 'Port 1024 bis 65535 erforderlich.'
   [[ $WORKERS =~ ^[1-8]$ ]] || die '1 bis 8 Web-Worker erforderlich.'
-  [[ $PUBLIC_URL =~ ^https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?$ ]] || die 'Oeffentliche HTTPS-Adresse ohne Pfad angeben.'
+  [[ $DEPLOY_MODE == production || $DEPLOY_MODE == homeoffice ]] || die 'Betriebsmodus: production oder homeoffice.'
+  if [[ $DEPLOY_MODE == production ]]; then
+    [[ $PUBLIC_URL =~ ^https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?$ ]] || die 'Oeffentliche HTTPS-Adresse ohne Pfad angeben.'
+  else
+    [[ $PUBLIC_URL =~ ^http://([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}):([0-9]{4,5})$ ]] || die 'Homeoffice: http://private-IPv4:Port angeben.'
+    local address=${BASH_REMATCH[1]} url_port=${BASH_REMATCH[2]} a b c d octet
+    IFS=. read -r a b c d <<< "$address"
+    for octet in "$a" "$b" "$c" "$d"; do
+      ((10#$octet <= 255)) || die 'Ungueltige IPv4-Adresse.'
+    done
+    ((10#$a == 10 || 10#$a == 127 || (10#$a == 192 && 10#$b == 168) || (10#$a == 172 && 10#$b >= 16 && 10#$b <= 31))) || die 'Homeoffice: private IPv4-Adresse erforderlich.'
+    ((10#$url_port == 10#$PORT)) || die 'Homeoffice: URL-Port muss dem HTTP-Port entsprechen.'
+  fi
   [[ $AUTO_UPDATE == yes || $AUTO_UPDATE == no ]] || die 'Auto-Update: yes oder no.'
 }
 load_settings() {
@@ -139,7 +152,8 @@ stop_runtime() {
 start_runtime() {
   systemctl start "$SERVICE"
   wait_ready
-  systemctl enable --now makerlab-pass-reminders.timer makerlab-pass-mail.timer
+  # Background modules do not exist yet; never schedule placeholder jobs.
+  systemctl disable --now makerlab-pass-reminders.timer makerlab-pass-mail.timer
 }
 write_units() {
   local units=/etc/systemd/system unit

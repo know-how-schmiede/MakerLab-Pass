@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MakerLab Pass installation status and next steps.">
+  <title>MakerLab Pass – Version {{ version }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header><div class="wrap masthead"><a class="wordmark" href="{{ url_for('index') }}">MakerLab <strong>Pass</strong></a><span>Safety. Skills. Making.</span></div></header>
+  <main id="main" class="wrap">
+    <div class="eyebrow">{{ 'Homeoffice test environment' if mode == 'homeoffice' else 'Initial deployment' }}</div>
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Your MakerLab.<br><span>Ready to grow.</span></h1>
+        <p class="lead">The foundation is running. This is the first step towards training, certificates and NFC check-in for your MakerLab.</p>
+        <p class="version">MakerLab Pass · Version {{ version }}</p>
+      </div>
+      <div class="pass-card">
+        <img src="{{ url_for('logo') }}" alt="MakerLab Pass" width="180" height="180">
+        <div class="card-label">Installation status</div>
+        <h2>{{ 'Application ready' if healthy else 'Setup needs attention' }}</h2>
+        <p>{{ 'Web application and database are responding.' if healthy else 'The database or release configuration is not ready. Check the service journal.' }}</p>
+        <a class="button" href="{{ url_for('health') }}">Check service readiness</a>
+      </div>
+    </section>
+    <section class="next" aria-labelledby="next-title">
+      <div class="section-heading"><h2 id="next-title">What comes next</h2><p>The portal is being built step by step.</p></div>
+      <div class="grid">
+        <article><span class="tag">Next: 0.1.1</span><h3>Kiosk test terminal</h3><p>A separate container with an automatically started browser, followed by NFC reader tests.</p></article>
+        <article><span class="tag">Planned: 0.2.0</span><h3>Accounts &amp; access</h3><p>Registration, sign-in and role-based access for students and staff.</p></article>
+        <article><span class="tag">Planned: 0.5.0</span><h3>Attendance &amp; insights</h3><p>Arrival and departure records, followed by an optional student challenge and attendance levels.</p></article>
+      </div>
+    </section>
+    <aside class="notice"><strong>First installation stage.</strong> Sign-in, training, certificates and attendance are not yet available. This page displays the actual application status.</aside>
+  </main>
+  <footer><div class="wrap">MakerLab Pass <span>Safety training, certificates and NFC check-in.</span></div></footer>
+</body>
+</html>
