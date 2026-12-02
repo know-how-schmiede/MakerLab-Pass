@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+printf 'MAKERLAB PASS – Kioskstatus\n'
+[[ -r /etc/makerlab-pass-kiosk/kiosk.env ]] || { printf 'Kioskkonfiguration fehlt.\n' >&2; exit 1; }
+source /etc/makerlab-pass-kiosk/kiosk.env
+printf 'Server: %s | Bildschirm: %s\n' "$KIOSK_URL" "$KIOSK_SIZE"
+printf 'Installierte Kioskversion: '
+cat /opt/makerlab-pass-kiosk/VERSION
+result=0
+for service in makerlab-pass-kiosk.service xrdp.service; do
+  printf '%s: ' "$service"
+  systemctl is-active "$service" || result=1
+done
+printf 'Verbindung zum Server: '
+if curl --fail --silent --output /dev/null --max-time 5 "$KIOSK_URL"; then
+  printf 'OK\n'
+else
+  printf 'nicht bereit/erreichbar\n'
+  result=1
+fi
+printf 'TCP-Listener (VNC darf nur Loopback verwenden):\n'
+ss -ltn '( sport = :3389 or sport = :5901 )'
+printf 'Die sichtbare Vollbildanzeige und der Browserprozess sind separat zu pruefen.\n'
+exit "$result"

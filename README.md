@@ -4,9 +4,9 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.1.0** · **Status: first installable Flask application with a status homepage, SQLite migrations and systemd setup; LXC acceptance pending**
+**Version: 0.1.1** · **Status: server installation confirmed by the user; separate kiosk setup implemented, LXC kiosk acceptance pending**
 
-MakerLab Pass is being built as a participant portal and NFC status station for a university makerspace. Version 0.1.0 provides the installation foundation and a working status homepage. Registration, web sign-in, training, certificates, chat and attendance are planned features.
+MakerLab Pass is being built as a participant portal and NFC status station for a university makerspace. Version 0.1.1 adds setup for a separate kiosk test container to the installation foundation and working status homepage from 0.1.0. Registration, web sign-in, training, certificates, chat and attendance are planned features.
 
 ## First installation in a homeoffice LXC
 
@@ -56,8 +56,9 @@ The detailed project documents are maintained in German.
 | [Database design](docu/Datenbank.md) | Proposed schema, relationships, constraints and audit events |
 | [Installation and operations](docu/Betrieb.md) | Debian 13 LXC, suggested resources and defaults, workers, install/update scripts and recovery |
 | [Installation and updates for beginners](docu/Installation-und-Updates.md) | German walkthrough for the Proxmox console, first setup, manual updates, Debian maintenance and troubleshooting |
+| [Kiosk test terminal](docu/Kiosk-Testterminal.md) | Separate Debian LXC with Chromium, Openbox, an always-on virtual screen and Windows Remote Desktop; setup and acceptance checks |
 | [Design guide and screenshots](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop screens and a mobile example |
-| [Project version](version.py) | Central version source, currently `0.1.0` |
+| [Project version](version.py) | Central version source, currently `0.1.1` |
 | [License](LICENSE) | MIT license |
 
 ## Proposed technology
@@ -66,7 +67,7 @@ Flask and SQLAlchemy, SQLite with database migrations for the pilot, a responsiv
 
 The [hardware list and test plan](docu/Betrieb.md#hardware-nfc-reader-und-tags) describes the previously discussed ACS ACR1252U reader option, another user-linked card reader candidate (`B0H8CRTRMV`), the user-linked NTAG215 tags (`B0CSW9R7P7`), aluminium cards for possible use as an engraved carrier (`B0HGPYQF99`), an Eltichorix anti-metal tag candidate (`B0HKVJ41SZ`) and the original product links whose identity remains unresolved. NFC and tag UID reading support for the additional reader are unverified. Integrated NFC in the aluminium cards is unverified; the Eltichorix tag's chip specifications and its compatibility with the reader and aluminium carrier still need verification. The actual reader/tag/terminal combination still needs practical validation.
 
-The roadmap schedules server LXC setup, operating system updates, application installation and a first application update test in 0.1.0. A separate kiosk test LXC follows in 0.1.1, with a minimal graphical session and an automatically started browser to simulate a Raspberry Pi with a connected display. Display access and browser configuration remain to be selected; real NFC hardware is tested separately.
+The user has confirmed the server installation. A real update between different server revisions, data retention and restart still need acceptance. Version 0.1.1 provides a [separate kiosk setup](docu/Kiosk-Testterminal.md) using the user-selected Chromium, Openbox and Windows Remote Desktop (xrdp). A persistent TigerVNC screen starts the browser at container boot. The kiosk opens the server status page; its real LXC installation, visible display and recovery still need acceptance. Station mTLS, terminal functions and NFC hardware follow separately.
 
 ## Operations scripts
 
@@ -76,7 +77,7 @@ The scripts follow the installation, service and update steps used by NeoFab/Neo
 bash script/setupMakerLabPass --plan
 ```
 
-The plan does not change installation targets. The runtime entry points and hash lock are now included. A [user-supplied LXC screenshot](docu/Design-Guide.md#nutzeraufnahme-aus-dem-homeoffice-lxc) shows the homepage reachable but reporting “Setup needs attention”; full readiness and live update acceptance remain pending. The initial page exposes no administration or personal records; an optional first administrator can be provisioned through the runtime CLI, while web sign-in follows in 0.2.0.
+The plan does not change installation targets. The runtime entry points and hash lock are included. An [earlier user-supplied LXC screenshot](docu/Design-Guide.md#nutzeraufnahme-aus-dem-homeoffice-lxc) shows “Setup needs attention”; the user subsequently confirmed successful installation on 2 December 2026. No new diagnostic output was supplied. Live update acceptance remains pending. The initial page exposes no administration or personal records; an optional first administrator can be provisioned through the runtime CLI, while web sign-in follows in 0.2.0.
 
 ## Design preview
 
@@ -96,6 +97,7 @@ Open `http://127.0.0.1:8765/docu/design/index.html`. The previews use example da
 
 ```bash
 node --test tests/operations.test.mjs
+node --test tests/kiosk.test.mjs
 python -m unittest discover -s tests -p 'test_*.py' -v
 node tools/check-docs.mjs
 ```

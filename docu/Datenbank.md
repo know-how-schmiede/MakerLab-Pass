@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.1.0 · **Stand:** 2. Dezember 2026 · **Status:** Fachentwurf; erste Konto-/Audit-Grundlage implementiert
+**Version:** 0.1.1 · **Stand:** 2. Dezember 2026 · **Status:** Fachentwurf; erste Konto-/Audit-Grundlage implementiert
 
 ## Grundlagen
 

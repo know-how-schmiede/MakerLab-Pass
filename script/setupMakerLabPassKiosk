@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+source "$SCRIPT_DIR/common.sh"
+source "$SCRIPT_DIR/kiosk-common.sh"
+KIOSK_VERSION=$(sed -n 's/^__version__ = "\([^"]*\)"/\1/p' "$SCRIPT_DIR/../version.py")
+RESULT='Abgebrochen oder fehlgeschlagen'
+trap kiosk_summary EXIT
+
+main() {
+  local mode=--plan confirm
+  while [[ $# -gt 0 ]]; do
+    case $1 in
+      --plan|--apply) mode=$1; shift ;;
+      --server-url) [[ $# -ge 2 ]] || die '--server-url benoetigt eine Adresse.'; KIOSK_URL=$2; shift 2 ;;
+      --display-size) [[ $# -ge 2 ]] || die '--display-size benoetigt BreitexHoehe.'; KIOSK_SIZE=$2; shift 2 ;;
+      *) die 'Aufruf: setupMakerLabPassKiosk [--plan|--apply] --server-url URL [--display-size 1280x800]' ;;
+    esac
+  done
+  validate_kiosk
+  printf 'Quelle: %s | Version: %s\n' "$SCRIPT_DIR/.." "$KIOSK_VERSION"
+  printf 'Ziele: %s | %s | %s | %s/xrdp.ini\n' "$KIOSK_DIR" "$KIOSK_CONFIG" "$KIOSK_DATA" "$XRDP_CONFIG"
+  printf 'Chromium + Openbox; dauerhafter TigerVNC-Bildschirm; xrdp fuer Windows-Remotedesktop.\n'
+  printf 'Nur Testseite; noch keine Stationsidentitaet, NFC oder Mitarbeiteranmeldung.\n'
+  printf 'Ressourcenvorschlag: 2 vCPU, 2 GB RAM, 16 GB Disk; im Test messen.\n'
+  if [[ $mode == --plan ]]; then
+    RESULT='Vorschau abgeschlossen; keine Zielaenderung'
+    return
+  fi
+  require_host
+  [[ ! -e $APP_DIR && ! -e $CONFIG_DIR ]] || die 'Separaten Kiosk-LXC verwenden; Serverinstallation gefunden.'
+  local target
+  for target in "$KIOSK_DIR" "$KIOSK_CONFIG" "$KIOSK_DATA" "$XRDP_CONFIG" "$KIOSK_UNITS/makerlab-pass-kiosk.service"; do
+    [[ ! -e $target && ! -L $target ]] || die "Ziel existiert bereits: $target. Vorhandenen Stand zuerst pruefen."
+  done
+  if id "$KIOSK_USER" >/dev/null 2>&1; then die 'Kioskkonto existiert bereits.'; fi
+  printf 'Server: %s | Bildschirm: %s | RDP TCP 3389 nur im Testnetz freigeben.\n' "$KIOSK_URL" "$KIOSK_SIZE"
+  prompt confirm 'Kiosk mit diesen Werten installieren? JA/nein' nein
+  [[ $confirm == JA ]] || { RESULT='Installation abgebrochen; keine Installation ausgefuehrt'; return; }
+  apt-get update
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends chromium openbox tigervnc-standalone-server tigervnc-tools xrdp dbus-x11 x11-xserver-utils xauth xfonts-base fonts-dejavu-core curl ca-certificates openssl
+  systemctl stop xrdp.service xrdp-sesman.service
+  useradd --system --user-group --create-home --home-dir "$KIOSK_DATA" --shell /usr/sbin/nologin "$KIOSK_USER"
+  write_kiosk_files
+  printf 'Jetzt ein eigenes Fernanzeige-Passwort setzen (6 bis 8 Zeichen sind wirksam).\n'
+  printf 'Kein Portal-/Hochschulpasswort verwenden. View-only password mit n ablehnen.\n'
+  runuser -u "$KIOSK_USER" -- tigervncpasswd "$KIOSK_DATA/vnc.passwd"
+  [[ -s $KIOSK_DATA/vnc.passwd ]] || die 'Fernanzeige-Passwort fehlt.'
+  chmod 0600 "$KIOSK_DATA/vnc.passwd"
+  openssl req -x509 -newkey rsa:3072 -nodes -days 365 -subj '/CN=MakerLab-Pass-Testkiosk' -keyout "$KIOSK_CONFIG/rdp-key.pem" -out "$KIOSK_CONFIG/rdp-cert.pem" 2>/dev/null
+  chown root:xrdp "$KIOSK_CONFIG/rdp-key.pem"
+  chmod 0640 "$KIOSK_CONFIG/rdp-key.pem"
+  chmod 0644 "$KIOSK_CONFIG/rdp-cert.pem"
+  openssl x509 -in "$KIOSK_CONFIG/rdp-cert.pem" -noout -fingerprint -sha256
+  systemd-analyze verify "$KIOSK_UNITS/makerlab-pass-kiosk.service"
+  systemctl daemon-reload
+  systemctl enable --now makerlab-pass-kiosk.service xrdp.service
+  systemctl is-active --quiet makerlab-pass-kiosk.service
+  systemctl is-active --quiet xrdp.service
+  RESULT='Kiosk eingerichtet; sichtbare Anzeige, Neustart und Wiederanlauf noch im LXC pruefen'
+}
+main "$@"

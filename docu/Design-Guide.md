@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.1.0 · **Stand:** 2. Dezember 2026 · **Status:** lokale Gestaltungsentwürfe und erste Backend-Statusseite
+**Version:** 0.1.1 · **Stand:** 2. Dezember 2026 · **Status:** lokale Gestaltungsentwürfe und erste Backend-Statusseite
 
 ## Bezug zur MakerLab-Homepage
 
@@ -26,7 +26,7 @@ Bei laufender lokaler Anwendung lassen sich diese Bilder mit `node tools/capture
 
 ## Nutzeraufnahme aus dem Homeoffice LXC
 
-**Teststand vom 2. Dezember 2026, Version 0.1.0.** Der vom Nutzer bereitgestellte Screenshot zeigt die Startseite im Browser am Arbeitsplatz-PC über die lokale Container-Adresse. Die Anwendung und ihre Ressourcen sind sichtbar erreichbar. Die Statuskarte meldet jedoch **„Setup needs attention“** und verweist auf eine noch nicht bereite Datenbank- oder Release-Konfiguration. Damit ist die vollständige Betriebsbereitschaft noch nicht abgenommen; die Ursache ist anhand des Dienststatus, Journals und Bereitschaftsendpunkts zu prüfen.
+**Früherer Teststand vom 2. Dezember 2026, Version 0.1.0.** Der vom Nutzer bereitgestellte Screenshot zeigt die Startseite im Browser am Arbeitsplatz-PC über die lokale Container-Adresse. Die Anwendung und ihre Ressourcen sind sichtbar erreichbar. Die Statuskarte meldet **„Setup needs attention“**. Anschließend hat der Nutzer die erfolgreiche Installation bestätigt. Die Aufnahme dokumentiert den vorangegangenen Zwischenstand; neue Diagnoseausgaben oder ein aktualisierter Screenshot wurden nicht vorgelegt. Eine konkrete Fehlerursache oder Behebung ist damit nicht belegt.
 
 ![Nutzeraufnahme der erreichbaren LXC-Startseite in Version 0.1.0 mit offener Bereitschaftsprüfung](screenshots/lxc-homeoffice-0.1.0-bereitschaft-offen.png)
 

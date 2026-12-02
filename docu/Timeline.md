@@ -2,9 +2,23 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.1.0
+**Aktuelle Version:** 0.1.1
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 2. Dezember 2026 — Version 0.1.1 — Fehlendes Kiosk Skript beim ersten Download eingegrenzt
+
+- Nutzer meldet erfolgreichen Git-Clone im Kiosk-Container und anschließend `script/setupMakerLabPassKiosk: No such file or directory`. Die neue Version war zu diesem Zeitpunkt nur lokal vorbereitet; der geklonte GitHub-Stand enthielt das Skript noch nicht. Dadurch hat keine Kioskinstallation begonnen.
+- Anleitung um die Aktualisierung des bestehenden sauberen Checkouts mit `git pull --ff-only`, Dateiprüfung und erneute schreibfreie Vorschau ergänzt. Die eingegebene Adresse `192.168.1.167:8080` benötigt zusätzlich das Präfix `http://`; vollständige Beispieladresse dokumentiert.
+- Kiosk-Implementierung unverändert; die zuvor erfolgreichen 30 lokalen Tests bleiben gültig. Dokumentations- und Formatierungsprüfung erneut erfolgreich. Reale Kioskinstallation und RDP-Abnahme bleiben offen.
+
+## 2. Dezember 2026 — Version 0.1.1 — Kiosk Testterminal vorbereitet und Serverinstallation bestätigt
+
+- Nutzer bestätigt die erfolgreiche Serverinstallation im Homeoffice-LXC. Lokalen Testumgebungsstatus und aktuelle Dokumentation fortgeschrieben; frühere Originalaufnahme unverändert als Zwischenstand erhalten. Neue Diagnoseausgaben wurden nicht vorgelegt. Echter Serverupdate-Test mit Datenerhalt und Neustart bleibt offen.
+- Nutzer hat Chromium, Openbox und Windows-Remotedesktop (xrdp) ausgewählt. Erstsetup für einen separaten Debian-13-LXC implementiert: dauerhafter virtueller TigerVNC-Bildschirm, Browserstart per systemd unabhängig von einer RDP-Anmeldung, Wiederanlauf nach Browserende und Wechsel der Server-Erreichbarkeit, RDP mit lokalem TLS-Zertifikat und interaktiv gewähltem Fernanzeige-Passwort. VNC bleibt auf Loopback beschränkt.
+- Schreibfreie Vorschau, ausdrückliche Bestätigung vor Installation, Prüfung auf Server-/Kiosk-Zielkonflikte, dediziertes Kioskkonto, Statusskript und Anleitung mit Prüfplan ergänzt. Die Erstinstallation überschreibt keine vorhandene Einrichtung. Zentralversion auf 0.1.1 erhöht; Statusseite kennzeichnet das verfügbare Kiosk-Setup.
+- Lokal geprüft: Shell-Syntax, Vorschau, Abbruch, URL-/Bildgrößenvalidierung, Zielkonflikte, erzeugte Dateien, simulierter bestätigter Installationslauf und Browser-Wiederanlauf mit simulierten Netzwerkzuständen. Server-Betriebsskripttests, Backendtests, Dokumentationsprüfung und Formatierung ebenfalls erfolgreich. Linux-Pakete, Konten, Besitzrechte, systemd und RDP sind dabei simuliert; keine reale Kioskinstallation durchgeführt.
+- Offen: Debian-LXC-Installation, Chromium-Sandbox und sichtbare RDP-Anzeige, TLS-/Passwortprüfung, Loopback-Bindung, Containerneustart ohne vorherige RDP-Anmeldung, Browser-/Verbindungswiederanlauf. Stations-mTLS, NFC und geschützte Terminalfunktionen noch nicht implementiert; sie werden separat abgenommen. Keine automatische Übertragung auf Server oder Kiosk und kein GitHub-Push ausgeführt.
 
 ## 2. Dezember 2026 — Version 0.1.0 — GitHub Freigabe für lokale Netzwerkadressen festgehalten
 

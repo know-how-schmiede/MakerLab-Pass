@@ -2,9 +2,9 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.1.0 · **Stand:** 2. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.1.1 · **Stand:** 2. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
-Diese Anweisung richtet sich an Codex und beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Version 0.1.0 enthält den ersten installierbaren Backendstand mit Statusseite, Konto-/Audit-Grundlage, Migration und Runtime-CLI. Der Debian-13-Testcontainer ist laut Nutzer erstellt; seine tatsächliche Installation und Updateabnahme stehen noch aus. Die Homeoffice-Anleitung steht im [Betriebsleitfaden](Betrieb.md#erste-installation-im-homeoffice). Registrierung und Fachmodule sind weiterhin umzusetzen.
+Diese Anweisung richtet sich an Codex und beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Version 0.1.0 enthält den ersten installierbaren Backendstand mit Statusseite, Konto-/Audit-Grundlage, Migration und Runtime-CLI. Die erfolgreiche Installation im Debian-13-Testcontainer hat der Nutzer am 2. Dezember 2026 bestätigt; ein echter Update-Test bleibt offen. Version 0.1.1 ergänzt das lokal geprüfte [Kiosk-Erstsetup](Kiosk-Testterminal.md), dessen reale LXC-Abnahme noch aussteht. Die Homeoffice-Anleitung steht im [Betriebsleitfaden](Betrieb.md#erste-installation-im-homeoffice). Registrierung und Fachmodule sind weiterhin umzusetzen.
 
 ## Verbindliche Anforderungen und offene Entscheidungen
 
@@ -26,7 +26,7 @@ Das Dashboard einschließlich Challenge und Rängen bleibt ein optionaler Ausbau
 | Entscheidung | Vor dem abhängigen Arbeitsschritt klären |
 |---|---|
 | Umgebung | Proxmox-Version, Host, Container-IDs, Netz, HTTPS-Adressen, Sicherungsziel und erlaubte administrative Zugänge |
-| Kiosk | Browser, grafische Sitzung, Fernanzeige, Autostart und Ressourcenbedarf |
+| Kiosk | Chromium, Openbox und Windows-Remotedesktop (xrdp) vom Nutzer gewählt; dauerhafter virtueller Bildschirm mit TigerVNC/systemd implementiert. Ressourcen und reale LXC-Abnahme noch prüfen |
 | Reader | Endgültiges Modell, NFC-/UID-Unterstützung, Anschlussort am Host oder entfernten PC und erforderlicher Treiber |
 | Anwesenheit | Eindeutige Bedienung für Kommen/Gehen, Korrekturrechte und Umgang mit vergessenen Abmeldungen |
 | Öffentlichkeit | Publikum und Zugang zum Dashboard sowie mögliche Anzeige einer Gesamtanzahl |
@@ -49,6 +49,8 @@ Der Nutzer hat am 2. Dezember 2026 ausdrücklich freigegeben, die im aktuellen S
 4. Quelle und Zielstand, Umgebung, Ergebnis und offene Nachtests in der Timeline festhalten. Die vertiefte Fehler- und Wiederherstellungsabnahme aus 0.6.0 anschließend weiterverfolgen.
 
 ## Kiosk und NFC im Testcontainer vorbereiten
+
+Bestätigte Auswahl vom 2. Dezember 2026: Chromium + Openbox + Windows-Remotedesktop (xrdp). Das Erstsetup `script/setupMakerLabPassKiosk` verwendet einen dauerhaften lokalen TigerVNC-Bildschirm, sodass Browserstart und Fernanzeige getrennt sind. Vorschau, Abbruch, Konflikte, Konfiguration, simulierter Installationslauf und Browser-Wiederanlauf sind lokal geprüft. Die [Kiosk-Anleitung mit Prüfplan](Kiosk-Testterminal.md#prüfplan-und-tatsächlicher-stand) hält die offenen realen Nachweise fest. Keine echte Kioskinstallation durchgeführt; mTLS und NFC noch nicht implementiert. Die bestätigte Serverinstallation ist in `.local/test-environment.json` gespeichert; Serverupdate, Datenerhalt und Neustart bleiben offen.
 
 1. Einen separaten Kiosk-LXC einrichten. Als sichtbare Anwendung ausschließlich den Browser automatisch starten; notwendige grafische Sitzung und Hintergrunddienste getrennt konfigurieren. Die Fernanzeige stellt den simulierten Bildschirm bereit.
 2. Zunächst eine Testseite auf dem Server-LXC öffnen. Sobald vorhanden, auf die Terminaloberfläche umstellen. Containerneustart, Browser-Wiederanlauf, Vollbildanzeige und Verbindungsfehler prüfen.

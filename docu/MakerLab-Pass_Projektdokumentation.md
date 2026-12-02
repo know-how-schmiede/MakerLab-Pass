@@ -2,7 +2,7 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.1.0 · **Stand** 2. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.1.1 · **Stand** 2. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
 
@@ -207,7 +207,7 @@ Flask und SQLAlchemy in einem Debian-13-LXC unter Proxmox, SQLite im Pilotbetrie
 
 Die Oberfläche orientiert sich an der vorhandenen Technik-MakerLab-Homepage: gelber Akzent, dunkle Kopfzeile, großzügige Typografie und helle Karten. Der [Design-Guide](Design-Guide.md) enthält Regeln und gerenderte Beispielansichten für Startseite, Teilnehmerportal und Mail-Konfiguration. Diese Ansichten sind lokale Designentwürfe mit Beispieldaten.
 
-Version 0.1.0 enthält die erste installierbare Flask-Startseite mit tatsächlicher Datenbank-/Release-Bereitschaft, SQLAlchemy-Konto-/Audit-Grundlage, Alembic-Migration und Runtime-CLI. Das Setup kann nach Bestätigung die Anwendung einschließlich Dienststart installieren; ein eigener Homeoffice-Modus erlaubt den ersten Test über eine private HTTP-Adresse. Der Nutzer hat den Debian-13-LXC erstellt; Installation und echter Update-Test darin sind noch offen. Web-Anmeldung und Fachmodule folgen den vorläufigen Meilensteinen der [Roadmap](Roadmap.md).
+Version 0.1.0 enthält die erste installierbare Flask-Startseite mit tatsächlicher Datenbank-/Release-Bereitschaft, SQLAlchemy-Konto-/Audit-Grundlage, Alembic-Migration und Runtime-CLI. Das Setup kann nach Bestätigung die Anwendung einschließlich Dienststart installieren; ein eigener Homeoffice-Modus erlaubt den ersten Test über eine private HTTP-Adresse. Der Nutzer hat die erfolgreiche Installation im Debian-13-LXC am 2. Dezember 2026 bestätigt; ein echter Update-Test darin bleibt offen. Version 0.1.1 ergänzt das separate [Kiosk-Erstsetup](Kiosk-Testterminal.md) mit der bestätigten Auswahl Chromium, Openbox und Windows-Remotedesktop (xrdp). Lokale Simulation geprüft, reale Kiosk-Abnahme offen. Web-Anmeldung und Fachmodule folgen den vorläufigen Meilensteinen der [Roadmap](Roadmap.md).
 
 1. Server-LXC früh einrichten und Betriebssystem aktualisieren; Projektgerüst, englische Übersetzungsschlüssel, Datenmodell, transaktionales Audit-Logging und Runtime-Vertrag umsetzen. Bereits in 0.1.0 Erstinstallation und Update auf einen neuen Teststand mit Datenerhalt und Neustart prüfen. In 0.1.1 einen separaten Kiosk-LXC mit minimaler grafischer Sitzung, Fernanzeige und automatisch gestartetem Browser als Raspberry-Pi-/Bildschirmsimulation ergänzen; zunächst Testseite, später Terminaloberfläche. Danach Registrierung, Passwort-Reset, Rollen und Stammdaten ergänzen.
 2. Ein vollständiges Pilotmodul mit Fortschritt, Lesebestätigung, Test, Praxis und Abschluss umsetzen.
