@@ -161,7 +161,7 @@ Die Adresse kannst du dir erneut anzeigen lassen:
 printf 'http://%s:8080\n' "$MAKERLAB_TEST_IP"
 ```
 
-Öffne diese Adresse im Browser deines PCs im selben erreichbaren Netzwerk. Sie gehört in die Adresszeile des Browsers, nicht als Befehl in die Proxmox-Konsole. Die erste Seite soll `MakerLab Pass`, die installierte Version und `Application ready` anzeigen. Der bestätigte erste Serverstand ist 0.1.0, der neue Quellstand 0.1.1. Ein Web-Login ist noch nicht vorhanden.
+Öffne diese Adresse im Browser deines PCs im selben erreichbaren Netzwerk. Sie gehört in die Adresszeile des Browsers, nicht als Befehl in die Proxmox-Konsole. Die erste Seite soll `MakerLab Pass`, die installierte Version und `Application ready` anzeigen. Der bestätigte erste Serverstand war 0.1.0; inzwischen ist auch der erfolgreiche Updateweg auf 0.1.2 mit passender Revision und Bereitschaft belegt. Ein Web-Login ist noch nicht vorhanden.
 
 Wenn du Port `8080` geändert hast, muss derselbe Port in der Testadresse und in den folgenden Diagnosebefehlen stehen. Der Homeoffice-Modus verwendet HTTP innerhalb des privaten Netzes. Der spätere Produktionsbetrieb mit HTTPS-Reverse-Proxy wird im [Betriebsleitfaden](Betrieb.md) beschrieben.
 
@@ -284,7 +284,7 @@ Bei Erfolg erscheint eine längere Git-Kennung. Sie bezeichnet den laufenden Pro
 
 Der Nutzerbefund vom 2. Dezember 2026 zeigt eine erfolgreiche Datenbankprüfung mit Schema `0001`, einen aktiven Webdienst und einen Statusfehler mit Exit-Code 22. Gleichzeitig meldet `stat` für `/opt/makerlab-pass/current/REVISION` den Zustand `640 root:root`. Der Dienst läuft als `makerlab-pass` und kann diese Datei damit nicht lesen. Die Webseite zeigt deshalb „Setup needs attention“.
 
-Ursache ist ein Fehler der Installations-/Updateskripte aus 0.1.0/0.1.1: Sie erstellen `REVISION` nach der allgemeinen Freigabe der Release-Dateien unter umask `027`. Der lokal vorbereitete Stand 0.1.2 setzt direkt nach dem Schreiben ausdrücklich Modus `0644`. Die Revisionskennung enthält keine Zugangsdaten. Konfigurationsdateien, Datenbank und Sicherungen behalten ihre bisherigen Schutzrechte.
+Ursache ist ein Fehler der Installations-/Updateskripte aus 0.1.0/0.1.1: Sie erstellen `REVISION` nach der allgemeinen Freigabe der Release-Dateien unter umask `027`. Stand 0.1.2 setzt direkt nach dem Schreiben ausdrücklich Modus `0644`; Veröffentlichung und erfolgreicher Versionswechsel im Nutzer-LXC sind inzwischen bestätigt. Die Revisionskennung enthält keine Zugangsdaten. Konfigurationsdateien, Datenbank und Sicherungen behalten ihre bisherigen Schutzrechte.
 
 Bei genau diesem Befund als root in der **Server-Konsole** die eine Datei korrigieren und den Status erneut prüfen:
 

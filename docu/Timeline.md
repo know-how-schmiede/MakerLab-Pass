@@ -6,6 +6,19 @@
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
 
+## 2. Dezember 2026 — Version 0.1.2 — Webanzeige nach dem Serverupdate bestätigt
+
+- Nutzer bestätigt nach dem angeforderten Neuladen die passende Webanzeige mit Version 0.1.2 und „Application ready“. Zusammen mit den bereits übermittelten Update-/Statusausgaben sind Versionswechsel, erwartete Revision, aktiver Dienst, Bereitschaft und sichtbare Versionsanzeige bestätigt.
+- Dokumentation und lokale Testumgebung auf diese Abnahme abgeglichen. Der Kiosk behält Setupversion 0.1.1; seine sichtbare Anzeige, Dienste, Loopback-Bindung und automatischer Browser-Wiederanlauf sind bereits belegt. Datenerhalt anhand befüllter fachlicher Testdatensätze, Rücksicherung und die übrigen benannten Kiosk-/Sicherheits-/Hardwareprüfungen bleiben offen.
+- Nur Dokumentation ergänzt, Version bleibt 0.1.2. Dokumentations- und Formatierungsprüfung erfolgreich. Kein weiterer Installationslauf und kein GitHub-Push ausgeführt.
+
+## 2. Dezember 2026 — Version 0.1.2 — Erstes echtes Serverupdate auf den korrigierten Stand erfolgreich
+
+- Commit `9d2da8f3e9dcf158e13404933a9d5cbd9073ab6b` nach konkreter Nutzerfreigabe nach GitHub auf `main` übertragen und Remote-Revision geprüft. Nutzer führt anschließend den ersten Versionswechsel mit dem korrigierten Skript aus dem aktualisierten Download-Checkout durch.
+- Übermittelte Updateübersicht bestätigt Version 0.1.2, erfolgreiche Migration und Commit-/Bereitschaftsprüfung, Exit-Code 0 sowie aktiven Webdienst. Die anschließende Statusprüfung bestätigt erneut Version 0.1.2, Schema `0001`, Homeoffice-Modus und exakt die veröffentlichte Revision. Vorheriger installierter Serverstand war 0.1.0, Revision `5a1ee6fb00074d0cd20a07bacfaaa640f5803ad2`; damit ist ein tatsächlich neuer Stand einschließlich Dienstneustart über den Updateweg nachgewiesen.
+- Das Skript meldet `/var/backups/makerlab-pass/20261202T202717Z-tTMu0e` als vollständige lokale Sicherung. Zwei Web-Worker, Port 8080 und ausgeschaltete automatische Updates bleiben bestätigt. Der Kiosk behält seinen separat installierten Setupstand 0.1.1.
+- Aktuelle Dokumentation und lokale Testumgebung fortgeschrieben. Datenerhalt anhand befüllter fachlicher Testdatensätze und eine tatsächliche Wiederherstellung sind nicht durch diese Konsolenübersicht nachgewiesen und bleiben offen. Eine neue Browser-/RDP-Aufnahme mit angezeigter Version 0.1.2 steht noch aus. Nur Dokumentation geändert; Dokumentations- und Formatierungsprüfung erfolgreich, kein weiterer Installationslauf oder GitHub-Push durch Codex ausgeführt.
+
 ## 2. Dezember 2026 — Version 0.1.2 — Remote Rückmeldung aufgenommen und Korrekturstand zur Veröffentlichung vorbereitet
 
 - Im Anschluss an die Anleitung zur kurzen Serverunterbrechung meldet der Nutzer erneut die funktionierende Remote-Anzeige. Die Rückmeldung ist aufgenommen; konkrete Stop-/Start-Ausgabe, Ausfallanzeige und abschließender Serverstatus wurden nicht mitgeliefert. Keine vollständige unabhängige Fehlerpfadabnahme daraus abgeleitet.

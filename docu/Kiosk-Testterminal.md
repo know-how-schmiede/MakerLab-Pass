@@ -121,7 +121,7 @@ Am 2. Dezember 2026 hat der Nutzer aus dem Container `makerLab-Pass01T` die Absc
 | Browser/Unit/Logs | Sandbox aktiv; keine dauerhaft wiederholten Startfehler | Offen |
 | Spätere Terminalanbindung | mTLS einschließlich Zertifikatssperre, simulierte UIDs und reale Hardware separat abnehmen | Noch nicht implementiert |
 
-Das erfolgreiche Server-Erstsetup in Version 0.1.0 hat der Nutzer am 2. Dezember 2026 bestätigt. Ein tatsächlich neuer Serverstand mit Datenerhalt und Neustart sowie die vertiefte Wiederherstellung bleiben gesondert offen.
+Das erfolgreiche Server-Erstsetup in Version 0.1.0 hat der Nutzer am 2. Dezember 2026 bestätigt. Danach ist auch der echte Serverupdateweg auf 0.1.2 mit Dienstneustart und passender Bereitschaftsrevision nachgewiesen. Der Kiosk bleibt auf Setupversion 0.1.1; die vom Server gelieferte Webanzeige mit Version 0.1.2 und „Application ready“ hat der Nutzer nach dem Neuladen bestätigt. Datenerhalt anhand befüllter Testdatensätze sowie die vertiefte Wiederherstellung bleiben gesondert offen.
 
 Nach der Aufforderung zum Kiosk-Neustart hat der Nutzer die Anmeldung an `makerLab-Pass01T` und eine neue RDP-Aufnahme zu `192.168.1.199` übermittelt. Die Seite zeigt nun auch innerhalb der Fernanzeige „Application ready“. Die zwei angeforderten Status-/Prozessausgaben wurden noch nicht mitgeliefert; der Startzeitpunkt des Browsers vor der RDP-Verbindung ist damit noch nicht separat nachgewiesen. Die Aufnahme wurde im Chat geprüft; keine neue Bilddatei angelegt.
 
