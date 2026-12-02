@@ -10,6 +10,8 @@ MakerLab Pass is being built as a participant portal and NFC status station for 
 
 ## First installation in a homeoffice LXC
 
+For step-by-step explanations in German, use the [installation and update guide for Linux beginners](docu/Installation-und-Updates.md).
+
 In the Proxmox console of a fresh Debian 13 container, as root:
 
 ```bash
@@ -53,6 +55,7 @@ The detailed project documents are maintained in German.
 | [Timeline](docu/Timeline.md) | Recorded changes, with the newest entries first |
 | [Database design](docu/Datenbank.md) | Proposed schema, relationships, constraints and audit events |
 | [Installation and operations](docu/Betrieb.md) | Debian 13 LXC, suggested resources and defaults, workers, install/update scripts and recovery |
+| [Installation and updates for beginners](docu/Installation-und-Updates.md) | German walkthrough for the Proxmox console, first setup, manual updates, Debian maintenance and troubleshooting |
 | [Design guide and screenshots](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop screens and a mobile example |
 | [Project version](version.py) | Central version source, currently `0.1.0` |
 | [License](LICENSE) | MIT license |

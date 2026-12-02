@@ -6,6 +6,13 @@
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
 
+## 2. Dezember 2026 — Version 0.1.0 — Installations und Update Anleitung für Einsteiger ergänzt
+
+- Anleitung unter `docu/Installation-und-Updates.md` erstellt: Container-/Benutzerprüfung, IP-Ermittlung, Konsolenbedienung, Projekt-Download, vorhandener Checkout, schreibfreie Vorschau, Setup-Rückfragen und erster Browseraufruf erklärt.
+- Manuellen Updateablauf mit vorheriger Status-/Speicherprüfung, sofortiger Ausführung ohne Rückfrage, Sicherung und Kontrolle danach dokumentiert. Debian-Paketpflege von Anwendungsupdates getrennt und typische Fehlermeldungen erläutert.
+- Grenzen der lokalen Updatesicherung und gemeinsamer Wiederherstellung von Daten/Konfiguration/Programmstand beschrieben. Anleitung mit den vorhandenen Skripten und offiziellen Linux-/Git-Dokumentationen abgeglichen; keine Wiederherstellung oder Installation im echten LXC als bereits geprüft ausgegeben.
+- README, Betriebsleitfaden und Codex-Arbeitsanweisung verlinken die neue Anleitung. Nur Dokumentation geändert; Projektversion bleibt 0.1.0. Dokumentations- und Formatierungsprüfung sowie Syntaxprüfung aller 22 Bash-Beispiele erfolgreich; keine Installations-/Updatebefehle dabei ausgeführt.
+
 ## 2. Dezember 2026 — Version 0.1.0 — Ersten Installationsstand mit Webseite implementiert
 
 - Nutzer hat einen Debian-13-LXC im Homeoffice erstellt und arbeitet als root über die Proxmox-Konsole. Bestätigte Testadresse ausschließlich in ignorierter lokaler Konfiguration gespeichert. GitHub-Commit und Push für diesen Stand ausdrücklich beauftragt.

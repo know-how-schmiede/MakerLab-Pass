@@ -1,0 +1,293 @@
+# Installation und Updates für Linux Einsteiger
+
+[README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
+
+**Version:** 0.1.0 · **Stand:** 2. Dezember 2026
+
+Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
+
+Version 0.1.0 enthält eine erste Statusseite mit Versionsanzeige und Datenbankprüfung. Registrierung, Web-Anmeldung, Einweisungen und NFC-Anwesenheit folgen später. Die echte Installation und Updateabnahme im LXC sind noch offen; die Anleitung beschreibt den vorgesehenen Ablauf.
+
+## Welchen Abschnitt brauchst du
+
+| Deine Situation | Nächster Schritt |
+|---|---|
+| Auf dem Container ist MakerLab Pass noch nicht installiert | Mit [Konsole und Container prüfen](#konsole-und-container-prüfen) beginnen |
+| Die Webseite läuft bereits und du möchtest neue Projektänderungen installieren | Direkt zu [MakerLab Pass manuell aktualisieren](#makerlab-pass-manuell-aktualisieren) gehen |
+| Du möchtest Debian-Pakete aktualisieren | [Debian getrennt aktualisieren](#debian-getrennt-aktualisieren) verwenden |
+| Ein Befehl bricht ab oder die Webseite erscheint nicht | Bei [Fehler erkennen und eingrenzen](#fehler-erkennen-und-eingrenzen) weiterlesen |
+
+## Befehle in der Konsole eingeben
+
+Gib jede Befehlszeile einzeln ein und drücke **Enter**. Warte, bis wieder die Eingabeaufforderung erscheint, bevor du den nächsten Befehl ausführst. Bei einem Fehler erst die Ursache klären und nicht mit den folgenden Installationsschritten fortfahren.
+
+Eine Anzeige wie `root@MakerLab-Pass01:~#` gehört zur Konsole. Du tippst nur den Befehl dahinter ein, nicht die Anzeige selbst. Linux unterscheidet Groß- und Kleinschreibung: `MakerLab-Pass` und `makerlab-pass` können verschiedene Ordner sein. Die Skriptnamen ebenfalls genau übernehmen.
+
+Beim Anmelden bleibt das Passwort unsichtbar; auch Sternchen erscheinen normalerweise nicht. Tippe es trotzdem vollständig ein und drücke Enter. Die Beispiele benötigen kein `sudo`, weil du bereits als root angemeldet bist.
+
+## Konsole und Container prüfen
+
+Wähle in Proxmox den MakerLab-Pass-Container und öffne dessen Konsole. Verwende hier die Container-Konsole, nicht die Shell des Proxmox-Hosts.
+
+Prüfe den angemeldeten Benutzer:
+
+```bash
+whoami
+```
+
+Erwartet wird `root`. Prüfe anschließend das Betriebssystem:
+
+```bash
+cat /etc/os-release
+```
+
+Es muss Debian mit `VERSION_ID="13"` sein. Danach:
+
+```bash
+systemd-detect-virt --container
+```
+
+Erwartet wird `lxc`. Das Setup prüft diese Voraussetzungen später ebenfalls.
+
+### IP Adresse finden
+
+```bash
+ip -brief -4 address
+```
+
+Suche die IPv4-Adresse an der Netzwerkschnittstelle, häufig `eth0`. Steht dort beispielsweise `192.168.10.20/24`, ist die gesuchte Adresse `192.168.10.20`; `/24` wird nicht mit übernommen. `127.0.0.1` an `lo` bezeichnet den Container selbst und ist nicht die Adresse für den Browser auf deinem PC. Die kurze IPv4-Ausgabe wird durch `-brief -4` ausgewählt. [Debian-Dokumentation zu ip](https://manpages.debian.org/trixie/iproute2/ip.8.en.html)
+
+Merke dir deine tatsächliche Adresse. Die Beispieladresse ist keine Vorgabe für dein Netzwerk.
+
+## Erstinstallation vorbereiten
+
+Aktualisiere zunächst die Paketlisten:
+
+```bash
+apt-get update
+```
+
+Dadurch erfährt Debian, welche Pakete verfügbar sind. Der Befehl installiert noch keine neuen Versionen vorhandener Programme. [Debian-Dokumentation zu apt-get](https://manpages.debian.org/trixie/apt/apt-get.8.en.html)
+
+Installiere die Werkzeuge zum Herunterladen des Projekts:
+
+```bash
+apt-get install -y git ca-certificates
+```
+
+`git` lädt den Projektstand von GitHub. `ca-certificates` stellt die Zertifikate für die HTTPS-Verbindung bereit. `-y` bestätigt die Paketinstallation automatisch; die MakerLab-Pass-Installation verlangt später eine eigene Bestätigung.
+
+### Projekt zum ersten Mal herunterladen
+
+Führe diesen Befehl aus, wenn der Ordner `/root/MakerLab-Pass` noch nicht vorhanden ist:
+
+```bash
+git clone https://github.com/know-how-schmiede/MakerLab-Pass.git /root/MakerLab-Pass
+```
+
+Wechsle danach in diesen Ordner:
+
+```bash
+cd /root/MakerLab-Pass
+```
+
+### Falls der Projektordner schon existiert
+
+Führe nicht erneut `git clone` in denselben Ordner aus. Wechsle hinein und prüfe den Zustand:
+
+```bash
+cd /root/MakerLab-Pass
+git status --short
+```
+
+Wenn keine Zeilen erscheinen, kannst du diesen Download-Ordner aktualisieren:
+
+```bash
+git pull --ff-only
+```
+
+Wenn `git status --short` Änderungen auflistet oder `git pull` einen Fehler meldet, halte hier an und kläre die Ursache. `--ff-only` übernimmt Aktualisierungen nur ohne Zusammenführen auseinanderentwickelter Git-Stände. [Git-Dokumentation zu pull](https://git-scm.com/docs/git-pull)
+
+Dieser Ordner ist die Quelle für die Erstinstallation. Eine bereits laufende MakerLab-Pass-Installation wird über das eigene Updateskript aktualisiert; `git pull` allein aktualisiert deren Webdienst nicht.
+
+## Installation ansehen und starten
+
+Lass die Konsole nach der tatsächlichen Container-IP fragen:
+
+```bash
+read -r -p "IPv4-Adresse des Containers: " MAKERLAB_TEST_IP
+```
+
+Tippe nur die vorher ermittelte Adresse ein, ohne `http://`, Port oder `/24`, und drücke Enter. `MAKERLAB_TEST_IP` merkt sie sich für diese Konsolensitzung. Nach einer neuen Anmeldung musst du diese Abfrage vor den folgenden Befehlen erneut ausführen.
+
+### Vorschau ohne Installation
+
+```bash
+bash script/setupMakerLabPass --plan --homeoffice --public-url "http://${MAKERLAB_TEST_IP}:8080"
+```
+
+Die Vorschau verändert keine Installationsziele. Sie zeigt Quelle, Ziel und Betriebsmodus. Die spätere Installation verwendet `/opt/makerlab-pass`, `/etc/makerlab-pass` und `/var/lib/makerlab-pass`. Die vollständige Prüfung des Systems erfolgt erst beim Installationslauf.
+
+### Installation ausführen
+
+```bash
+bash script/setupMakerLabPass --apply --homeoffice --public-url "http://${MAKERLAB_TEST_IP}:8080"
+```
+
+Die Optionen bedeuten: `--apply` startet die echte Installation nach Bestätigung; `--homeoffice` wählt den lokalen HTTP-Testbetrieb; `--public-url` setzt die Adresse, unter der du die Seite aufrufst.
+
+Das Skript stellt folgende Fragen. Für den ersten Test kannst du die Vorschläge jeweils mit Enter übernehmen:
+
+| Frage | Vorschlag | Bedeutung |
+|---|---|---|
+| Git-Branch | `main` | Entwicklungsstand, der installiert wird |
+| HTTP-Port | `8080` | Anschlussnummer hinter dem Doppelpunkt der Webadresse |
+| Web-Worker | `2` | Anzahl der Prozesse, die Webanfragen bearbeiten |
+| Interne Testadresse | Adresse aus deiner Eingabe mit `:8080` | Noch einmal auf die richtige Container-IP prüfen |
+| Automatisches GitHub-Update | `no` | Updates zunächst gezielt von Hand starten |
+| Mit diesen Werten installieren | `nein` | Nur mit ausdrücklich eingegebenem `JA` installieren |
+
+Bei der letzten Frage **`JA` in Großbuchstaben eingeben**. Enter allein oder eine andere Antwort bricht den Installationsvorgang vor Paket-/Installationsänderungen ab. Bereits ausgeführte Vorbereitungen wie das Herunterladen des Projekts bleiben bestehen.
+
+Nach `JA` installiert das Skript die benötigten Pakete und die Anwendung, legt den Dienstbenutzer an, richtet die Datenbank ein und startet den Webdienst. Warte bis zur abschließenden Übersicht. Während dieses Laufs kein zweites Setup und kein Update starten.
+
+### Erfolg erkennen und Webseite öffnen
+
+Die Übersicht muss `Installation abgeschlossen`, `Exit-Code: 0` und einen aktiven Webdienst melden. Bei einer Abbruchmeldung ist keine erfolgreiche Installation erfolgt, auch wenn dabei `Exit-Code: 0` steht.
+
+Die Adresse kannst du dir erneut anzeigen lassen:
+
+```bash
+printf 'http://%s:8080\n' "$MAKERLAB_TEST_IP"
+```
+
+Öffne diese Adresse im Browser deines PCs im selben erreichbaren Netzwerk. Sie gehört in die Adresszeile des Browsers, nicht als Befehl in die Proxmox-Konsole. Die erste Seite soll `MakerLab Pass`, `Version 0.1.0` und `Application ready` anzeigen. Ein Web-Login ist in dieser Version noch nicht vorhanden.
+
+Wenn du Port `8080` geändert hast, muss derselbe Port in der Testadresse und in den folgenden Diagnosebefehlen stehen. Der Homeoffice-Modus verwendet HTTP innerhalb des privaten Netzes. Der spätere Produktionsbetrieb mit HTTPS-Reverse-Proxy wird im [Betriebsleitfaden](Betrieb.md) beschrieben.
+
+## MakerLab Pass manuell aktualisieren
+
+Dieser Abschnitt setzt eine erfolgreich abgeschlossene Installation voraus. Führe für ein Update nicht nochmals `setupMakerLabPass --apply` aus. Das Updateskript kennt die gespeicherten Installationswerte und benötigt weder die IP-Variable noch einen Wechsel in den Download-Ordner.
+
+### Vor dem Update
+
+Melde dich als root in der Container-Konsole an und prüfe den aktuellen Zustand:
+
+```bash
+bash /opt/makerlab-pass/current/script/statusMakerLabPass
+```
+
+Erwartet werden Version, `Status geprueft`, `Exit-Code: 0` und ein aktiver Webdienst. Bei einem bestehenden Fehler zuerst die Diagnose durchführen. Für einen Update-Test ein Zeitfenster wählen, in dem eine kurze Unterbrechung der Webseite möglich ist. Eine aktuelle, geprüfte Containersicherung außerhalb des Containers ergänzt die lokale Sicherung des Updateskripts; den vorgesehenen Sicherungsweg mit der Proxmox-Administration abstimmen.
+
+Prüfe den freien Speicherplatz:
+
+```bash
+df -h /opt /var/lib /var/backups
+```
+
+Die Spalte `Avail` beziehungsweise `Verf.` zeigt freien Platz. Alte und neue Releases sowie Sicherungen bleiben erhalten. Bei knappem oder vollem Speicher erst Platzbedarf und Aufbewahrung klären; die Anleitung löscht keine vorhandenen Daten.
+
+### Update starten
+
+**Dieser Befehl startet das Update sofort und fragt nicht noch einmal nach:**
+
+```bash
+bash /opt/makerlab-pass/current/script/upDateMakerLabPassService
+```
+
+Das Skript lädt den neuen Stand des gespeicherten GitHub-Branches, baut ein neues Release und installiert dessen Abhängigkeiten. Bei einem tatsächlich neuen Stand hält es anschließend die Anwendung an, sichert Daten und Konfiguration, führt Migrationen aus und startet den Webdienst wieder. Es prüft, ob der erwartete Git-Stand antwortet. Das Updateskript hat keinen Vorschauparameter `--plan`.
+
+Wenn kein neuer Stand vorhanden ist, meldet es `Bereits aktuell und bereit`; der Dienst bleibt unverändert. Bei einem erfolgreichen neuen Stand erscheint `Update erfolgreich`. In beiden Fällen muss die Abschlussübersicht `Exit-Code: 0` zeigen. Ein neuer Git-Stand kann auch nur Dokumentationsänderungen enthalten; die Projektversionsnummer muss sich dabei nicht ändern.
+
+### Nach dem Update
+
+```bash
+bash /opt/makerlab-pass/current/script/statusMakerLabPass
+```
+
+Öffne die Webseite erneut und lade sie neu. Prüfe Version, Bereitschaft und die Funktionen, die mit dem Update geändert wurden. Halte Datum, Version, Ergebnis und gegebenenfalls den angezeigten Sicherungspfad fest. Ein unveränderter Updatelauf ersetzt nicht den Test einer tatsächlich neuen Version mit vorhandenen Daten.
+
+Der Ordner `/root/MakerLab-Pass` muss für diesen Updateweg nicht mit `git pull` aktualisiert werden. Die laufende Anwendung und ihr eigenes Repository liegen unter `/opt/makerlab-pass`; diese Verzeichnisse nicht von Hand auf einen anderen Git-Stand zurücksetzen.
+
+## Automatische Updates einordnen
+
+Im Homeoffice-Setup ist `no` voreingestellt. Prüfen kannst du den Update-Timer so:
+
+```bash
+systemctl is-enabled makerlab-pass-update.timer
+systemctl list-timers --all makerlab-pass-update.timer --no-pager
+```
+
+`disabled` bedeutet, dass der Timer nicht für den automatischen Start eingerichtet ist; bei dieser Abfrage ist ein von null abweichender Rückgabewert dann erwartbar. Der Timer ist ein Zeitplan für den Aufruf des Updateskripts. [Debian-Dokumentation zu systemctl](https://manpages.debian.org/trixie/systemd/systemctl.1.en.html)
+
+Lass automatische Updates für die ersten Tests ausgeschaltet. Wenn sie später gewünscht sind, den gespeicherten Wert `AUTO_UPDATE` und die Dienste gemeinsam nach dem [Betriebsleitfaden](Betrieb.md#dateiaufbau-und-dienste) konfigurieren. Ein bloßes manuelles Einschalten des Timers ändert die gespeicherte Setup-Einstellung nicht. Mail- und Erinnerungstimer bleiben in 0.1.0 unabhängig davon deaktiviert.
+
+## Debian getrennt aktualisieren
+
+Das MakerLab-Pass-Updateskript aktualisiert die Anwendung. Debian-Pakete werden im Container separat gepflegt. Führe deren Aktualisierung in einem eigenen Wartungsschritt aus:
+
+```bash
+apt-get update
+apt-get upgrade
+```
+
+`upgrade` zeigt die vorgesehenen Paketaktualisierungen und fragt vor deren Installation nach. Lies die Übersicht und bestätige mit der angebotenen Antwort. Dieser Befehl aktualisiert vorhandene Pakete, wechselt aber nicht automatisch auf eine neue Debian-Hauptversion. [Debian-Dokumentation zu apt-get](https://manpages.debian.org/trixie/apt/apt-get.8.en.html)
+
+Bei Rückfragen zu geänderten Konfigurationsdateien die angezeigte Änderung prüfen und bei Unklarheit Unterstützung holen. Danach den MakerLab-Pass-Status und die Webseite erneut prüfen. Aktualisierungen des Proxmox-Hosts gehören in dessen eigene Administration.
+
+## Fehler erkennen und eingrenzen
+
+### Dienst und letzte Meldungen anzeigen
+
+Nach einer vorhandenen Installation:
+
+```bash
+systemctl status makerlab-pass.service --no-pager
+journalctl -u makerlab-pass.service -n 80 --no-pager
+```
+
+`status` zeigt den Dienstzustand, `journalctl` die letzten 80 Protokollzeilen. `--no-pager` verhindert eine zusätzliche Blätteransicht. [systemctl-Dokumentation](https://manpages.debian.org/trixie/systemd/systemctl.1.en.html), [journalctl-Dokumentation](https://www.freedesktop.org/software/systemd/man/latest/journalctl)
+
+Prüfe zusätzlich die Antwort direkt innerhalb des Containers:
+
+```bash
+curl --fail http://127.0.0.1:8080/health/ready
+```
+
+Bei Erfolg erscheint eine längere Git-Kennung. Sie bezeichnet den laufenden Projektstand. Dieser Test prüft die lokale Anwendung; er beweist noch nicht, dass die Netzwerkverbindung vom PC zum Container funktioniert.
+
+| Meldung oder Beobachtung | Bedeutung und nächster Schritt |
+|---|---|
+| `command not found` | Schreibweise prüfen; `ip address` oder `ip -brief -4 address` sind gültig. Für ein fehlendes `git` zuerst den Paketinstallationsschritt ausführen. |
+| `destination path ... already exists` | Der Download-Ordner existiert schon. Den Abschnitt für vorhandene Projektordner verwenden. |
+| `Setup-Checkout und GitHub-Branch unterscheiden sich` | Im Download-Ordner den Git-Zustand prüfen und bei sauberem Stand `git pull --ff-only` ausführen. Danach Setup erneut aufrufen, sofern noch keine Installation besteht. |
+| `Installationspfade existieren` oder `Dienstkonto existiert bereits` | Es gibt eine Installation oder Reste eines früheren Versuchs. Bei erfolgreicher Installation den Updateweg verwenden; bei einem fehlgeschlagenen Teillauf die konkreten Meldungen prüfen lassen. |
+| `Temporary failure resolving ...` oder GitHub nicht erreichbar | Netzwerk und DNS des Containers in Proxmox prüfen. Den fehlgeschlagenen Schritt erst nach Behebung fortsetzen. |
+| `Eine andere Wartung laeuft bereits` | Ein anderer Setup-/Updatelauf hält die Wartungssperre. Dessen Abschluss prüfen; keine parallelen Wartungen erzwingen. |
+| `Bereits aktuell und bereit` | Kein Fehler: Der gespeicherte GitHub-Stand ist bereits installiert und antwortet. |
+| `Release-Verzeichnis existiert bereits` | Ein Release liegt schon am Ziel, möglicherweise aus einem abgebrochenen Versuch. Ursache prüfen lassen, statt den Ordner ungeprüft zu löschen. |
+| Lokal antwortet `curl`, am PC erscheint aber keine Webseite | Tatsächliche Container-IP, Port, Netzwerkverbindung und Proxmox-/Container-Firewall für TCP 8080 prüfen. |
+| `curl` meldet HTTP 503 oder keine Verbindung | Die Anwendung ist nicht bereit oder nicht erreichbar. Dienststatus und Journal prüfen. |
+| `No space left on device` | Speicherplatz ist erschöpft. Platzbedarf und Sicherungsaufbewahrung gezielt klären. |
+
+### Falls ein Update fehlschlägt
+
+Ein Fehler beim Herunterladen oder Bauen vor dem Dienststopp lässt die bisherige Anwendung normalerweise weiterlaufen. Bei einem Fehler ab dem Anhalten lässt das Updateskript die Anwendung gestoppt und meldet das ausdrücklich. Dann keinen Neustart als Ersatz für die Wiederherstellung erzwingen.
+
+Notiere die Fehlermeldung, den Exit-Code und den angezeigten Sicherungspfad. Nicht jede angelegte Sicherung ist schon vollständig; die Übersicht kennzeichnet ihren Zustand. Eine vollständige Updatesicherung enthält `state.tar.gz`, `units/`, `revision.txt` und `release.txt`. Sie liegt unter `/var/backups/makerlab-pass/` im Container und ersetzt keine außerhalb gespeicherte Sicherung.
+
+Die Wiederherstellung muss Daten, Konfiguration und Programmstand gemeinsam berücksichtigen. Verwende dafür mit Unterstützung die [Wiederherstellungsanleitung im Betriebsleitfaden](Betrieb.md#wiederherstellung-nach-fehlgeschlagenem-update). Die praktische Wiederherstellungsabnahme im LXC steht noch aus. Ein bloßes `git reset`, das erneute Erstsetup oder das Löschen der Datenbank ist kein dokumentierter Wiederherstellungsweg.
+
+## Wichtige Ordner verstehen
+
+| Ort | Inhalt |
+|---|---|
+| `/root/MakerLab-Pass` | Heruntergeladenes Projekt für die Erstinstallation und zum Lesen der Dokumentation |
+| `/opt/makerlab-pass/current` | Verweis auf den aktuell ausgewählten Programmstand |
+| `/opt/makerlab-pass/releases` | Einzelne installierte Programmstände einschließlich ihrer Python-Umgebung |
+| `/opt/makerlab-pass/repository` | Vom Updateskript verwendetes Git-Repository |
+| `/etc/makerlab-pass` | Lokale Konfiguration einschließlich geschützter Einstellungen |
+| `/var/lib/makerlab-pass` | Datenbank und weitere Anwendungsdaten |
+| `/var/backups/makerlab-pass` | Lokale Sicherungen des Updateskripts |
+
+Für Unterstützung die Abschlussübersicht und die betreffenden Fehlermeldungen bereitstellen. Konfigurationsdateien und Sicherungen können Geheimnisse oder später personenbezogene Daten enthalten und sollten nicht öffentlich geteilt werden.
