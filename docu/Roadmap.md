@@ -4,7 +4,7 @@
 
 **Aktuelle Version:** 0.1.0 · **Stand:** 2. Dezember 2026
 
-Die Roadmap beschreibt geplante Arbeit. Version 0.1.0 enthält die erste installierbare Flask-Startseite, SQLAlchemy-Grundmodelle für Personen/Konten/Audit, Alembic-Migrationen, Runtime-CLI, Hash-Lockdatei und ein Setup mit Dienststart. Die fachlichen Portalmodule sind noch nicht implementiert. Der Nutzer hat den Debian-13-LXC erstellt; Installation und echter Update-Test darin stehen noch aus. Zielversionen sind vorläufig und haben keine zugesagten Termine. Die zentrale Projektversion steht in [version.py](../version.py). Tatsächliche Änderungen werden in der [Timeline](Timeline.md) mit den neuesten Einträgen zuerst festgehalten.
+Die Roadmap beschreibt geplante Arbeit. Version 0.1.0 enthält die erste installierbare Flask-Startseite, SQLAlchemy-Grundmodelle für Personen/Konten/Audit, Alembic-Migrationen, Runtime-CLI, Hash-Lockdatei und ein Setup mit Dienststart. Die fachlichen Portalmodule sind noch nicht implementiert. Der Nutzer-Screenshot zeigt die erreichbare Startseite im Debian-13-LXC mit „Setup needs attention“; vollständige Installations-/Bereitschaftsabnahme und echter Update-Test bleiben offen. Zielversionen sind vorläufig und haben keine zugesagten Termine. Die zentrale Projektversion steht in [version.py](../version.py). Tatsächliche Änderungen werden in der [Timeline](Timeline.md) mit den neuesten Einträgen zuerst festgehalten.
 
 | Zielversion | Status | Umfang | Abschlusskriterium |
 |---|---|---|---|

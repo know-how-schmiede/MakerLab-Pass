@@ -6,6 +6,13 @@
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
 
+## 2. Dezember 2026 — Version 0.1.0 — Nutzer Screenshot des LXC Teststands aufgenommen
+
+- Vom Nutzer bereitgestellte Originalaufnahme unverändert unter `docu/screenshots/lxc-homeoffice-0.1.0-bereitschaft-offen.png` gespeichert und in Design-Guide sowie Einsteigeranleitung eingebunden.
+- Screenshot zeigt die im Browser erreichbare Startseite im Homeoffice-LXC mit Version 0.1.0 und der Meldung „Setup needs attention“. Erreichbarkeit dokumentiert; keine vollständige Installations-/Bereitschaftsabnahme daraus abgeleitet.
+- README und Betriebsleitfaden auf den beobachteten Teststand bezogen. Prüfung von Dienststatus, Journal und Bereitschaftsendpunkt bleibt offen; keine konkrete Fehlerursache behauptet und keine Installation verändert.
+- Nur Dokumentation und Bilddatei ergänzt; Projektversion bleibt 0.1.0. Lokale Verweise, unveränderte Bilddatei und Formatierung geprüft. Die Übertragung dieser Originalaufnahme nach GitHub ist noch nicht erfolgt.
+
 ## 2. Dezember 2026 — Version 0.1.0 — Installations und Update Anleitung für Einsteiger ergänzt
 
 - Anleitung unter `docu/Installation-und-Updates.md` erstellt: Container-/Benutzerprüfung, IP-Ermittlung, Konsolenbedienung, Projekt-Download, vorhandener Checkout, schreibfreie Vorschau, Setup-Rückfragen und erster Browseraufruf erklärt.

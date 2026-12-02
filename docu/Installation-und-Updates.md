@@ -165,6 +165,14 @@ printf 'http://%s:8080\n' "$MAKERLAB_TEST_IP"
 
 Wenn du Port `8080` geändert hast, muss derselbe Port in der Testadresse und in den folgenden Diagnosebefehlen stehen. Der Homeoffice-Modus verwendet HTTP innerhalb des privaten Netzes. Der spätere Produktionsbetrieb mit HTTPS-Reverse-Proxy wird im [Betriebsleitfaden](Betrieb.md) beschrieben.
 
+### Dokumentierter Teststand im Homeoffice
+
+Die folgende Nutzeraufnahme vom 2. Dezember 2026 zeigt die im Browser erreichbare Startseite in Version 0.1.0. Sie meldet **„Setup needs attention“**. Das ist noch kein erfolgreicher Abschluss der Bereitschaftsprüfung, auch wenn die Seite bereits angezeigt wird.
+
+![Homeoffice-Test der LXC-Installation mit sichtbarer Meldung Setup needs attention](screenshots/lxc-homeoffice-0.1.0-bereitschaft-offen.png)
+
+In diesem Zustand mit [Dienst und letzte Meldungen anzeigen](#dienst-und-letzte-meldungen-anzeigen) fortfahren. Vor einem Update erst die fehlende Bereitschaft klären. Der Screenshot allein belegt keine konkrete Fehlerursache und keinen erfolgreichen Datenbank-/Release-Test.
+
 ## MakerLab Pass manuell aktualisieren
 
 Dieser Abschnitt setzt eine erfolgreich abgeschlossene Installation voraus. Führe für ein Update nicht nochmals `setupMakerLabPass --apply` aus. Das Updateskript kennt die gespeicherten Installationswerte und benötigt weder die IP-Variable noch einen Wechsel in den Download-Ordner.

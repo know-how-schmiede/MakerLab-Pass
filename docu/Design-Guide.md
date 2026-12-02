@@ -10,7 +10,7 @@ Als Vorlage dient das vorhandene Projekt `technik-makerspace-website` für die T
 
 Die Startseite erklärt den Dienst und führt zur nächsten sinnvollen Handlung. Nach dem Login stehen Aufgaben und Status im Vordergrund. Die bestehende MakerLab-Pass-Bildmarke bleibt erhalten; sie wird nicht durch ein fremdes Hochschul-Logo ersetzt. Es werden keine Fotos oder weiteren Bildmotive aus dem Referenzprojekt kopiert. Die dunkle Pass-Karte ist direkt mit HTML/CSS gestaltet.
 
-Die folgenden Screenshots sind echte Browser-Renderings der lokalen HTML-Entwürfe. Sie zeigen **keine bereits implementierte Anwendung**. Alle Personen, Datensätze, Termine und Mailadressen sind Beispiele. Für die spätere Anwendung gilt weiterhin Englisch als Standardsprache, Deutsch folgt als zusätzliche Sprache.
+Die Aufnahmen unter „Beispielansichten“ zeigen die lokalen HTML-Entwürfe mit Beispieldaten. Die folgenden Abschnitte zur installierbaren Startseite und zum LXC-Teststand zeigen dagegen die tatsächliche Flask-Anwendung. Englisch ist die Standardsprache; Deutsch folgt als zusätzliche Sprache.
 
 ## Erste installierbare Startseite
 
@@ -23,6 +23,14 @@ Die folgenden beiden Aufnahmen zeigen die lokal gestartete Anwendung mit Testdat
 ![Installationsseite auf dem Mobilgerät](screenshots/installation-mobil.png)
 
 Bei laufender lokaler Anwendung lassen sich diese Bilder mit `node tools/capture-runtime.mjs` erneuern. Standardadresse ist `http://127.0.0.1:8766`; abweichende Adresse über `PREVIEW_URL`, Chrome-/Chromium-Pfad über `CHROME_BIN` setzen. Der Test prüft HTTP-Erfolg, Version, Bereitschaft, Bilder und horizontale Überläufe bei 1440 und 390 Pixeln.
+
+## Nutzeraufnahme aus dem Homeoffice LXC
+
+**Teststand vom 2. Dezember 2026, Version 0.1.0.** Der vom Nutzer bereitgestellte Screenshot zeigt die Startseite im Browser am Arbeitsplatz-PC über die lokale Container-Adresse. Die Anwendung und ihre Ressourcen sind sichtbar erreichbar. Die Statuskarte meldet jedoch **„Setup needs attention“** und verweist auf eine noch nicht bereite Datenbank- oder Release-Konfiguration. Damit ist die vollständige Betriebsbereitschaft noch nicht abgenommen; die Ursache ist anhand des Dienststatus, Journals und Bereitschaftsendpunkts zu prüfen.
+
+![Nutzeraufnahme der erreichbaren LXC-Startseite in Version 0.1.0 mit offener Bereitschaftsprüfung](screenshots/lxc-homeoffice-0.1.0-bereitschaft-offen.png)
+
+Die Originalaufnahme wurde unverändert übernommen. Die darin sichtbare Netzwerkadresse gehört ausschließlich zur Homeoffice-Testumgebung. Diese Aufnahme dokumentiert den beobachteten Fehlerzustand und wird getrennt von den lokal erzeugten Aufnahmen mit „Application ready“ geführt. Diagnosebefehle stehen in der [Einsteigeranleitung](Installation-und-Updates.md#dienst-und-letzte-meldungen-anzeigen).
 
 ## Farben und Typografie
 

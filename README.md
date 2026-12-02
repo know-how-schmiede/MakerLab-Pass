@@ -76,7 +76,7 @@ The scripts follow the installation, service and update steps used by NeoFab/Neo
 bash script/setupMakerLabPass --plan
 ```
 
-The plan does not change installation targets. The runtime entry points and hash lock are now included. No live LXC installation or update has been verified yet. The initial page exposes no administration or personal records; an optional first administrator can be provisioned through the runtime CLI, while web sign-in follows in 0.2.0.
+The plan does not change installation targets. The runtime entry points and hash lock are now included. A [user-supplied LXC screenshot](docu/Design-Guide.md#nutzeraufnahme-aus-dem-homeoffice-lxc) shows the homepage reachable but reporting “Setup needs attention”; full readiness and live update acceptance remain pending. The initial page exposes no administration or personal records; an optional first administrator can be provisioned through the runtime CLI, while web sign-in follows in 0.2.0.
 
 ## Design preview
 
