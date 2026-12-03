@@ -2,9 +2,16 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.3.1
+**Aktuelle Version:** 0.3.2
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 3. Dezember 2026 — Version 0.3.2 — Multipart-Upload größerer PDFs korrigiert
+
+- Nutzer meldet Browser-Verbindungsreset am PDF-Upload und benennt die Akkus-Datei. Server lesend geprüft: HTTP-Bereitschaft 200 mit Revision fc66f54016d6f76a7a519a041a55f14dae1ce3f4, Anmeldetitel Version 0.3.1. Lokaler tatsächlicher Upload reproduziert HTTP 413 bei der Akkus-PDF und insgesamt sieben der zehn vorhandenen Beispielunterlagen.
+- Ursache im Formularparser vor der PDF-Verarbeitung: 64-KiB-Puffergrenze trifft auf 64-KiB-Leseblöcke plus zurückbehaltene Multipart-Grenzreste. Upload-Endpunkte auf 512-KiB-Parserpuffer umgestellt; Textfelder nach dem Parsen gemeinsam auf 64 KiB begrenzt, höchstens 16 Multipart-Teile. Datei-/Requestlimits unverändert 20 MiB für PDF, 8 MiB für ältere Anhänge plus Formularrahmen. HTTP-413-Antwort erläutert die Grenzen.
+- Vier Regressionstests zunächst am alten Code fehlgeschlagen und nach Korrektur erfolgreich: echte 1,6-MB-Akkus-PDF mit 33 Seiten bis zur Datenbankpersistenz, ältere Anhangsroute sowie weiterhin wirksame Feld-, Teile- und Gesamtgrößenbegrenzung. Insgesamt 97 Pythonprüfungen erfolgreich. Zusätzlich alle zehn Original-PDFs durch tatsächliches Multipart-Parsing, Rendering und Persistenz geführt: 231 Seiten, Quellen unverändert. Der vorherige direkte Renderingtest hatte die Uploadstrecke noch nicht abgedeckt.
+- Chrome prüft den echten Dateiupload mit der Akkus-PDF gegen eine isolierte lokale Testinstanz; alle 33 Seiten gespeichert, Vorschau bei 1440/390 px erfolgreich. Zwei neue Bedienungs-/Prüfaufnahmen ergänzt. Keine echten Serverkonten/-inhalte angefasst. Version 0.3.2, Schema weiterhin 0006; Korrekturupdate und erneute Nutzerabnahme im LXC offen. Dokumentationsprüfung und `git diff --check` erfolgreich.
 
 ## 3. Dezember 2026 — Version 0.3.1 — PDF-Seiten und ausdrückliche Namensbestätigung
 

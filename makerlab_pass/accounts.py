@@ -14,6 +14,7 @@ from flask import (Blueprint, abort, current_app, flash, g, redirect, render_tem
 from sqlalchemy import delete, or_, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
+from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .models import (AccountMail, AccountSession, AccountToken, AllowedEmailDomain,
@@ -26,6 +27,9 @@ from .permissions import (PERMISSIONS, POLICY_KEY, ROLE_LABELS, ROLES, allowed a
 bp = Blueprint("accounts", __name__)
 GENERIC_MAIL = "If the address is eligible, an email with the next step will be sent."
 DUMMY_HASH = generate_password_hash("unusable-" + secrets.token_urlsafe(32))
+UPLOAD_FIELD_LIMIT = 64 * 1024
+UPLOAD_BODY_LIMITS = {"accounts.training_document_upload": 20 * 1024 * 1024 + UPLOAD_FIELD_LIMIT,
+                      "accounts.training_asset_upload": 8 * 1024 * 1024 + UPLOAD_FIELD_LIMIT}
 
 
 def now():
@@ -236,12 +240,14 @@ def profile_values(existing=None):
 
 @bp.before_request
 def begin_request():
-    if request.endpoint == "accounts.training_document_upload":
-        request.max_content_length = 20 * 1024 * 1024 + 64 * 1024
-        request.max_form_memory_size = 64 * 1024
-    if request.endpoint == "accounts.training_asset_upload":
-        request.max_content_length = 8 * 1024 * 1024 + 64 * 1024
-        request.max_form_memory_size = 64 * 1024
+    upload = request.endpoint in UPLOAD_BODY_LIMITS
+    if upload:
+        request.max_content_length = UPLOAD_BODY_LIMITS[request.endpoint]
+        # MultipartDecoder retains boundary fragments between its 64 KiB reads.
+        # A 64 KiB parser cap can therefore reject an ordinary file chunk. Keep
+        # headroom here and enforce the smaller aggregate text-field cap below.
+        request.max_form_memory_size = 512 * 1024
+        request.max_form_parts = 16
     g.account, g.auth_session = None, None
     g.permission_policy = {}
     g.request_id = secrets.token_hex(16)
@@ -266,7 +272,11 @@ def begin_request():
                 g.account, g.auth_session = account, row
                 row.last_seen_at = now()
     if request.method == "POST":
-        supplied = request.form.get("csrf", "")
+        form = request.form
+        if upload and sum(len(key.encode("utf-8")) + len(value.encode("utf-8"))
+                          for key, value in form.items(multi=True)) > UPLOAD_FIELD_LIMIT:
+            raise RequestEntityTooLarge()
+        supplied = form.get("csrf", "")
         if not hmac.compare_digest(supplied.encode(), cookie["csrf"].encode()):
             audit("csrf.denied", result="denied")
             abort(400)
@@ -303,6 +313,14 @@ def conflict(_error):
     audit("account.conflict", result="denied")
     return render_template("accounts/message.html", title="Change could not be saved",
                            message="The data conflicts with an existing record. Please try again."), 409
+
+
+@bp.errorhandler(RequestEntityTooLarge)
+def request_too_large(_error):
+    audit("request.too_large", result="denied")
+    return render_template("accounts/message.html", title="Request exceeds the limits",
+        message="PDF uploads may be up to 20 MiB and other attachments up to 8 MiB. "
+                "Keep additional form fields small and try again."), 413
 
 
 @bp.errorhandler(SQLAlchemyError)

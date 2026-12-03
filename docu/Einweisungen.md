@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.1 · **Stand:** 3. Dezember 2026 · **Status:** PDF-Lesefluss lokal implementiert und geprüft; Serverupdate, eigene Unterlagen und Nutzerabnahme offen
+**Version:** 0.3.2 · **Stand:** 3. Dezember 2026 · **Status:** PDF-Lesefluss mit Uploadkorrektur 0.3.2 lokal geprüft; Korrekturupdate und Nutzerabnahme offen
 
 ## Ablauf
 
@@ -11,6 +11,14 @@ Teilnehmende starten veröffentlichte Einweisungen unter **My Training** selbst.
 Der Online-Teil und die vollständige Freigabe bleiben getrennt: Nach Lesebestätigung und gegebenenfalls bestandenem Quiz steht **Online part processed · personal instruction pending**, solange eine persönliche Einweisung fehlt. Erst wenn auch alle konfigurierten Team-Bestätigungen vorliegen, entsteht ein gültiger, befristeter Nachweis.
 
 Der umfangreiche Textseiten-Editor aus 0.3.0 entfällt. Neue Versionen verwenden eine PDF als Inhalt; Kontrollfragen und individuelle Abschlussbedingungen bleiben erhalten. Es werden keine fachlichen Module automatisch installiert. Alle hier gezeigten Aufnahmen verwenden synthetische Testinhalte und Konten, keine freigegebenen Sicherheitsunterlagen.
+
+## Uploadkorrektur in 0.3.2
+
+Der in 0.3.1 gemeldete Verbindungsreset beim Upload der Akkus-PDF ist lokal reproduziert und korrigiert. Die Dateigröße lag unter der erlaubten Grenze; eine zu enge Multipart-Puffergrenze wies den Upload vorher mit HTTP 413 ab. Der direkte Renderingtest aus 0.3.1 hatte diesen Transportfall nicht geprüft. Die Bedienung bleibt gleich; im LXC muss die Korrekturversion nach Veröffentlichung noch eingespielt werden.
+
+Mit 0.3.2 sind alle zehn Beispiel-PDFs durch den vollständigen Upload einschließlich Rendering und Datenbankspeicherung geprüft. Die Akkus-PDF ist zusätzlich per echtem Browser-Dateiupload mit 33 Seiten und korrekter Vorschau getestet. Größen- und Feldgrenzen bleiben aktiv.
+
+[Akkus-Upload Desktop](screenshots/einweisung-pdf-upload-akkus-desktop.png) · [Akkus-Upload mobil](screenshots/einweisung-pdf-upload-akkus-mobil.png)
 
 ## Vorgaben für neue Einweisungen
 
@@ -95,4 +103,4 @@ Automatisiert geprüft sind gültige/verschlüsselte/beschädigte/zu lange PDFs,
 
 Zusätzlich wurden die inzwischen im Repo bereitgestellten zehn Original-PDFs unter `docu/einweisungen_bsp` mit dem tatsächlichen Import-Renderer geprüft: **alle 231 Seiten erfolgreich**, jeweils innerhalb der Importgrenzen. Die Quelldateien blieben bytegleich. Die erste und letzte Akkuseite wurden zusätzlich visuell kontrolliert. Dies prüft die technische Darstellung; es veröffentlicht keine dieser Einweisungen und ändert keine fachlichen Inhalte.
 
-Offen sind das tatsächliche Serverupdate auf 0.3.1 und die Nutzerabnahme des vollständigen Bedienungsablaufs mit den eigenen PDFs. Fachliche Inhalte, Aufbewahrung und Wiederherstellung mit befüllten Kursdateien bleiben vor dem Produktivbetrieb zu prüfen. Persönliche PDF-Zertifikate, Ablaufmails, NFC sowie Tür-/Maschinensteuerung sind nicht Teil dieses Schritts.
+Offen sind das Korrekturupdate auf 0.3.2 und die Nutzerabnahme des vollständigen Bedienungsablaufs mit den eigenen PDFs. Fachliche Inhalte, Aufbewahrung und Wiederherstellung mit befüllten Kursdateien bleiben vor dem Produktivbetrieb zu prüfen. Persönliche PDF-Zertifikate, Ablaufmails, NFC sowie Tür-/Maschinensteuerung sind nicht Teil dieses Schritts.

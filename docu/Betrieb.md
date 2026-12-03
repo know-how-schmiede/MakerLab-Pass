@@ -2,9 +2,15 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.1 · **Stand:** 3. Dezember 2026
+**Version:** 0.3.2 · **Stand:** 3. Dezember 2026
 
 Für die erste Arbeit mit Linux gibt es eine eigene [Installations- und Update-Anleitung für Einsteiger](Installation-und-Updates.md). Sie erklärt die Konsolenbedienung, die Setup-Rückfragen und die Diagnosebefehle Schritt für Schritt. Dieser Betriebsleitfaden enthält die ergänzenden technischen Hintergründe und den Wiederherstellungsplan.
+
+## Größere PDF-Uploads: Korrektur 0.3.2
+
+Version 0.3.1 kann gültige PDFs bereits im Multipart-Parser mit 413 abweisen. Ursache ist die identische 64-KiB-Größe von Leseblock und Parsergrenze; kleine Grenzreste benötigen zusätzlichen Platz. Das betraf lokal auch die unveränderte 1,6-MB-Akkus-Datei. Der Renderer war nicht die Ursache. Je nach WSGI-/Clientverhalten kann ein früher HTTP-413-Abbruch als Verbindungsreset erscheinen; siehe [Werkzeug zu Requestgrenzen](https://werkzeug.palletsprojects.com/en/stable/request_data/#limiting-request-data).
+
+0.3.2 trennt den 512-KiB-Parserpuffer vom weiterhin geltenden 64-KiB-Gesamtlimit der Textfelder. Datei-/Requestgrenzen bleiben erhalten; höchstens 16 Multipart-Teile. Keine Lockerung von Proxy-/Firewall-/systemd-Schutzregeln nötig. Schema weiterhin 0006. Den normalen Updateweg nach Veröffentlichung der Korrektur verwenden und den Akkus-Upload erneut prüfen. Serverstand 0.3.1/Revision fc66f54 ist lesend bestätigt; kein Reparaturstand als bereits eingespielt behandeln.
 
 ## PDF-Einweisungen ab 0.3.1
 

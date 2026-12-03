@@ -2,9 +2,15 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.1 · **Stand:** 3. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.3.2 · **Stand:** 3. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Echter großer Dateiupload in 0.3.2
+
+`node tools/capture-runtime.mjs --upload-regression` prüft gezielt die echte Datei `docu/einweisungen_bsp/Sicherheitseinweisung_Akkus_nov26.pdf` mit Browser-Multipart-Upload. Dieselben isolierten lokalen Konten/Umgebungsvariablen und die explizite Freigabe `PREVIEW_ALLOW_TRAINING_CHANGES=synthetic` wie beim Trainingstest sind erforderlich. Der Modus erzeugt nur einen lokalen Testentwurf, lädt die 1,6-MB-Datei hoch und prüft 33 gespeicherte Seiten sowie Vorschau/Labels/Layout bei 1440/390 px. Er veröffentlicht kein Modul und erzeugt keinen Teilnehmerabschluss.
+
+Vor Korrektur war dieser Upload im Anwendungstest mit HTTP 413 reproduzierbar. Nachher bestehen vier neue Transport-/Grenztests sowie der echte Chrome-Upload. Anders als der frühere direkte Renderingtest umfasst die neue Prüfung Formulardecoder, Dateitransport, Renderer und Datenbank. Zusätzlich alle zehn Originaldateien mit insgesamt 231 Seiten durch diese volle serverseitige Strecke geprüft, ohne Quellen zu ändern.
 
 ## PDF-Leseprüfung in 0.3.1
 

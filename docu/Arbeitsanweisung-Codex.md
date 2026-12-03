@@ -2,11 +2,17 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.3.1 · **Stand:** 3. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.3.2 · **Stand:** 3. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
 ## Verbindliche Anforderungen und offene Entscheidungen
+
+### Uploadkorrektur 0.3.2
+
+Nutzer meldet Verbindungsreset beim Upload und nennt die Akkus-PDF. Lesende HTTP-Prüfung bestätigt auf dem Server Version 0.3.1 und Revision fc66f54016d6f76a7a519a041a55f14dae1ce3f4. Keine Konten oder Serverdaten geändert. Lokal reproduziert: Der Multipart-Parser lehnt die unveränderte Akkus-PDF mit 413 ab; bei sieben von zehn Beispiel-PDFs trat dies auf, bevor der Renderer gestartet wurde. Der bisherige Beispieltest prüfte nur Rendering und übersah den Transportfehler.
+
+Ursache: 64-KiB-Parsergrenze bei 64-KiB-Leseblöcken und verbliebenen Boundary-Fragmenten. Uploadparser erhält 512 KiB Puffer; Dateigrenzen bleiben 20/8 MiB, Textfelder zusammen höchstens 64 KiB und Multipart-Anzahl höchstens 16. Kein pauschales Entfernen von Limits. Regressionstests und echter Chrome-Dateiupload mit der 1,6-MB-Akkus-PDF müssen Bestandteil der Prüfung bleiben. Schema unverändert 0006. 97 Pythonprüfungen, Upload aller zehn Original-PDFs samt 231 Seiten und Akkus-Browsertest lokal erfolgreich; Korrekturupdate im LXC noch offen.
 
 ### Aktueller PDF-Lesefluss 0.3.1
 
