@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.3.2 · **Stand:** 3. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.3.3 · **Stand:** 3. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
+
+## Aktuelle Ergänzung 0.3.3: Abschlussanzeige und Homepage-Version
+
+Der Nutzer bestätigt den erfolgreichen Upload der Akkus-PDF und die Durchführung als Student Max Musterman. Die Angabe „Version ist 0.3.0“ ist als Nutzerangabe festgehalten; die lesende HTTP-Prüfung bestätigt tatsächlich 0.3.2 und Revision a22c530298f4b97eb81d66e6b28fdd58681a3a35. Der nächste lokale Patch bleibt deshalb fortlaufend 0.3.3. Daraus keine umfassende Quiz-/Praxis-/SMTP- oder Updateverfahrensabnahme ableiten.
+
+Verbindlich: Bei einem vollständig abgeschlossenen, aktuell gültigen Nachweis zeigt die Einweisungsliste ein grünes ✓ OK mit Gültigkeit. Ein allein abgeschlossener Online-Teil bei noch fehlender Praxis-/Teambestätigung erhält einen eigenen Status. Ablauf und Widerruf dürfen kein grünes OK ergeben; ein anderer weiterhin gültiger Nachweis desselben Typs bleibt wirksam. Die Anzeige verwendet vorhandene personenbezogene Nachweise, keine neue Freigabelogik. Homepage und Portal zeigen die zentrale Version im Footer.
+
+Lokal geprüft: 101 Pythonprüfungen einschließlich vier neuer Statusregressionen sowie Desktop-/Mobilbrowser mit vier synthetischen Zuständen und Homepage-Footer. Vier Bedienungsbilder außerhalb des Design-Guides ergänzt. Keine neue Migration und keine neuen Matrixrechte; Schema bleibt 0006. Serverupdate auf 0.3.3 und Abnahme der neuen Anzeige sind offen.
 
 ## Verbindliche Anforderungen und offene Entscheidungen
 

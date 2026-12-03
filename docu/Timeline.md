@@ -2,9 +2,16 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.3.2
+**Aktuelle Version:** 0.3.3
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 3. Dezember 2026 — Version 0.3.3 — OK-Kennzeichen und Homepage-Version
+
+- Nutzer bestätigt Akkus-PDF-Upload und Leselauf als Student Max Musterman und wünscht ein OK-Zeichen bei korrekt erledigten Einweisungen sowie eine Versionsanzeige im Homepage-Footer. Lesende HTTP-Prüfung bestätigt inzwischen Serverversion 0.3.2 und Revision a22c530; die Nutzerangabe 0.3.0 wird nicht als technischer Versionsnachweis übernommen.
+- Grüne Kennzeichnung ✓ OK samt Gültigkeit für aktuell gültige Nachweise in Modulübersicht, Versuchen und Nachweistabelle. Online-Teil mit ausstehender persönlicher/Team-Bestätigung bleibt gesondert blau; Ablauf und Widerruf sind getrennt gekennzeichnet. Bereits vorhandene Nachweise zählen; laufende Wiederholungen und ein widerrufener neuerer Nachweis entwerten keinen anderen gültigen Nachweis. Fremde Nachweise beeinflussen die eigene Liste nicht.
+- Homepage-Footer verwendet dieselbe zentrale Version wie das Portal. Veralteten Homepage-Hinweis auf noch ausstehende Einweisungen aktualisiert. Nachweistabelle auf kleinen Bildschirmen mit lesbaren Spalten seitlich verschiebbar und per Tastatur fokussierbar.
+- 101 Pythonprüfungen erfolgreich, darunter vier neue Statusprüfungen mit tatsächlichem Abschluss, Ablauf, Widerruf, offener Praxis und personenbezogener Abgrenzung. Chrome bei 1440/390 px prüft die vier Zustände und den Homepage-Footer. Vier synthetische Bedienungsbilder ergänzt; Design-Guide enthält weiterhin ausschließlich Gestaltungsvorlagen. Version 0.3.3, Schema unverändert 0006; Serverupdate und Nutzerabnahme der neuen Anzeige offen.
 
 ## 3. Dezember 2026 — Version 0.3.2 — Multipart-Upload größerer PDFs korrigiert
 

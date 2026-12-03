@@ -2,9 +2,21 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.2 · **Stand:** 3. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.3.3 · **Stand:** 3. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Abschlussstatus und Homepage-Footer in 0.3.3
+
+`node tools/capture-runtime.mjs --training-status` prüft eine isolierte lokale Testinstanz mit synthetischem Teilnehmerkonto. Der Modus verwendet die gleichen lokalen `PREVIEW_*`-Zugangsdaten und die explizite Markierung `PREVIEW_ALLOW_TRAINING_CHANGES=synthetic` wie der Trainingsablauf. Die vorbereitete Testdatenbank enthält vier Fälle: gültig abgeschlossen, Online-Teil mit noch offener persönlicher Einweisung, abgelaufen und widerrufen. Kein Zugriff auf Produktionsdaten.
+
+Bei 1440/390 px werden die vier verschiedenen Kennzeichen einschließlich grünem OK geprüft sowie die zentrale Version im Footer von `/`. Die Nachweistabelle besitzt auf Mobilgeräten lesbare Mindestspaltenbreiten und einen eigenen horizontalen Scrollbereich; die Seite selbst läuft nicht über. Die Bilder sind lokale synthetische Bedienungsbeispiele, keine Designvorlagen oder fachlichen Sicherheitsfreigaben.
+
+[Statusliste Desktop](screenshots/einweisung-status-liste-desktop.png) · [Statusliste mobil](screenshots/einweisung-status-liste-mobil.png)
+
+[Homepage Desktop mit Version](screenshots/einweisung-status-homepage-desktop.png) · [Homepage mobil mit Version](screenshots/einweisung-status-homepage-mobil.png)
+
+Zusätzlich sind 101 Pythonprüfungen erfolgreich. Vier neue Tests sichern tatsächlichen Abschluss, Ablauf/Widerruf, ausstehende Praxis, weiter gültige ältere Nachweise und die Trennung zwischen Personen ab.
 
 ## Echter großer Dateiupload in 0.3.2
 

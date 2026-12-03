@@ -2,15 +2,19 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.2 · **Stand:** 3. Dezember 2026
+**Version:** 0.3.3 · **Stand:** 3. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Seit Version 0.1.0 gibt es eine erste Statusseite mit Versionsanzeige und Datenbankprüfung. Der Nutzer hat die erfolgreiche Serverinstallation und anschließend das echte Update auf 0.1.2 bestätigt. Webversion 0.2.0 und wesentliche Kontenfunktionen sind inzwischen vom Nutzer bestätigt. Die Benutzeranlage ohne Mailversand ist inzwischen vom Nutzer als funktionierend bestätigt; er nennt Version 0.2.2. Die neu ergänzten Accounts-Filter dieser Version sind lokal geprüft und noch nicht vom Nutzer abgenommen. Einweisungen und NFC-Anwesenheit folgen später. Die [Kontenanleitung](Konten-und-Anmeldung.md) erklärt ersten Admin, Domainliste, Mailkonfiguration und Abnahme. Das separate Kiosk-Erstsetup aus Version 0.1.1 hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
 
+## Abschlussanzeige und Homepage-Footer in 0.3.3
+
+Der Akkus-Upload und ein Studenten-Leselauf sind inzwischen vom Nutzer bestätigt; die Serverversion 0.3.2 ist lesend geprüft. Nach dem normalen Update auf 0.3.3 steht die Version auch unten auf der Homepage. Unter **My Training** erhält eine bereits vollständig erledigte, noch gültige Einweisung ein grünes **✓ OK**. Wenn eine persönliche Einweisung noch aussteht, bleibt die Anzeige auf **Online part completed**. Abgelaufene und widerrufene Nachweise erhalten kein grünes OK. Für diese Ergänzung ist keine zusätzliche Datenbankmigration nötig.
+
 ## Uploadkorrektur in 0.3.2
 
-Wenn ein PDF-Upload in 0.3.1 trotz kleinerer Datei mit „Verbindung zurückgesetzt“ abbricht, kann die korrigierte Multipart-Grenze aus 0.3.2 benötigt werden. Die Akkus-PDF wurde damit lokal erfolgreich hochgeladen und in 33 Seiten umgewandelt. Es ist keine neue Datenbankmigration und keine Änderung der erlaubten PDF-Größe notwendig. Nach Veröffentlichung und Update die Datei erneut hochladen; zuvor angelegte Entwürfe können weiterverwendet werden. Der Korrekturstand ist bislang nur lokal geprüft.
+Wenn ein PDF-Upload in 0.3.1 trotz kleinerer Datei mit „Verbindung zurückgesetzt“ abbricht, kann die korrigierte Multipart-Grenze aus 0.3.2 benötigt werden. Die Akkus-PDF wurde damit lokal erfolgreich hochgeladen und in 33 Seiten umgewandelt. Es ist keine neue Datenbankmigration und keine Änderung der erlaubten PDF-Größe notwendig. Zuvor angelegte Entwürfe können weiterverwendet werden. Inzwischen ist Serverversion 0.3.2 lesend bestätigt; der Nutzer bestätigt den erfolgreichen Akkus-Upload.
 
 ## PDF-Leseablauf in 0.3.1
 

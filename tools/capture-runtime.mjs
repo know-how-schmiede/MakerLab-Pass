@@ -13,7 +13,8 @@ const accountFilters = process.argv.includes('--account-filters');
 const roleAccess = process.argv.includes('--role-access');
 const permissionsMatrix = process.argv.includes('--permissions');
 const uploadRegression = process.argv.includes('--upload-regression');
-const trainingWorkflow = process.argv.includes('--training') || uploadRegression;
+const trainingStatus = process.argv.includes('--training-status');
+const trainingWorkflow = process.argv.includes('--training') || uploadRegression || trainingStatus;
 const focusedAccounts = manualAccounts || accountFilters || roleAccess || permissionsMatrix || trainingWorkflow;
 assert.ok([manualAccounts, accountFilters, roleAccess, permissionsMatrix, trainingWorkflow].filter(Boolean).length <= 1, 'Choose one focused account check');
 if (trainingWorkflow) {
@@ -104,7 +105,7 @@ try {
       const target = new URL(url + pathname);
       await command('Page.navigate', { url: url + pathname });
       for (let attempt = 0; attempt < 100; attempt++) {
-        if (await evaluate(`document.readyState === 'complete' && location.pathname === ${JSON.stringify(target.pathname)} && location.search === ${JSON.stringify(target.search)} && Boolean(document.querySelector('.account-main'))`)) return;
+        if (await evaluate(`document.readyState === 'complete' && location.pathname === ${JSON.stringify(target.pathname)} && location.search === ${JSON.stringify(target.search)} && Boolean(document.querySelector('main'))`)) return;
         await delay(50);
       }
       throw new Error(`Account page failed: ${pathname}`);
@@ -135,7 +136,7 @@ try {
       const metrics = await command('Page.getLayoutMetrics');
       const shot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true,
         clip: { x: 0, y: 0, width, height: Math.ceil(metrics.cssContentSize.height), scale: 1 } });
-      await writeFile(path.join(output, `${trainingWorkflow ? 'einweisung-pdf' : 'konten'}-${name}-${mobile ? 'mobil' : 'desktop'}.png`), Buffer.from(shot.data, 'base64'));
+      await writeFile(path.join(output, `${trainingStatus ? 'einweisung-status' : trainingWorkflow ? 'einweisung-pdf' : 'konten'}-${name}-${mobile ? 'mobil' : 'desktop'}.png`), Buffer.from(shot.data, 'base64'));
       console.log(`${pathname}: version, labels and layout verified (${width}px)`);
     };
     for (const [pathname, name] of (focusedAccounts ? [] : [['/login', 'anmeldung'], ['/register', 'registrierung']])) {
@@ -172,7 +173,19 @@ try {
       const captureBoth = async (path,name) => {
         for(const [width,mobile] of [[1440,false],[390,true]]) await captureAccount(path,name,width,mobile);
       };
-      if (uploadRegression) {
+      if (trainingStatus) {
+        await signIn(process.env.PREVIEW_TRAINING_PARTICIPANT_EMAIL);
+        await captureBoth('/training','liste');
+        for(const state of ['valid','online','expired','revoked']) {
+          assert.ok(await evaluate(`Boolean(document.querySelector('.training-module [data-training-status="${state}"]'))`),`Missing training state: ${state}`);
+        }
+        assert.ok(await evaluate(`document.querySelector('.training-module [data-training-status=valid]').textContent.includes('OK')`),'Valid training has no OK marker');
+        assert.ok(await evaluate(`document.querySelector('.training-module [data-training-status=online]').textContent.includes('Online part completed')`),'Online completion not distinguished');
+        assert.ok(await evaluate(`(() => {const table=document.querySelector('.training-records-table');const region=table?.closest('[role=region]');return table?.getBoundingClientRect().width>=660 && region?.tabIndex===0 && region.scrollWidth>region.clientWidth;})()`),'Mobile record table must keep readable columns in a focusable scroll region');
+        await captureBoth('/','homepage');
+        assert.ok(await evaluate(`document.querySelector('footer').textContent.includes(${JSON.stringify('Version '+version)})`),'Homepage footer does not show central version');
+        console.log('Training completion markers and homepage footer passed: OK, online only, expired and revoked; desktop/mobile labels and overflow checked.');
+      } else if (uploadRegression) {
         await visit('/admin/training');
         await submit('main form',{code:`synthetic-upload-${Date.now()}`,title:'Synthetic battery PDF upload check',language_code:'de'});
         await waitFor('/admin/training/versions/','Training details');

@@ -551,6 +551,47 @@ def attempt_status(attempt, version):
     return "Online part processed"
 
 
+def record_badge(record):
+    status = record_status(record)
+    return {"state": status.lower(), "tone": "success" if status == "Valid" else "danger" if status == "Revoked" else "warning",
+            "symbol": "✓" if status == "Valid" else "!", "label": "OK" if status == "Valid" else status,
+            "detail": f"Valid through {record.expires_on}" if status == "Valid" else f"{status} · {record.expires_on}"}
+
+
+def progress_badge(attempt, version):
+    online = online_ready(attempt, version)
+    return {"state": "online" if online else "pending", "tone": "online" if online else "neutral",
+            "symbol": "✓" if online else "○", "label": "Online part completed" if online else "In progress",
+            "detail": attempt_status(attempt, version)}
+
+
+def list_badges(catalog, attempts, records):
+    # Only recognised, currently valid records produce the green OK. They remain
+    # valid when another language/version is published or a repeat is in progress.
+    module_badges = {}
+    attempt_badges = {}
+    by_attempt = {record.attempt_id: record for record, _version in records if record.attempt_id is not None}
+    for attempt, version in attempts:
+        record = by_attempt.get(attempt.id)
+        attempt_badges[attempt.id] = record_badge(record) if record else progress_badge(attempt, version)
+    for module, _versions, _assignment in catalog:
+        history = [record for record, _version in records if record.training_id == module.id]
+        valid = [record for record in history if record_status(record) == "Valid"]
+        if valid:
+            module_badges[module.id] = record_badge(max(valid, key=lambda value: (value.expires_on, value.id)))
+            continue
+        current = next(((attempt, version) for attempt, version in attempts
+                        if version.training_id == module.id and not attempt.completed_at), None)
+        if current:
+            module_badges[module.id] = progress_badge(*current)
+        elif history:
+            module_badges[module.id] = record_badge(history[0])
+        else:
+            module_badges[module.id] = {"state": "not_started", "tone": "neutral", "symbol": "○",
+                                         "label": "Not started", "detail": ""}
+    return module_badges, attempt_badges
+
+
 @bp.get("/training")
 @require_permission("training.own")
 def training_list():
@@ -571,8 +612,10 @@ def training_list():
         TrainingAttempt.person_id == g.account.person_id).order_by(TrainingAttempt.id.desc())).all()
     records = g.db.execute(select(TrainingRecord, TrainingVersion).join(TrainingVersion).where(
         TrainingRecord.person_id == g.account.person_id).order_by(TrainingRecord.id.desc())).all()
+    module_badges, attempt_badges = list_badges(catalog, attempts, records)
     return render_template("training/list.html", catalog=catalog, attempts=attempts, records=records,
-                           record_status=record_status, attempt_status=attempt_status)
+        record_status=record_status, record_badge=record_badge, module_badges=module_badges,
+        attempt_badges=attempt_badges)
 
 
 @bp.post("/training/versions/<int:version_id>/start")
@@ -820,5 +863,5 @@ def training_person(account_id):
     assignments = g.db.execute(select(TrainingAssignment, Training).join(Training).where(
         TrainingAssignment.person_id == person.id)).all()
     return render_template("training/person.html", target=target, person=person, attempts=attempts,
-        records=records, versions=versions, assignments=assignments, record_status=record_status,
+        records=records, versions=versions, assignments=assignments, record_status=record_status, record_badge=record_badge,
         available=available, online_ready=online_ready, today=today(), confirmation_key=secrets.token_hex(16))

@@ -2,7 +2,19 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.2 · **Stand:** 3. Dezember 2026 · **Status:** PDF-Lesefluss mit Uploadkorrektur 0.3.2 lokal geprüft; Korrekturupdate und Nutzerabnahme offen
+**Version:** 0.3.3 · **Stand:** 3. Dezember 2026 · **Status:** Akkus-Upload und Studenten-Leselauf vom Nutzer bestätigt; Statusanzeige 0.3.3 lokal geprüft, Update offen
+
+## Erfolgreiche Einweisungen erkennen (0.3.3)
+
+Unter **My Training** steht bei erfolgreich abgeschlossenen und noch gültigen Einweisungen ein grünes **✓ OK**. Die Kennzeichnung erscheint beim Modul, beim zugehörigen Versuch und beim Nachweis; darunter steht das Gültigkeitsdatum. Bereits vorhandene Abschlüsse werden beim Aufrufen der Liste berücksichtigt.
+
+**Online part completed** bedeutet, dass Lektüre und gegebenenfalls Quiz abgeschlossen sind, aber noch eine konfigurierte persönliche Einweisung oder Team-Bestätigung fehlt. Dieser blaue Status ist noch kein vollständiger Nachweis. **Expired** kennzeichnet abgelaufene, **Revoked** widerrufene Nachweise; beide erhalten kein grünes OK. Nicht begonnene und laufende Einweisungen sind ebenfalls gekennzeichnet.
+
+Eine begonnene Wiederholung nimmt einem noch gültigen früheren Nachweis nicht sein OK. Für die Modulübersicht zählt ein gültiger Nachweis desselben Einweisungstyps, auch aus einer früheren Inhalts- oder Sprachversion. Auf dem Handy lässt sich die Nachweistabelle seitlich verschieben.
+
+![Einweisungsliste mit OK, offenem persönlichem Anteil, Ablauf und Widerruf; synthetische Testdaten 0.3.3](screenshots/einweisung-status-liste-desktop.png)
+
+[Einweisungsliste mobil](screenshots/einweisung-status-liste-mobil.png)
 
 ## Ablauf
 
@@ -14,7 +26,7 @@ Der umfangreiche Textseiten-Editor aus 0.3.0 entfällt. Neue Versionen verwenden
 
 ## Uploadkorrektur in 0.3.2
 
-Der in 0.3.1 gemeldete Verbindungsreset beim Upload der Akkus-PDF ist lokal reproduziert und korrigiert. Die Dateigröße lag unter der erlaubten Grenze; eine zu enge Multipart-Puffergrenze wies den Upload vorher mit HTTP 413 ab. Der direkte Renderingtest aus 0.3.1 hatte diesen Transportfall nicht geprüft. Die Bedienung bleibt gleich; im LXC muss die Korrekturversion nach Veröffentlichung noch eingespielt werden.
+Der in 0.3.1 gemeldete Verbindungsreset beim Upload der Akkus-PDF ist lokal reproduziert und korrigiert. Die Dateigröße lag unter der erlaubten Grenze; eine zu enge Multipart-Puffergrenze wies den Upload vorher mit HTTP 413 ab. Der direkte Renderingtest aus 0.3.1 hatte diesen Transportfall nicht geprüft. Die Bedienung bleibt gleich. Inzwischen bestätigt der Nutzer den erfolgreichen Akkus-Upload und den Leselauf als Student; lesend ist Serverversion 0.3.2 bestätigt.
 
 Mit 0.3.2 sind alle zehn Beispiel-PDFs durch den vollständigen Upload einschließlich Rendering und Datenbankspeicherung geprüft. Die Akkus-PDF ist zusätzlich per echtem Browser-Dateiupload mit 33 Seiten und korrekter Vorschau getestet. Größen- und Feldgrenzen bleiben aktiv.
 
