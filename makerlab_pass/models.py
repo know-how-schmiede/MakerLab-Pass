@@ -1,4 +1,4 @@
-"""Accounts, portal sessions, account mail and audit; domain modules follow later."""
+"""Accounts, portal sessions, account mail, audit and registered training models."""
 
 from datetime import date, datetime, timezone
 
@@ -138,3 +138,7 @@ class AccountMail(Base):
     __table_args__ = (CheckConstraint("status IN ('queued','sending','sent','failed','cancelled')"),
                      Index("ix_account_mail_due", "status", "next_attempt_at"),
                      Index("ix_account_mail_lease", "status", "lease_until"))
+
+
+# Register domain tables on the same metadata used by Alembic.
+from . import training_models  # noqa: E402,F401

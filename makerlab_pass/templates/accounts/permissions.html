@@ -4,7 +4,7 @@
 <div class="account-heading"><p class="eyebrow">Settings</p><h1>Role permissions.</h1><p>Choose what each role can do. Changes apply to everyone with that role.</p></div>
 {% include 'accounts/settings_tabs.html' %}
 <section class="form-card"><h2>Permissions matrix</h2><p>Columns are roles; rows are permissions. Checked means allowed. Protected cells are fixed. System-admin access and personal account access remain available.</p><p class="hint">Viewing team accounts or changing other accounts requires permission to view participant accounts. Access to protected system-admin accounts stays restricted to system admins.</p>
-<aside class="notice">Training actions are not available yet. Their marked rows prepare the permissions for the training module, including assignment and practical confirmation as separate actions.</aside>
+<aside class="notice">Participants can start published training themselves. Module access, practical confirmation, additional team confirmation, in-person records and revocation are separate permissions. A person cannot confirm their own practical or in-person training.</aside>
 <form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="revision" value="{{ revision }}">
 <p class="hint matrix-scroll-hint">Scroll sideways to view every role. Permission names stay visible.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Role permissions matrix"><table class="permissions-table"><caption>Permissions for all account roles</caption><thead><tr><th scope="col">Permission</th>{% for role in roles %}<th scope="col">{{ role_labels[role] }}</th>{% endfor %}</tr></thead><tbody>

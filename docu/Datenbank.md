@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.2.4 · **Stand:** 3. Dezember 2026 · **Status:** Kontenmodell mit Migration 0002 implementiert; übrige Fachmodule im Entwurf
+**Version:** 0.3.0 · **Stand:** 3. Dezember 2026 · **Status:** Kontenmodell mit Migration 0002 implementiert; übrige Fachmodule im Entwurf
 
 ## Grundlagen
 
@@ -46,6 +46,20 @@ Alle Tabellen erhalten eine stabile Primärschlüsselspalte `id`, soweit kein zu
 Die Anmelde-E-Mail wird ausschließlich am Konto gepflegt und im Profil daraus angezeigt. `pending_email` wird erst nach Bestätigung übernommen. Rolle und Personengruppe sind unabhängig: Rollen sind `system_admin`, `admin`, `staff`, `hiwi` und `participant`; Personengruppen sind Studierende, Mitarbeitende und Externe. Die Fakultät für Technik ist eine konfigurierbare Vorauswahl. Sie wird über Konfiguration oder Stammdaten referenziert und nicht als feste Datenbank-ID vorausgesetzt.
 
 Passwörter werden nur als geeignete Passwort-Hashes gespeichert. Reset- und Bestätigungs-Tokens sowie Sitzungsgeheimnisse werden nicht im Klartext persistiert. Passwort-Reset, Tokenverbrauch und erforderliche Sitzungswiderrufe sind als zusammengehöriger Vorgang auszuführen. Gegenüber nicht angemeldeten Personen darf die Reset-Antwort keine Kontoexistenz offenlegen.
+
+## Implementierter Einweisungsstand 0.3.0
+
+Migration **0005** ergänzt elf Tabellen: `trainings`, `training_versions`, `training_pages`, `training_assets`, `quiz_questions`, `quiz_options`, `training_assignments`, `training_attempts`, `page_progress`, `quiz_submissions` und `training_records`. Die nachfolgenden ursprünglichen Modelltabellen umfassen teilweise noch geplante Erweiterungen; PDF-Zertifikate, Geräte und NFC sind weiterhin nicht implementiert.
+
+`training_assets` hält Datei-Inhalt als BLOB, Seitenschlüssel, bereinigten Dateinamen, Typ und Bildbeschreibung. Damit werden Upload und Audit gemeinsam zurückgerollt und normale Datenbanksicherungen enthalten die Dateien. PDF-/Bildmaterial gehört zur unveränderlichen Inhaltsversion, nicht zu persönlichen Zertifikaten. Draft-Bearbeitung ist revisionsgeschützt. Pro Sprache und Einweisung ist die Versionsnummer eindeutig; Seitenpositionen und Fragenpositionen sind je Version eindeutig.
+
+`quiz_submissions` speichert je Teilnahme Zeitpunkt, richtige/gesamte Antworten und Bestehen. Richtige Antwortmarker werden nicht an Lernende ausgeliefert. Die Bestehensgrenze steht in der Version; maximal 20 Abgaben pro Teilnahme/15 Minuten. `page_progress` wird durch eine ausdrückliche POST-Lesemarkierung gesetzt, nicht durch Seiten-GETs. Lesebestätigung, bestandener Test und getrennte Praxis-/Teambestätigungen bestimmen gemeinsam den Abschluss.
+
+Ein aktives Konto kann veröffentlichte Einweisungen selbst starten; die Zuweisung wird bei Bedarf angelegt. Eine vorhandene inaktive Zuweisung pausiert den Zugang. Fortschritt und Abschluss prüfen zusätzlich den aktuellen Modul-/Versionsstatus. Pro noch offener Version wird beim Start die vorhandene Teilnahme fortgesetzt; kurze SQLite-Transaktionen werden vor dem Lesen serialisiert. `training_records.attempt_id` ist eindeutig, sodass ein Abschluss höchstens einen Nachweis erhält. Wiederholungen verwenden neue Teilnahmen. Präsenznachweise enthalten keine Teilnahme, benötigen eine berechtigte fremde Bestätigung und einen eindeutigen Formularkennwert `confirmation_key` gegen Doppelabgabe.
+
+Abschlussart ist derzeit `digital` oder `in_person`. Jede Zeile bindet Person, Typ und konkrete Version, Abschluss-/Ablaufdatum, Bestätiger sowie gegebenenfalls Widerruf und Begründung. Datum aus `Europe/Berlin`; Ablauf gilt einschließlich des gespeicherten Tages. Historien werden weder beim Archivieren noch beim Widerruf gelöscht. Personen mit Trainingshistorie können vorerst nur gesperrt werden; die fachliche Aufbewahrungs-/Löschregel bleibt vor Produktivbetrieb festzulegen. Kontoreferenzen ausführender Personen verwenden `SET NULL`, Historienbezüge bleiben geschützt.
+
+`system_settings.training_defaults` enthält `revision` und die Startwerte `validity_days`, `requires_quiz`, `pass_percent`, `requires_practice`, `requires_staff_confirmation`. Neue leere Entwürfe übernehmen sie; Kopien die Bedingungen ihrer Vorlage. Bestehende Versionen und Nachweise bleiben unverändert. Die Rechtematrix bleibt unter `role_permissions`; neue Schlüssel werden nicht automatisch in gespeicherte Matrizen eingeschaltet.
 
 ## Einweisungen, Inhalte und Fortschritt
 

@@ -2,7 +2,7 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.2.4 · **Stand** 3. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.3.0 · **Stand** 3. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
 
@@ -62,7 +62,9 @@ Eine geschützte Verwaltungsansicht bietet Filter für Zeitraum, Aktion, ausfüh
 
 ## Digitale und praktische Einweisungen
 
-1. Teilnehmende wählen unter **My Training** ein freigeschaltetes Modul. Eine Modulfreischaltung erlaubt die Bearbeitung.
+Stand 0.3.0: Der folgende digitale Ablauf ist lokal implementiert. Admins können eigene Texte, PDF-Unterlagen und Bilder sowie Single-Choice-Fragen erstellen. Gültigkeitsdauer, Bestehensgrenze, Praxis und zusätzliche Team-Bestätigung sind je unveränderlicher veröffentlichter Version konfigurierbar. **Settings → Training defaults** belegt neue Entwürfe vor. Bedienung und Grenzen stehen unter [Einweisungen](Einweisungen.md); fachliche Pilotinhalte und Nutzerabnahme sind offen. Persönliche PDF-Zertifikate und Gerätefreigaberegeln folgen später.
+
+1. Teilnehmende wählen unter **My Training** ein veröffentlichtes Modul und starten es selbst. Eine Teamzuweisung ist optional; eine ausdrückliche Zugriffspause verhindert Bearbeitung und erneuten Selbststart.
 2. Das Portal zeigt geordnete Seiten mit Text, Bildern und optionalen Videos. Der Server speichert besuchte Seiten je Teilnahme, damit die Bearbeitung fortgesetzt werden kann.
 3. Sind alle Pflichtseiten besucht, kann die Person die Lektüre ausdrücklich bestätigen. Zeitpunkt und Version werden gespeichert.
 4. Je nach Modul folgen Verständnisfragen, eine praktische Einweisung oder eine weitere Bestätigung durch das Team. Eine Ansprechperson und ein Weg für Rückfragen stehen beim Modul.

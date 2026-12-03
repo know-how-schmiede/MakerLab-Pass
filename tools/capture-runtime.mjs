@@ -12,8 +12,14 @@ const manualAccounts = process.argv.includes('--manual-accounts');
 const accountFilters = process.argv.includes('--account-filters');
 const roleAccess = process.argv.includes('--role-access');
 const permissionsMatrix = process.argv.includes('--permissions');
-const focusedAccounts = manualAccounts || accountFilters || roleAccess || permissionsMatrix;
-assert.ok([manualAccounts, accountFilters, roleAccess, permissionsMatrix].filter(Boolean).length <= 1, 'Choose one focused account check');
+const trainingWorkflow = process.argv.includes('--training');
+const focusedAccounts = manualAccounts || accountFilters || roleAccess || permissionsMatrix || trainingWorkflow;
+assert.ok([manualAccounts, accountFilters, roleAccess, permissionsMatrix, trainingWorkflow].filter(Boolean).length <= 1, 'Choose one focused account check');
+if (trainingWorkflow) {
+  assert.equal(new URL(url).hostname, '127.0.0.1', 'Training checks require an isolated local server');
+  assert.equal(process.env.PREVIEW_ALLOW_TRAINING_CHANGES, 'synthetic', 'Allow synthetic course and record creation explicitly');
+  assert.ok(process.env.PREVIEW_TRAINING_PARTICIPANT_EMAIL && /^\d+$/.test(process.env.PREVIEW_TRAINING_PARTICIPANT_ID || ''), 'Synthetic training participant required');
+}
 if (permissionsMatrix) {
   assert.equal(new URL(url).hostname, '127.0.0.1', 'Permission tests require an isolated local server');
   assert.equal(process.env.PREVIEW_ALLOW_PERMISSION_CHANGES, 'synthetic', 'Allow synthetic test permission changes explicitly');
@@ -128,7 +134,7 @@ try {
       const metrics = await command('Page.getLayoutMetrics');
       const shot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true,
         clip: { x: 0, y: 0, width, height: Math.ceil(metrics.cssContentSize.height), scale: 1 } });
-      await writeFile(path.join(output, `konten-${name}-${mobile ? 'mobil' : 'desktop'}.png`), Buffer.from(shot.data, 'base64'));
+      await writeFile(path.join(output, `${trainingWorkflow ? 'einweisung' : 'konten'}-${name}-${mobile ? 'mobil' : 'desktop'}.png`), Buffer.from(shot.data, 'base64'));
       console.log(`${pathname}: version, labels and layout verified (${width}px)`);
     };
     for (const [pathname, name] of (focusedAccounts ? [] : [['/login', 'anmeldung'], ['/register', 'registrierung']])) {
@@ -143,8 +149,85 @@ try {
       await delay(50);
     }
     assert.ok(signedIn, 'Synthetic account sign-in failed');
-    for (const [pathname, name] of (manualAccounts ? [['/admin/accounts/new', 'anlage-ohne-email']] : permissionsMatrix ? [['/admin/settings/permissions', 'rechtematrix']] : roleAccess ? [['/admin', 'rollenfilter']] : accountFilters ? [['/admin', 'filter']] : [['/portal', 'uebersicht'], ['/profile', 'profil'], ['/admin', 'verwaltung'], ['/admin/settings', 'einstellungen']])) {
+    for (const [pathname, name] of (trainingWorkflow ? [] : manualAccounts ? [['/admin/accounts/new', 'anlage-ohne-email']] : permissionsMatrix ? [['/admin/settings/permissions', 'rechtematrix']] : roleAccess ? [['/admin', 'rollenfilter']] : accountFilters ? [['/admin', 'filter']] : [['/portal', 'uebersicht'], ['/profile', 'profil'], ['/admin', 'verwaltung'], ['/admin/settings', 'einstellungen']])) {
       for (const [width, mobile] of [[1440, false], [390, true]]) await captureAccount(pathname, name, width, mobile);
+    }
+    if (trainingWorkflow) {
+      const waitFor = async (path, text) => {
+        for (let attempt=0;attempt<100;attempt++) {
+          if (await evaluate(`document.readyState==='complete' && location.pathname.startsWith(${JSON.stringify(path)}) && document.body.innerText.includes(${JSON.stringify(text)})`)) return;
+          await delay(50);
+        }
+        throw new Error(`Training workflow failed: ${path} / ${text}`);
+      };
+      const submit = async (selector, values={}) => {
+        assert.ok(await evaluate(`(() => {const f=document.querySelector(${JSON.stringify(selector)}); if(!f) throw new Error('Form missing'); for(const [key,value] of Object.entries(${JSON.stringify(values)})) {const e=f.elements.namedItem(key); if(!e) throw new Error('Field missing: '+key); if(e.type==='checkbox') e.checked=value; else e.value=value;} const ok=f.checkValidity(); if(ok) f.requestSubmit(); return ok;})()`), 'Training form invalid');
+      };
+      const signIn = async email => {
+        await visit('/login');
+        await submit('main form',{email,password:process.env.PREVIEW_ACCOUNT_PASSWORD});
+        await waitFor('/portal','Hello');
+      };
+      const captureBoth = async (path,name) => {
+        for(const [width,mobile] of [[1440,false],[390,true]]) await captureAccount(path,name,width,mobile);
+      };
+      await captureBoth('/admin/settings/training','vorgaben');
+      await visit('/admin/training');
+      await submit('main form',{code:`synthetic-browser-${Date.now()}`,title:'Synthetic workshop training',language_code:'en'});
+      await waitFor('/admin/training/versions/','Version and completion conditions');
+      const editor = await evaluate('location.pathname');
+      const versionId = editor.split('/').at(-1);
+      await submit('form:has(input[name=action][value=settings])',{title:'Synthetic workshop training',description:'Browser test content. No real safety instruction.',contact:'Synthetic training team',validity_days:'30',pass_percent:'100',requires_quiz:true,requires_practice:true,requires_staff_confirmation:true});
+      await waitFor(editor,'Training version saved.');
+      await submit('form:has(input[name=page_id][value="0"])',{position:'1',title:'Working safely',content:'Synthetic example only. Review the attached document and image before marking this page as read.',is_required:true});
+      await waitFor(editor,'Page 1');
+      for (const [filename,description] of [['training-upload.png','Synthetic yellow illustration'],['training-upload.pdf','']]) {
+        const document = await command('DOM.getDocument');
+        const field = await command('DOM.querySelector',{nodeId:document.root.nodeId,selector:'input[type=file]'});
+        await command('DOM.setFileInputFiles',{nodeId:field.nodeId,files:[path.join(root,'.local',filename)]});
+        await submit('form[enctype="multipart/form-data"]',{alt_text:description});
+        await waitFor(editor,'File uploaded.');
+        await visit(editor);
+      }
+      await submit('form:has(input[name=question_id][value="0"])',{position:'1',question_text:'Which answer is used in this synthetic test?',answer_1:'The first answer',answer_2:'The second answer',correct:'1'});
+      await waitFor(editor,'Question 1');
+      await captureBoth(editor,'editor');
+      await submit('form:has(input[name=action][value=publish])',{reviewed:true});
+      await waitFor(editor,'This version is read-only.');
+      await signIn(process.env.PREVIEW_TRAINING_PARTICIPANT_EMAIL);
+      await captureBoth('/training','katalog');
+      await submit(`form[action="/training/versions/${versionId}/start"]`);
+      await waitFor('/training/attempts/','Read the content');
+      const attemptPath = await evaluate('location.pathname');
+      const pagePath = await evaluate(`new URL(document.querySelector('main ol a').href).pathname`);
+      await captureBoth(pagePath,'inhalt');
+      assert.equal(await evaluate(`document.images.length`),1,'Uploaded image missing');
+      assert.ok(await evaluate(`[...document.images].every(i=>i.complete && i.naturalWidth>0)`),'Broken uploaded image');
+      assert.equal(await evaluate(`(async()=>{const r=await fetch(document.querySelector('main a[href*="/training/assets/"]').href);return r.headers.get('Content-Type').split(';')[0];})()`),'application/pdf');
+      await submit('main section form',{read:true});
+      await waitFor(attemptPath,'1 of 1 pages');
+      await submit('form:has(input[name=action][value=reading])',{confirm:true});
+      await waitFor(attemptPath,'Take quiz');
+      await captureBoth(attemptPath+'/quiz','quiz');
+      const answers = await evaluate(`[...document.querySelectorAll('input[type=radio]')].map(e=>({name:e.name,value:e.value}))`);
+      await submit('main section form',{[answers[1].name]:answers[1].value});
+      await waitFor(attemptPath,'Quiz not passed');
+      await visit(attemptPath+'/quiz');
+      await submit('main section form',{[answers[0].name]:answers[0].value});
+      await waitFor(attemptPath,'Quiz passed');
+      assert.equal(await evaluate(`document.body.innerText.includes('Valid record')`),false,'Premature completion');
+      await signIn(process.env.PREVIEW_ACCOUNT_EMAIL);
+      const personPath=`/admin/accounts/${process.env.PREVIEW_TRAINING_PARTICIPANT_ID}/training`;
+      await captureBoth(personPath,'teambestaetigung');
+      await evaluate(`document.querySelector('button[value=practice]').click()`);
+      await waitFor(personPath,'Training updated.');
+      await evaluate(`document.querySelector('button[value=confirm]').click()`);
+      await waitFor(personPath,'Valid');
+      await signIn(process.env.PREVIEW_TRAINING_PARTICIPANT_EMAIL);
+      await captureBoth(attemptPath,'abschluss');
+      assert.ok(await evaluate(`document.body.innerText.includes('Valid record')`),'Completion record missing');
+      assert.equal(await evaluate(`(async()=>{const csrf=document.querySelector('[name=csrf]').value;return (await fetch(${JSON.stringify(personPath)},{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({csrf,action:'practice',attempt_id:${JSON.stringify(attemptPath.split('/').at(-1))}})})).status;})()`),403,'Participant forged team confirmation');
+      console.log('Training browser workflow passed: defaults, draft authoring, image/PDF upload, quiz editing, immutable publication, self start, reading, failed/passed quiz, separate practice/team confirmation, final record and direct permission denial; desktop/mobile labels and overflow checked.');
     }
     if (permissionsMatrix) {
       const waitFor = async (path, text) => {

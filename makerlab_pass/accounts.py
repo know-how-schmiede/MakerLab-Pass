@@ -236,6 +236,9 @@ def profile_values(existing=None):
 
 @bp.before_request
 def begin_request():
+    if request.endpoint == "accounts.training_asset_upload":
+        request.max_content_length = 8 * 1024 * 1024 + 64 * 1024
+        request.max_form_memory_size = 64 * 1024
     g.account, g.auth_session = None, None
     g.permission_policy = {}
     g.request_id = secrets.token_hex(16)
@@ -725,6 +728,10 @@ def manage_account(account_id):
                 protect_last_admin(target, blocking=True)
                 if request.form.get("confirm") != "DELETE":
                     abort(400)
+                from .training_models import TrainingAssignment, TrainingRecord
+                if (g.db.scalar(select(TrainingAssignment.id).where(TrainingAssignment.person_id == person.id))
+                        or g.db.scalar(select(TrainingRecord.id).where(TrainingRecord.person_id == person.id))):
+                    abort(409, "This account has training history. Use blocking to retain its records.")
                 revoke(target.id)
                 audit("account.deleted", target.id, changes={"deleted_account_id": target.id})
                 g.db.flush()
@@ -752,6 +759,8 @@ def protect_last_admin(target, role=None, blocking=False):
 @require()
 def settings():
     if not (can("settings.domains") or can("mail.status") or can("settings.system")):
+        if request.method == "GET" and can("training.defaults"):
+            return redirect(url_for("accounts.training_defaults"))
         audit("access.denied", result="denied")
         abort(403)
     if request.method == "POST":

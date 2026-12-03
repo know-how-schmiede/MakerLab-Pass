@@ -2,11 +2,27 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.2.4 · **Stand:** 3. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.3.0 · **Stand:** 3. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
 ## Verbindliche Anforderungen und offene Entscheidungen
+
+### Aktueller Einweisungsstand 0.3.0
+
+Nutzer beauftragt den nächsten Roadmap-Punkt und bestätigt: Einweisungen müssen durch Admins erweiterbar sein; eigene Inhalte erstellen und PDF-Unterlagen/Bilder hochladen, Gültigkeit und Abschlussbedingungen je Einweisung einstellen, Settings-Reiter mit Vorgabewerten für neue Entwürfe. Teilnehmende sollen veröffentlichte Module ausdrücklich selbst starten dürfen; keine vorausgesetzte Teamzuweisung. Bei fachlichen Unklarheiten nach dem tatsächlichen Ablauf fragen. Diese Entscheidungen nicht erneut als offen führen.
+
+Lokal implementiert sind Sprach-/Inhaltsversionen, unveränderliche Veröffentlichung, Textseiten, private PDF-/Bilddateien, ausdrückliche Lesebestätigung, Single-Choice-Quiz, getrennte Praxis-/Team-Bestätigungen, Präsenznachweise, Wiederholung, Gültigkeit/Widerruf und Archivierung. Startwerte: 365 Tage, Quiz aus/100 %, Praxis an, zusätzliche Teambestätigung aus; je Version bearbeitbar. Neue konfigurierbare Matrixrechte beginnen in gespeicherten Matrizen aus; bisher vorbereitete Rechte sind jetzt angebunden. Keine Selbstbestätigung von Praxis/Team-/Präsenzabschlüssen. Schema 0005, Dateien in derselben gesicherten Datenbank. Keine echten Module oder fachlichen Sicherheitsinhalte automatisch anlegen. Bedienungsbilder stehen in [Einweisungen](Einweisungen.md), technische Prüfungen separat. Serverupdate, fachliche Inhaltsfreigabe und Nutzerabnahme bleiben offen.
+
+### Dauerhafte Vorgabe zur Rechtematrix
+
+Nutzerentscheidung vom 3. Dezember 2026: Die Rechtematrix ist die zentrale Grundlage für neue Berechtigungen. Sobald neue Funktionen zusätzliche Rechte benötigen, diese im zentralen Katalog `makerlab_pass/permissions.py` und damit als Zeilen in **Settings → Permissions** ergänzen. Die zugehörigen Funktionen müssen diese Rechte serverseitig prüfen; Navigation und Bedienelemente verwenden dieselben Prüfungen. Keine parallelen, ausschließlich fest auf Rollen zugeschnittenen Freigaben einführen. Abhängigkeiten, Startwerte und gegebenenfalls feste Schutzgrenzen ausdrücklich festlegen und dokumentieren; bestehende Matrixentscheidungen bei Erweiterungen erhalten. Neue konfigurierbare Rechte bleiben in bereits gespeicherten Matrizen zunächst aus, bis der System-Admin sie erteilt. Erteilen und Entziehen einschließlich direkter Aufrufe prüfen. Noch nicht verfügbare Fachfunktionen weiterhin als vorbereitet kennzeichnen. Der Nutzer bewertet die Matrix mit „das sieht soweit gut aus“ positiv; daraus keinen zusätzlichen technischen Server-/Updatenachweis ableiten.
+
+### Nutzeraufnahmen 0.2.4
+
+Am 3. Dezember 2026 übermittelte der Nutzer fünf Originalaufnahmen und beauftragte ausdrücklich deren Ablage im Repo. Sie liegen unverändert unter `docu/screenshots/nutzer-0.2.4-…-desktop.png` und sind in der [Bedienungsbeschreibung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024) eingebunden. Footer-Version 0.2.4, Kontoübersicht, eigenes Profil, Hiwi-Filtertreffer, allgemeine Settings und Rechtematrix sind sichtbar. Die Matrix nicht mehr als ausschließlich lokal sichtbar bezeichnen. Die vorherige positive Rückmeldung berücksichtigen; tatsächliche Rechteänderungen, exakter Commit-/Schema-/Updateablauf und SMTP-Zustellung bleiben dadurch separat unbestätigt.
+
+Dauerhafte Nutzerentscheidung zur Dokumentationsablage: Screenshots der Anwendung bei den zugehörigen Bedienungsschritten zeigen, insbesondere in **Konten und Anmeldung**. Der **Design-Guide** enthält ausschließlich Gestaltungsregeln und Bilder, die als Designvorlagen dienen. Synthetische Prüfaufnahmen und historische Betriebsbilder unter [Oberflächenprüfungen](Oberflaechenpruefung.md) dokumentieren. Neue Aufnahmen entsprechend zuordnen.
 
 ### Aktueller Kontenstand 0.2.0
 

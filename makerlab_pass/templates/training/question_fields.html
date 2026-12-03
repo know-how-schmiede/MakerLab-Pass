@@ -1,0 +1,4 @@
+<label>Question number<input name="position" type="number" min="1" max="1000" value="{{ question.position if question else questions|length + 1 }}" required></label>
+<label>Question<textarea name="question_text" rows="3" maxlength="3000" required>{{ question.question_text if question else '' }}</textarea></label>
+{% for index in range(1, 5) %}{% set option = options|selectattr('position', 'equalto', index)|first %}<label>Answer {{ index }}<input name="answer_{{ index }}" value="{{ option.answer_text if option else '' }}" maxlength="1000"></label>{% endfor %}
+<label>Correct answer<select name="correct">{% for index in range(1, 5) %}{% set option = options|selectattr('position', 'equalto', index)|first %}<option value="{{ index }}" {{ 'selected' if option and option.is_correct }}>Answer {{ index }}</option>{% endfor %}</select></label>

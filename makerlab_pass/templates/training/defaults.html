@@ -1,0 +1,10 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Training defaults{% endblock %}
+{% block content %}
+<div class="account-heading"><p class="eyebrow">Settings</p><h1>Training defaults.</h1><p>Starting values for new training drafts. Each version can use its own conditions.</p></div>
+{% include 'accounts/settings_tabs.html' %}
+<section class="form-card"><h2>New training versions</h2><p>Saving these defaults leaves existing drafts, published versions and records unchanged. Review the conditions before publishing a module.</p>
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="revision" value="{{ defaults.revision }}">
+{% set values = defaults['values'] %}{% include 'training/completion_fields.html' %}
+<button class="button">Save training defaults</button></form></section>
+{% endblock %}

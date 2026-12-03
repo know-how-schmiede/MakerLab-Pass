@@ -44,7 +44,8 @@ class PermissionsTest(unittest.TestCase):
         page = self.client.get(MATRIX)
         self.assertEqual(page.status_code, 200)
         self.assertIn("Permissions matrix", page.text)
-        self.assertIn("Prepared · training module pending", page.text)
+        self.assertIn("Change defaults for new training versions", page.text)
+        self.assertNotIn("Training actions are not available yet", page.text)
         for role in ROLES:
             self.assertIn(f'data-role="{role}"', page.text)
         self.assertEqual(self.save().status_code, 302)
@@ -87,7 +88,7 @@ class PermissionsTest(unittest.TestCase):
         self.login(admin, other)
         self.login()
         changes = [("admin", permission, False) for permission in (
-            "accounts.create", "accounts.edit", "accounts.block", "accounts.delete", "accounts.resend", "settings.domains", "mail.status")]
+            "accounts.create", "accounts.edit", "accounts.block", "accounts.delete", "accounts.resend", "settings.domains", "mail.status", "training.defaults")]
         self.assertEqual(self.save(*changes).status_code, 302)
         self.assertEqual(other.get("/admin").status_code, 200)
         self.assertEqual(other.get("/admin/accounts/new").status_code, 403)

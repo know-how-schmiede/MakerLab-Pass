@@ -1,0 +1,691 @@
+"""Training authoring and version-bound participant workflows on portal transactions."""
+from datetime import date, datetime, timedelta
+import io
+import re
+import secrets
+import warnings
+from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
+
+from flask import abort, flash, g, redirect, render_template, request, send_file, url_for
+from PIL import Image, UnidentifiedImageError
+from sqlalchemy import delete, func, select
+from werkzeug.utils import secure_filename
+
+from .accounts import (bp, audit, can, ensure_permission, require, require_permission,
+                       set_setting, setting, target_account, account_setup_complete, limit)
+from .models import Person, UserAccount, utc_now
+from .training_models import (Training, TrainingVersion, TrainingPage, QuizQuestion,
+    QuizOption, TrainingAssignment, TrainingAttempt, PageProgress, QuizSubmission, TrainingRecord, TrainingAsset)
+
+DEFAULTS_KEY = "training_defaults"
+BASE_DEFAULTS = {"validity_days": 365, "requires_quiz": False, "pass_percent": 100,
+                 "requires_practice": True, "requires_staff_confirmation": False}
+
+
+def today():
+    return datetime.now(ZoneInfo("Europe/Berlin")).date()
+
+
+def number(name, minimum, maximum, source=None):
+    source = source if source is not None else request.form
+    value = str(source.get(name, ""))
+    if not re.fullmatch(r"[0-9]{1,9}", value) or not minimum <= int(value) <= maximum:
+        raise ValueError(f"{name.replace('_', ' ').capitalize()}: enter {minimum}–{maximum}.")
+    return int(value)
+
+
+def completion_values():
+    return {"validity_days": number("validity_days", 1, 3650),
+            "pass_percent": number("pass_percent", 1, 100),
+            **{key: request.form.get(key) == "yes" for key in
+               ("requires_quiz", "requires_practice", "requires_staff_confirmation")}}
+
+
+def defaults():
+    saved = setting(DEFAULTS_KEY)
+    return saved if saved is not None else {"revision": 0, "values": BASE_DEFAULTS.copy()}
+
+
+@bp.route("/admin/settings/training", methods=["GET", "POST"])
+@require_permission("training.defaults")
+def training_defaults():
+    current = defaults()
+    if request.method == "POST":
+        try:
+            revision = number("revision", 0, 999999999)
+            if len(request.form.getlist("revision")) != 1:
+                abort(400)
+            if revision != current["revision"]:
+                flash("Training defaults changed in another session. Review them before saving.", "error")
+                return render_template("training/defaults.html", defaults=current), 409
+            values = completion_values()
+        except ValueError as error:
+            flash(str(error), "error")
+            return render_template("training/defaults.html", defaults=current), 400
+        if values != current["values"]:
+            set_setting(DEFAULTS_KEY, {"revision": current["revision"] + 1, "values": values})
+            audit("training.defaults_changed", changes={"old": current["values"], "new": values})
+        flash("Defaults saved. Existing training versions are unchanged.")
+        return redirect(url_for("accounts.training_defaults"))
+    return render_template("training/defaults.html", defaults=current)
+
+
+def get(model, identifier):
+    value = g.db.get(model, identifier)
+    if value is None:
+        abort(404)
+    return value
+
+
+def text_value(name, maximum, required=True):
+    value = request.form.get(name, "").strip()
+    if len(value) > maximum or (required and not value):
+        raise ValueError(f"{name.replace('_', ' ').capitalize()}: enter {'1' if required else '0'}–{maximum} characters.")
+    return value
+
+
+def language():
+    value = request.form.get("language_code", "").strip().lower()
+    if not re.fullmatch(r"[a-z]{2,3}(?:-[a-z0-9]{2,8})?", value):
+        raise ValueError("Enter a language code, for example en or de.")
+    return value
+
+
+def pages_for(version_id):
+    return g.db.scalars(select(TrainingPage).where(TrainingPage.training_version_id == version_id)
+                        .order_by(TrainingPage.position)).all()
+
+
+def questions_for(version_id):
+    return [(question, g.db.scalars(select(QuizOption).where(QuizOption.question_id == question.id)
+                                   .order_by(QuizOption.position)).all())
+            for question in g.db.scalars(select(QuizQuestion).where(QuizQuestion.training_version_id == version_id)
+                                         .order_by(QuizQuestion.position))]
+
+
+def event(action, version=None, target=None, **changes):
+    if version:
+        changes.update(training_id=version.training_id, version_id=version.id)
+    audit(action, target=target, changes=changes)
+
+
+@bp.route("/admin/training", methods=["GET", "POST"])
+@require_permission("training.manage")
+def training_administration():
+    if request.method == "POST":
+        try:
+            code = text_value("code", 60).lower()
+            if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", code):
+                raise ValueError("Use lowercase letters, numbers and single hyphens for the module code.")
+            title = text_value("title", 160)
+            lang = language()
+        except ValueError as error:
+            flash(str(error), "error")
+            return redirect(url_for("accounts.training_administration"))
+        module = Training(code=code)
+        g.db.add(module)
+        g.db.flush()
+        version = TrainingVersion(training_id=module.id, language_code=lang, version_number=1,
+                                  title=title, **defaults()["values"])
+        g.db.add(version)
+        g.db.flush()
+        event("training.created", version)
+        return redirect(url_for("accounts.training_editor", version_id=version.id))
+    modules = g.db.scalars(select(Training).order_by(Training.code)).all()
+    versions = g.db.scalars(select(TrainingVersion).order_by(TrainingVersion.version_number.desc())).all()
+    return render_template("training/admin.html", modules=modules, versions=versions)
+
+
+@bp.post("/admin/training/<int:training_id>/version")
+@require_permission("training.manage")
+def training_new_version(training_id):
+    module = get(Training, training_id)
+    if module.status != "active":
+        abort(409)
+    try:
+        lang = language()
+        source_id = number("source_version_id", 0, 999999999)
+    except ValueError as error:
+        flash(str(error), "error")
+        return redirect(url_for("accounts.training_administration"))
+    source = get(TrainingVersion, source_id) if source_id else None
+    if source and source.training_id != module.id:
+        abort(400)
+    last = g.db.scalar(select(func.max(TrainingVersion.version_number)).where(
+        TrainingVersion.training_id == module.id, TrainingVersion.language_code == lang)) or 0
+    values = ({key: getattr(source, key) for key in BASE_DEFAULTS} if source else defaults()["values"])
+    version = TrainingVersion(training_id=module.id, language_code=lang, version_number=last + 1,
+        title=source.title if source else module.code, description=source.description if source else "",
+        contact=source.contact if source else "", **values)
+    g.db.add(version)
+    g.db.flush()
+    if source:
+        for page in pages_for(source.id):
+            copied_page = TrainingPage(training_version_id=version.id, **{key: getattr(page, key) for key in
+                ("position", "title", "content", "is_required", "video_url")})
+            g.db.add(copied_page)
+            g.db.flush()
+            for asset in assets_for(page.id):
+                g.db.add(TrainingAsset(page_id=copied_page.id, filename=asset.filename,
+                    content_type=asset.content_type, alt_text=asset.alt_text, data=asset.data))
+        for question, options in questions_for(source.id):
+            copied = QuizQuestion(training_version_id=version.id, position=question.position,
+                                  question_text=question.question_text)
+            g.db.add(copied)
+            g.db.flush()
+            for option in options:
+                g.db.add(QuizOption(question_id=copied.id, position=option.position,
+                                    answer_text=option.answer_text, is_correct=option.is_correct))
+    event("training_version.created", version, source_version_id=source_id or None)
+    return redirect(url_for("accounts.training_editor", version_id=version.id))
+
+
+@bp.post("/admin/training/<int:training_id>/archive")
+@require_permission("training.manage")
+def training_archive(training_id):
+    module = get(Training, training_id)
+    if module.status != "archived":
+        module.status = "archived"
+        event("training.archived", training_id=module.id)
+    flash("Module archived. History remains available; no further progress or assignments are accepted.")
+    return redirect(url_for("accounts.training_administration"))
+
+
+def editable(version):
+    if version.status != "draft" or get(Training, version.training_id).status != "active":
+        abort(409)
+
+
+def check_revision(version):
+    try:
+        revision = number("revision", 1, 999999999)
+    except ValueError:
+        abort(400)
+    if len(request.form.getlist("revision")) != 1:
+        abort(400)
+    if revision != version.edit_revision:
+        abort(409, "This version changed in another session. Reload before editing.")
+
+
+def validate_publish(version):
+    if not version.title.strip() or not version.contact.strip():
+        raise ValueError("Enter a title and a contact for questions before publishing.")
+    pages = pages_for(version.id)
+    if not pages or not any(p.is_required for p in pages):
+        raise ValueError("Add at least one required content page before publishing.")
+    if version.requires_quiz:
+        questions = questions_for(version.id)
+        if not questions:
+            raise ValueError("This version requires a quiz. Add questions before publishing.")
+        if any(len(options) < 2 or sum(o.is_correct for o in options) != 1 for _, options in questions):
+            raise ValueError("Each question needs at least two answers and exactly one correct answer.")
+    if request.form.get("reviewed") != "yes":
+        raise ValueError("Confirm that the content and completion conditions have been reviewed.")
+
+
+@bp.route("/admin/training/versions/<int:version_id>", methods=["GET", "POST"])
+@require_permission("training.manage")
+def training_editor(version_id):
+    version = get(TrainingVersion, version_id)
+    module = get(Training, version.training_id)
+    def show(status=200):
+        return render_template("training/editor.html", module=module, course=version,
+                               pages=pages_for(version.id), questions=questions_for(version.id), assets_for=assets_for), status
+    if request.method == "POST":
+        check_revision(version)
+        action = request.form.get("action", "")
+        if action == "archive":
+            if version.status == "archived":
+                return redirect(url_for("accounts.training_editor", version_id=version.id))
+            version.status = "archived"
+            version.edit_revision += 1
+            event("training_version.archived", version)
+        else:
+            editable(version)
+            try:
+                if action == "settings":
+                    values = {"title": text_value("title", 160), "description": text_value("description", 5000, False),
+                              "contact": text_value("contact", 300), **completion_values()}
+                    for key, value in values.items():
+                        setattr(version, key, value)
+                elif action == "page":
+                    identifier = number("page_id", 0, 999999999)
+                    values = {"position": number("position", 1, 1000), "title": text_value("title", 160),
+                              "content": text_value("content", 20000), "is_required": request.form.get("is_required") == "yes",
+                              "video_url": video_link()}
+                    page = get(TrainingPage, identifier) if identifier else TrainingPage(training_version_id=version.id)
+                    if page.training_version_id != version.id:
+                        abort(400)
+                    for key, value in values.items():
+                        setattr(page, key, value)
+                    g.db.add(page)
+                elif action == "question":
+                    identifier = number("question_id", 0, 999999999)
+                    position = number("position", 1, 1000)
+                    prompt = text_value("question_text", 3000)
+                    answers = [text_value(f"answer_{i}", 1000, False) for i in range(1, 5)]
+                    correct = number("correct", 1, 4)
+                    if sum(bool(a) for a in answers) < 2 or not answers[correct - 1]:
+                        raise ValueError("Enter at least two answers and select a non-empty correct answer.")
+                    question = get(QuizQuestion, identifier) if identifier else QuizQuestion(training_version_id=version.id)
+                    if question.training_version_id != version.id:
+                        abort(400)
+                    question.position, question.question_text = position, prompt
+                    g.db.add(question)
+                    g.db.flush()
+                    g.db.execute(delete(QuizOption).where(QuizOption.question_id == question.id))
+                    for index, answer in enumerate(answers, 1):
+                        if answer:
+                            g.db.add(QuizOption(question_id=question.id, position=index, answer_text=answer, is_correct=index == correct))
+                elif action in {"delete_page", "delete_question"}:
+                    model = TrainingPage if action == "delete_page" else QuizQuestion
+                    item = get(model, number("item_id", 1, 999999999))
+                    if item.training_version_id != version.id:
+                        abort(400)
+                    if action == "delete_question":
+                        g.db.execute(delete(QuizOption).where(QuizOption.question_id == item.id))
+                    else:
+                        g.db.execute(delete(TrainingAsset).where(TrainingAsset.page_id == item.id))
+                    g.db.delete(item)
+                elif action == "publish":
+                    validate_publish(version)
+                    version.status, version.published_at = "published", utc_now()
+                else:
+                    abort(400)
+            except ValueError as error:
+                flash(str(error), "error")
+                return show(400)
+            version.edit_revision += 1
+            event("training_version.published" if action == "publish" else "training_version.updated", version,
+                  edit_revision=version.edit_revision, section=action)
+        flash("Training version saved.")
+        return redirect(url_for("accounts.training_editor", version_id=version.id))
+    return show()
+
+
+def video_link():
+    value = text_value("video_url", 1000, False)
+    if value:
+        parts = urlsplit(value)
+        if parts.scheme != "https" or not parts.hostname or parts.username or parts.password or any(ord(c) < 33 for c in value):
+            raise ValueError("Video links must use HTTPS and must not contain credentials or spaces.")
+    return value
+
+
+def assets_for(page_id):
+    return g.db.scalars(select(TrainingAsset).where(TrainingAsset.page_id == page_id).order_by(TrainingAsset.id)).all()
+
+
+@bp.post("/admin/training/versions/<int:version_id>/assets")
+@require_permission("training.manage")
+def training_asset_upload(version_id):
+    version = get(TrainingVersion, version_id)
+    editable(version)
+    check_revision(version)
+    try:
+        page = get(TrainingPage, number("page_id", 1, 999999999))
+        if page.training_version_id != version.id:
+            abort(400)
+        if g.db.scalar(select(func.count()).select_from(TrainingAsset).where(TrainingAsset.page_id == page.id)) >= 16:
+            raise ValueError("A page can contain at most 16 files.")
+        uploaded = request.files.get("file")
+        if not uploaded or not uploaded.filename:
+            raise ValueError("Choose a PDF, PNG, JPEG or WebP file.")
+        name = secure_filename(uploaded.filename)[:180]
+        data = uploaded.read(8 * 1024 * 1024 + 1)
+        uploaded.close()
+        if not name or not data or len(data) > 8 * 1024 * 1024:
+            raise ValueError("Files must be non-empty and at most 8 MiB.")
+        alt = text_value("alt_text", 300, False)
+        extension = name.rsplit(".", 1)[-1].lower()
+        if extension == "pdf":
+            if not re.match(rb"%PDF-[12]\.[0-9]", data) or b"%%EOF" not in data[-1024:]:
+                raise ValueError("The file does not have a supported PDF format.")
+            content_type = "application/pdf"
+        else:
+            try:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("error", Image.DecompressionBombWarning)
+                    with Image.open(io.BytesIO(data), formats=["PNG", "JPEG", "WEBP"]) as picture:
+                        accepted = {"PNG": ("png",), "JPEG": ("jpg", "jpeg"), "WEBP": ("webp",)}
+                        if extension not in accepted[picture.format] or picture.width * picture.height > 16_000_000:
+                            raise ValueError("Choose a matching PNG, JPEG or WebP image up to 16 megapixels.")
+                        content_type = Image.MIME[picture.format]
+                        picture.verify()
+                    with Image.open(io.BytesIO(data), formats=["PNG", "JPEG", "WEBP"]) as picture:
+                        picture.load()
+            except (OSError, SyntaxError, UnidentifiedImageError, Image.DecompressionBombError, Image.DecompressionBombWarning):
+                raise ValueError("The image could not be validated.") from None
+            if not alt:
+                raise ValueError("Enter an image description for accessibility.")
+        asset = TrainingAsset(page_id=page.id, filename=name, content_type=content_type, alt_text=alt, data=data)
+        g.db.add(asset)
+        g.db.flush()
+        version.edit_revision += 1
+        event("training.asset_uploaded", version, page_id=page.id, asset_id=asset.id, content_type=content_type, bytes=len(data))
+    except ValueError as error:
+        flash(str(error), "error")
+        return redirect(url_for("accounts.training_editor", version_id=version.id))
+    flash("File uploaded. Published versions preserve their files unchanged.")
+    return redirect(url_for("accounts.training_editor", version_id=version.id))
+
+
+@bp.post("/admin/training/assets/<int:asset_id>/delete")
+@require_permission("training.manage")
+def training_asset_delete(asset_id):
+    asset = get(TrainingAsset, asset_id)
+    page = get(TrainingPage, asset.page_id)
+    version = get(TrainingVersion, page.training_version_id)
+    editable(version)
+    check_revision(version)
+    version.edit_revision += 1
+    g.db.delete(asset)
+    event("training.asset_deleted", version, page_id=page.id, asset_id=asset.id)
+    return redirect(url_for("accounts.training_editor", version_id=version.id))
+
+
+@bp.get("/training/assets/<int:asset_id>")
+@require()
+def training_asset(asset_id):
+    asset = get(TrainingAsset, asset_id)
+    page = get(TrainingPage, asset.page_id)
+    version = get(TrainingVersion, page.training_version_id)
+    module = get(Training, version.training_id)
+    if not can("training.manage"):
+        historic = g.db.scalar(select(TrainingAttempt.id).where(TrainingAttempt.person_id == g.account.person_id,
+            TrainingAttempt.training_version_id == version.id))
+        if not historic and (version.status != "published" or module.status != "active"):
+            abort(403)
+    return send_file(io.BytesIO(asset.data), mimetype=asset.content_type, download_name=asset.filename,
+                     as_attachment=asset.content_type == "application/pdf", max_age=0)
+
+
+def assignment_for(person_id, training_id):
+    return g.db.scalar(select(TrainingAssignment).where(TrainingAssignment.person_id == person_id,
+                                                     TrainingAssignment.training_id == training_id))
+
+
+def progress_for(attempt):
+    return set(g.db.scalars(select(PageProgress.page_id).where(PageProgress.attempt_id == attempt.id)))
+
+
+def available(attempt, version):
+    module = get(Training, version.training_id)
+    assignment = assignment_for(attempt.person_id, module.id)
+    return bool(assignment and assignment.is_active and module.status == "active"
+                and version.status == "published" and not attempt.completed_at)
+
+
+def online_ready(attempt, version):
+    return bool(attempt.reading_confirmed_at and (not version.requires_quiz or attempt.quiz_passed_at))
+
+
+def complete(attempt, version):
+    if (attempt.completed_at or not available(attempt, version) or not online_ready(attempt, version)
+            or (version.requires_practice and not attempt.practice_confirmed_at)
+            or (version.requires_staff_confirmation and not attempt.staff_confirmed_at)):
+        return
+    attempt.completed_at = utc_now()
+    completed_on = today()
+    record = TrainingRecord(person_id=attempt.person_id, training_id=version.training_id,
+        training_version_id=version.id, attempt_id=attempt.id, completion_type="digital",
+        completed_on=completed_on, expires_on=completed_on + timedelta(days=version.validity_days),
+        confirmed_by_account_id=attempt.staff_confirmed_by_account_id or attempt.practice_confirmed_by_account_id)
+    g.db.add(record)
+    g.db.flush()
+    event("training.completed", version, attempt_id=attempt.id, person_id=attempt.person_id,
+          record_id=record.id, expires_on=record.expires_on.isoformat())
+
+
+def record_status(record):
+    return "Revoked" if record.revoked_at else "Expired" if record.expires_on < today() else "Valid"
+
+
+@bp.get("/training")
+@require_permission("training.own")
+def training_list():
+    modules = g.db.scalars(select(Training).where(Training.status == "active").order_by(Training.code)).all()
+    versions = g.db.scalars(select(TrainingVersion).where(TrainingVersion.status == "published")
+        .order_by(TrainingVersion.language_code, TrainingVersion.version_number.desc())).all()
+    # One current version per language; started attempts retain their original version.
+    catalog = []
+    for module in modules:
+        languages = {}
+        for version in versions:
+            if version.training_id == module.id:
+                languages.setdefault(version.language_code, version)
+        if languages:
+            ordered = sorted(languages.values(), key=lambda value: (value.language_code != "en", value.language_code))
+            catalog.append((module, ordered, assignment_for(g.account.person_id, module.id)))
+    attempts = g.db.execute(select(TrainingAttempt, TrainingVersion).join(TrainingVersion).where(
+        TrainingAttempt.person_id == g.account.person_id).order_by(TrainingAttempt.id.desc())).all()
+    records = g.db.execute(select(TrainingRecord, TrainingVersion).join(TrainingVersion).where(
+        TrainingRecord.person_id == g.account.person_id).order_by(TrainingRecord.id.desc())).all()
+    return render_template("training/list.html", catalog=catalog, attempts=attempts, records=records,
+                           record_status=record_status)
+
+
+@bp.post("/training/versions/<int:version_id>/start")
+@require_permission("training.own")
+def training_start(version_id):
+    version = get(TrainingVersion, version_id)
+    if version.status != "published" or get(Training, version.training_id).status != "active":
+        abort(409)
+    assignment = assignment_for(g.account.person_id, version.training_id)
+    if assignment and not assignment.is_active:
+        abort(403)
+    if not assignment:
+        assignment = TrainingAssignment(person_id=g.account.person_id, training_id=version.training_id,
+                                        assigned_by_account_id=g.account.id)
+        g.db.add(assignment)
+    # Starting twice, including in parallel, resumes the same unfinished attempt.
+    attempt = g.db.scalar(select(TrainingAttempt).where(TrainingAttempt.person_id == g.account.person_id,
+        TrainingAttempt.training_version_id == version.id, TrainingAttempt.completed_at.is_(None)))
+    if not attempt:
+        attempt = TrainingAttempt(person_id=g.account.person_id, training_version_id=version.id)
+        g.db.add(attempt)
+        g.db.flush()
+        event("training.started", version, attempt_id=attempt.id, person_id=attempt.person_id)
+    return redirect(url_for("accounts.training_attempt", attempt_id=attempt.id))
+
+
+def own_attempt(identifier):
+    attempt = get(TrainingAttempt, identifier)
+    if attempt.person_id != g.account.person_id:
+        audit("training.access_denied", result="denied")
+        abort(403)
+    return attempt, get(TrainingVersion, attempt.training_version_id)
+
+
+@bp.route("/training/attempts/<int:attempt_id>", methods=["GET", "POST"])
+@require_permission("training.own")
+def training_attempt(attempt_id):
+    attempt, version = own_attempt(attempt_id)
+    pages = pages_for(version.id)
+    visited = progress_for(attempt)
+    if request.method == "POST":
+        if request.form.get("action") != "reading" or request.form.get("confirm") != "yes":
+            abort(400)
+        if not available(attempt, version):
+            abort(409)
+        if any(page.is_required and page.id not in visited for page in pages):
+            abort(409, "Read and mark every required page before confirming the reading.")
+        if not attempt.reading_confirmed_at:
+            attempt.reading_confirmed_at = utc_now()
+            event("training.reading_confirmed", version, attempt_id=attempt.id, person_id=attempt.person_id)
+            complete(attempt, version)
+        return redirect(url_for("accounts.training_attempt", attempt_id=attempt.id))
+    record = g.db.scalar(select(TrainingRecord).where(TrainingRecord.attempt_id == attempt.id))
+    submissions = g.db.scalars(select(QuizSubmission).where(QuizSubmission.attempt_id == attempt.id)
+                              .order_by(QuizSubmission.id.desc())).all()
+    return render_template("training/attempt.html", attempt=attempt, course=version, pages=pages,
+        visited=visited, writable=available(attempt, version), record=record, record_status=record_status,
+        submissions=submissions, ready=online_ready(attempt, version))
+
+
+@bp.route("/training/attempts/<int:attempt_id>/pages/<int:page_id>", methods=["GET", "POST"])
+@require_permission("training.own")
+def training_page(attempt_id, page_id):
+    attempt, version = own_attempt(attempt_id)
+    page = get(TrainingPage, page_id)
+    if page.training_version_id != version.id:
+        abort(404)
+    if request.method == "POST":
+        if not available(attempt, version):
+            abort(409)
+        if request.form.get("read") != "yes":
+            abort(400)
+        if not g.db.get(PageProgress, (attempt.id, page.id)):
+            g.db.add(PageProgress(attempt_id=attempt.id, page_id=page.id))
+            event("training.page_read", version, attempt_id=attempt.id, page_id=page.id, person_id=attempt.person_id)
+        return redirect(url_for("accounts.training_attempt", attempt_id=attempt.id))
+    return render_template("training/page.html", course=version, page=page, attempt=attempt,
+                           assets=assets_for(page.id), writable=available(attempt, version))
+
+
+@bp.route("/training/attempts/<int:attempt_id>/quiz", methods=["GET", "POST"])
+@require_permission("training.own")
+def training_quiz(attempt_id):
+    attempt, version = own_attempt(attempt_id)
+    if not available(attempt, version) or not version.requires_quiz or not attempt.reading_confirmed_at or attempt.quiz_passed_at:
+        abort(409)
+    questions = questions_for(version.id)
+    if request.method == "POST":
+        limit("training_quiz", str(attempt.id), 20)
+        accepted = {"csrf"} | {f"question_{q.id}" for q, _ in questions}
+        if set(request.form) - accepted or not questions:
+            abort(400)
+        score = 0
+        for question, options in questions:
+            key = f"question_{question.id}"
+            values = request.form.getlist(key)
+            if len(values) != 1 or not values[0].isdecimal():
+                abort(400)
+            selected = next((o for o in options if o.id == int(values[0])), None)
+            if selected is None:
+                abort(400)
+            score += bool(selected.is_correct)
+        passed = score * 100 >= version.pass_percent * len(questions)
+        g.db.add(QuizSubmission(attempt_id=attempt.id, correct_count=score,
+                               question_count=len(questions), passed=passed))
+        event("training.quiz_passed" if passed else "training.quiz_failed", version,
+              attempt_id=attempt.id, person_id=attempt.person_id, correct=score, total=len(questions))
+        if passed:
+            attempt.quiz_passed_at = utc_now()
+            complete(attempt, version)
+        flash(f"Quiz {'passed' if passed else 'not passed'}: {score} of {len(questions)} correct.")
+        return redirect(url_for("accounts.training_attempt", attempt_id=attempt.id))
+    # Do not expose correctness flags, even as HTML attributes or hidden fields.
+    visible = [{"id": q.id, "text": q.question_text,
+                "options": [{"id": o.id, "text": o.answer_text} for o in options]} for q, options in questions]
+    return render_template("training/quiz.html", attempt=attempt, course=version, questions=visible)
+
+
+TEAM_PERMISSIONS = ("training.assign", "training.confirm_practice", "training.confirm_staff",
+                    "training.record_in_person", "training.view_participants", "training.revoke")
+
+
+@bp.route("/admin/accounts/<int:account_id>/training", methods=["GET", "POST"])
+@require()
+def training_person(account_id):
+    if not any(can(key) for key in TEAM_PERMISSIONS):
+        audit("training.access_denied", result="denied")
+        abort(403)
+    target = target_account(account_id)
+    person = get(Person, target.person_id)
+    if request.method == "POST":
+        action = request.form.get("action", "")
+        permission = {"assign": "training.assign", "pause": "training.assign",
+                      "practice": "training.confirm_practice", "confirm": "training.confirm_staff",
+                      "in_person": "training.record_in_person", "revoke": "training.revoke"}.get(action)
+        if permission is None:
+            abort(400)
+        ensure_permission(permission)
+        if action != "revoke" and (target.status != "active" or not account_setup_complete(target) or target.must_change_password):
+            abort(409, "The participant account must be active and have completed its initial setup.")
+        try:
+            if action in {"assign", "pause"}:
+                module = get(Training, number("training_id", 1, 999999999))
+                if module.status != "active":
+                    abort(409)
+                if not g.db.scalar(select(TrainingVersion.id).where(TrainingVersion.training_id == module.id,
+                                                                  TrainingVersion.status == "published")):
+                    abort(409)
+                assignment = assignment_for(person.id, module.id)
+                if not assignment:
+                    assignment = TrainingAssignment(person_id=person.id, training_id=module.id)
+                    g.db.add(assignment)
+                assignment.is_active = action == "assign"
+                assignment.assigned_by_account_id, assignment.assigned_at = g.account.id, utc_now()
+                event("training.assigned" if assignment.is_active else "training.access_paused", target=target.id,
+                      person_id=person.id, training_id=module.id)
+            elif action in {"practice", "confirm"}:
+                if target.id == g.account.id:
+                    abort(403, "A second authorised person must confirm your training.")
+                attempt = get(TrainingAttempt, number("attempt_id", 1, 999999999))
+                version = get(TrainingVersion, attempt.training_version_id)
+                if attempt.person_id != person.id:
+                    abort(404)
+                if not available(attempt, version) or not online_ready(attempt, version):
+                    abort(409)
+                if action == "practice":
+                    if not version.requires_practice or attempt.practice_confirmed_at:
+                        abort(409)
+                    attempt.practice_confirmed_at, attempt.practice_confirmed_by_account_id = utc_now(), g.account.id
+                else:
+                    if (not version.requires_staff_confirmation or attempt.staff_confirmed_at
+                            or (version.requires_practice and not attempt.practice_confirmed_at)):
+                        abort(409)
+                    attempt.staff_confirmed_at, attempt.staff_confirmed_by_account_id = utc_now(), g.account.id
+                event("training.practice_confirmed" if action == "practice" else "training.staff_confirmed", version,
+                      target=target.id, attempt_id=attempt.id, person_id=person.id)
+                complete(attempt, version)
+            elif action == "in_person":
+                if target.id == g.account.id:
+                    abort(403)
+                version = get(TrainingVersion, number("version_id", 1, 999999999))
+                if version.status != "published" or get(Training, version.training_id).status != "active":
+                    abort(409)
+                completed = date.fromisoformat(request.form.get("completed_on", ""))
+                if completed > today():
+                    raise ValueError("The completion date must not be in the future.")
+                if request.form.get("confirm") != "yes":
+                    raise ValueError("Confirm that all conditions, including any required practice, have been met.")
+                confirmation_key = request.form.get("confirmation_key", "")
+                if not re.fullmatch(r"[a-f0-9]{32}", confirmation_key):
+                    abort(400)
+                if g.db.scalar(select(TrainingRecord.id).where(TrainingRecord.confirmation_key == confirmation_key)):
+                    abort(409)
+                record = TrainingRecord(person_id=person.id, training_id=version.training_id,
+                    training_version_id=version.id, completion_type="in_person", completed_on=completed,
+                    expires_on=completed + timedelta(days=version.validity_days), confirmed_by_account_id=g.account.id,
+                    confirmation_key=confirmation_key)
+                g.db.add(record)
+                g.db.flush()
+                event("training.in_person_recorded", version, target=target.id, person_id=person.id, record_id=record.id)
+            elif action == "revoke":
+                record = get(TrainingRecord, number("record_id", 1, 999999999))
+                if record.person_id != person.id:
+                    abort(404)
+                reason = text_value("reason", 500)
+                if record.revoked_at:
+                    abort(409)
+                record.revoked_at, record.revoked_by_account_id, record.revocation_reason = utc_now(), g.account.id, reason
+                event("training_record.revoked", target=target.id, person_id=person.id, record_id=record.id)
+        except (ValueError, OverflowError) as error:
+            flash(str(error) if isinstance(error, ValueError) else "Choose a supported date.", "error")
+            return redirect(url_for("accounts.training_person", account_id=target.id))
+        flash("Training updated.")
+        return redirect(url_for("accounts.training_person", account_id=target.id))
+    attempts = g.db.execute(select(TrainingAttempt, TrainingVersion).join(TrainingVersion).where(
+        TrainingAttempt.person_id == person.id).order_by(TrainingAttempt.id.desc())).all()
+    records = g.db.execute(select(TrainingRecord, TrainingVersion).join(TrainingVersion).where(
+        TrainingRecord.person_id == person.id).order_by(TrainingRecord.id.desc())).all()
+    versions = g.db.scalars(select(TrainingVersion).join(Training).where(
+        TrainingVersion.status == "published", Training.status == "active").order_by(TrainingVersion.title)).all()
+    assignments = g.db.execute(select(TrainingAssignment, Training).join(Training).where(
+        TrainingAssignment.person_id == person.id)).all()
+    return render_template("training/person.html", target=target, person=person, attempts=attempts,
+        records=records, versions=versions, assignments=assignments, record_status=record_status,
+        available=available, online_ready=online_ready, today=today(), confirmation_key=secrets.token_hex(16))

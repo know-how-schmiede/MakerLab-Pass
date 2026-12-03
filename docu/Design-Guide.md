@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.2.4 · **Stand:** 3. Dezember 2026 · **Status:** Gestaltungsentwürfe, Backend-Statusseite und lokal geprüfte Kontooberflächen
+**Version:** 0.3.0 · **Stand:** 3. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
 
 ## Bezug zur MakerLab-Homepage
 
@@ -10,97 +10,7 @@ Als Vorlage dient das vorhandene Projekt `technik-makerspace-website` für die T
 
 Die Startseite erklärt den Dienst und führt zur nächsten sinnvollen Handlung. Nach dem Login stehen Aufgaben und Status im Vordergrund. Die bestehende MakerLab-Pass-Bildmarke bleibt erhalten; sie wird nicht durch ein fremdes Hochschul-Logo ersetzt. Es werden keine Fotos oder weiteren Bildmotive aus dem Referenzprojekt kopiert. Die dunkle Pass-Karte ist direkt mit HTML/CSS gestaltet.
 
-Die Aufnahmen unter „Beispielansichten“ zeigen die lokalen HTML-Entwürfe mit Beispieldaten. Die folgenden Abschnitte zur installierbaren Startseite und zum LXC-Teststand zeigen dagegen die tatsächliche Flask-Anwendung. Englisch ist die Standardsprache; Deutsch folgt als zusätzliche Sprache.
-
-## Erste installierbare Startseite
-
-Die Flask-Startseite in `makerlab_pass/templates/index.html` und `makerlab_pass/static/site.css` verwendet die vorhandene Bildmarke, Farbwelt und Systemschriften. Sie zeigt die Version aus `version.py`, den Betriebsmodus und die tatsächliche Datenbank-/Release-Bereitschaft. Ab 0.2.0 führt die Statusseite zur tatsächlich implementierten Anmeldung; Einweisungen, Zertifikate, Chat und Anwesenheit bleiben als spätere Schritte gekennzeichnet. Die bisherigen Vorschau-Screenshots unterhalb dieses Dokuments zeigen weiterhin die getrennten Designentwürfe.
-
-Die folgenden beiden Aufnahmen zeigen die lokal gestartete Anwendung mit Testdatenbank, keine bereits abgenommene LXC-Installation:
-
-![Installationsseite auf dem Desktop](screenshots/installation-desktop.png)
-
-![Installationsseite auf dem Mobilgerät](screenshots/installation-mobil.png)
-
-Bei laufender lokaler Anwendung lassen sich diese Bilder mit `node tools/capture-runtime.mjs` erneuern. Standardadresse ist `http://127.0.0.1:8766`; abweichende Adresse über `PREVIEW_URL`, Chrome-/Chromium-Pfad über `CHROME_BIN` setzen. Der Test prüft HTTP-Erfolg, Version, Bereitschaft, Bilder und horizontale Überläufe bei 1440 und 390 Pixeln.
-
-## Kontooberflächen in 0.2.0
-
-### Settings-Rechtematrix in 0.2.4
-
-Settings bietet **General** und für System-Admins **Permissions**. Die Matrix zeigt Rechte als Zeilen und die fünf Rollen als Spalten, mit beschrifteten Checkboxen und markierten festen Zellen. Vorbereitete Einweisungsrechte sind ausdrücklich als noch nicht verfügbare Fachfunktionen gekennzeichnet. Auf Mobilgeräten lässt sich die Tabelle seitlich scrollen; die Rechtsspalte bleibt sichtbar.
-
-![Rechtematrix mit beispielhaft erteilten Hiwi-Rechten, lokaler Stand 0.2.4](screenshots/konten-rechtematrix-hiwi-desktop.png)
-
-![Mobile Rechtematrix mit feststehender Rechtsspalte, lokaler Stand 0.2.4](screenshots/konten-rechtematrix-mobil.png)
-
-Weitere Aufnahmen: [Startwerte Desktop](screenshots/konten-rechtematrix-desktop.png), [Hiwi-Auswahl mobil](screenshots/konten-rechtematrix-hiwi-mobil.png). Alle Aufnahmen zeigen synthetische Konten und lokale Testrechte.
-
-`node tools/capture-runtime.mjs --permissions` prüft Darstellung und Speicherung sowie den vollständigen Ablauf: Hiwi erhält Kontofreischaltung, führt sie aus, der System-Admin entzieht sie wieder, danach verweigert auch ein direkter POST die Aktion. Vorbereitete Einweisungsrechte werden auf Speicherung geprüft, nicht auf eine noch fehlende Fachfunktion. Dafür ausschließlich eine isolierte lokale Testinstanz unter `127.0.0.1` mit synthetischem System-Admin, Hiwi und mindestens zwei ausstehenden Teilnehmerkonten verwenden; `PREVIEW_URL`, `PREVIEW_ACCOUNT_EMAIL`, `PREVIEW_ACCOUNT_PASSWORD` und `PREVIEW_ALLOW_PERMISSION_CHANGES=synthetic` lokal setzen. Der Test verändert Rollenrechte und schaltet ein synthetisches Konto frei. Desktop/Mobil, geschützte Systemzellen und Hiwi-Sperre der Matrix sind geprüft; reale Abnahme bleibt offen.
-
-### Rollenfilter und Hiwi in 0.2.3
-
-Personengruppe und Rolle haben getrennte Filter und Erläuterungen. Die Rolle zeigt lesbare Bezeichnungen einschließlich **Hiwi – Student assistant**. Der Rollen-Editor erläutert Rechte sowie die unveränderte Personengruppe/Studiengangszuordnung und übernimmt die Wahl über **Save role**. Die Ansicht eines Hiwi zeigt Teilnehmerkonten ohne Bearbeitungs-/Freischaltformulare.
-
-![Student plus Hiwi filtern, lokaler Stand 0.2.3](screenshots/konten-rolle-hiwi-desktop.png)
-
-![Hiwi-Leseansicht eines Teilnehmerkontos, lokale Mobilansicht 0.2.3](screenshots/konten-hiwi-leseansicht-mobil.png)
-
-Weitere Aufnahmen: [Rollenfilter Desktop](screenshots/konten-rollenfilter-desktop.png), [Rollenfilter mobil](screenshots/konten-rollenfilter-mobil.png), [Student/Hiwi mobil](screenshots/konten-rolle-hiwi-mobil.png), [Rolle bearbeiten](screenshots/konten-rolle-bearbeiten-desktop.png) und [Hiwi-Leseansicht Desktop](screenshots/konten-hiwi-leseansicht-desktop.png). Alle Aufnahmen zeigen synthetische Konten; keine Nutzeraufnahmen mit persönlichen Kontodaten wurden übernommen.
-
-`node tools/capture-runtime.mjs --role-access` prüft den vollständigen Ablauf Participant → Hiwi → Participant samt Rollenfilter, erhaltener Personengruppe und Leseansicht nach Anmeldung als Hiwi. Dafür eine isolierte lokale Testinstanz unter `127.0.0.1` mit synthetischem System-Admin, Hiwi/Staff/Teilnehmern und ausstehendem Teilnehmerkonto verwenden. `PREVIEW_URL`, `PREVIEW_ACCOUNT_EMAIL`, `PREVIEW_ACCOUNT_PASSWORD` und `PREVIEW_ALLOW_ROLE_CHANGES=synthetic` lokal setzen. Das Skript ändert Rollen synthetischer Testkonten. Layouts bei 1440/390 px sowie gesperrte Verwaltungs-/Einstellungsaufrufe werden geprüft; reale Abnahme bleibt offen.
-
-### Accounts-Filter in 0.2.2
-
-Die Accounts-Seite enthält über der Liste kombinierbare Filter für Personengruppe, Fakultät/Organisation und Kontostatus. Bei Student erscheint der optionale Studiengang; ein Fakultätswechsel setzt ihn zurück. Die Tabelle zeigt zusätzlich Personengruppe/Studiengang und Fakultät/Organisation. Auf schmalen Bildschirmen wird nur der Tabellenbereich seitlich gescrollt, während die Formularfelder vollständig in einer Spalte bleiben.
-
-![Accounts mit Filterauswahl, lokaler Stand 0.2.2](screenshots/konten-filter-desktop.png)
-
-![Student und gesperrtes Konto vorausgewählt, lokale Mobilansicht 0.2.2](screenshots/konten-filter-student-gesperrt-mobil.png)
-
-Weitere Aufnahmen: [mobile Startauswahl](screenshots/konten-filter-mobil.png) und [kombinierte Desktopfilter](screenshots/konten-filter-student-gesperrt-desktop.png). Alle Aufnahmen verwenden synthetische Konten; eine Nutzerabnahme der neuen Filter liegt noch nicht vor.
-
-Der gezielte Browsercheck heißt `node tools/capture-runtime.mjs --account-filters`. Eine isolierte Testinstanz mit synthetischem Admin, mehreren Personengruppen, unterschiedlichen Fakultäten/Studiengängen und gesperrtem Testkonto bereitstellen. `PREVIEW_URL`, `PREVIEW_ACCOUNT_EMAIL` und `PREVIEW_ACCOUNT_PASSWORD` lokal setzen. Die synthetische Fixture aus `AccountsTest.filter_fixture` deckt die erwarteten Fälle ab. Der Check prüft Bedingung/Sichtbarkeit des Studiengangs, Auswahlrücksetzung, kombinierte Suche, URL-Erhalt, Zurücksetzen und Layout bei 1440/390 px.
-
-### Benutzeranlage ohne Mail in 0.2.1
-
-Die neue Benutzeranlage, der verpflichtende Erstpasswortwechsel und die Übersicht eines manuell angelegten Kontos wurden mit synthetischen Konten und **deaktiviertem** Mailtransport bei 1440/390 px lokal geprüft. Das Browserformular erstellt das Konto, führt zur Passwortänderung, weist danach das Startpasswort ab und akzeptiert das neue Passwort bis zum Profilzugang. Dies ist noch keine Nutzerabnahme der installierten Anwendung. Die älteren Aufnahmen unterhalb zeigen weiterhin den Stand 0.2.0.
-
-![Benutzer ohne Mail erstellen, lokaler Stand 0.2.1](screenshots/konten-anlage-ohne-email-desktop.png)
-
-![Erstpasswortwechsel auf dem Mobilgerät, lokaler Stand 0.2.1](screenshots/konten-startpasswort-mobil.png)
-
-Weitere Aufnahmen: [mobile Anlage](screenshots/konten-anlage-ohne-email-mobil.png), [Desktop-Erstwechsel](screenshots/konten-startpasswort-desktop.png), [manuelles Konto](screenshots/konten-manuelles-konto-desktop.png) und [mobile Übersicht](screenshots/konten-manuelles-konto-mobil.png).
-
-Der gezielte Browsercheck heißt `node tools/capture-runtime.mjs --manual-accounts`. Er verlangt eine isolierte lokale Testinstanz unter `127.0.0.1` mit deaktiviertem Mailtransport, synthetischem Admin und Studiengängen sowie `PREVIEW_ALLOW_ACCOUNT_CREATION=synthetic`. `PREVIEW_URL`, `PREVIEW_ACCOUNT_EMAIL` und `PREVIEW_ACCOUNT_PASSWORD` lokal setzen. Der Test legt ein synthetisches Konto an und ändert dessen Passwort; keine echten Konten verwenden.
-
-### Vorherige Kontooberflächen und Nutzerabnahme
-
-Am 3. Dezember 2026 hat der Nutzer zwei Aufnahmen aus dem laufenden System übermittelt: die Anmeldeseite mit der Erfolgsmeldung zur Passwortänderung und danach die angemeldete Kontoübersicht. Beide zeigen Version 0.2.0 im Footer. Zusammen mit „jetzt gehts“ bestätigen sie die Passwortänderung mit anschließender erneuter Anmeldung. Der zuvor gemeldete Fehler ist geschlossen; eine konkrete Ursache ist nicht belegt. Die Aufnahmen wurden im Chat geprüft, ohne zusätzliche Bilddateien ins Repository zu übernehmen. Die folgenden gespeicherten Aufnahmen zeigen weiterhin die lokale Testinstanz mit synthetischen Konten.
-
-Anmeldung, Registrierung, Kontoübersicht, Profil, Benutzerverwaltung und Einstellungen verwenden die vorhandene Farbwelt, Systemschrift, beschriftete Formularfelder und Tastaturfokus. Die tatsächlich laufende Flask-Anwendung wurde mit synthetischen Konten lokal bei 1440 und 390 Pixeln geprüft, einschließlich Anmeldung im Browser, Studiengangsfilter, Versionstitel und horizontalem Seitenüberlauf. Diese Aufnahmen sind keine LXC- oder SMTP-Abnahme. Die nachfolgenden historischen Nutzeraufnahmen bleiben getrennt.
-
-![Anmeldung am Arbeitsplatz, lokaler Stand 0.2.0](screenshots/konten-anmeldung-desktop.png)
-
-![Registrierung auf dem Mobilgerät, synthetische Studiengangsliste](screenshots/konten-registrierung-mobil.png)
-
-![Backend mit kommagetrennter Domainliste und Sitzungseinstellungen](screenshots/konten-einstellungen-desktop.png)
-
-Weitere geprüfte Aufnahmen: [mobile Anmeldung](screenshots/konten-anmeldung-mobil.png), [Desktop-Registrierung](screenshots/konten-registrierung-desktop.png), [Übersicht](screenshots/konten-uebersicht-desktop.png), [mobile Übersicht](screenshots/konten-uebersicht-mobil.png), [Profil](screenshots/konten-profil-desktop.png), [mobiles Profil](screenshots/konten-profil-mobil.png), [Kontenverwaltung](screenshots/konten-verwaltung-desktop.png), [mobile Kontenverwaltung](screenshots/konten-verwaltung-mobil.png) und [mobile Einstellungen](screenshots/konten-einstellungen-mobil.png).
-
-`node tools/capture-runtime.mjs --accounts` ergänzt den normalen Statusseitencheck um diese sechs Kontoseiten. Dafür eine isolierte lokale Testinstanz mit synthetischem System-Admin, aktivem Test-Mailtransport und synthetischen Studiengängen bereitstellen; dessen Daten über `PREVIEW_ACCOUNT_EMAIL` und `PREVIEW_ACCOUNT_PASSWORD` lokal setzen. Das Skript schreibt keine Passwörter in die Ausgabe. Niemals mit echten Konten oder Produktivdaten für veröffentlichte Screenshots ausführen.
-
-## Nutzeraufnahme aus dem Homeoffice LXC
-
-**Früherer Teststand vom 2. Dezember 2026, Version 0.1.0.** Der vom Nutzer bereitgestellte Screenshot zeigt die Startseite im Browser am Arbeitsplatz-PC über die lokale Container-Adresse. Die Anwendung und ihre Ressourcen sind sichtbar erreichbar. Die Statuskarte meldet **„Setup needs attention“**. Anschließend hat der Nutzer die erfolgreiche Installation bestätigt. Die Aufnahme dokumentiert den vorangegangenen Zwischenstand; neue Diagnoseausgaben oder ein aktualisierter Screenshot wurden nicht vorgelegt. Eine konkrete Fehlerursache oder Behebung ist damit nicht belegt.
-
-![Nutzeraufnahme der erreichbaren LXC-Startseite in Version 0.1.0 mit offener Bereitschaftsprüfung](screenshots/lxc-homeoffice-0.1.0-bereitschaft-offen.png)
-
-Die Originalaufnahme wurde unverändert übernommen. Die darin sichtbare Netzwerkadresse gehört ausschließlich zur Homeoffice-Testumgebung. Diese Aufnahme dokumentiert den beobachteten Fehlerzustand und wird getrennt von den lokal erzeugten Aufnahmen mit „Application ready“ geführt. Diagnosebefehle stehen in der [Einsteigeranleitung](Installation-und-Updates.md#dienst-und-letzte-meldungen-anzeigen).
-
-Die anschließende Nutzeraufnahme der RDP-Sitzung zu `192.168.1.199` bestätigt die sichtbare Kiosk-Webanzeige ohne Browserleisten. Die Seite meldet weiterhin Serverversion 0.1.0 und „Setup needs attention“. Diese Beobachtung aktualisiert den Teststand nach der zuvor bestätigten Installation: Fernanzeige funktioniert, Serverbereitschaft ist offen. Die Aufnahme wurde im Chat geprüft; hier wurde keine zusätzliche Bilddatei angelegt. Kiosk-Setupversion 0.1.1 und angezeigte Serverversion 0.1.0 sind getrennte Stände. Das äußere RDP-Fenster und Scrollbalken sind sichtbar; eine optimale Auflösungsanpassung ist noch zu prüfen.
-
-Nach der gezielten Rechtekorrektur an `REVISION` zeigt eine weitere Nutzeraufnahme aus dem Arbeitsplatzbrowser unter `http://192.168.1.167:8080` „Application ready“ in Serverversion 0.1.0. Zusätzlich liegt der erfolgreiche Statuslauf mit Exit-Code 0 vor. Damit ist die Serverbereitschaft nach der Reparatur bestätigt. Auch diese Aufnahme wurde im Chat geprüft, ohne eine neue Bilddatei anzulegen; sie ist kein neuer RDP- oder Kiosk-Neustartnachweis.
+Dieser Guide enthält Gestaltungsregeln und ausschließlich Bilder, die als Designvorlagen dienen. Die „Beispielansichten“ zeigen lokale HTML-Entwürfe mit Beispieldaten. Screenshots der laufenden Anwendung gehören zur [Bedienungsbeschreibung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024); lokale Prüfbilder und historische Teststände stehen unter [Oberflächenprüfungen](Oberflaechenpruefung.md). Englisch ist die Standardsprache; Deutsch folgt als zusätzliche Sprache.
 
 ## Farben und Typografie
 

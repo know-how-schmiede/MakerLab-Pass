@@ -13,8 +13,9 @@
     {% if account %}
     {% if account.must_change_password %}<a href="{{ url_for('accounts.first_password') }}">Change password</a>{% else %}<a href="{{ url_for('accounts.portal') }}">Overview</a>{% endif %}
     {% if account.status == 'active' and account_setup_complete(account) and not account.must_change_password %}<a href="{{ url_for('accounts.profile') }}">My profile</a>
+    {% if can('training.own') %}<a href="{{ url_for('accounts.training_list') }}">My Training</a>{% endif %}
     {% if can('accounts.read_participants') or can('accounts.read_team') or can('accounts.protected') %}<a href="{{ url_for('accounts.administration') }}">Accounts</a>{% endif %}
-    {% if can('settings.domains') or can('mail.status') or can('settings.system') or can('permissions.manage') %}<a href="{{ url_for('accounts.settings') }}">Settings</a>{% endif %}{% endif %}
+    {% if can('settings.domains') or can('mail.status') or can('settings.system') or can('permissions.manage') or can('training.defaults') %}<a href="{{ url_for('accounts.settings') }}">Settings</a>{% endif %}{% endif %}
     <form method="post" action="{{ url_for('accounts.logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="quiet">Sign out</button></form>
     {% else %}<a href="{{ url_for('accounts.login') }}">Sign in</a><a href="{{ url_for('accounts.register') }}">Create account</a>{% endif %}
   </nav>

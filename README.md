@@ -4,9 +4,9 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.2.4** · **Status: 0.2.4 permissions matrix implemented and checked locally; deployed 0.2.3 roles confirmed by user**
+**Version: 0.3.0** · **Status: 0.3.0 account views and permissions matrix shown in user screenshots; role selection confirmed**
 
-MakerLab Pass is being built as a participant portal and NFC status station for a university makerspace. Version 0.2.0 adds sign-in, registration with email confirmation and staff approval, password recovery, profiles, roles, organisation lists and account administration. Admins can edit allowed registration domains as a comma-separated list; `hs-pforzheim.de` is the user-confirmed initial domain. Version 0.2.1 adds admin-created accounts without mail delivery: an initial password, mandatory replacement at first sign-in and optional immediate activation. Email remains the sign-in name; mail ownership verification is recorded separately. Version 0.2.2 adds combined account-list filters for person group, student study programme, faculty/organisation and account status, including blocked accounts. Selected filters stay in the URL on reload and can be reset. Version 0.2.3 adds a separate role filter and a Hiwi (student assistant) role whose default rights are participant search/viewing. Version 0.2.4 adds Settings → Permissions: a system-admin matrix with roles in columns and permissions in rows. Saved grants and revocations apply on the next request, including existing sessions. Account approval is separate from account creation, including immediate activation. Training permissions are explicitly marked as prepared until the training module exists. Person group and study programme stay unchanged when a system administrator saves a role change. Account email delivery must be configured before self-registration becomes available. The [account guide](docu/Konten-und-Anmeldung.md) covers setup, rights and acceptance checks. The user confirms successful administrator creation and sign-in, rejection of an unknown account, backend access and account creation without email; role selection is now confirmed by the user. User screenshots now confirm web version 0.2.0, successful administrator password change and subsequent sign-in. Read-only HTTP checks confirm deployed version 0.2.3 at the published revision; the new 0.2.4 matrix remains local. The current schema and detailed update procedure remain unverified; the separate kiosk setup remains at 0.1.1. Further account and mail acceptance checks remain open. Training, certificates, chat and attendance remain planned.
+MakerLab Pass is being built as a participant portal and NFC status station for a university makerspace. Version 0.2.0 adds sign-in, registration with email confirmation and staff approval, password recovery, profiles, roles, organisation lists and account administration. Admins can edit allowed registration domains as a comma-separated list; `hs-pforzheim.de` is the user-confirmed initial domain. Version 0.2.1 adds admin-created accounts without mail delivery: an initial password, mandatory replacement at first sign-in and optional immediate activation. Email remains the sign-in name; mail ownership verification is recorded separately. Version 0.2.2 adds combined account-list filters for person group, student study programme, faculty/organisation and account status, including blocked accounts. Selected filters stay in the URL on reload and can be reset. Version 0.2.3 adds a separate role filter and a Hiwi (student assistant) role whose default rights are participant search/viewing. Version 0.2.4 adds Settings → Permissions: a system-admin matrix with roles in columns and permissions in rows. Saved grants and revocations apply on the next request, including existing sessions. Account approval is separate from account creation, including immediate activation. Training permissions are explicitly marked as prepared until the training module exists. Person group and study programme stay unchanged when a system administrator saves a role change. Account email delivery must be configured before self-registration becomes available. The [account guide](docu/Konten-und-Anmeldung.md) covers setup, rights and acceptance checks. The user confirms successful administrator creation and sign-in, rejection of an unknown account, backend access and account creation without email; role selection is now confirmed by the user. User screenshots now confirm web version 0.2.0, successful administrator password change and subsequent sign-in. Read-only HTTP checks confirm deployed version 0.2.3 at the published revision; the user now supplies screenshots showing the 0.2.4 matrix. The current schema and detailed update procedure remain unverified; the separate kiosk setup remains at 0.1.1. Further account and mail acceptance checks remain open. Version 0.3.0 implements self-started training, editable drafts and published language versions, PDF/image teaching materials, reading confirmation, quizzes, optional practical/team confirmation and repeatable expiring records. Settings provides defaults for new drafts; all team actions use the permissions matrix. Certificates, chat and attendance remain planned.
 
 ## First installation in a homeoffice LXC
 
@@ -31,9 +31,17 @@ Replace `CONTAINER-IP` with the container's private IPv4 address. Accept or chan
 - Staff account search and approval; admin account creation with an initial password even without mail delivery, account management and comma-separated registration domains; system-admin roles, protected accounts and organisation/study-programme lists.
 - Atomic account audit events and a persistent account-mail queue with TLS SMTP or a homeoffice-only file transport for synthetic tests. SMTP settings remain in protected local configuration; the full SMTP backend and general outbox follow later.
 
+## Implemented training functions (0.3.0)
+
+- Participants start published modules themselves, choose a language, resume progress and repeat completed training.
+- Admins author their own drafts with text, PDF/image uploads and single-choice questions; published versions preserve their content and conditions.
+- Configurable validity, quiz score and practical/team requirements, with Settings → Training defaults for new drafts.
+- Separate team permissions for access, practice, completion, in-person records and revocation; dated records, expiry and history.
+
+The [training user guide](docu/Einweisungen.md) explains the workflow with synthetic desktop/mobile screenshots. No real course content is installed automatically.
+
 ## Planned features
 
-- Versioned training modules with reading confirmation, quizzes, practical instruction and expiry dates.
 - PDF certificate upload, review, recognition and deletion with dependent permission updates.
 - Personal and administrative views of expiring training records.
 - Automatic expiry reminder emails with configurable lead times, renewal links, a persistent outbox and bounded retries. SMTP and reminder rules will be configurable in the backend.
@@ -61,10 +69,12 @@ The detailed project documents are maintained in German.
 | [Database design](docu/Datenbank.md) | Proposed schema, relationships, constraints and audit events |
 | [Installation and operations](docu/Betrieb.md) | Debian 13 LXC, suggested resources and defaults, workers, install/update scripts and recovery |
 | [Installation and updates for beginners](docu/Installation-und-Updates.md) | German walkthrough for the Proxmox console, first setup, manual updates, Debian maintenance and troubleshooting |
+| [Training user guide](docu/Einweisungen.md) | Creating modules, settings defaults, uploads, self-start, quizzes, team confirmation and records |
 | [Accounts and sign-in](docu/Konten-und-Anmeldung.md) | Initial admin, configurable domains, account roles, transactional mail, local checks and pending live acceptance |
 | [Kiosk test terminal](docu/Kiosk-Testterminal.md) | Separate Debian LXC with Chromium, Openbox, an always-on virtual screen and Windows Remote Desktop; setup and acceptance checks |
-| [Design guide and screenshots](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop screens and a mobile example |
-| [Project version](version.py) | Central version source, currently `0.2.4` |
+| [Design guide and templates](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop design templates and a mobile example |
+| [Interface checks and earlier test states](docu/Oberflaechenpruefung.md) | Local browser checks, synthetic screenshots and historical runtime observations |
+| [Project version](version.py) | Central version source, currently `0.3.0` |
 | [License](LICENSE) | MIT license |
 
 ## Proposed technology
@@ -83,7 +93,11 @@ The scripts follow the installation, service and update steps used by NeoFab/Neo
 bash script/setupMakerLabPass --plan
 ```
 
-The plan does not change installation targets. The runtime entry points and hash lock are included. An [earlier user-supplied LXC screenshot](docu/Design-Guide.md#nutzeraufnahme-aus-dem-homeoffice-lxc) shows “Setup needs attention”; the user subsequently confirmed successful installation on 2 December 2026. The later status output confirms successful update to 0.1.2, schema 0001 and the expected commit 9d2da8f. Retention of populated records and restoration remain separate acceptance checks. The initial status page exposes no personal records. Version 0.2.0 adds protected portal and administration routes; provision the first administrator through the runtime CLI. Follow the [account guide](docu/Konten-und-Anmeldung.md) after deploying that version.
+The plan does not change installation targets. The runtime entry points and hash lock are included. An [earlier user-supplied LXC screenshot](docu/Oberflaechenpruefung.md#nutzeraufnahme-aus-dem-homeoffice-lxc) shows “Setup needs attention”; the user subsequently confirmed successful installation on 2 December 2026. The later status output confirms successful update to 0.1.2, schema 0001 and the expected commit 9d2da8f. Retention of populated records and restoration remain separate acceptance checks. The initial status page exposes no personal records. Version 0.2.0 adds protected portal and administration routes; provision the first administrator through the runtime CLI. Follow the [account guide](docu/Konten-und-Anmeldung.md) after deploying that version.
+
+## User screenshots of version 0.2.4
+
+Five user-supplied desktop screenshots are stored unchanged in `docu/screenshots` and embedded alongside instructions in the [account user guide](docu/Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024): account overview, personal profile, the Hiwi account filter, general settings and the permissions matrix. Each shows version 0.2.4. The design guide contains design templates; local test screenshots are documented separately under [interface checks](docu/Oberflaechenpruefung.md).
 
 ## Design preview
 
@@ -110,7 +124,7 @@ node tools/check-docs.mjs
 
 The operations tests use isolated fixtures and simulated host commands; they do not install services. To regenerate screenshots and check the preview layouts, run `node tools/capture-design.mjs` while the preview server is running. Chrome is required; set `CHROME_BIN` for a different executable location. Bash is required for operations tests; set `BASH_BIN` if needed.
 
-The Python checks need Python 3.13 and the dependencies from `requirements.lock` in a virtual environment. The backend covers the installation foundation and account workflows. The 64 Python checks include permission grant/revocation in existing sessions, protected cells, separate creation/approval, stale edits, policy persistence and atomic audit rollback, plus role/group filters, Hiwi read-only rights, role changes, scope protection and filtering before the result limit, as well as populated migrations through schema 0004 and interrupted rebuild rollback, account creation without mail, mandatory initial password replacement, account permissions, token concurrency, mail leases and audit rollback. The remaining domain modules, real SMTP delivery and real LXC update/restoration acceptance remain open. The current project version is maintained in [version.py](version.py).
+The Python checks need Python 3.13 and the dependencies from `requirements.lock` in a virtual environment. The backend covers the installation foundation, accounts and training. The 80 Python checks include self-start, versioned authoring, uploads, completion gates, separate team permissions, repeat records, concurrent completion and populated migration 0005, as well as permission grant/revocation in existing sessions, protected cells, separate creation/approval, stale edits, policy persistence and atomic audit rollback, plus role/group filters, Hiwi read-only rights, role changes, scope protection and filtering before the result limit, as well as populated migrations through schema 0004 and interrupted rebuild rollback, account creation without mail, mandatory initial password replacement, account permissions, token concurrency, mail leases and audit rollback. Certificates, chat, NFC/attendance, real SMTP delivery and real LXC update/restoration acceptance remain open. The current project version is maintained in [version.py](version.py).
 
 ## Project assets
 

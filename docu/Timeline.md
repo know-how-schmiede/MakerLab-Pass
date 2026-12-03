@@ -2,9 +2,36 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.2.4
+**Aktuelle Version:** 0.3.0
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 3. Dezember 2026 — Version 0.3.0 — Einweisungen mit eigenen Inhalten und Selbststart
+
+- Nächsten Roadmap-Punkt auf Nutzerauftrag umgesetzt. Rückfragen klären den Ablauf: Teilnehmende dürfen veröffentlichte Module selbst starten; Admins erstellen eigene Einweisungen und laden PDF-Unterlagen/Bilder hoch. Gültigkeitsdauer und Abschlussbedingungen je Version konfigurierbar; neue Settings-Vorgaben belegen neue Entwürfe vor. Keine konkreten fachlichen Sicherheitsinhalte vorausgesetzt oder automatisch installiert.
+- Editor für Module und Sprachversionen, Seiten, Dateien und Single-Choice-Fragen ergänzt. Veröffentlichte Versionen sind unveränderlich; Kopien erzeugen neue Entwürfe. Aktuelle Sprachversionen werden angeboten, begonnene Teilnahmen bleiben an ihrer Version. Entwürfe und Dateien sind geschützt; Pflichtseiten werden ausdrücklich als gelesen markiert.
+- Abschluss prüft Lesebestätigung, gegebenenfalls Quiz, Praxis und zusätzliche Team-Bestätigung getrennt. Nur vollständige Teilnahmen erhalten einen befristeten Nachweis; Wiederholungen erzeugen neue Nachweise. Präsenzabschlüsse, Widerruf, Ablaufansicht, Zugriffspause und Archivierung ergänzen die Verwaltung. Keine eigene Praxis-/Team-/Präsenzbestätigung; Datensatzgrenzen und Kontostatus bleiben wirksam.
+- Neue Rechte in die zentrale Matrix aufgenommen; vorher vorbereitete Rechte angebunden. Gespeicherte Rechteentscheidungen bleiben erhalten und neue konfigurierbare Rechte beginnen aus. Settings-Vorgaben und Inhaltsbearbeitung prüfen Revisionen; Fachänderungen und Audit-Einträge sind atomar. Migration 0005 ergänzt elf Tabellen einschließlich Datei-BLOBs in der gesicherten Datenbank. Pillow 13 und Zeitzonendaten mit Hash-Lock ergänzt.
+- 80 Pythonprüfungen sowie 24 Betriebs-/Kiosktests erfolgreich. Darunter Migration mit bestehender Matrix, paralleler Start/Abschluss, fremde Seiten/Antworten, verweigerte Selbstbestätigung, grant/revoke für Hiwi in bestehender Sitzung, Datei-/Abschluss-/Vorgaben-Rollback, Versionserhalt und archivierte Nachweise. Vollständiger Chrome-Ablauf mit synthetischem Editor, PDF/Bild, fehlerhaftem/bestandenem Quiz, getrennter Teamfreigabe und gültigem Nachweis bei 1440/390 px erfolgreich; 14 neue Bedienungs-/Prüfbilder erstellt und ausgewählte Ansichten visuell kontrolliert.
+- Bedienungsanleitung Einweisungen, Fach-/Datenbankdoku, Betriebs-/Updatehinweise, Roadmap, README und lokale Metadaten fortgeschrieben. Bilder wie vereinbart außerhalb des Design-Guides. Dokumentationsprüfung und `git diff --check` erfolgreich. Keine Veröffentlichung, kein Serverupdate und keine echten Konten/Nachweise geändert. Fachliche Pilotinhalte, Serverupdate und Nutzerabnahme offen.
+
+## 3. Dezember 2026 — Version 0.2.4 — Bedienungsbilder von Designvorlagen getrennt
+
+- Nutzer korrigiert die Zuordnung: Screenshots der Anwendung gehören in die Bedienungsbeschreibung; der Design-Guide soll nur Bilder als Gestaltungsvorlagen enthalten. Als dauerhafte Projektvorgabe festgehalten.
+- Fünf Nutzeraufnahmen in **Konten und Anmeldung** zu Kontoübersicht, eigenem Profil, Accounts-Filter, allgemeinen Settings und Rechtematrix verschoben und mit konkreten Bedienungsschritten verbunden. PNG-Dateien und Dateinamen unverändert erhalten.
+- Ältere Laufzeit-, synthetische Prüf- und historische LXC-Aufnahmen samt Prüfanleitungen nach **Oberflächenprüfungen und frühere Teststände** ausgelagert. Im Design-Guide bleiben Gestaltungsregeln und die vier Designvorlagen. README, Arbeitsanweisung und vorhandene Verweise auf die verschobenen Abschnitte angepasst.
+- Dokumentations-/Linkprüfung und `git diff --check` erfolgreich. Projektversion bleibt 0.2.4; keine Änderung am Anwendungscode.
+
+## 3. Dezember 2026 — Version 0.2.4 — Fünf Nutzeraufnahmen im Repository dokumentiert
+
+- Auf ausdrücklichen Nutzerwunsch fünf Original-PNGs unverändert unter `docu/screenshots/nutzer-0.2.4-…-desktop.png` gespeichert: Kontoübersicht, eigenes Profil, Accounts mit Hiwi-Rollenfilter, allgemeine Einstellungen und vollständige Rechtematrix. Dateien mit den übermittelten Bilddaten abgeglichen; Abmessungen von 1425 × 1153 bis 1408 × 3086 Pixeln erhalten.
+- Alle fünf Bilder mit Bildunterschriften und Einordnung im Design-Guide eingebunden, in der Kontenanleitung und README verlinkt. Nutzeraufnahmen mit sichtbaren Kontodaten klar von synthetischen lokalen Testbildern unterschieden. Projektversion bleibt 0.2.4; keine Laufzeitänderung.
+- Die Aufnahmen zeigen Footer-Version 0.2.4, die Matrix und einen passenden Hiwi-Filtertreffer. Keinen weiteren Speichervorgang, SMTP-Erfolg oder genauen Commit-/Schema-/Updateablauf daraus abgeleitet. Dokumentationsprüfung und `git diff --check` erfolgreich.
+
+## 3. Dezember 2026 — Version 0.2.4 — Rechtematrix als dauerhafte Vorgabe bestätigt
+
+- Nutzer bewertet den Stand positiv und weist ausdrücklich an, künftig benötigte Rechte in der Matrix zu ergänzen. Als dauerhafte Projektvorgabe in der Arbeitsanweisung festgehalten: zentraler Rechtekatalog, gemeinsame serverseitige Prüfung für Fachaktionen und Oberfläche, bestehende Entscheidungen erhalten und Erteilen/Entziehen prüfen.
+- Keine Laufzeitänderung und kein neuer Versionswechsel. Die positive Rückmeldung ist kein zusätzlicher technischer Nachweis eines Serverupdates.
 
 ## 3. Dezember 2026 — Version 0.2.4 — Konfigurierbare Rollenrechte in den Settings
 

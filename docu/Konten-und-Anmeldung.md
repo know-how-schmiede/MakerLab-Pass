@@ -2,7 +2,49 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.2.4 · **Stand:** 3. Dezember 2026 · **Status:** 0.2.3-Rollenauswahl vom Nutzer bestätigt; Rechtematrix 0.2.4 lokal geprüft, Update und Abnahme offen
+**Version:** 0.3.0 · **Stand:** 3. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.0; weitere Funktions-/Betriebsabnahme offen
+
+## Bedienung mit Bildschirmaufnahmen (0.2.4)
+
+Die folgenden fünf Originalaufnahmen aus dem Nutzerbetrieb zeigen Version **0.2.4** und erläutern die wichtigsten Seiten. Sie wurden am 3. Dezember 2026 übermittelt und unverändert im Repository gespeichert. Welche Verwaltungsfunktionen sichtbar sind, hängt von den Rechten des angemeldeten Kontos ab.
+
+### Kontoübersicht
+
+Nach der Anmeldung **Overview** öffnen. Die Karten zeigen, ob die Kontoeinrichtung bestätigt und das Konto freigeschaltet ist. Über **Edit profile** zur Bearbeitung der eigenen Angaben wechseln. Einweisungen, Zertifikate, Chat und Anwesenheit folgen später.
+
+![Nutzeraufnahme 0.2.4: angemeldete Kontoübersicht mit bestätigtem und freigeschaltetem Konto](screenshots/nutzer-0.2.4-kontenuebersicht-desktop.png)
+
+### Eigenes Profil
+
+**My profile** öffnen, persönliche Angaben und Zugehörigkeit bearbeiten und mit **Save profile** speichern. Für einen E-Mail-Wechsel die neue Adresse und das aktuelle Passwort unter **Change email address** eingeben und **Send confirmation** wählen; bis zur Bestätigung bleibt die bisherige Adresse gültig. Für einen Passwortwechsel unter **Change password** das aktuelle und das neue Passwort eingeben und speichern. Danach ist auf jedem Gerät eine erneute Anmeldung erforderlich.
+
+![Nutzeraufnahme 0.2.4: eigenes Profil mit persönlichen Angaben und Formularen für E-Mail- und Passwortänderung](screenshots/nutzer-0.2.4-eigenes-profil-desktop.png)
+
+### Accounts mit Hiwi-Rollenfilter
+
+**Accounts** öffnen, die gewünschten Filter setzen und **Apply filters** wählen. Das Beispiel zeigt **Role → Hiwi – Student assistant** mit einem passenden Treffer. **Student** und Studiengang beschreiben unabhängig davon die Personengruppe. Über **Open account** das Konto ansehen; **Reset filters** entfernt die Auswahl und Textsuche. **Create a new user** erscheint bei entsprechendem Anlagerecht.
+
+![Nutzeraufnahme 0.2.4: Accounts-Liste mit Hiwi-Rollenfilter und passendem Treffer](screenshots/nutzer-0.2.4-accounts-hiwi-filter-desktop.png)
+
+### Allgemeine Einstellungen
+
+**Settings → General** öffnen. Erlaubte E-Mail-Domains kommagetrennt eintragen und mit **Save domains** übernehmen. Unter **Account email** den Versandstatus prüfen; im Beispiel ist der Mailversand deaktiviert. System-Admins können außerdem Sitzungsgrenzen, Fakultäten, Organisationen, die Standardorganisation und Studiengänge verwalten. Jede Änderung mit dem zugehörigen Button speichern; geänderte Sitzungsgrenzen melden alle Konten ab.
+
+![Nutzeraufnahme 0.2.4: allgemeine Einstellungen mit Domainliste, Mailstatus, Sitzungsgrenzen und Organisationslisten](screenshots/nutzer-0.2.4-settings-allgemein-desktop.png)
+
+### Rollen- und Rechtematrix
+
+Als System-Admin **Settings → Permissions** öffnen. In der Spalte der gewünschten Rolle den Haken für ein Recht setzen oder entfernen und **Save permissions** wählen. Änderungen gelten ab dem nächsten Seitenaufruf für alle Konten dieser Rolle. Für eine Hiwi-Kontofreischaltung beispielsweise **Approve accounts** in der Hiwi-Spalte aktivieren; der benötigte Teilnehmer-Lesezugriff muss ebenfalls erlaubt sein. In der Aufnahme ist diese Freischaltung noch aus. Geschützte Zellen bleiben fest. Mit **Prepared** markierte Einweisungsrechte sind vorbereitet; das Einweisungsmodul folgt später.
+
+![Nutzeraufnahme 0.2.4: vollständige Rollen- und Rechtematrix mit geschützten Zellen und vorbereiteten Einweisungsrechten](screenshots/nutzer-0.2.4-rechtematrix-desktop.png)
+
+Die Aufnahmen dokumentieren die sichtbaren Ansichten. Technische Browserprüfungen und historische Bildschirmaufnahmen sind gesondert unter [Oberflächenprüfungen](Oberflaechenpruefung.md) beschrieben.
+
+## Einweisungen ab 0.3.0
+
+**My Training** ergänzt die Kontonavigation. Die [Bedienungsanleitung Einweisungen](Einweisungen.md) beschreibt Selbststart, Inhaltseditor, PDF-/Bildmaterial, Quiz, Team-Bestätigungen und Nachweise. Unter **Settings** ergänzt **Training defaults** die bisherigen Reiter. Die in 0.2.4 vorbereiteten Rechte sind jetzt an tatsächliche Fachfunktionen angebunden; neue Matrixzeilen decken Teamabschluss, Präsenznachweise, Einweisungsansicht, Widerruf und Vorgaben ab. Bei schon gespeicherter Matrix neue Rechte ausdrücklich erteilen. Physisches Löschen von Konten mit Einweisungshistorie wird abgewiesen; stattdessen sperren.
+
+Die folgenden Abschnitte und Aufnahmen zum Stand 0.2.4 bleiben als damalige Kontenbedienung erhalten. Insbesondere ihre Kennzeichnung „vorbereitet“ beschreibt 0.2.4; die aktuelle Einweisungsfunktion ist in der verlinkten Anleitung dokumentiert.
 
 ## Umfang und bestätigte Entscheidungen
 
@@ -151,7 +193,7 @@ Diese Version implementiert den Portal-/Arbeitsplatzzugang. Stationsidentität, 
 
 | Prüfung | Lokaler Stand | LXC / externer Nachweis |
 |---|---|---|
-| Rechtematrix: Rollen als Spalten, Rechte als Zeilen, System-Admin-Zugriff | Automatisiert und im Browser bei 1440/390 px geprüft; andere Rollen dürfen weder lesen noch speichern | Neuer Stand 0.2.4; Update und Nutzerabnahme offen |
+| Rechtematrix: Rollen als Spalten, Rechte als Zeilen, System-Admin-Zugriff | Automatisiert und im Browser bei 1440/390 px geprüft; andere Rollen dürfen weder lesen noch speichern | Nutzer bewertet die Matrix positiv und zeigt vollständige Ansicht mit Footer 0.2.4; tatsächliche Rechteänderungen/Betriebsnachweise separat offen |
 | Rechte erteilen/entziehen und laufende Sitzungen | Hiwi-Kontofreischaltung erlaubt und wieder gesperrt; direkte POST-Aufrufe, getrennte Teamrechte und eigene Profilrechte geprüft | Reale Abnahme offen |
 | Matrixspeicherung, Revision, Audit und geschützte Zellen | Persistenz in zweiter App, Konflikt bei veralteter Revision, CSRF, manipulierte Werte, Voraussetzungen und Audit-Rollback geprüft | Reale Abnahme offen |
 | Rollenfilter unabhängig von Personengruppe; Participant → Staff/Hiwi → Participant | Automatisiert und im Browser geprüft: gespeicherte Rolle/Filtertreffer korrekt, Student und Studiengang erhalten | Rollenauswahl vom Nutzer bestätigt; weitergehende Prüffälle bleiben separat offen |

@@ -1,0 +1,4 @@
+<div class="form-grid"><label>Page number<input name="position" type="number" min="1" max="1000" value="{{ page.position if page else (pages|map(attribute='position')|max + 1 if pages else 1) }}" required></label><label>Page title<input name="title" maxlength="160" value="{{ page.title if page else '' }}" required></label></div>
+<label>Text<textarea name="content" rows="8" maxlength="20000" required>{{ page.content if page else '' }}</textarea></label><p class="hint">Text is displayed as entered, without HTML. Add PDF documents and images after saving the page.</p>
+<label>Optional video link (HTTPS)<input name="video_url" type="url" maxlength="1000" value="{{ page.video_url if page else '' }}"></label>
+<label class="check"><input type="checkbox" name="is_required" value="yes" {{ 'checked' if not page or page.is_required }}> Required page</label>

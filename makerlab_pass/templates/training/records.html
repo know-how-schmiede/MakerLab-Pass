@@ -1,0 +1,3 @@
+<div class="table-scroll"><table><caption>Recognised training records</caption><thead><tr><th>Training / version</th><th>Completed</th><th>Valid through</th><th>Status</th></tr></thead><tbody>
+{% for record, course in records %}<tr><td>{{ course.title }}<span class="table-detail">{{ course.language_code }} · v{{ course.version_number }} · {{ 'In person' if record.completion_type == 'in_person' else 'Online workflow' }}</span></td><td>{{ record.completed_on }}</td><td>{{ record.expires_on }}</td><td>{{ record_status(record) }}{% if record.revoked_at %}<span class="table-detail">{{ record.revocation_reason }}</span>{% endif %}</td></tr>{% else %}<tr><td colspan="4">No training records yet.</td></tr>{% endfor %}
+</tbody></table></div>

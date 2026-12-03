@@ -7,5 +7,5 @@
 <article><span class="tag">02 · Staff approval</span><h2>{{ 'Approved' if account.status == 'active' else 'Pending approval' }}</h2><p>{{ 'Your account is active.' if account.status == 'active' else 'The team can now approve your account.' if account_setup_complete(account) else 'The team can approve your account after email confirmation.' }}</p></article>
 <article><span class="tag">03 · Your profile</span><h2>Your details</h2><p>Keep your contact details and organisation up to date.</p>{% if account.status == 'active' and account_setup_complete(account) %}<a class="button" href="{{ url_for('accounts.profile') }}">Edit profile</a>{% endif %}</article>
 </div>
-<aside class="notice">Training, certificates, chat and attendance will follow in later releases.</aside>
+{% if account.status == 'active' and account_setup_complete(account) %}<aside class="notice"><a href="{{ url_for('accounts.training_list') }}">Open My Training</a> to start a module, continue learning or view your records. Certificates, chat and attendance follow in later releases.</aside>{% endif %}
 {% endblock %}

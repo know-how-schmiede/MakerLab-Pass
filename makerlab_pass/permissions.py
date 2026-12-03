@@ -41,9 +41,15 @@ PERMISSIONS = (
     Permission("accounts.protected", "Manage protected system-admin accounts", fixed="system"),
     Permission("settings.system", "Manage session limits and organisation lists", fixed="system"),
     Permission("permissions.manage", "Manage this permissions matrix", fixed="system"),
-    Permission("training.assign", "Assign / unlock training for participants", STAFF, prepared=True, requires=("accounts.read_participants",)),
-    Permission("training.confirm_practice", "Confirm practical training", STAFF, prepared=True, requires=("accounts.read_participants",)),
-    Permission("training.manage", "Create and edit training modules", ADMINS, prepared=True),
+    Permission("training.own", "Complete assigned training and view own records", fixed="all"),
+    Permission("training.assign", "Assign / unlock training for participants", STAFF, requires=("accounts.read_participants",)),
+    Permission("training.confirm_practice", "Confirm practical training", STAFF, requires=("accounts.read_participants",)),
+    Permission("training.confirm_staff", "Confirm training completion as team", STAFF, requires=("accounts.read_participants",)),
+    Permission("training.record_in_person", "Record completed in-person training", STAFF, requires=("accounts.read_participants",)),
+    Permission("training.view_participants", "View participant training progress and records", STAFF, requires=("accounts.read_participants",)),
+    Permission("training.revoke", "Revoke training records", ADMINS, requires=("accounts.read_participants",)),
+    Permission("training.manage", "Create, publish and archive training modules", ADMINS),
+    Permission("training.defaults", "Change defaults for new training versions", ADMINS),
 )
 BY_KEY = {permission.key: permission for permission in PERMISSIONS}
 
