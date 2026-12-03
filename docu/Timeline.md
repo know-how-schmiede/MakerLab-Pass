@@ -6,6 +6,12 @@
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
 
+## 3. Dezember 2026 — Version 0.3.4 — Originalaufnahmen des Einweisungsablaufs dokumentiert
+
+- Auf Nutzerwunsch fünf Original-PNGs passend benannt und unverändert unter `docu/screenshots/nutzer-0.3.4-01-…` bis `05-…` gespeichert. Reihenfolge: Übersicht vor dem Start, Drohnen-PDF lesen, Lesebestätigung, Abschlussnachweis und Übersicht mit neuem OK. Daten bytegleich mit den Anhängen abgeglichen; Originalabmessungen erhalten.
+- In der Bedienungsdokumentation Einweisungen mit fünf beschriebenen Schritten eingebunden und von den bisherigen synthetischen Desktop-/Mobilbeispielen abgegrenzt. Kontenleitfaden und README verweisen auf die neue Bildfolge. Design-Guide unverändert; Projektversion bleibt 0.3.4.
+- Nutzeraufnahmen zeigen Version 0.3.4, angemeldetes Konto, Trainingsliste unter den drei Kacheln, 24 geöffnete PDF-Seiten, ausgefüllte Namens-/Hakenbestätigung, gültigen Nachweis und grünes OK mit Ablaufdatum; ein anderer persönlicher Einweisungsanteil bleibt offen. Sichtbare Zustände im Nutzerbetrieb dokumentiert; exakte Revision, Updateverfahren, weitere Rechte und fachliche Abnahmen bleiben separat offen. Dokumentationslinks, UTF-8 und Dateizuordnung geprüft; kein Anwendungscode geändert.
+
 ## 3. Dezember 2026 — Version 0.3.4 — Persönliche Startseite mit Trainingsliste
 
 - Nutzer verlangt sichtbares angemeldetes Konto und unter den drei Kacheln der Homepage eine Liste verfügbarer Einweisungen: Name links, Startbutton rechts, bei gültigem Abschluss OK mit Ablaufdatum. Zentral auf Version 0.3.4 gestellt.

@@ -6,6 +6,12 @@
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
+## Nutzeraufnahmen zum PDF-Abschluss in 0.3.4
+
+Nutzer beauftragt passende Dateinamen und Einbindung von fünf Originalaufnahmen in die Dokumentation. Unter `docu/screenshots/nutzer-0.3.4-01-…` bis `05-…` unverändert gespeichert: Trainingsübersicht vor dem Start, Drohnen-PDF lesen, Namens-/Hakenbestätigung, gültiger Abschlussnachweis und Übersicht danach. Bedienungsablauf in Einweisungen erläutern; keine Originalaufnahme in den Design-Guide übernehmen. Lokale synthetische Prüfaufnahmen weiterhin klar getrennt kennzeichnen.
+
+Die Aufnahmen zeigen Webversion 0.3.4, angemeldetes Konto, Trainingsliste unter den drei Kacheln, 24 PDF-Seiten, ausgefüllte Lesebestätigung, gültigen Nachweis und grünes OK mit Ablaufdatum. Persönliche Einweisung bei einem anderen Modul bleibt sichtbar offen. Damit sind diese sichtbaren Zustände im Nutzerbetrieb belegt; keine Prüfung der exakten Revision, des Updateverfahrens, weiterer Rollen oder fachlicher Inhalte daraus ableiten. Version bleibt 0.3.4, keine Code-/Schemaänderung.
+
 ## Aktuelle Ergänzung 0.3.4: Nutzeranzeige und Trainings auf der Startseite
 
 Nutzer beauftragt ausdrücklich Version 0.3.4: angemeldetes Konto sichtbar machen und unter den drei Kacheln der persönlichen Homepage eine Liste verfügbarer Trainings anzeigen. Je Zeile Name links, Aktion rechts und bei gültigem Abschluss OK samt Ablaufdatum. Die bestehende englische Oberflächensprache beibehalten; Start training, Continue training und Repeat training unterscheiden den Vorgang.

@@ -6,6 +6,12 @@
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
 
+## Nutzeraufnahmen des PDF-Ablaufs in 0.3.4
+
+Fünf vom Nutzer übermittelte Original-PNGs belegen die sichtbare Oberfläche in Version 0.3.4: persönliche Startseite mit Nutzeranzeige und Trainingszeilen, erste Seite der 24-seitigen Drohnen-PDF, ausgefüllte Namens-/Hakenbestätigung, gültiger Abschlussnachweis und Übersicht mit neuem OK samt Ablaufdatum. Die vollständige Bildfolge mit Bedienung steht im [Einweisungsleitfaden](Einweisungen.md).
+
+Die Originaldaten wurden ohne Bildbearbeitung unter `docu/screenshots/nutzer-0.3.4-01-…` bis `05-…` gespeichert und bytegleich mit den übermittelten Daten abgeglichen. Abmessungen von 1316 × 1298, 1316 × 1473, zweimal 1333 × 1153 und 1316 × 1309 Pixeln bleiben erhalten. Dies sind Nutzeraufnahmen, keine synthetischen Testbilder und keine Gestaltungsvorlagen. Die exakte Serverrevision, der Updateweg und weitere Quiz-/Praxisbedingungen sind damit nicht technisch geprüft.
+
 ## Persönliche Trainingsstartseite in 0.3.4
 
 `node tools/capture-runtime.mjs --portal-training` verwendet ausschließlich eine isolierte lokale Testinstanz und dieselben synthetischen `PREVIEW_*`-Zugangsdaten wie der Trainingsmodus; `PREVIEW_ALLOW_TRAINING_CHANGES=synthetic` ist erforderlich. Vorbereitete Daten: ein neues veröffentlichtes Modul sowie gültiger Abschluss, offener persönlicher Anteil, abgelaufener und widerrufener Nachweis.

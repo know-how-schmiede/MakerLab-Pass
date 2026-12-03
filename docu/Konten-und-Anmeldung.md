@@ -8,7 +8,7 @@
 
 Im Kopfbereich der Kontoseiten zeigt **Signed in as** den Namen und die E-Mail des angemeldeten Kontos. Beim Öffnen eines anderen Benutzerprofils bleibt diese Anzeige beim eigenen Konto. Nach **Sign out** erscheint sie nicht mehr. Die Anmeldung und der MakerLab-Pass-Link führen zur persönlichen Übersicht mit den drei Kontokacheln und der neuen Trainingsliste. Noch nicht freigegebene Konten sehen ihren Kontostatus; die Trainingsliste setzt ein aktives, vollständig eingerichtetes Konto voraus.
 
-Starten, Fortsetzen und OK samt Ablaufdatum sind im [Einweisungsleitfaden mit Desktop-/Mobilaufnahmen](Einweisungen.md) beschrieben. Die neuen Aufnahmen sind Bedienungsbilder; der Design-Guide bleibt auf Gestaltungsvorlagen beschränkt.
+Starten, Fortsetzen und OK samt Ablaufdatum sind im [Einweisungsleitfaden mit Originalaufnahmen aus dem Nutzerbetrieb und lokalen Desktop-/Mobilbeispielen](Einweisungen.md) beschrieben. Die fünf Nutzeraufnahmen aus 0.3.4 zeigen auch die Anzeige des angemeldeten Kontos neben Sign out. Die neuen Aufnahmen sind Bedienungsbilder; der Design-Guide bleibt auf Gestaltungsvorlagen beschränkt.
 
 ## Bedienung mit Bildschirmaufnahmen (0.2.4)
 

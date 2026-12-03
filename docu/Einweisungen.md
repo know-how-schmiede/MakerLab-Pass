@@ -2,7 +2,41 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.4 · **Stand:** 3. Dezember 2026 · **Status:** Akkus-Upload und Studenten-Leselauf vom Nutzer bestätigt; persönliche Startseite 0.3.4 lokal geprüft, Update offen
+**Version:** 0.3.4 · **Stand:** 3. Dezember 2026 · **Status:** Akkus-Upload und Studenten-Leselauf vom Nutzer bestätigt; Nutzeraufnahmen zeigen persönliche Startseite und PDF-Abschluss in 0.3.4; weitere fachliche Abnahmen offen
+
+## Bedienungsablauf mit Nutzeraufnahmen (0.3.4)
+
+Die fünf Originalaufnahmen wurden am 3. Dezember 2026 vom Nutzer übermittelt. Sie zeigen Version **0.3.4** im tatsächlichen Nutzerbetrieb. Die Bilddaten sind unverändert gespeichert; die Dateinamen beschreiben die Reihenfolge und den jeweiligen Schritt. Die Beispiele zeigen die Einweisung **Drohnen im MakerLab**.
+
+### 1. Einweisung auf der Startseite auswählen
+
+Unter den drei Kontokacheln steht **Available training**. Bei **Drohnen im MakerLab** führt **Start training** zur Einweisung. Die Akkus-Einweisung ist bereits mit **✓ OK** und Ablaufdatum gekennzeichnet. Die Einweisung für Anfänger zeigt dagegen **Online part completed** mit noch offener persönlicher Einweisung. Oben rechts sind Name und E-Mail des angemeldeten Kontos sichtbar.
+
+![Nutzeraufnahme 0.3.4: Trainingsübersicht vor dem Start der Drohnen-Einweisung](screenshots/nutzer-0.3.4-01-trainingsuebersicht-vorher-desktop.png)
+
+### 2. PDF Seite für Seite lesen
+
+Die PDF wird direkt auf der Webseite angezeigt, hier **Page 1 of 24**. **Next page** führt zur nächsten Seite und merkt den Fortschritt. **Zoom in**, **Zoom out** und **Fit to width** passen die Darstellung an. **Back to progress** führt zur Übersicht der begonnenen Teilnahme.
+
+![Nutzeraufnahme 0.3.4: Erste PDF-Seite der Drohnen-Einweisung mit Zoom und Weiter-Button](screenshots/nutzer-0.3.4-02-drohnen-pdf-lesen-desktop.png)
+
+### 3. Lektüre bewusst bestätigen
+
+Nachdem alle Seiten geöffnet wurden, zeigt die Übersicht **24 of 24 pages opened**. Den vollständigen Namen wie im Profil selbst in **Your full name** eingeben, den Bestätigungshaken setzen und **Confirm reading** wählen. Das Bild zeigt das bereits ausgefüllte Formular vor dem Absenden. **Review PDF** erlaubt den erneuten Blick in die Unterlagen.
+
+![Nutzeraufnahme 0.3.4: Namenseingabe und Bestätigungshaken nach allen 24 PDF-Seiten](screenshots/nutzer-0.3.4-03-drohnen-lesebestaetigung-desktop.png)
+
+### 4. Abschlussnachweis prüfen
+
+Nach der Bestätigung zeigt dieses Beispiel **Valid record**, Abschlussdatum **2026-12-03** und Gültigkeit bis **2027-12-03**. Darunter wird die gespeicherte Lesebestätigung mit Namen und Datum angezeigt. Falls bei einer anderen Einweisung ein Quiz oder eine persönliche beziehungsweise zusätzliche Team-Bestätigung erforderlich ist, müssen auch diese Bedingungen erfüllt sein, bevor ein gültiger Nachweis entsteht.
+
+![Nutzeraufnahme 0.3.4: Gültiger Abschlussnachweis der Drohnen-Einweisung mit gespeicherter Lesebestätigung](screenshots/nutzer-0.3.4-04-drohnen-abschlussnachweis-desktop.png)
+
+### 5. OK-Zeichen auf der Startseite erkennen
+
+Zurück unter **Overview** trägt nun auch **Drohnen im MakerLab** ein grünes **✓ OK** und **Valid through 2027-12-03**. **Repeat training** startet bei Bedarf eine Wiederholung. Der blaue Status der Anfänger-Einweisung bleibt bestehen, solange deren persönliche Einweisung noch aussteht.
+
+![Nutzeraufnahme 0.3.4: Trainingsübersicht nach dem Drohnen-Abschluss mit OK und Ablaufdatum](screenshots/nutzer-0.3.4-05-trainingsuebersicht-nachher-desktop.png)
 
 ## Trainings direkt auf der Startseite (0.3.4)
 
@@ -34,7 +68,7 @@ Teilnehmende starten veröffentlichte Einweisungen unter **My Training** selbst.
 
 Der Online-Teil und die vollständige Freigabe bleiben getrennt: Nach Lesebestätigung und gegebenenfalls bestandenem Quiz steht **Online part processed · personal instruction pending**, solange eine persönliche Einweisung fehlt. Erst wenn auch alle konfigurierten Team-Bestätigungen vorliegen, entsteht ein gültiger, befristeter Nachweis.
 
-Der umfangreiche Textseiten-Editor aus 0.3.0 entfällt. Neue Versionen verwenden eine PDF als Inhalt; Kontrollfragen und individuelle Abschlussbedingungen bleiben erhalten. Es werden keine fachlichen Module automatisch installiert. Alle hier gezeigten Aufnahmen verwenden synthetische Testinhalte und Konten, keine freigegebenen Sicherheitsunterlagen.
+Der umfangreiche Textseiten-Editor aus 0.3.0 entfällt. Neue Versionen verwenden eine PDF als Inhalt; Kontrollfragen und individuelle Abschlussbedingungen bleiben erhalten. Es werden keine fachlichen Module automatisch installiert. Die ausdrücklich als lokale Testaufnahmen bezeichneten Bilder verwenden synthetische Testinhalte und Konten. Die Originalaufnahmen aus dem Nutzerbetrieb sind gesondert als Nutzeraufnahmen gekennzeichnet; ihre Aufnahme in die Bedienungsdokumentation ersetzt keine fachliche Inhaltsfreigabe.
 
 ## Uploadkorrektur in 0.3.2
 
