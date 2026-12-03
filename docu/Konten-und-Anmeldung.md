@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.2.2 · **Stand:** 3. Dezember 2026 · **Status:** Benutzeranlage ohne Mail vom Nutzer bestätigt, Version 0.2.2 benannt; neue Accounts-Filter lokal geprüft, deren Nutzerabnahme offen
+**Version:** 0.2.3 · **Stand:** 3. Dezember 2026 · **Status:** neuer Rollenfilter und Hiwi-Leserechte in 0.2.3 lokal geprüft; Nutzerabnahme/Update offen
 
 ## Umfang und bestätigte Entscheidungen
 
@@ -16,21 +16,26 @@ Die Organisation ist verpflichtend. Die vorhandene Vorauswahl „Fakultät für 
 
 Der Nutzer hat am 3. Dezember 2026 die Benutzeranlage ohne Mailfunktion als funktionierend bestätigt, Version **0.2.2** benannt und eine Vorauswahl für die Accounts-Liste verlangt. Der neue Filterausbau ist lokal geprüft; dafür liegt noch keine gesonderte Nutzerabnahme vor.
 
-Oberhalb der Liste lassen sich **Person group**, **Faculty / organisation** und **Account status** auswählen und gemeinsam mit der vorhandenen Namens-/E-Mail-Suche über **Apply filters** anwenden. Ohne Auswahl zeigt die Liste wie bisher alle im jeweiligen Rollenbereich zulässigen Konten. Alle Kriterien werden miteinander verknüpft und serverseitig angewendet, bevor höchstens 100 Treffer ausgegeben werden.
+Oberhalb der Liste lassen sich **Person group**, ab 0.2.3 separat **Role**, **Faculty / organisation** und **Account status** auswählen und gemeinsam mit der vorhandenen Namens-/E-Mail-Suche über **Apply filters** anwenden. Ohne Auswahl zeigt die Liste wie bisher alle im jeweiligen Rollenbereich zulässigen Konten. Alle Kriterien werden miteinander verknüpft und serverseitig angewendet, bevor höchstens 100 Treffer ausgegeben werden.
 
 Bei **Student** erscheint zusätzlich **Study programme**. Ohne Fakultätsauswahl sind alle Studiengänge wählbar; mit einer Fakultät nur deren Studiengänge. Der Studiengang ist als Filter optional. Ein Fakultätswechsel setzt die bisherige Studiengangsauswahl zurück. Bei einer anderen Personengruppe wird das Feld ausgeblendet und eine gegebenenfalls alte Studiengangsangabe auch serverseitig ignoriert. Inaktive Fakultäten und Studiengänge bleiben als gekennzeichnete Filter für bestehende Zuordnungen verfügbar.
 
 **Account status** bietet **All accounts**, **Not blocked**, **Active**, **Pending approval** und **Blocked only**. Gebannte beziehungsweise gesperrte Konten entsprechen dem bestehenden Status `blocked`; eine neue zweite Sperrkategorie wird dafür nicht angelegt. **Not blocked** umfasst aktive und ausstehende Konten. Personengruppe/Studiengang und Fakultät/Organisation sind zur Kontrolle auch in der Tabelle sichtbar.
 
-Die Auswahl steht als Vorauswahl der angezeigten Liste in der URL und bleibt beim Neuladen erhalten. **Reset filters** entfernt Filter und Textsuche. Es werden keine globalen oder persönlichen Standardfilter in der Datenbank gespeichert. Ungültige IDs, Statuswerte und unpassende Kombinationen aus Fakultät/Studiengang werden abgewiesen. Die Rollenbegrenzung gilt auch bei direkten Filter-URLs: Staff sieht ausschließlich Teilnehmerkonten, Admin keine geschützten System-Admin-Konten. Schema bleibt `0003`.
+Die Auswahl steht als Vorauswahl der angezeigten Liste in der URL und bleibt beim Neuladen erhalten. **Reset filters** entfernt Filter und Textsuche. Es werden keine globalen oder persönlichen Standardfilter in der Datenbank gespeichert. Ungültige IDs, Statuswerte und unpassende Kombinationen aus Fakultät/Studiengang werden abgewiesen. Die Rollenbegrenzung gilt auch bei direkten Filter-URLs: Hiwi und Staff sehen ausschließlich Teilnehmerkonten, Admin keine geschützten System-Admin-Konten. Ab 0.2.3 erweitert Migration `0004` die zulässigen Rollen.
 
 ## Rechte und Kontozustände
+
+Ab 0.2.3 gibt es einen eigenen Filter **Role**, zusätzlich zur **Person group**. Personengruppe beschreibt die Zugehörigkeit (Student, Employee, External), die Rolle die Kontorechte. Ein Student kann daher Participant, Hiwi oder Staff sein. Die Rolle **Hiwi – Student assistant** wurde auf ausdrückliche Nutzerentscheidung mit eingeschränkten Rechten umgesetzt: Teilnehmerkonten suchen und ansehen, keine Freischaltung oder sonstige Verwaltung. Eigene Profil-/Passwortfunktionen bleiben verfügbar. Aus der Rolle allein werden keine Regeln für die noch geplanten Anwesenheitswertungen abgeleitet.
+
+Ein System-Admin ändert die Rolle unter **Open account → Account role → Save role**. Erst das Speichern übernimmt die Auswahl. Die Rückmeldung nennt die gespeicherte Rolle; Personengruppe und Studiengang bleiben erhalten. Die aktuelle Rolle wird danach in der Liste angezeigt und vom Rollenfilter unabhängig von der Personengruppe ausgewertet. Das erneute Speichern derselben Rolle beendet keine Sitzungen; eine tatsächliche Änderung widerruft weiterhin die betroffenen Sitzungen und Tokens.
 
 | Rolle / Zustand | Verfügbare Kontofunktionen |
 |---|---|
 | Nicht angemeldet | Anmeldung, Registrierung bei aktivem Mailtransport und erlaubten Domains, neutrale Reset-Anforderung |
 | Noch nicht bestätigt oder freigeschaltet | Anmeldung und eigene Übersicht mit ausstehenden Schritten; bei fehlender E-Mail-Bestätigung erneute Mail anfordern |
 | Participant, aktiv und bestätigt | Eigenes Profil und eigene E-Mail-/Passwortänderung; keine fremden Konten oder Verwaltungsfunktionen |
+| Hiwi – Studentische Hilfskraft | Zusätzlich Teilnehmerkonten suchen und ansehen. Keine Freischaltung, Anlage, Profil-/Rollenänderung, Sperre, Löschung oder Einladung fremder Konten; kein Zugriff auf andere Teamkonten oder Einstellungen |
 | Staff | Teilnehmerkonten suchen und erforderliche Angaben lesen, bestätigte ausstehende Teilnehmerkonten freischalten |
 | Admin | Zusätzlich ungeschützte Konten einladen, Profile bearbeiten, sperren, entsperren und löschen; Domainliste bearbeiten |
 | System-Admin | Zusätzlich Rollen vergeben, geschützte System-Admin-Konten und Stammdaten/Sitzungseinstellungen verwalten |
@@ -130,6 +135,9 @@ Diese Version implementiert den Portal-/Arbeitsplatzzugang. Stationsidentität, 
 
 | Prüfung | Lokaler Stand | LXC / externer Nachweis |
 |---|---|---|
+| Rollenfilter unabhängig von Personengruppe; Participant → Staff/Hiwi → Participant | Automatisiert und im Browser geprüft: gespeicherte Rolle/Filtertreffer korrekt, Student und Studiengang erhalten | Neuer Stand 0.2.3; Nutzerabnahme offen |
+| Hiwi liest Teilnehmende, sämtliche fremden Kontoänderungen gesperrt | GET-Ansichten, direkte POST-Aktionen, Schutz von Teamkonten/Einstellungen und eigener Profilzugang automatisiert; Browser zeigt reine Leseansicht | Neuer Rechteumfang vom Nutzer gewählt; reale Abnahme offen |
+| Migration 0003 → 0004 | Bestehende Konten, Audit-Referenzen, Sitzungen, Tokens und Mailqueue erhalten; unterbrochener Tabellenumbau und ungültige Fremdschlüssel rollen zurück; Fremdschlüsselprüfung danach aktiv | Reales Update/Wiederherstellung offen |
 | Accounts-Filter für Personengruppe, Studiengang, Fakultät/Organisation und Sperrstatus | Neue kombinierte Serverprüfungen, Rollenbegrenzung, inaktive Zuordnungen, ungültige IDs und Filter vor 100-Treffer-Grenze erfolgreich; Browser bei 1440/390 px einschließlich Rücksetzen und URL-Auswahl erfolgreich | Neuer Filterstand 0.2.2; Nutzerabnahme offen |
 | Benutzeranlage ohne Mail, Startpasswort, Erstwechsel und optionale Sofortfreischaltung | Automatisiert und im lokalen Browser bei deaktiviertem Mailtransport geprüft; alte Zugangsdaten danach abgewiesen, neues Passwort und Profilzugriff erfolgreich | Nutzer bestätigt „das funktioniert“ und nennt Version 0.2.2. Die Funktion damit als erfolgreich abgenommen aufgenommen; keine zusätzlichen technischen Status-/Revisionsausgaben übermittelt |
 | Upgrade 0002 → 0003 mit ausstehendem Bestandskonto | Automatisiert; Status, Passwort-Hash und fehlende Mailbestätigung bleiben erhalten; kein erzwungener Passwortwechsel für Bestandskonten | Offen |

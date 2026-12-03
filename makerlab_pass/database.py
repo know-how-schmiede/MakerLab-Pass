@@ -42,17 +42,27 @@ def migration_config():
 
 def migrate(engine):
     # This command is invoked once by the installer, never by web workers.
-    connection = engine.raw_connection()
-    try:
-        cursor = connection.cursor()
-        cursor.execute("PRAGMA journal_mode=WAL")
-        cursor.close()
-    finally:
-        connection.close()
     config = migration_config()
-    with engine.begin() as connection:
-        config.attributes["connection"] = connection
-        command.upgrade(config, "head")
+    with engine.connect().execution_options(sqlite_immediate=True) as connection:
+        raw = connection.connection.driver_connection
+        try:
+            # SQLite requires FK enforcement off outside a transaction for a table
+            # rebuild. This affects this maintenance connection only. Validate all
+            # references before committing and restore enforcement on every exit.
+            raw.execute("PRAGMA journal_mode=WAL")
+            raw.execute("PRAGMA foreign_keys=OFF")
+            if raw.execute("PRAGMA foreign_keys").fetchone()[0] != 0:
+                raise ValueError("Migration connection must not have an active transaction")
+            with connection.begin():
+                config.attributes["connection"] = connection
+                command.upgrade(config, "head")
+                if connection.exec_driver_sql("PRAGMA foreign_key_check").first():
+                    raise ValueError("Migration produced invalid foreign key references")
+        finally:
+            raw.execute("PRAGMA foreign_keys=ON")
+            if raw.execute("PRAGMA foreign_keys").fetchone()[0] != 1:
+                connection.invalidate()
+                raise ValueError("Could not restore foreign key enforcement")
 
 
 def check_database(engine):

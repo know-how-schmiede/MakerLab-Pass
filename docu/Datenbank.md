@@ -2,13 +2,17 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.2.2 · **Stand:** 3. Dezember 2026 · **Status:** Kontenmodell mit Migration 0002 implementiert; übrige Fachmodule im Entwurf
+**Version:** 0.2.3 · **Stand:** 3. Dezember 2026 · **Status:** Kontenmodell mit Migration 0002 implementiert; übrige Fachmodule im Entwurf
 
 ## Grundlagen
 
 SQLAlchemy, SQLite und Alembic sind ab 0.1.0 enthalten. Migration `0001` implementiert die Grundtabellen `people`, `user_accounts` und `audit_events`. Migration `0002` erweitert Profile/Konten und ergänzt `organization_units`, `study_programs`, `allowed_email_domains`, `system_settings`, `account_tokens`, `sessions`, `auth_limits` und die frühe Kontomailqueue `account_mail`. Ein befülltes Upgrade erhält bestehende Konten, Passwort-Hashes und Audit-Einträge; vorhandene aktive Bootstrap-Konten werden als bestätigt übernommen. Alte Organisationszuordnungen bleiben zunächst nullable, neue/gespeicherte vollständige Profile werden fachlich validiert. Die zentrale Projektversion steht in [version.py](../version.py); der Migrationsstand wird separat verwaltet. Türsteuerung und Gebäude- oder Raumzutrittsberechtigungen gehören nicht zum Modell.
 
 ### Tatsächliche Kontoimplementierung in 0.2.0
+
+Ab 0.2.3 erweitert Migration `0004` die zulässigen Kontorollen um `hiwi`. `person_group` und `study_program_id` bleiben unverändert. Der Rollenfilter wirkt auf `user_accounts.role`, getrennt vom Personengruppenfilter auf `people.person_group`. Hiwi erhält serverseitig nur lesenden Zugriff auf Teilnehmerkonten; Rollenvergabe bleibt beim System-Admin. Reale Rollenwechsel erzeugen ein Audit-Ereignis mit alter/neuer Rolle und widerrufen Sitzungen/Tokens; unverändertes Speichern ist ohne Widerruf möglich.
+
+Die Migration baut ausschließlich die Kontotabelle mit erweiterten, benannten Rollen-/Status-Constraints neu auf; Schlüssel, Passwort-Hashes, eindeutige Anmeldeadressen und Personenbezüge bleiben erhalten. Für den SQLite-Tabellenumbau wird die Fremdschlüsseldurchsetzung nur auf der Wartungsverbindung außerhalb der Transaktion kurz deaktiviert. Alle Referenzen werden vor Commit mit `foreign_key_check` geprüft; danach wird die Durchsetzung auch bei Fehlern wieder eingeschaltet. Datenänderungen und Tabellenumbau laufen in einer gemeinsamen Schreibtransaktion. Das Verfahren folgt dem dokumentierten [Alembic-Verhalten bei referenzierenden Fremdschlüsseln](https://alembic.sqlalchemy.org/en/latest/batch.html#dealing-with-referencing-foreign-keys) und der [SQLite-Regel zur Änderung des Fremdschlüsselmodus](https://www.sqlite.org/foreignkeys.html#fk_enable). Tests decken erhaltene Audit-/Sitzungs-/Token-/Mailreferenzen, Abbruch beim Tabellenumbau und Rollback bei ungültigen Referenzen ab.
 
 Ergänzung ab 0.2.1: Migration `0003` ergänzt `user_accounts.admin_provisioned_at` und `must_change_password` (für Bestandskonten `false`). Manuelle Adminanlage speichert den administrativen Zeitpunkt und das gehashte Startpasswort, lässt `email_verified_at` leer und erzeugt keine Token/Mailaufträge. Aktiver Kontostatus plus E-Mail-Bestätigung oder administrative Anlage erlauben den Kontozugang; ein vorgeschriebener Erstwechsel begrenzt die Sitzung zunächst auf Passwortwechsel und Abmeldung. Der Erstwechsel löscht sämtliche Sitzungen, widerruft offene Tokens und setzt das Pflichtwechselmerkmal zusammen mit dem Audit-Ereignis zurück. E-Mail-basierter Reset benötigt weiterhin eine echte Bestätigung der Adresse. Ausstehende Einladungen erhalten durch die Migration keine administrative Freigabe.
 
@@ -35,7 +39,7 @@ Alle Tabellen erhalten eine stabile Primärschlüsselspalte `id`, soweit kein zu
 | `allowed_email_domains` | `id`, `domain_normalized`, `is_active` | Domain eindeutig; Registrierung und E-Mail-Wechsel serverseitig prüfen |
 | `system_settings` | `id`, `key`, `value_json`, `updated_at`, `updated_by_account_id` | Einstellungsschlüssel eindeutig; typisierte Validierung; keine Geheimnisse in allgemeinen Einstellungen |
 
-Die Anmelde-E-Mail wird ausschließlich am Konto gepflegt und im Profil daraus angezeigt. `pending_email` wird erst nach Bestätigung übernommen. Rolle und Personengruppe sind unabhängig: Rollen sind `system_admin`, `admin`, `staff` und `participant`; Personengruppen sind Studierende, Mitarbeitende und Externe. Die Fakultät für Technik ist eine konfigurierbare Vorauswahl. Sie wird über Konfiguration oder Stammdaten referenziert und nicht als feste Datenbank-ID vorausgesetzt.
+Die Anmelde-E-Mail wird ausschließlich am Konto gepflegt und im Profil daraus angezeigt. `pending_email` wird erst nach Bestätigung übernommen. Rolle und Personengruppe sind unabhängig: Rollen sind `system_admin`, `admin`, `staff`, `hiwi` und `participant`; Personengruppen sind Studierende, Mitarbeitende und Externe. Die Fakultät für Technik ist eine konfigurierbare Vorauswahl. Sie wird über Konfiguration oder Stammdaten referenziert und nicht als feste Datenbank-ID vorausgesetzt.
 
 Passwörter werden nur als geeignete Passwort-Hashes gespeichert. Reset- und Bestätigungs-Tokens sowie Sitzungsgeheimnisse werden nicht im Klartext persistiert. Passwort-Reset, Tokenverbrauch und erforderliche Sitzungswiderrufe sind als zusammengehöriger Vorgang auszuführen. Gegenüber nicht angemeldeten Personen darf die Reset-Antwort keine Kontoexistenz offenlegen.
 

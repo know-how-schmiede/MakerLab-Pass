@@ -2,9 +2,18 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.2.2
+**Aktuelle Version:** 0.2.3
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 3. Dezember 2026 — Version 0.2.3 — Rollenfilter und Hiwi mit Leserechten
+
+- Nutzer meldet unklare Rollenfilter/-anzeige und fragt nach Staff/Participant. Nutzeraufnahme zeigt die Accounts-Liste mit separater Personengruppe und Rolle, aber noch ohne Rollenfilter. Keine persönlichen Kontodaten oder Nutzeraufnahme ins Repository übernommen. Ein konkreter Persistenzfehler beim Rollenwechsel wurde lokal nicht reproduziert.
+- Auf Rückfrage legt der Nutzer für die neue Rolle **Hiwi – Studentische Hilfskraft** ausdrücklich „Teilnehmende nur suchen und ansehen“ fest. `hiwi` umgesetzt: nur Teilnehmerkonten lesen/suchen, keine Freischaltung, Änderung, Anlage, Sperre, Löschung oder Einladung fremder Konten und kein Zugriff auf Teamkonten/Einstellungen. Eigenes Profil und Passwort bleiben nutzbar; weitere Fachmodulrechte sind damit nicht vergeben.
+- Eigenen **Role**-Filter ergänzt, unabhängig von Personengruppe, Studiengang und übrigen Filtern. Lesbare Rollenbezeichnungen und Rechteerklärung im Editor ergänzt. Änderungen über **Save role** speichern; Rückmeldung nennt die Rolle und den unveränderten Personenstatus. Reale Rollenwechsel widerrufen Sitzungen/Tokens und protokollieren alte/neue Rolle; unverändertes Speichern beendet keine Sitzungen.
+- Migration 0004 erweitert die Rollenprüfung. Konten und alle Referenzen werden beim SQLite-Tabellenumbau erhalten. Wartungsverbindung schaltet ihre Fremdschlüsseldurchsetzung außerhalb der Transaktion temporär um, prüft alle Referenzen vor Commit und stellt die Durchsetzung auch im Fehlerfall wieder her. Erfolgreicher Umbau, Unterbrechung nach Tabellenkopie und Fehler vor Commit sind lokal geprüft.
+- 53 Pythonprüfungen erfolgreich, darunter Rollenfilter mit Personengruppen, Rollenwechsel hin/zurück, Hiwi-GET-/POST-Rechte, unveränderte Student-/Studiengangszuordnung, Sitzungsverhalten sowie Migration mit Audit-, Sitzungs-, Token- und Mailreferenzen. Vollständiger Browserablauf Participant → Hiwi → Participant, Rollenfilter, Anmeldung als Hiwi und Leseansicht bei 1440/390 px erfolgreich. Sieben neue Aufnahmen mit synthetischen Konten im Design-Guide verlinkt.
+- Zusätzlich 24 Betriebs-/Kiosktests erfolgreich. Version 0.2.3 und Schema 0004 lokal vorbereitet. Arbeitsanweisung, Fachentwurf, Kontenanleitung/Prüfplan, Datenbank-, Betriebs-/Updatehinweise, README und Roadmap aktualisiert. Reales Update und Nutzerabnahme des neuen Stands bleiben offen. Keine Benutzerrolle in der echten Installation geändert, keine Installation/Veröffentlichung ausgeführt. Dokumentationsprüfung und `git diff --check` erfolgreich.
 
 ## 3. Dezember 2026 — Version 0.2.2 — Accounts-Liste nach Gruppe, Studiengang, Organisation und Sperrstatus filtern
 

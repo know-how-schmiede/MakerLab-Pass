@@ -2,13 +2,15 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.2.2 · **Stand:** 3. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.2.3 · **Stand:** 3. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
 ## Verbindliche Anforderungen und offene Entscheidungen
 
 ### Aktueller Kontenstand 0.2.0
+
+Neue Entscheidung vom 3. Dezember 2026 für 0.2.3: eigene Rolle `hiwi` („Hiwi – Studentische Hilfskraft“) mit **Teilnehmende nur suchen und ansehen**. Keine Freischaltung, Änderung, Anlage, Sperre, Löschung oder Einladung fremder Konten; keine Teamkonten/Systemeinstellungen. Eigenes Profil und eigenes Passwort bleiben nutzbar. Rollenvergabe bleibt ausschließlich beim System-Admin. Rolle und Personengruppe nicht automatisch koppeln; Student plus Hiwi ist möglich, vorhandener Studiengang bleibt beim Rollenwechsel erhalten. In Accounts einen separaten Rollenfilter anbieten und Speichern der Rolle ausdrücklich kenntlich machen. Lokaler Rollenwechsel/Filter-/Rechtetest ist erfolgreich; der konkrete gemeldete Anzeigeeffekt im Nutzerkonto wurde nicht unabhängig reproduziert, keine reale Abnahme ableiten. Migration 0004 erweitert die Rollenprüfung, bestehende Referenzen müssen erhalten bleiben.
 
 Aktuelle Nutzerentscheidung vom 3. Dezember 2026: Benutzeranlage ohne E-Mail funktioniert; Nutzer nennt Version 0.2.2. Diese Teilabnahme berücksichtigen. Neue Accounts-Filter in 0.2.2 ergänzen: Personengruppe, bei Student zusätzlicher optionaler Studiengang, Fakultät/Organisation sowie gesperrte/nicht gesperrte Konten. Filter werden mit Textsuche kombiniert vor der 100-Treffer-Grenze ausgewertet. Standard bleibt „alle“; die Auswahl wird über GET/URL für die jeweilige Liste und deren Neuladen gehalten, über „Reset filters“ zurückgesetzt. Keine gespeicherte globale Filterregel ableiten. Studiengang beim Fakultätswechsel zurücksetzen und außerhalb Student auch serverseitig ignorieren. Rollen-/Datensatzgrenzen behalten. Neue Filter sind lokal geprüft, ihre Nutzerabnahme ist noch offen; Schema bleibt 0003.
 

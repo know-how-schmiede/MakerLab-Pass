@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.2.2 · **Stand:** 3. Dezember 2026 · **Status:** Gestaltungsentwürfe, Backend-Statusseite und lokal geprüfte Kontooberflächen
+**Version:** 0.2.3 · **Stand:** 3. Dezember 2026 · **Status:** Gestaltungsentwürfe, Backend-Statusseite und lokal geprüfte Kontooberflächen
 
 ## Bezug zur MakerLab-Homepage
 
@@ -25,6 +25,18 @@ Die folgenden beiden Aufnahmen zeigen die lokal gestartete Anwendung mit Testdat
 Bei laufender lokaler Anwendung lassen sich diese Bilder mit `node tools/capture-runtime.mjs` erneuern. Standardadresse ist `http://127.0.0.1:8766`; abweichende Adresse über `PREVIEW_URL`, Chrome-/Chromium-Pfad über `CHROME_BIN` setzen. Der Test prüft HTTP-Erfolg, Version, Bereitschaft, Bilder und horizontale Überläufe bei 1440 und 390 Pixeln.
 
 ## Kontooberflächen in 0.2.0
+
+### Rollenfilter und Hiwi in 0.2.3
+
+Personengruppe und Rolle haben getrennte Filter und Erläuterungen. Die Rolle zeigt lesbare Bezeichnungen einschließlich **Hiwi – Student assistant**. Der Rollen-Editor erläutert Rechte sowie die unveränderte Personengruppe/Studiengangszuordnung und übernimmt die Wahl über **Save role**. Die Ansicht eines Hiwi zeigt Teilnehmerkonten ohne Bearbeitungs-/Freischaltformulare.
+
+![Student plus Hiwi filtern, lokaler Stand 0.2.3](screenshots/konten-rolle-hiwi-desktop.png)
+
+![Hiwi-Leseansicht eines Teilnehmerkontos, lokale Mobilansicht 0.2.3](screenshots/konten-hiwi-leseansicht-mobil.png)
+
+Weitere Aufnahmen: [Rollenfilter Desktop](screenshots/konten-rollenfilter-desktop.png), [Rollenfilter mobil](screenshots/konten-rollenfilter-mobil.png), [Student/Hiwi mobil](screenshots/konten-rolle-hiwi-mobil.png), [Rolle bearbeiten](screenshots/konten-rolle-bearbeiten-desktop.png) und [Hiwi-Leseansicht Desktop](screenshots/konten-hiwi-leseansicht-desktop.png). Alle Aufnahmen zeigen synthetische Konten; keine Nutzeraufnahmen mit persönlichen Kontodaten wurden übernommen.
+
+`node tools/capture-runtime.mjs --role-access` prüft den vollständigen Ablauf Participant → Hiwi → Participant samt Rollenfilter, erhaltener Personengruppe und Leseansicht nach Anmeldung als Hiwi. Dafür eine isolierte lokale Testinstanz unter `127.0.0.1` mit synthetischem System-Admin, Hiwi/Staff/Teilnehmern und ausstehendem Teilnehmerkonto verwenden. `PREVIEW_URL`, `PREVIEW_ACCOUNT_EMAIL`, `PREVIEW_ACCOUNT_PASSWORD` und `PREVIEW_ALLOW_ROLE_CHANGES=synthetic` lokal setzen. Das Skript ändert Rollen synthetischer Testkonten. Layouts bei 1440/390 px sowie gesperrte Verwaltungs-/Einstellungsaufrufe werden geprüft; reale Abnahme bleibt offen.
 
 ### Accounts-Filter in 0.2.2
 

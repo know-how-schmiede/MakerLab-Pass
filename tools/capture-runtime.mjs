@@ -10,8 +10,13 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const url = process.env.PREVIEW_URL || 'http://127.0.0.1:8766';
 const manualAccounts = process.argv.includes('--manual-accounts');
 const accountFilters = process.argv.includes('--account-filters');
-const focusedAccounts = manualAccounts || accountFilters;
-assert.ok(!(manualAccounts && accountFilters), 'Choose one focused account check');
+const roleAccess = process.argv.includes('--role-access');
+const focusedAccounts = manualAccounts || accountFilters || roleAccess;
+assert.ok([manualAccounts, accountFilters, roleAccess].filter(Boolean).length <= 1, 'Choose one focused account check');
+if (roleAccess) {
+  assert.equal(new URL(url).hostname, '127.0.0.1', 'Role tests require an isolated local server');
+  assert.equal(process.env.PREVIEW_ALLOW_ROLE_CHANGES, 'synthetic', 'Allow synthetic test role changes explicitly');
+}
 if (manualAccounts) {
   assert.equal(new URL(url).hostname, '127.0.0.1', 'Manual account tests require an isolated local server');
   assert.equal(process.env.PREVIEW_ALLOW_ACCOUNT_CREATION, 'synthetic', 'Allow synthetic test account creation explicitly');
@@ -133,8 +138,52 @@ try {
       await delay(50);
     }
     assert.ok(signedIn, 'Synthetic account sign-in failed');
-    for (const [pathname, name] of (manualAccounts ? [['/admin/accounts/new', 'anlage-ohne-email']] : accountFilters ? [['/admin', 'filter']] : [['/portal', 'uebersicht'], ['/profile', 'profil'], ['/admin', 'verwaltung'], ['/admin/settings', 'einstellungen']])) {
+    for (const [pathname, name] of (manualAccounts ? [['/admin/accounts/new', 'anlage-ohne-email']] : roleAccess ? [['/admin', 'rollenfilter']] : accountFilters ? [['/admin', 'filter']] : [['/portal', 'uebersicht'], ['/profile', 'profil'], ['/admin', 'verwaltung'], ['/admin/settings', 'einstellungen']])) {
       for (const [width, mobile] of [[1440, false], [390, true]]) await captureAccount(pathname, name, width, mobile);
+    }
+    if (roleAccess) {
+      const waitFor = async (path, text) => {
+        for (let attempt = 0; attempt < 100; attempt++) {
+          if (await evaluate(`document.readyState === 'complete' && location.pathname === ${JSON.stringify(path)} && document.body.innerText.includes(${JSON.stringify(text)})`)) return;
+          await delay(50);
+        }
+        throw new Error(`Role workflow failed: ${path}`);
+      };
+      const target = await evaluate(`(() => {
+        const row=[...document.querySelectorAll('tbody tr')].find(r=>r.cells[4]?.textContent.trim()==='Participant' && r.cells[2].textContent.includes('Student') && r.cells[5].textContent.includes('active'));
+        return {path:new URL(row.querySelector('a').href).pathname,email:row.cells[1].textContent.trim()};
+      })()`);
+      await visit(target.path);
+      await evaluate(`(() => {const f=document.querySelector('[data-role-editor]'); f.elements.role.value='hiwi'; f.requestSubmit();})()`);
+      await waitFor(target.path, 'Role saved: Hiwi');
+      assert.ok(await evaluate(`document.querySelector('[name=person_group]').value==='student' && Boolean(document.querySelector('[name=study_program_id]').value)`), 'Role change changed student details');
+      await visit('/admin?role=hiwi&person_group=student');
+      assert.ok(await evaluate(`(() => {const rows=[...document.querySelectorAll('tbody tr')]; return rows.some(r=>r.querySelector('a')?.getAttribute('href')===${JSON.stringify(target.path)}) && rows.every(r=>r.cells[4]?.textContent.includes('Hiwi'));})()`), 'Hiwi role filter did not reflect the saved change');
+      for (const [width, mobile] of [[1440, false], [390, true]]) await captureAccount('/admin?role=hiwi&person_group=student', 'rolle-hiwi', width, mobile);
+      await captureAccount(target.path, 'rolle-bearbeiten', 1440, false);
+      await evaluate(`document.querySelector('form[action$="/logout"]').requestSubmit()`);
+      await waitFor('/login', 'Sign in');
+      await evaluate(`(() => {const f=document.querySelector('main form'); f.elements.email.value=${JSON.stringify(target.email)}; f.elements.password.value=${JSON.stringify(process.env.PREVIEW_ACCOUNT_PASSWORD)}; f.requestSubmit();})()`);
+      await waitFor('/portal', 'Hello');
+      await visit('/admin');
+      const pendingPath = await evaluate(`(() => {const rows=[...document.querySelectorAll('tbody tr')]; if(!rows.every(r=>r.cells[4]?.textContent.trim()==='Participant')) return null; const row=rows.find(r=>r.cells[5].textContent.includes('pending')); return row ? new URL(row.querySelector('a').href).pathname : null;})()`);
+      assert.ok(pendingPath, 'Hiwi saw accounts outside participant scope or pending fixture missing');
+      for (const [width, mobile] of [[1440, false], [390, true]]) await captureAccount(pendingPath, 'hiwi-leseansicht', width, mobile);
+      assert.equal(await evaluate(`document.querySelectorAll('main form').length`), 0, 'Hiwi received editable account controls');
+      const denied = await evaluate(`Promise.all(['/admin/settings','/admin/accounts/new'].map(async p=>(await fetch(p)).status))`);
+      assert.deepEqual(denied, [403, 403]);
+      await visit('/profile');
+      await visit('/login');
+      await evaluate(`(() => {const f=document.querySelector('main form'); f.elements.email.value=${JSON.stringify(process.env.PREVIEW_ACCOUNT_EMAIL)}; f.elements.password.value=${JSON.stringify(process.env.PREVIEW_ACCOUNT_PASSWORD)}; f.requestSubmit();})()`);
+      await waitFor('/portal', 'Hello');
+      await visit(target.path);
+      await evaluate(`(() => {const f=document.querySelector('[data-role-editor]'); f.elements.role.value='participant'; f.requestSubmit();})()`);
+      await waitFor(target.path, 'Role saved: Participant');
+      await visit('/admin?role=hiwi');
+      assert.ok(await evaluate(`![...document.querySelectorAll('tbody a')].some(a=>a.getAttribute('href')===${JSON.stringify(target.path)})`));
+      await visit('/admin?role=participant&person_group=student');
+      assert.ok(await evaluate(`[...document.querySelectorAll('tbody a')].some(a=>a.getAttribute('href')===${JSON.stringify(target.path)})`));
+      console.log('Role workflow passed: participant to Hiwi and back, filtered role display updated, student details retained, Hiwi participant-only read access and settings/creation denied.');
     }
     if (accountFilters) {
       const state = await evaluate(`(() => {

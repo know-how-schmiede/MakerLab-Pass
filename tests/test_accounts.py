@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 from sqlalchemy import event, select, text
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -684,8 +684,174 @@ class AccountsTest(unittest.TestCase):
         self.assertEqual(self.listed_accounts(person_group="external", status="blocked"), {target_id})
         self.assertEqual(self.listed_accounts(q="TargetAfterLimit"), {target_id})
 
+    def test_role_filter_is_independent_of_person_group(self):
+        rows = self.filter_fixture()
+        staff_student = self.add_account("staff")
+        hiwi_student = self.add_account("hiwi")
+        self.login()
+        self.assertEqual(self.listed_accounts(role="staff", person_group="student"), {staff_student})
+        self.assertEqual(self.listed_accounts(role="hiwi", person_group="student"), {hiwi_student})
+        self.assertEqual(self.listed_accounts(role="participant", person_group="employee"), {rows["employee"]})
+        self.assertEqual(self.listed_accounts(role="hiwi", status="blocked"), set())
+        self.assertEqual(self.client.get("/admin?role=unknown").status_code, 400)
+        self.login(staff_student)
+        self.assertEqual(self.listed_accounts(role="hiwi"), set())
+        self.assertEqual(self.listed_accounts(role="system_admin"), set())
+
+    def test_role_change_updates_view_and_filters_without_changing_student_profile(self):
+        participant = self.add_account()
+        self.login()
+        for role, label in (("staff", "Staff"), ("hiwi", "Hiwi – Student assistant"), ("participant", "Participant")):
+            self.assertEqual(self.post(f"/admin/accounts/{participant}", {"action": "role", "role": role}).status_code, 302)
+            page = self.client.get(f"/admin/accounts/{participant}")
+            self.assertIn(f"Role saved: {label}.", page.text)
+            self.assertRegex(page.text, rf'<option value="{role}" selected>')
+            self.assertIn(participant, self.listed_accounts(role=role, person_group="student", study_program_id=self.program_id))
+            other_role = "staff" if role != "staff" else "participant"
+            self.assertNotIn(participant, self.listed_accounts(role=other_role))
+            with Session(self.engine) as db:
+                user = db.get(UserAccount, participant)
+                person = db.get(Person, user.person_id)
+                self.assertEqual((user.role, person.person_group, person.study_program_id), (role, "student", self.program_id))
+
+    def test_hiwi_can_read_participants_but_cannot_change_or_approve_accounts(self):
+        hiwi = self.add_account("hiwi")
+        pending = self.add_account(status="pending")
+        participant = self.add_account()
+        staff = self.add_account("staff")
+        admin = self.add_account("admin")
+        self.login(hiwi)
+        self.assertEqual(self.listed_accounts(), {pending, participant})
+        page = self.client.get(f"/admin/accounts/{pending}")
+        self.assertEqual(page.status_code, 200)
+        self.assertNotIn("Approve account</button>", page.text)
+        self.assertNotIn("Save profile</button>", page.text)
+        self.assertNotIn("Save role</button>", page.text)
+        for account_id in (hiwi, staff, admin, self.admin_id):
+            self.assertEqual(self.client.get(f"/admin/accounts/{account_id}").status_code, 403)
+        for action in ("approve", "profile", "role", "block", "unblock", "delete", "resend"):
+            self.assertEqual(self.post(f"/admin/accounts/{pending}", {"action": action, "role": "admin", "confirm": "DELETE"}).status_code, 403)
+        self.assertEqual(self.client.get("/admin/settings").status_code, 403)
+        self.assertEqual(self.client.get("/admin/accounts/new").status_code, 403)
+        self.assertEqual(self.post("/admin/accounts/new", self.manual_account()).status_code, 403)
+        with Session(self.engine) as db:
+            self.assertEqual((db.get(UserAccount, pending).status, db.get(UserAccount, pending).role), ("pending", "participant"))
+
+    def test_hiwi_retains_own_profile_access_and_staff_retains_approval_rights(self):
+        hiwi = self.add_account("hiwi")
+        participant = self.add_account(status="pending")
+        self.login(hiwi)
+        values = self.registration()
+        values["phone"] = "+00 12345 synthetic"
+        self.assertEqual(self.post("/profile", values).status_code, 302)
+        with Session(self.engine) as db:
+            self.assertEqual(db.get(Person, db.get(UserAccount, hiwi).person_id).phone, values["phone"])
+        staff = self.add_account("staff")
+        self.login(staff)
+        self.assertEqual(self.post(f"/admin/accounts/{participant}", {"action": "approve"}).status_code, 302)
+
+    def test_saving_same_role_does_not_invalidate_sessions(self):
+        participant = self.add_account()
+        other = self.app.test_client()
+        self.login(participant, other)
+        self.login()
+        self.post(f"/admin/accounts/{participant}", {"action": "role", "role": "participant"})
+        self.assertEqual(other.get("/profile").status_code, 200)
+
 
 class UpgradeTest(unittest.TestCase):
+    def populated_0003(self, directory):
+        engine = make_engine({"data_dir": directory})
+        config = migration_config()
+        with engine.begin() as conn:
+            config.attributes["connection"] = conn
+            command.upgrade(config, "0003")
+        with Session(engine) as db:
+            person = Person(first_name="Synthetic", last_name="Migration", person_group="student")
+            db.add(person)
+            db.flush()
+            user = UserAccount(person_id=person.id, email_normalized="synthetic@example.invalid", password_hash=HASH,
+                role="participant", status="active", admin_provisioned_at=utc_now(), must_change_password=True)
+            db.add(user)
+            db.flush()
+            db.add(AuditEvent(actor_account_id=user.id, target_account_id=user.id, action="account.created"))
+            db.add(AccountSession(account_id=user.id, session_digest="synthetic-session-digest", context="portal", created_at=1, last_seen_at=1, expires_at=9999999999))
+            token = AccountToken(account_id=user.id, purpose="verify", nonce="synthetic-token-nonce", token_digest="synthetic-token-digest", expires_at=9999999999)
+            db.add(token)
+            db.flush()
+            db.add(AccountMail(token_id=token.id))
+            db.commit()
+        return engine
+
+    def test_0003_upgrade_preserves_accounts_and_all_referencing_rows(self):
+        with tempfile.TemporaryDirectory() as directory:
+            engine = self.populated_0003(directory)
+            tables = ("people", "user_accounts", "audit_events", "sessions", "account_tokens", "account_mail")
+            try:
+                with engine.connect() as conn:
+                    before = {name: conn.execute(text(f"SELECT * FROM {name} ORDER BY id")).all() for name in tables}
+                migrate(engine)
+                migrate(engine)
+                with engine.connect() as conn:
+                    after = {name: conn.execute(text(f"SELECT * FROM {name} ORDER BY id")).all() for name in tables}
+                    self.assertEqual(after, before)
+                    self.assertEqual(conn.exec_driver_sql("PRAGMA foreign_keys").scalar(), 1)
+                    self.assertEqual(conn.exec_driver_sql("PRAGMA foreign_key_check").all(), [])
+                with engine.begin() as conn:
+                    conn.execute(text("UPDATE user_accounts SET role='hiwi' WHERE id=1"))
+                with self.assertRaises(IntegrityError), engine.begin() as conn:
+                    conn.execute(text("UPDATE user_accounts SET status='invalid' WHERE id=1"))
+                with self.assertRaises(IntegrityError), engine.begin() as conn:
+                    conn.execute(text("UPDATE user_accounts SET role='invalid' WHERE id=1"))
+                with self.assertRaises(IntegrityError), engine.begin() as conn:
+                    conn.execute(text("UPDATE user_accounts SET person_id=999 WHERE id=1"))
+                with self.assertRaises(IntegrityError), engine.begin() as conn:
+                    conn.execute(text("INSERT INTO user_accounts (person_id,email_normalized,password_hash,role,status) VALUES (1,'other@example.invalid',:hash,'participant','pending')"), {"hash": HASH})
+                with engine.begin() as conn:
+                    conn.exec_driver_sql("INSERT INTO people (id,first_name,last_name,person_group) VALUES (2,'Synthetic','Other','external')")
+                with self.assertRaises(IntegrityError), engine.begin() as conn:
+                    conn.execute(text("INSERT INTO user_accounts (person_id,email_normalized,password_hash,role,status) VALUES (2,'synthetic@example.invalid',:hash,'participant','pending')"), {"hash": HASH})
+            finally:
+                engine.dispose()
+
+    def test_failed_table_rebuild_rolls_back_and_restores_foreign_keys(self):
+        with tempfile.TemporaryDirectory() as directory:
+            engine = self.populated_0003(directory)
+            def interrupt_rebuild(_conn, _cursor, statement, _params, _context, _many):
+                if "ALTER TABLE" in statement.upper() and "RENAME TO user_accounts" in statement:
+                    raise OperationalError("synthetic migration interruption", {}, Exception("test"))
+            try:
+                event.listen(engine, "before_cursor_execute", interrupt_rebuild)
+                with self.assertRaises(OperationalError):
+                    migrate(engine)
+                event.remove(engine, "before_cursor_execute", interrupt_rebuild)
+                with engine.connect() as conn:
+                    self.assertEqual(conn.exec_driver_sql("PRAGMA foreign_keys").scalar(), 1)
+                    self.assertEqual(conn.exec_driver_sql("SELECT version_num FROM alembic_version").scalar(), "0003")
+                    self.assertEqual(conn.exec_driver_sql("SELECT password_hash FROM user_accounts").scalar(), HASH)
+                    self.assertEqual(conn.exec_driver_sql("SELECT actor_account_id FROM audit_events").scalar(), 1)
+                    self.assertEqual(conn.exec_driver_sql("SELECT account_id FROM account_tokens").scalar(), 1)
+                migrate(engine)
+            finally:
+                engine.dispose()
+
+    def test_migration_foreign_key_check_rejects_bad_references_before_commit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            engine = self.populated_0003(directory)
+            def broken_upgrade(config, _target):
+                conn = config.attributes["connection"]
+                conn.exec_driver_sql("CREATE TABLE should_rollback (id INTEGER PRIMARY KEY)")
+                conn.exec_driver_sql("INSERT INTO audit_events (actor_account_id, action, created_at, result) VALUES (999,'synthetic','test','failure')")
+            try:
+                with patch("makerlab_pass.database.command.upgrade", side_effect=broken_upgrade), self.assertRaises(ValueError):
+                    migrate(engine)
+                with engine.connect() as conn:
+                    self.assertEqual(conn.exec_driver_sql("PRAGMA foreign_keys").scalar(), 1)
+                    self.assertEqual(conn.exec_driver_sql("SELECT count(*) FROM audit_events").scalar(), 1)
+                    self.assertIsNone(conn.exec_driver_sql("SELECT name FROM sqlite_master WHERE name='should_rollback'").scalar())
+            finally:
+                engine.dispose()
+
     def test_0002_upgrade_keeps_pending_invitation_unverified_and_does_not_force_old_passwords(self):
         with tempfile.TemporaryDirectory() as directory:
             engine = make_engine({"data_dir": directory})

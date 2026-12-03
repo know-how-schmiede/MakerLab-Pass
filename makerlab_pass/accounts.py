@@ -22,7 +22,9 @@ from .models import (AccountMail, AccountSession, AccountToken, AllowedEmailDoma
 from version import __version__
 
 bp = Blueprint("accounts", __name__)
-ROLES = ("participant", "staff", "admin", "system_admin")
+ROLES = ("participant", "hiwi", "staff", "admin", "system_admin")
+ROLE_LABELS = {"participant": "Participant", "hiwi": "Hiwi – Student assistant",
+               "staff": "Staff", "admin": "Admin", "system_admin": "System admin"}
 GENERIC_MAIL = "If the address is eligible, an email with the next step will be sent."
 DUMMY_HASH = generate_password_hash("unusable-" + secrets.token_urlsafe(32))
 
@@ -161,13 +163,13 @@ def require(*roles, active=True):
     return decorate
 
 
-def target_account(account_id, minimum="staff"):
+def target_account(account_id, minimum="hiwi"):
     target = g.db.get(UserAccount, account_id)
     if not target:
         abort(404)
     if (g.account.role not in ROLES[ROLES.index(minimum):]
             or (target.role == "system_admin" and g.account.role != "system_admin")
-            or (g.account.role == "staff" and target.role != "participant")):
+            or (g.account.role in {"hiwi", "staff"} and target.role != "participant")):
         audit("access.denied", result="denied")
         abort(403)
     return target
@@ -285,7 +287,7 @@ def database_failure(_error):
 @bp.context_processor
 def template_context():
     return dict(account=g.account, csrf=cookie.get("csrf"), version=__version__, roles=ROLES,
-                account_setup_complete=account_setup_complete, mail_enabled=mail_available())
+                role_labels=ROLE_LABELS, account_setup_complete=account_setup_complete, mail_enabled=mail_available())
 
 
 def render_profile(template, **kwargs):
@@ -533,14 +535,16 @@ def consume_token(value):
 
 
 @bp.get("/admin")
-@require("staff", "admin", "system_admin")
+@require("hiwi", "staff", "admin", "system_admin")
 def administration():
     units = g.db.scalars(select(OrganizationUnit).order_by(OrganizationUnit.name)).all()
     programs = g.db.scalars(select(StudyProgram).order_by(StudyProgram.name)).all()
     unit_names = {unit.id: unit.name for unit in units}
     program_names = {program.id: program.name for program in programs}
     filters = {name: request.args.get(name, "").strip() for name in (
-        "person_group", "organization_unit_id", "study_program_id", "status")}
+        "person_group", "organization_unit_id", "study_program_id", "status", "role")}
+    if filters["role"] not in {"", *ROLES}:
+        abort(400, description="Select a valid account role.")
     if filters["person_group"] not in {"", "student", "employee", "external"}:
         abort(400, description="Select a valid person group.")
     if filters["status"] not in {"", "active", "pending", "blocked", "not_blocked"}:
@@ -560,10 +564,12 @@ def administration():
         if selected_program.faculty_id != ids["organization_unit_id"]:
             abort(400, description="The study programme must belong to the selected faculty.")
     query = select(UserAccount, Person).join(Person, Person.id == UserAccount.person_id)
-    if g.account.role == "staff":
+    if g.account.role in {"hiwi", "staff"}:
         query = query.where(UserAccount.role == "participant")
     elif g.account.role == "admin":
         query = query.where(UserAccount.role != "system_admin")
+    if filters["role"]:
+        query = query.where(UserAccount.role == filters["role"])
     if filters["person_group"]:
         query = query.where(Person.person_group == filters["person_group"])
     if "organization_unit_id" in ids:
@@ -634,11 +640,14 @@ def create_account():
 
 
 @bp.route("/admin/accounts/<int:account_id>", methods=["GET", "POST"])
-@require("staff", "admin", "system_admin")
+@require("hiwi", "staff", "admin", "system_admin")
 def manage_account(account_id):
     target = target_account(account_id)
     person = g.db.get(Person, target.person_id)
     if request.method == "POST":
+        if g.account.role == "hiwi":
+            audit("access.denied", target.id, "denied")
+            abort(403)
         action = request.form.get("action", "")
         if action == "approve":
             if target.status != "pending" or not account_setup_complete(target):
@@ -665,9 +674,12 @@ def manage_account(account_id):
                     abort(400)
                 protect_last_admin(target, role=role)
                 previous = target.role
-                target.role = role
-                revoke(target.id)
-                audit("account.role_changed", target.id, changes={"old_role": previous, "new_role": role})
+                if role != previous:
+                    target.role = role
+                    revoke(target.id)
+                    audit("account.role_changed", target.id, changes={"old_role": previous, "new_role": role})
+                flash(f"Role saved: {ROLE_LABELS[role]}. Person group and study programme are unchanged.")
+                return redirect(url_for("accounts.manage_account", account_id=account_id))
             elif action in {"block", "unblock"}:
                 protect_last_admin(target, blocking=True)
                 target.status = "blocked" if action == "block" else "pending"

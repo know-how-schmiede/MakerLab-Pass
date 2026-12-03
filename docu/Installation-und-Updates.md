@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.2.2 · **Stand:** 3. Dezember 2026
+**Version:** 0.2.3 · **Stand:** 3. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
@@ -210,6 +210,8 @@ Das Skript lädt den neuen Stand des gespeicherten GitHub-Branches, baut ein neu
 Wenn kein neuer Stand vorhanden ist, meldet es `Bereits aktuell und bereit`; der Dienst bleibt unverändert. Bei einem erfolgreichen neuen Stand erscheint `Update erfolgreich`. In beiden Fällen muss die Abschlussübersicht `Exit-Code: 0` zeigen. Ein neuer Git-Stand kann auch nur Dokumentationsänderungen enthalten; die Projektversionsnummer muss sich dabei nicht ändern.
 
 ### Nach dem Update
+
+Ab Version 0.2.3 ist für die neue Rolle **Hiwi** die Migration auf Schema **0004** erforderlich. Der normale Updater stoppt die Anwendung, sichert Daten/Konfiguration und führt diese Migration mit dem neuen Runtime-Code aus. Nicht nur einzelne Python-Dateien austauschen. Nach dem Update muss die Runtime-Prüfung Schema 0004 melden. Den Rollenwechsel führt ausschließlich der System-Admin unter **Open account → Account role → Save role** aus. Ein Student kann die Rolle Hiwi erhalten, ohne seine Personengruppe oder seinen Studiengang zu ändern. Hiwi darf Teilnehmerkonten suchen/ansehen, aber nicht freischalten oder bearbeiten. Das Update und diese Rechte sind bislang lokal geprüft; ein entsprechender Nachweis aus dem Nutzer-LXC steht noch aus.
 
 ```bash
 bash /opt/makerlab-pass/current/script/statusMakerLabPass
