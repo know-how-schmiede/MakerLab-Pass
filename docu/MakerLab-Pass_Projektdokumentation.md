@@ -2,7 +2,7 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.2.0 · **Stand** 3. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.2.1 · **Stand** 3. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
 
@@ -16,6 +16,7 @@ Für den Pilot sind eine Station, eine kleine Testgruppe sowie Grundunterweisung
 
 - Teilnehmende registrieren sich selbst. Nach Nutzerentscheidung vom 3. Dezember 2026 pflegen Admins und System-Admins im Backend eine kommagetrennte Liste erlaubter Anmelde-E-Mail-Domains; initial ist `hs-pforzheim.de` bestätigt. Ein führendes `@` ist zulässig; Subdomains müssen separat eingetragen werden. Die leere Liste sperrt Selbstregistrierung. Der Server prüft die Domain bei Registrierung und E-Mail-Änderung. Die neue Adresse wird per Link bestätigt. Version 0.2.0 implementiert diese Abläufe lokal; Mailkonfiguration und LXC-Abnahme stehen noch aus, siehe [Konten und Anmeldung](Konten-und-Anmeldung.md).
 - Selbst registrierte Konten erhalten die Rolle **Student / Participant**. Nach der E-Mail-Bestätigung kann ein Mitarbeiter, Admin oder System-Admin das Konto freischalten. Das Portal zeigt ausstehende Schritte an. Für das Portal ist kein NFC-Tag erforderlich.
+- Nach Nutzeranforderung vom 3. Dezember 2026 können Admins und System-Admins Benutzer ab 0.2.1 auch ohne Mailfunktion anlegen: Anmeldeadresse, zweimaliges Startpasswort und wahlweise ausdrückliche sofortige Freischaltung. Ohne Sofortfreischaltung bleibt die Teamfreigabe erforderlich. Beim ersten Anmelden muss das Startpasswort geändert werden. Administrative Anlage und tatsächliche E-Mail-Bestätigung werden getrennt gespeichert; bei manueller Anlage entstehen keine Mailaufträge. Selbstregistrierung und Rollenvergabe behalten ihre bisherigen Regeln. Der neue Stand ist lokal geprüft; seine reale Abnahme ist noch offen.
 - Das Profil umfasst Vorname, Nachname, E-Mail, Geburtsdatum, Telefonnummer für Rückrufe, Personengruppe, Fakultät / Organisation und gegebenenfalls Studiengang. Geburtsdatum als Datum und Telefonnummer als Text speichern. Personengruppen sind Studierende, Mitarbeitende und Externe. Die Systemrolle wird separat verwaltet.
 - **Fakultät / Organisation** ist ein Pflichtfeld aus einer gepflegten Liste. Bei Neuanlage gilt **Fakultät für Technik** als konfigurierbare Vorauswahl. Beim Bearbeiten erscheint die gespeicherte Zuordnung.
 - Bei Auswahl einer Fakultät zeigt die Studiengangsliste deren aktive Studiengänge. Die Auswahl ist für Studierende verpflichtend. Bei Organisationen entfällt das Feld. Ein Wechsel setzt einen unpassenden Studiengang zurück. Der Server validiert die Kombination. Deaktivierte Einträge bleiben bei bestehenden Zuordnungen lesbar.

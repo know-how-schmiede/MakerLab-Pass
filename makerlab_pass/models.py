@@ -36,6 +36,8 @@ class UserAccount(Base):
     role: Mapped[str] = mapped_column(String(30))
     status: Mapped[str] = mapped_column(String(20), default="active")
     email_verified_at: Mapped[str | None] = mapped_column(String(40))
+    admin_provisioned_at: Mapped[str | None] = mapped_column(String(40))
+    must_change_password: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
     __table_args__ = (
         CheckConstraint("role IN ('system_admin','admin','staff','participant')"),
         CheckConstraint("status IN ('active','pending','blocked')"),

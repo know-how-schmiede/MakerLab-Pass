@@ -8,6 +8,11 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const url = process.env.PREVIEW_URL || 'http://127.0.0.1:8766';
+const manualAccounts = process.argv.includes('--manual-accounts');
+if (manualAccounts) {
+  assert.equal(new URL(url).hostname, '127.0.0.1', 'Manual account tests require an isolated local server');
+  assert.equal(process.env.PREVIEW_ALLOW_ACCOUNT_CREATION, 'synthetic', 'Allow synthetic test account creation explicitly');
+}
 const chrome = process.env.CHROME_BIN || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const output = path.join(root, 'docu/screenshots');
 await mkdir(output, { recursive: true });
@@ -52,7 +57,7 @@ try {
   };
   const version = (await readFile(path.join(root, 'version.py'), 'utf8')).match(/__version__ = "([^"]+)"/)[1];
   await command('Page.enable');
-  for (const [name, width, height, mobile] of [['installation-desktop.png', 1440, 1000, false], ['installation-mobil.png', 390, 844, true]]) {
+  for (const [name, width, height, mobile] of (manualAccounts ? [] : [['installation-desktop.png', 1440, 1000, false], ['installation-mobil.png', 390, 844, true]])) {
     await command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
     await command('Page.navigate', { url });
     let loaded = false;
@@ -74,7 +79,7 @@ try {
     await writeFile(path.join(output, name), Buffer.from(shot.data, 'base64'));
     console.log(`${name}: ready, version ${version}, assets and layout verified (${width}px)`);
   }
-  if (process.argv.includes('--accounts')) {
+  if (process.argv.includes('--accounts') || manualAccounts) {
     const visit = async pathname => {
       await command('Page.navigate', { url: url + pathname });
       for (let attempt = 0; attempt < 100; attempt++) {
@@ -112,7 +117,7 @@ try {
       await writeFile(path.join(output, `konten-${name}-${mobile ? 'mobil' : 'desktop'}.png`), Buffer.from(shot.data, 'base64'));
       console.log(`${pathname}: version, labels and layout verified (${width}px)`);
     };
-    for (const [pathname, name] of [['/login', 'anmeldung'], ['/register', 'registrierung']]) {
+    for (const [pathname, name] of (manualAccounts ? [] : [['/login', 'anmeldung'], ['/register', 'registrierung']])) {
       for (const [width, mobile] of [[1440, false], [390, true]]) await captureAccount(pathname, name, width, mobile);
     }
     assert.ok(process.env.PREVIEW_ACCOUNT_EMAIL && process.env.PREVIEW_ACCOUNT_PASSWORD, 'Synthetic preview account credentials required');
@@ -124,8 +129,50 @@ try {
       await delay(50);
     }
     assert.ok(signedIn, 'Synthetic account sign-in failed');
-    for (const [pathname, name] of [['/portal', 'uebersicht'], ['/profile', 'profil'], ['/admin', 'verwaltung'], ['/admin/settings', 'einstellungen']]) {
+    for (const [pathname, name] of (manualAccounts ? [['/admin/accounts/new', 'anlage-ohne-email']] : [['/portal', 'uebersicht'], ['/profile', 'profil'], ['/admin', 'verwaltung'], ['/admin/settings', 'einstellungen']])) {
       for (const [width, mobile] of [[1440, false], [390, true]]) await captureAccount(pathname, name, width, mobile);
+    }
+    if (manualAccounts) {
+      const waitFor = async (pathname, text = '') => {
+        for (let attempt = 0; attempt < 100; attempt++) {
+          if (await evaluate(`document.readyState === 'complete' && location.pathname === ${JSON.stringify(pathname)} && document.body.innerText.includes(${JSON.stringify(text)})`)) return;
+          await delay(50);
+        }
+        throw new Error(`Account workflow failed: ${pathname}`);
+      };
+      const address = `manual-${Date.now()}@example.invalid`;
+      const initial = 'synthetic-initial-password';
+      const replacement = 'synthetic-replacement-password';
+      assert.ok(await evaluate(`document.querySelector('[name=creation_method] option[value=invite]').disabled`), 'Run with account mail disabled');
+      const valid = await evaluate(`(() => {
+        const form = document.querySelector('main form');
+        const data = { first_name:'Synthetic', last_name:'Manual', email:${JSON.stringify(address)}, initial_password:${JSON.stringify(initial)}, initial_password_confirmation:${JSON.stringify(initial)} };
+        for (const [key, value] of Object.entries(data)) form.elements.namedItem(key).value=value;
+        const programs=form.elements.namedItem('study_program_id');
+        programs.value=[...programs.options].find(o=>o.value && !o.disabled).value;
+        form.elements.namedItem('activate').checked=true;
+        const valid=form.checkValidity();
+        if (valid) form.requestSubmit();
+        return valid;
+      })()`);
+      assert.ok(valid, 'Manual creation form invalid');
+      await waitFor('/admin', 'Account created without email.');
+      await evaluate(`document.querySelector('form[action$="/logout"]').requestSubmit()`);
+      await waitFor('/login');
+      const submitLogin = async value => evaluate(`(() => { const f=document.querySelector('main form'); f.elements.email.value=${JSON.stringify(address)}; f.elements.password.value=${JSON.stringify(value)}; f.requestSubmit(); })()`);
+      await submitLogin(initial);
+      await waitFor('/password/first');
+      for (const [width, mobile] of [[1440, false], [390, true]]) await captureAccount('/password/first', 'startpasswort', width, mobile);
+      assert.ok(await evaluate(`(async () => { const r=await fetch('/profile'); return new URL(r.url).pathname === '/password/first'; })()`), 'Initial password gate bypassed');
+      await evaluate(`(() => { const f=document.querySelector('main form'); f.elements.current_password.value=${JSON.stringify(initial)}; f.elements.password.value=${JSON.stringify(replacement)}; f.elements.password_confirmation.value=${JSON.stringify(replacement)}; f.requestSubmit(); })()`);
+      await waitFor('/login', 'Password changed.');
+      await submitLogin(initial);
+      await waitFor('/login', 'Email or password is incorrect');
+      await submitLogin(replacement);
+      await waitFor('/portal', 'Created by team');
+      for (const [width, mobile] of [[1440, false], [390, true]]) await captureAccount('/portal', 'manuelles-konto', width, mobile);
+      await visit('/profile');
+      console.log('Manual account workflow passed: mail disabled, creation, initial password gate, replacement, old password rejected, new password accepted and profile accessible.');
     }
   }
   await command('Browser.close');

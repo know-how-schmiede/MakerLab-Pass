@@ -4,9 +4,9 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.2.0** · **Status: account workflows implemented and locally tested; live server remains at confirmed 0.1.2**
+**Version: 0.2.1** · **Status: manual account creation without email implemented and locally tested in 0.2.1; installed web version 0.2.0 confirmed by the user**
 
-MakerLab Pass is being built as a participant portal and NFC status station for a university makerspace. Version 0.2.0 adds sign-in, registration with email confirmation and staff approval, password recovery, profiles, roles, organisation lists and account administration. Admins can edit allowed registration domains as a comma-separated list; `hs-pforzheim.de` is the user-confirmed initial domain. Account email delivery must be configured before self-registration becomes available. The [account guide](docu/Konten-und-Anmeldung.md) covers setup, rights and acceptance checks. The user has confirmed the live server at 0.1.2 and the separate kiosk setup at 0.1.1; deployment of 0.2.0 is still pending. Training, certificates, chat and attendance remain planned.
+MakerLab Pass is being built as a participant portal and NFC status station for a university makerspace. Version 0.2.0 adds sign-in, registration with email confirmation and staff approval, password recovery, profiles, roles, organisation lists and account administration. Admins can edit allowed registration domains as a comma-separated list; `hs-pforzheim.de` is the user-confirmed initial domain. Version 0.2.1 adds admin-created accounts without mail delivery: an initial password, mandatory replacement at first sign-in and optional immediate activation. Email remains the sign-in name; mail ownership verification is recorded separately. Account email delivery must be configured before self-registration becomes available. The [account guide](docu/Konten-und-Anmeldung.md) covers setup, rights and acceptance checks. The user now confirms successful administrator creation and sign-in, rejection of an unknown account and backend access. User screenshots now confirm web version 0.2.0, successful administrator password change and subsequent sign-in. The current commit, schema and update procedure remain unverified; the separate kiosk setup remains at 0.1.1. Further account and mail acceptance checks remain open. Training, certificates, chat and attendance remain planned.
 
 ## First installation in a homeoffice LXC
 
@@ -28,7 +28,7 @@ Replace `CONTAINER-IP` with the container's private IPv4 address. Accept or chan
 
 - Sign-in and server-side sessions with configurable idle and absolute limits, CSRF protection and shared request limits.
 - Self-registration, one-time email confirmation and password reset, separate staff approval, profile and email/password changes.
-- Staff account search and approval; admin account management and comma-separated registration domains; system-admin roles, protected accounts and organisation/study-programme lists.
+- Staff account search and approval; admin account creation with an initial password even without mail delivery, account management and comma-separated registration domains; system-admin roles, protected accounts and organisation/study-programme lists.
 - Atomic account audit events and a persistent account-mail queue with TLS SMTP or a homeoffice-only file transport for synthetic tests. SMTP settings remain in protected local configuration; the full SMTP backend and general outbox follow later.
 
 ## Planned features
@@ -64,7 +64,7 @@ The detailed project documents are maintained in German.
 | [Accounts and sign-in](docu/Konten-und-Anmeldung.md) | Initial admin, configurable domains, account roles, transactional mail, local checks and pending live acceptance |
 | [Kiosk test terminal](docu/Kiosk-Testterminal.md) | Separate Debian LXC with Chromium, Openbox, an always-on virtual screen and Windows Remote Desktop; setup and acceptance checks |
 | [Design guide and screenshots](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop screens and a mobile example |
-| [Project version](version.py) | Central version source, currently `0.2.0` |
+| [Project version](version.py) | Central version source, currently `0.2.1` |
 | [License](LICENSE) | MIT license |
 
 ## Proposed technology
@@ -110,7 +110,7 @@ node tools/check-docs.mjs
 
 The operations tests use isolated fixtures and simulated host commands; they do not install services. To regenerate screenshots and check the preview layouts, run `node tools/capture-design.mjs` while the preview server is running. Chrome is required; set `CHROME_BIN` for a different executable location. Bash is required for operations tests; set `BASH_BIN` if needed.
 
-The Python checks need Python 3.13 and the dependencies from `requirements.lock` in a virtual environment. The backend covers the installation foundation and account workflows. Tests include a populated 0001-to-0002 migration, account permissions, token concurrency, mail leases and audit rollback. The remaining domain modules, real SMTP delivery and real LXC update/restoration acceptance remain open. The current project version is maintained in [version.py](version.py).
+The Python checks need Python 3.13 and the dependencies from `requirements.lock` in a virtual environment. The backend covers the installation foundation and account workflows. The 40 Python checks include populated migrations through schema 0003, account creation without mail, mandatory initial password replacement, account permissions, token concurrency, mail leases and audit rollback. The remaining domain modules, real SMTP delivery and real LXC update/restoration acceptance remain open. The current project version is maintained in [version.py](version.py).
 
 ## Project assets
 

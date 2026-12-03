@@ -337,11 +337,21 @@ class AccountsTest(unittest.TestCase):
 
     def test_password_change_needs_current_password_and_revokes_sessions(self):
         self.login()
-        self.post("/password/change", {"current_password": "wrong", "password": "new-test-password-123"})
+        response = self.post("/password/change", {"current_password": "wrong", "password": "new-test-password-123"})
+        self.assertIn("Current password is incorrect.", self.client.get(response.location).text)
         with Session(self.engine) as db:
             self.assertTrue(check_password_hash(db.get(UserAccount, self.admin_id).password_hash, PASSWORD))
-        self.post("/password/change", {"current_password": PASSWORD, "password": "new-test-password-123"})
+        other_client = self.app.test_client()
+        self.login(client=other_client)
+        response = self.post("/password/change", {"current_password": PASSWORD, "password": "new-test-password-123"})
+        self.assertEqual(response.location, "/login")
+        self.assertIn("Password changed.", self.client.get(response.location).text)
         self.assertEqual(self.client.get("/portal").status_code, 302)
+        self.assertEqual(other_client.get("/portal").status_code, 302)
+        with Session(self.engine) as db:
+            address = db.get(UserAccount, self.admin_id).email_normalized
+        self.assertEqual(self.post("/login", {"email": address, "password": PASSWORD}).status_code, 400)
+        self.assertEqual(self.post("/login", {"email": address, "password": "new-test-password-123"}).status_code, 302)
         with Session(self.engine) as db:
             self.assertTrue(check_password_hash(db.get(UserAccount, self.admin_id).password_hash, "new-test-password-123"))
 
@@ -428,8 +438,177 @@ class AccountsTest(unittest.TestCase):
         for value in ("HttpOnly", "Secure", "SameSite=Lax"):
             self.assertIn(value, flags)
 
+    def manual_account(self, **overrides):
+        values = self.registration()
+        values.update(creation_method="manual", initial_password=PASSWORD,
+                      initial_password_confirmation=PASSWORD)
+        values.update(overrides)
+        return values
+
+    def manual_user_id(self):
+        with Session(self.engine) as db:
+            return db.scalar(select(UserAccount.id).where(UserAccount.email_normalized == "new@hs-pforzheim.de"))
+
+    def test_manual_creation_without_mail_forces_password_change_then_allows_profile(self):
+        self.app.config["MAKERLAB_CONFIG"]["account_mail"]["transport"] = "disabled"
+        admin_id = self.add_account("admin")
+        self.login(admin_id)
+        response = self.post("/admin/accounts/new", self.manual_account(activate="yes", role="system_admin", email_verified_at="forged"))
+        self.assertEqual(response.status_code, 302)
+        user_id = self.manual_user_id()
+        with Session(self.engine) as db:
+            user = db.get(UserAccount, user_id)
+            self.assertEqual((user.role, user.status), ("participant", "active"))
+            self.assertIsNone(user.email_verified_at)
+            self.assertIsNotNone(user.admin_provisioned_at)
+            self.assertTrue(user.must_change_password)
+            self.assertTrue(check_password_hash(user.password_hash, PASSWORD))
+            self.assertEqual(db.scalars(select(AccountToken)).all(), [])
+            self.assertEqual(db.scalars(select(AccountMail)).all(), [])
+            change = db.scalar(select(AuditEvent).where(AuditEvent.action == "account.created"))
+            self.assertEqual(change.actor_account_id, admin_id)
+            self.assertIn('"creation_method": "manual"', change.changes_json)
+        second = self.app.test_client()
+        response = self.login(user_id, second)
+        self.assertEqual(response.location, "/password/first")
+        self.assertIn("Choose your own password", second.get("/password/first").text)
+        for path in ("/portal", "/profile", "/admin", "/admin/settings"):
+            self.assertEqual(second.get(path).location, "/password/first")
+        for path, values in (("/profile", self.registration()), ("/password/change", {"current_password": PASSWORD, "password": "try-to-bypass-password"})):
+            self.assertEqual(self.post(path, values, second).location, "/password/first")
+        changed = "replacement-synthetic-password"
+        response = self.post("/password/first", {"current_password": PASSWORD, "password": changed, "password_confirmation": changed}, second)
+        self.assertEqual(response.location, "/login")
+        self.assertEqual(self.post("/login", {"email": "new@hs-pforzheim.de", "password": PASSWORD}, second).status_code, 400)
+        self.assertEqual(self.post("/login", {"email": "new@hs-pforzheim.de", "password": changed}, second).location, "/portal")
+        page = second.get("/portal")
+        self.assertIn("Created by team", page.text)
+        self.assertNotIn("Your email address has been verified", page.text)
+        self.assertEqual(second.get("/profile").status_code, 200)
+        self.assertEqual(second.get("/admin").status_code, 403)
+        with Session(self.engine) as db:
+            self.assertFalse(db.get(UserAccount, user_id).must_change_password)
+            self.assertIsNone(db.get(UserAccount, user_id).email_verified_at)
+
+    def test_manual_pending_can_be_approved_without_email_and_first_password_validated(self):
+        self.app.config["MAKERLAB_CONFIG"]["account_mail"]["transport"] = "disabled"
+        self.login()
+        self.assertEqual(self.post("/admin/accounts/new", self.manual_account()).status_code, 302)
+        user_id = self.manual_user_id()
+        other = self.app.test_client()
+        self.login(user_id, other)
+        for values in (
+            {"current_password": "wrong", "password": "replacement-test-password", "password_confirmation": "replacement-test-password"},
+            {"current_password": PASSWORD, "password": PASSWORD, "password_confirmation": PASSWORD},
+            {"current_password": PASSWORD, "password": "replacement-test-password", "password_confirmation": "mismatch"},
+            {"current_password": PASSWORD, "password": "short", "password_confirmation": "short"},
+        ):
+            self.assertEqual(self.post("/password/first", values, other).status_code, 400)
+        changed = "replacement-test-password"
+        self.post("/password/first", {"current_password": PASSWORD, "password": changed, "password_confirmation": changed}, other)
+        self.post("/login", {"email": "new@hs-pforzheim.de", "password": changed}, other)
+        self.assertEqual(other.get("/profile").location, "/portal")
+        staff_id = self.add_account("staff")
+        self.login(staff_id)
+        self.assertIn("Ready for approval", self.client.get(f"/admin/accounts/{user_id}").text)
+        self.assertEqual(self.post(f"/admin/accounts/{user_id}", {"action": "approve"}).status_code, 302)
+        self.assertEqual(other.get("/profile").status_code, 200)
+        with Session(self.engine) as db:
+            self.assertEqual(db.get(UserAccount, user_id).status, "active")
+            self.assertIsNone(db.get(UserAccount, user_id).email_verified_at)
+
+    def test_manual_password_validation_duplicates_and_no_secrets_in_responses_or_audit(self):
+        self.login()
+        for values in (self.manual_account(initial_password="short", initial_password_confirmation="short"),
+                       self.manual_account(initial_password_confirmation="different")):
+            response = self.post("/admin/accounts/new", values)
+            self.assertEqual(response.status_code, 400)
+            self.assertNotIn(f'value="{PASSWORD}"', response.text)
+            self.assertIsNone(self.manual_user_id())
+        self.assertEqual(self.post("/admin/accounts/new", self.manual_account()).status_code, 302)
+        self.assertEqual(self.post("/admin/accounts/new", self.manual_account()).status_code, 409)
+        with Session(self.engine) as db:
+            self.assertEqual(len(db.scalars(select(Person)).all()), 2)
+            events = db.scalars(select(AuditEvent.changes_json)).all()
+            self.assertNotIn(PASSWORD, str(events))
+
+    def test_only_admins_can_create_without_mail_and_public_registration_cannot_forge_provisioning(self):
+        staff_id = self.add_account("staff")
+        self.login(staff_id)
+        self.assertEqual(self.post("/admin/accounts/new", self.manual_account()).status_code, 403)
+        self.post("/logout")
+        self.assertEqual(self.post("/admin/accounts/new", self.manual_account()).status_code, 302)
+        values = self.registration()
+        values.update(admin_provisioned_at="forged", must_change_password="false", status="active")
+        self.assertEqual(self.post("/register", values).status_code, 302)
+        with Session(self.engine) as db:
+            user = db.get(UserAccount, self.manual_user_id())
+            self.assertIsNone(user.admin_provisioned_at)
+            self.assertIsNone(user.email_verified_at)
+            self.assertEqual(user.status, "pending")
+
+    def test_disabled_email_invitation_rejected_but_manual_form_available(self):
+        self.app.config["MAKERLAB_CONFIG"]["account_mail"]["transport"] = "disabled"
+        self.login()
+        page = self.client.get("/admin/accounts/new")
+        self.assertIn("Create without email", page.text)
+        self.assertIn("Initial password", page.text)
+        values = self.registration()
+        values["creation_method"] = "invite"
+        response = self.post("/admin/accounts/new", values)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("Choose Create without email", response.text)
+        self.assertIsNone(self.manual_user_id())
+
+    def test_manual_account_creation_rolls_back_if_audit_fails(self):
+        self.login()
+        engine = self.app.extensions["makerlab_engine"]
+        def fail_audit(_conn, _cursor, statement, _params, _context, _many):
+            if statement.startswith("INSERT INTO audit_events"):
+                raise OperationalError("audit unavailable", {}, Exception("test"))
+        event.listen(engine, "before_cursor_execute", fail_audit)
+        try:
+            response = self.post("/admin/accounts/new", self.manual_account(activate="yes"))
+            self.assertEqual(response.status_code, 503)
+        finally:
+            event.remove(engine, "before_cursor_execute", fail_audit)
+        self.assertIsNone(self.manual_user_id())
+        with Session(self.engine) as db:
+            self.assertEqual(len(db.scalars(select(Person)).all()), 1)
+
+    def test_manual_provisioning_does_not_enable_email_password_reset(self):
+        self.login()
+        self.post("/admin/accounts/new", self.manual_account(activate="yes"))
+        self.post("/logout")
+        self.post("/password/forgot", {"email": "new@hs-pforzheim.de"})
+        with Session(self.engine) as db:
+            self.assertEqual(db.scalars(select(AccountToken)).all(), [])
+            self.assertEqual(db.scalars(select(AccountMail)).all(), [])
+
 
 class UpgradeTest(unittest.TestCase):
+    def test_0002_upgrade_keeps_pending_invitation_unverified_and_does_not_force_old_passwords(self):
+        with tempfile.TemporaryDirectory() as directory:
+            engine = make_engine({"data_dir": directory})
+            try:
+                config = migration_config()
+                with engine.begin() as conn:
+                    config.attributes["connection"] = conn
+                    command.upgrade(config, "0002")
+                    conn.execute(text("INSERT INTO people (id, first_name, last_name, person_group) VALUES (1,'Synthetic','Pending','student')"))
+                    conn.execute(text("INSERT INTO user_accounts (id,person_id,email_normalized,password_hash,role,status) VALUES (1,1,'pending@example.edu',:hash,'participant','pending')"), {"hash": HASH})
+                migrate(engine)
+                migrate(engine)
+                with Session(engine) as db:
+                    user = db.get(UserAccount, 1)
+                    self.assertEqual(user.status, "pending")
+                    self.assertEqual(user.password_hash, HASH)
+                    self.assertIsNone(user.email_verified_at)
+                    self.assertIsNone(user.admin_provisioned_at)
+                    self.assertFalse(user.must_change_password)
+            finally:
+                engine.dispose()
+
     def test_populated_0001_upgrade_preserves_account_hash_and_audit(self):
         with tempfile.TemporaryDirectory() as directory:
             engine = make_engine({"data_dir": directory})

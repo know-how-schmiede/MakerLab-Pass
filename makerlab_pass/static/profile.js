@@ -20,3 +20,20 @@ for (const form of document.forms) {
   group.addEventListener('change', () => update());
   update();
 }
+
+for (const form of document.forms) {
+  const method = form.elements.namedItem('creation_method');
+  if (!method) continue;
+  const manual = form.querySelector('[data-manual-creation]');
+  const invitation = form.querySelector('[data-email-invitation]');
+  function updateCreationMethod() {
+    const direct = method.value === 'manual';
+    manual.hidden = !direct;
+    manual.disabled = !direct;
+    for (const field of manual.querySelectorAll('input[type=password]')) field.required = direct;
+    invitation.hidden = direct;
+    form.querySelector('button').textContent = direct ? 'Create user' : 'Send invitation';
+  }
+  method.addEventListener('change', updateCreationMethod);
+  updateCreationMethod();
+}

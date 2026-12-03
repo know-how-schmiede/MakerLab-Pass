@@ -2,13 +2,15 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.2.0 · **Stand:** 3. Dezember 2026 · **Status:** Kontenmodell mit Migration 0002 implementiert; übrige Fachmodule im Entwurf
+**Version:** 0.2.1 · **Stand:** 3. Dezember 2026 · **Status:** Kontenmodell mit Migration 0002 implementiert; übrige Fachmodule im Entwurf
 
 ## Grundlagen
 
 SQLAlchemy, SQLite und Alembic sind ab 0.1.0 enthalten. Migration `0001` implementiert die Grundtabellen `people`, `user_accounts` und `audit_events`. Migration `0002` erweitert Profile/Konten und ergänzt `organization_units`, `study_programs`, `allowed_email_domains`, `system_settings`, `account_tokens`, `sessions`, `auth_limits` und die frühe Kontomailqueue `account_mail`. Ein befülltes Upgrade erhält bestehende Konten, Passwort-Hashes und Audit-Einträge; vorhandene aktive Bootstrap-Konten werden als bestätigt übernommen. Alte Organisationszuordnungen bleiben zunächst nullable, neue/gespeicherte vollständige Profile werden fachlich validiert. Die zentrale Projektversion steht in [version.py](../version.py); der Migrationsstand wird separat verwaltet. Türsteuerung und Gebäude- oder Raumzutrittsberechtigungen gehören nicht zum Modell.
 
 ### Tatsächliche Kontoimplementierung in 0.2.0
+
+Ergänzung ab 0.2.1: Migration `0003` ergänzt `user_accounts.admin_provisioned_at` und `must_change_password` (für Bestandskonten `false`). Manuelle Adminanlage speichert den administrativen Zeitpunkt und das gehashte Startpasswort, lässt `email_verified_at` leer und erzeugt keine Token/Mailaufträge. Aktiver Kontostatus plus E-Mail-Bestätigung oder administrative Anlage erlauben den Kontozugang; ein vorgeschriebener Erstwechsel begrenzt die Sitzung zunächst auf Passwortwechsel und Abmeldung. Der Erstwechsel löscht sämtliche Sitzungen, widerruft offene Tokens und setzt das Pflichtwechselmerkmal zusammen mit dem Audit-Ereignis zurück. E-Mail-basierter Reset benötigt weiterhin eine echte Bestätigung der Adresse. Ausstehende Einladungen erhalten durch die Migration keine administrative Freigabe.
 
 Der folgende Tabellenkatalog bleibt der vollständige Zielentwurf. Aktuell verwenden Kontotokens die Zwecke `verify`, `email_change` und `reset`, UTC-Epochsekunden für Fristen und einen zufälligen `nonce` zusätzlich zum Token-Digest. Der Bearer wird für den Versand per HMAC mit dem lokalen Anwendungsschlüssel rekonstruiert. Klartext-Bearer werden nicht in der Datenbank abgelegt. `account_mail` referenziert ausschließlich den Token und speichert Status, Versuche, Fälligkeit, Lease und bereinigten Fehlercode. Die allgemeine verschlüsselte `mail_outbox` ist noch nicht implementiert.
 

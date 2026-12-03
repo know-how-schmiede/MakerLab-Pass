@@ -2,9 +2,46 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.2.0
+**Aktuelle Version:** 0.2.1
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 3. Dezember 2026 — Version 0.2.1 — Benutzeranlage durch Admin ohne E-Mail-Funktion
+
+- Nutzer verlangt, dass Admins neue Benutzer auch ohne E-Mail-Funktion erstellen können. Die bisherige Mailtransport-Sperre der administrativen Anlage durch zwei ausdrücklich wählbare Wege ersetzt: **Create without email** als Vorauswahl und weiterhin **Send email invitation** bei konfiguriertem Transport.
+- Manuelle Anlage erfasst zweimal ein Startpasswort, speichert ausschließlich den Hash und erzeugt keine Token/Mailaufträge. Die Adresse bleibt Anmeldekennung; Besitzbestätigung per E-Mail wird nicht fingiert. Migration 0003 ergänzt `admin_provisioned_at` und `must_change_password`; vorhandene Konten, Passwörter und ausstehende Bestätigungen bleiben erhalten.
+- Admin kann das neue Teilnehmerkonto ausdrücklich sofort aktivieren oder zur späteren Freischaltung auf `pending` belassen. Manuell provisionierte Konten sind ohne Mailbestätigung durch das Team freischaltbar. Rollenvergabe, geschützte Konten und die Selbstregistrierung behalten ihre bisherigen Regeln.
+- Beim Erstlogin muss die Person das Startpasswort durch ein eigenes, zweimal eingegebenes und abweichendes Passwort ersetzen. Bis dahin schützt eine serverseitige Zugangssperre Portal, Profil und Verwaltungsrouten; Wechsel und Abmeldung bleiben möglich. Der Wechsel widerruft alle Sitzungen/Tokens und wird atomar protokolliert. Administrative Anlage allein erlaubt keinen E-Mail-Passwort-Reset.
+- 40 Pythonprüfungen erfolgreich, einschließlich manuellem Konto mit deaktiviertem Mailtransport, Erstwechsel, späterer Teamfreigabe, Rollenmanipulation, Validierung, Duplikaten, Audit-Rollback, fehlender Mail-Resetberechtigung und befüllter Migration 0002 → 0003. Lokaler Chromecheck auf Desktop/Mobil erfolgreich: Anlage, Erstwechsel, Startpasswort danach abgewiesen, neues Passwort akzeptiert und Profilzugang. Sechs neue Aufnahmen mit synthetischen Konten im Design-Guide verlinkt; keine E-Mail versendet.
+- Zusätzlich 24 Betriebs-/Kiosktests erfolgreich. Arbeitsanweisung, Fachentwurf, Kontenanleitung/Prüfplan, Datenbank-, Betriebs-/Updatehinweise, README und Roadmap auf Version 0.2.1 abgeglichen. Reales Update und Nutzerabnahme des neuen Stands bleiben offen; bestätigte installierte Webversion weiterhin 0.2.0. Keine Installation oder GitHub-Veröffentlichung ausgeführt. Dokumentationsprüfung und `git diff --check` erfolgreich.
+
+## 3. Dezember 2026 — Version 0.2.0 — Einladung neuer Benutzer ohne Mailabnahme bestätigt
+
+- Nutzer bestätigt „neuen User einladen ok, bis auf eMail-Funktion“. Den Einladungsablauf im Backend als erfolgreich geprüft aufgenommen; Versand und Zustellung der Einladungsmail bleiben ausdrücklich offen.
+- Aus der Rückmeldung keinen erfolgreichen SMTP-Versuch, bestätigten Empfang, Tokenverbrauch oder Abschluss der Kontofreischaltung abgeleitet. Ob Mailkonfiguration fehlt oder ein Versandfehler vorliegt, ist damit nicht geklärt.
+- Konten-Prüfplan, Arbeitsanweisung und lokale Testmetadaten aktualisiert. Nur Dokumentation geändert, Projektversion bleibt 0.2.0. Dokumentationsprüfung und `git diff --check` erfolgreich. Keine E-Mail versendet, keine Installation oder Veröffentlichung ausgeführt.
+
+## 3. Dezember 2026 — Version 0.2.0 — Adminpasswort geändert und erneute Anmeldung bestätigt
+
+- Nutzer meldet „jetzt gehts“ und übermittelt zwei Aufnahmen: Die erste zeigt die Erfolgsmeldung „Password changed. Sign in again on each device.“ auf der Anmeldeseite, die zweite die anschließend angemeldete Kontoübersicht. Beide zeigen Version 0.2.0 im Footer.
+- Passwortänderung mit anschließender erneuter Anmeldung im Nutzerbetrieb als erfolgreich abgenommen; zuvor gemeldeten Fehler geschlossen. Die Ursache des vorübergehenden Verhaltens ist nicht belegt; keine Codekorrektur als Ursache behauptet. Das Abweisen des alten Passworts und der Widerruf einer zweiten Sitzung bleiben lokal geprüft, aber nicht zusätzlich durch diese Nutzeraufnahmen nachgewiesen.
+- Installierte Webversion 0.2.0 ist nun sichtbar bestätigt. Aktueller Commit, Schemaausgabe und konkreter Update-/Sicherungsablauf bleiben ohne neuen technischen Nachweis. Die Aufnahmen wurden im Chat geprüft; keine neue Bilddatei ins Repository übernommen.
+- Konten-Prüfplan, Arbeitsanweisung, Roadmap, README, Design-Guide und lokale Testkonfiguration aktualisiert. Nur Dokumentation/Testmetadaten geändert, Projektversion bleibt 0.2.0. Dokumentationsprüfung und `git diff --check` erfolgreich; keine Installation oder Veröffentlichung ausgeführt.
+
+## 3. Dezember 2026 — Version 0.2.0 — Profilprüfung bestätigt und Passwortproblem aufgenommen
+
+- Nutzer bestätigt das Aufrufen des Benutzerprofils, die Eingabe der Telefonnummer und die Änderung des Geburtstags. Diese drei Punkte als weitere Teilabnahme aufgenommen.
+- Nutzer meldet, dass eine Passwortänderung des Admins nicht übernommen wird. Der konkrete Ablauf und eine eventuelle Fehlermeldung sind angefragt; keine Passwörter angefordert. Der Fehler ist weiterhin offen und nicht als behoben dokumentiert.
+- Bestehenden Passwortänderungstest erweitert: Rückmeldung bei falschem aktuellem Passwort, erfolgreiche Änderung mit Abmeldung, Widerruf einer zweiten Sitzung sowie tatsächliche Anmeldung mit altem/neuem Passwort. Der lokale Test besteht.
+- Zusätzlich den Ablauf im isolierten lokalen Chrome mit synthetischem System-Admin vollständig geprüft: Änderung über das Profilformular, Abmeldung, altes Passwort abgewiesen, neues Passwort akzeptiert. Der gemeldete Fehler konnte unter diesen Bedingungen nicht reproduziert werden. Anwendungscode und installierter Stand bleiben unverändert; zur weiteren Eingrenzung die Nutzerrückmeldung abwarten.
+- Prüfplan, Arbeitsanweisung und lokale Testmetadaten fortgeschrieben. Dokumentationsprüfung und `git diff --check` erfolgreich. Projektversion bleibt 0.2.0; keine Installation oder Veröffentlichung ausgeführt.
+
+## 3. Dezember 2026 — Version 0.2.0 — Admin-Grundfunktionen im Nutzerbetrieb bestätigt
+
+- Nutzer bestätigt vier erfolgreiche Prüfungen: Admin-User erzeugen, Anmeldung als Admin, Abweisung eines nicht angelegten Benutzers und Erreichbarkeit des Backends.
+- Diese Rückmeldung als Teilabnahme der Kontenfunktionen aufgenommen. Die Anmeldung und das Backend sind damit im Nutzerbetrieb bestätigt; die frühere Aussage „nur lokal umgesetzt“ beschreibt nicht mehr den aktuellen Funktionsnachweis. Eine aktuelle Versions-/Revisions- oder Migrationsausgabe wurde nicht übermittelt; der genaue technische Installationsstand und der Updateablauf sind dadurch nicht zusätzlich nachgewiesen.
+- Konten-Prüfplan, Arbeitsanweisung, Roadmap, README und ignorierte lokale Testkonfiguration abgeglichen. Nicht daraus abgeleitet: vollständige Rollen-/Datensatzprüfung, Domainpflege, Registrierung, Mailzustellung, Freischaltung, Passwort-Reset, Sitzungslimits, Datenerhalt oder Wiederherstellung. Diese Nachtests bleiben offen.
+- Nur Dokumentation und lokale Testmetadaten geändert; Projektversion bleibt 0.2.0. Dokumentationsprüfung und `git diff --check` erfolgreich. Keine Installation oder Veröffentlichung ausgeführt.
 
 ## 3. Dezember 2026 — Version 0.2.0 — Registrierung und Kontoverwaltung lokal umgesetzt
 

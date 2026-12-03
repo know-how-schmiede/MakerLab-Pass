@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.2.0 · **Stand:** 3. Dezember 2026 · **Status:** lokal implementiert und geprüft; Update und Mailabnahme im LXC offen
+**Version:** 0.2.1 · **Stand:** 3. Dezember 2026 · **Status:** neue manuelle Benutzeranlage in 0.2.1 lokal geprüft; bisherige Admin-/Profilfunktionen und installierte Webversion 0.2.0 vom Nutzer bestätigt; Update/weitere Abnahme offen
 
 ## Umfang und bestätigte Entscheidungen
 
@@ -25,7 +25,21 @@ Die Organisation ist verpflichtend. Die vorhandene Vorauswahl „Fakultät für 
 
 Ein Admin darf keine Rollen vergeben und keine System-Admin-Konten lesen oder ändern. Das letzte aktive bestätigte System-Admin-Konto kann nicht gelöscht, gesperrt oder herabgestuft werden. Eine Entsperrung setzt den Status auf `pending`; eine erneute Freischaltung bleibt erforderlich. Rollenwechsel, Sperre, Passwort-Reset sowie Passwort-/E-Mail-Wechsel widerrufen betroffene Sitzungen und offene Tokens. Die Rolle wird bei jeder Anfrage erneut aus der Datenbank geprüft.
 
-Die Verwaltungsanlage versendet eine Einladung zur E-Mail-Bestätigung und erzeugt kein bekanntes Anfangspasswort. Nach Bestätigung setzt die Person ihr Passwort über **Forgot your password?**. Anschließend erfolgt die Teamfreischaltung. Ein Admin kann so auch Personen außerhalb der Selbstregistrierungsdomains ausdrücklich einladen; deren spätere E-Mail-Änderungen unterliegen der Domainliste.
+Die Benutzeranlage bietet ab 0.2.1 zwei Wege. Admins und System-Admins können auch Personen außerhalb der Selbstregistrierungsdomains ausdrücklich anlegen oder einladen; deren spätere E-Mail-Änderungen unterliegen der Domainliste.
+
+### Benutzer ohne E-Mail-Versand erstellen
+
+Bestätigte Nutzeranforderung vom 3. Dezember 2026: Admins sollen Benutzer auch ohne E-Mail-Funktion erstellen können. Unter **Accounts → Create a new user** ist **Create without email** vorbelegt. Namen, Organisation, gegebenenfalls Studiengang und die E-Mail-Adresse als Anmeldekennung eingeben. Ein Startpasswort mit 12–256 Zeichen festlegen und wiederholen. Die Adresse bleibt als Anmeldekennung erforderlich; es ist kein funktionierender Mailtransport notwendig.
+
+**Activate account immediately** schaltet das Konto bei der Anlage frei. Ohne diesen ausdrücklich gesetzten Haken bleibt es `pending`; Staff, Admin oder System-Admin kann es anschließend unter **Open account → Approve account** freischalten. Die administrative Anlage ersetzt hier die notwendige E-Mail-Bestätigung für den Zugang. Sie wird mit Zeitpunkt und ausführendem Admin protokolliert, während `email_verified_at` leer bleibt. Das Portal zeigt **Created by team**. Eine tatsächliche Bestätigung der Mailadresse ist weiterhin ein gesonderter Vorgang.
+
+Das Startpasswort direkt an die Person übergeben. Bei deren erster Anmeldung erscheint eine eigene Seite zum Passwortwechsel. Bis zur erfolgreichen Änderung sind Profil, Portal und Verwaltungsrouten serverseitig gesperrt; Abmelden und der Passwortwechsel bleiben möglich. Das neue Passwort muss sich vom Startpasswort unterscheiden und zweimal übereinstimmend eingegeben werden. Nach dem Wechsel enden alle Sitzungen; danach mit dem eigenen Passwort erneut anmelden. Ein noch ausstehender Freischaltungsstatus bleibt dabei erhalten.
+
+Es wird kein Token und kein Mailauftrag angelegt. Passwörter werden ausschließlich gehasht gespeichert und weder erneut ausgegeben noch in Audit-Einträge übernommen. Die administrative Anlage bestätigt keinen Besitz der Mailadresse: E-Mail-Passwort-Reset ist für diese Konten erst nach einer tatsächlichen E-Mail-Bestätigung verfügbar. Selbstregistrierung bleibt an aktivierte Domains, Mailtransport, E-Mail-Bestätigung und Teamfreischaltung gebunden. Die Rolle neuer Konten ist weiterhin ausschließlich `participant`; Rollenvergabe bleibt beim System-Admin.
+
+### Einladung per E-Mail
+
+Bei eingerichtetem Mailtransport alternativ **Send email invitation** wählen. Dann entfallen die Startpasswortfelder und die Sofortfreischaltung. Die Person bestätigt ihre Mailadresse, setzt ihr Passwort über **Forgot your password?** und wird danach vom Team freigeschaltet. Ohne Mailtransport ist diese Auswahl in der Oberfläche deaktiviert und wird auch serverseitig abgewiesen. Bereits bestehende Einladungen werden durch das Update nicht automatisch bestätigt oder freigeschaltet.
 
 Die Löschung verlangt die ausdrückliche Texteingabe `DELETE`. Konto, Profil, Sitzungen, Tokens und zugehörige Mailaufträge werden entfernt; Audit-Ereignisse bleiben mit gelöschten Fremdschlüsselreferenzen erhalten. Der Löschvorgang bewahrt die ehemalige numerische Konto-ID als Metadatum. Es gibt noch keine Nachweise, Zertifikate oder Chats; deren spätere Modelle müssen eine Löschung entsprechend den festzulegenden Aufbewahrungsregeln blockieren oder erweitern. Bis zur Abstimmung mit der Hochschule nur synthetische Testkonten verwenden.
 
@@ -39,7 +53,7 @@ Falls noch kein System-Admin existiert, in der Proxmox-Konsole des Server-LXC al
 runuser -u makerlab-pass -- env MAKERLAB_PASS_CONFIG=/etc/makerlab-pass/config.toml /opt/makerlab-pass/current/.venv/bin/python /opt/makerlab-pass/current/tools/runtime.py create-admin
 ```
 
-Namen, E-Mail und ein mindestens zwölf Zeichen langes Passwort eingeben; das Passwort wird verdeckt abgefragt. Es gibt kein ausgeliefertes Standardpasswort. Anschließend am Arbeitsplatzbrowser die installierte Serveradresse mit `/login` öffnen. Dieser Ablauf setzt ein tatsächlich eingespieltes 0.2.0 voraus; die bisherige Nutzerinstallation ist weiterhin als 0.1.2 dokumentiert.
+Namen, E-Mail und ein mindestens zwölf Zeichen langes Passwort eingeben; das Passwort wird verdeckt abgefragt. Es gibt kein ausgeliefertes Standardpasswort. Anschließend am Arbeitsplatzbrowser die installierte Serveradresse mit `/login` öffnen. Dieser Ablauf setzt ein tatsächlich eingespieltes 0.2.0 voraus; die Webversion 0.2.0 ist inzwischen durch Nutzeraufnahmen bestätigt.
 
 ## Kontomails konfigurieren
 
@@ -104,6 +118,12 @@ Diese Version implementiert den Portal-/Arbeitsplatzzugang. Stationsidentität, 
 
 | Prüfung | Lokaler Stand | LXC / externer Nachweis |
 |---|---|---|
+| Benutzeranlage ohne Mail, Startpasswort, Erstwechsel und optionale Sofortfreischaltung | Automatisiert und im lokalen Browser bei deaktiviertem Mailtransport geprüft; alte Zugangsdaten danach abgewiesen, neues Passwort und Profilzugriff erfolgreich | Neue Funktion aus 0.2.1; reales Update und Nutzerabnahme offen |
+| Upgrade 0002 → 0003 mit ausstehendem Bestandskonto | Automatisiert; Status, Passwort-Hash und fehlende Mailbestätigung bleiben erhalten; kein erzwungener Passwortwechsel für Bestandskonten | Offen |
+| Adminanlage, Adminanmeldung, unbekannten Benutzer abweisen, Backend öffnen | Automatisiert und im lokalen Browser geprüft | Alle vier Punkte am 3. Dezember 2026 vom Nutzer als erfolgreich bestätigt |
+| Neuen Benutzer im Backend einladen | Automatisiert mit synthetischen Konten und Test-Mailtransport | Am 3. Dezember 2026 vom Nutzer als erfolgreich bestätigt, ausdrücklich ausgenommen die E-Mail-Funktion. Versand, Zustellung und Bestätigungslink bleiben offen; Ursache der offenen Mailfunktion nicht geklärt |
+| Benutzerprofil öffnen, Telefonnummer eingeben, Geburtstag ändern | Automatisiert und im lokalen Browser geprüft | Alle drei Punkte am 3. Dezember 2026 vom Nutzer als erfolgreich bestätigt |
+| Eigenes Adminpasswort ändern und erneut anmelden | Erweiterter lokaler Test und Browserablauf erfolgreich: Abmeldung, altes Passwort abgewiesen, neues akzeptiert | Am 3. Dezember 2026 vom Nutzer mit Erfolgsmeldung, anschließender angemeldeter Übersicht und „jetzt gehts“ bestätigt. Frühere Fehlermeldung geschlossen; Ursache nicht belegt |
 | Migration 0001 → 0002 mit befülltem Konto, Passwort-Hash und Audit | Automatisiert; Daten erhalten, wiederholbare Migration | Offen |
 | Registrierung, Bestätigung und getrennte Freischaltung | Automatisiert einschließlich Pending-/Staff-/Fremdzugriffen | Offen |
 | Domainliste durch Admin, Kommas, führendes @, exakte Domains, leere Liste | Automatisiert; Nutzerentscheidung umgesetzt | Offen |
@@ -113,6 +133,6 @@ Diese Version implementiert den Portal-/Arbeitsplatzzugang. Stationsidentität, 
 | CSRF, neutrale Reset-Antwort, sichere Rücksprünge, gemeinsame Limits, Sitzungsablauf | Automatisiert | Proxy/HTTPS und reale mehrere Worker offen |
 | Audit-Fehler rollt Datenänderung zurück; Löschung erhält Verlauf | Automatisiert mit Fehler-Injektion | Wiederherstellung offen |
 | Queue, parallele Versandprozesse, Dateitransport, SMTP-Fehler und Abbruch veralteter Aufträge | Automatisiert mit temporären Daten / simuliertem SMTP-Fehler | SMTP-TLS, Absender und Zustellung offen |
-| Oberfläche | Lokaler Browsercheck für Anmeldung, Registrierung, Übersicht, Profil, Verwaltung und Einstellungen bei 1440/390 px | Nutzerabnahme offen |
+| Oberfläche | Lokaler Browsercheck für Anmeldung, Registrierung, Übersicht, Profil, Verwaltung und Einstellungen bei 1440/390 px | Adminanmeldung, Backendzugang, Profilaufruf sowie Telefon-/Geburtstagsbearbeitung bestätigt; übrige Ansichten und Mobilbedienung offen |
 
-Die Installation wurde am 3. Dezember 2026 vom Nutzer erneut allgemein bestätigt; ohne weitere Versions-/Statusausgabe bleibt der belegte installierte Serverstand 0.1.2. 0.2.0 wurde lokal umgesetzt. Veröffentlichung, reales Update, SMTP-Daten, Testzustellung, Studiengangsliste und Betriebs-/Datenschutzfreigabe sind noch nicht bestätigt.
+Am 3. Dezember 2026 bestätigt der Nutzer nach der Adminanleitung die erfolgreiche Adminanlage, Adminanmeldung, Abweisung eines nicht angelegten Benutzers und den erreichbaren Backendzugang. Damit sind diese Kontenfunktionen im Nutzerbetrieb teilabgenommen. Weitere Aufnahmen und „jetzt gehts“ bestätigen danach die Adminpasswortänderung mit erneuter Anmeldung sowie die Webversion 0.2.0. Die zuvor gemeldete fehlende Übernahme ist damit geschlossen; ihre Ursache ist nicht belegt. Profilaufruf, Telefon und Geburtstag sind ebenfalls bestätigt. Eine aktuelle Revisions-/Schemaausgabe und Angaben zum durchgeführten Update liegen nicht vor; der letzte vollständige technische Statusnachweis bleibt der frühere Stand 0.1.2 mit Schema 0001. Dieser historische Nachweis ist keine Aussage, dass weiterhin ausschließlich die alte Anwendung läuft. Registrierung, Domainpflege, weitere Rechte- und Sitzungsfälle, SMTP-Daten/Zustellung, Studiengangsliste, Datenerhalt/Wiederherstellung und Betriebs-/Datenschutzfreigabe bleiben offen.

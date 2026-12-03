@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.2.0 · **Stand:** 3. Dezember 2026 · **Status:** Gestaltungsentwürfe, Backend-Statusseite und lokal geprüfte Kontooberflächen
+**Version:** 0.2.1 · **Stand:** 3. Dezember 2026 · **Status:** Gestaltungsentwürfe, Backend-Statusseite und lokal geprüfte Kontooberflächen
 
 ## Bezug zur MakerLab-Homepage
 
@@ -25,6 +25,22 @@ Die folgenden beiden Aufnahmen zeigen die lokal gestartete Anwendung mit Testdat
 Bei laufender lokaler Anwendung lassen sich diese Bilder mit `node tools/capture-runtime.mjs` erneuern. Standardadresse ist `http://127.0.0.1:8766`; abweichende Adresse über `PREVIEW_URL`, Chrome-/Chromium-Pfad über `CHROME_BIN` setzen. Der Test prüft HTTP-Erfolg, Version, Bereitschaft, Bilder und horizontale Überläufe bei 1440 und 390 Pixeln.
 
 ## Kontooberflächen in 0.2.0
+
+### Benutzeranlage ohne Mail in 0.2.1
+
+Die neue Benutzeranlage, der verpflichtende Erstpasswortwechsel und die Übersicht eines manuell angelegten Kontos wurden mit synthetischen Konten und **deaktiviertem** Mailtransport bei 1440/390 px lokal geprüft. Das Browserformular erstellt das Konto, führt zur Passwortänderung, weist danach das Startpasswort ab und akzeptiert das neue Passwort bis zum Profilzugang. Dies ist noch keine Nutzerabnahme der installierten Anwendung. Die älteren Aufnahmen unterhalb zeigen weiterhin den Stand 0.2.0.
+
+![Benutzer ohne Mail erstellen, lokaler Stand 0.2.1](screenshots/konten-anlage-ohne-email-desktop.png)
+
+![Erstpasswortwechsel auf dem Mobilgerät, lokaler Stand 0.2.1](screenshots/konten-startpasswort-mobil.png)
+
+Weitere Aufnahmen: [mobile Anlage](screenshots/konten-anlage-ohne-email-mobil.png), [Desktop-Erstwechsel](screenshots/konten-startpasswort-desktop.png), [manuelles Konto](screenshots/konten-manuelles-konto-desktop.png) und [mobile Übersicht](screenshots/konten-manuelles-konto-mobil.png).
+
+Der gezielte Browsercheck heißt `node tools/capture-runtime.mjs --manual-accounts`. Er verlangt eine isolierte lokale Testinstanz unter `127.0.0.1` mit deaktiviertem Mailtransport, synthetischem Admin und Studiengängen sowie `PREVIEW_ALLOW_ACCOUNT_CREATION=synthetic`. `PREVIEW_URL`, `PREVIEW_ACCOUNT_EMAIL` und `PREVIEW_ACCOUNT_PASSWORD` lokal setzen. Der Test legt ein synthetisches Konto an und ändert dessen Passwort; keine echten Konten verwenden.
+
+### Vorherige Kontooberflächen und Nutzerabnahme
+
+Am 3. Dezember 2026 hat der Nutzer zwei Aufnahmen aus dem laufenden System übermittelt: die Anmeldeseite mit der Erfolgsmeldung zur Passwortänderung und danach die angemeldete Kontoübersicht. Beide zeigen Version 0.2.0 im Footer. Zusammen mit „jetzt gehts“ bestätigen sie die Passwortänderung mit anschließender erneuter Anmeldung. Der zuvor gemeldete Fehler ist geschlossen; eine konkrete Ursache ist nicht belegt. Die Aufnahmen wurden im Chat geprüft, ohne zusätzliche Bilddateien ins Repository zu übernehmen. Die folgenden gespeicherten Aufnahmen zeigen weiterhin die lokale Testinstanz mit synthetischen Konten.
 
 Anmeldung, Registrierung, Kontoübersicht, Profil, Benutzerverwaltung und Einstellungen verwenden die vorhandene Farbwelt, Systemschrift, beschriftete Formularfelder und Tastaturfokus. Die tatsächlich laufende Flask-Anwendung wurde mit synthetischen Konten lokal bei 1440 und 390 Pixeln geprüft, einschließlich Anmeldung im Browser, Studiengangsfilter, Versionstitel und horizontalem Seitenüberlauf. Diese Aufnahmen sind keine LXC- oder SMTP-Abnahme. Die nachfolgenden historischen Nutzeraufnahmen bleiben getrennt.
 

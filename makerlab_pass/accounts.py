@@ -95,6 +95,10 @@ def password(value):
     return generate_password_hash(value)
 
 
+def account_setup_complete(account):
+    return bool(account.email_verified_at or account.admin_provisioned_at)
+
+
 def mail_available():
     return current_app.config["MAKERLAB_CONFIG"]["account_mail"]["transport"] != "disabled"
 
@@ -147,7 +151,7 @@ def require(*roles, active=True):
         def wrapped(*args, **kwargs):
             if not g.account:
                 return redirect(url_for("accounts.login", next=request.path))
-            if active and (g.account.status != "active" or not g.account.email_verified_at):
+            if active and (g.account.status != "active" or not account_setup_complete(g.account)):
                 return redirect(url_for("accounts.portal"))
             if roles and g.account.role not in roles:
                 audit("access.denied", g.account.id, "denied")
@@ -236,6 +240,9 @@ def begin_request():
         if not hmac.compare_digest(supplied.encode(), cookie["csrf"].encode()):
             audit("csrf.denied", result="denied")
             abort(400)
+    if (g.account and g.account.must_change_password and request.endpoint not in {
+            "accounts.first_password", "accounts.logout", "accounts.login"}):
+        return redirect(url_for("accounts.first_password"))
 
 
 @bp.after_request
@@ -277,7 +284,8 @@ def database_failure(_error):
 
 @bp.context_processor
 def template_context():
-    return dict(account=g.account, csrf=cookie.get("csrf"), version=__version__, roles=ROLES)
+    return dict(account=g.account, csrf=cookie.get("csrf"), version=__version__, roles=ROLES,
+                account_setup_complete=account_setup_complete, mail_enabled=mail_available())
 
 
 def render_profile(template, **kwargs):
@@ -311,6 +319,8 @@ def login():
             created_at=now(), last_seen_at=now(), expires_at=now() + setting("session_hours") * 3600))
         g.account = account
         audit("login.succeeded", account.id)
+        if account.must_change_password:
+            return redirect(url_for("accounts.first_password"))
         destination = request.args.get("next", "")
         parsed = urlsplit(destination)
         if (not destination.startswith("/") or destination.startswith("//")
@@ -364,7 +374,8 @@ def register():
 @bp.get("/portal")
 @require(active=False)
 def portal():
-    return render_template("accounts/portal.html", person=g.db.get(Person, g.account.person_id))
+    return render_template("accounts/portal.html", person=g.db.get(Person, g.account.person_id),
+                           mail_enabled=mail_available())
 
 
 @bp.route("/profile", methods=["GET", "POST"])
@@ -446,12 +457,41 @@ def change_password():
     except ValueError as error:
         flash(str(error), "error")
         return redirect(url_for("accounts.profile"))
+    return save_password_change(hashed)
+
+
+def save_password_change(hashed):
+    initial = g.account.must_change_password
     g.account.password_hash = hashed
+    g.account.must_change_password = False
     revoke(g.account.id)
-    audit("password.changed", g.account.id)
+    audit("password.changed", g.account.id, changes={"initial_password_replaced": initial})
     cookie.clear()
     flash("Password changed. Sign in again on each device.")
     return redirect(url_for("accounts.login"))
+
+
+@bp.route("/password/first", methods=["GET", "POST"])
+@require(active=False)
+def first_password():
+    if not g.account.must_change_password:
+        return redirect(url_for("accounts.portal"))
+    if request.method == "POST":
+        limit("password_change", str(g.account.id))
+        try:
+            if not check_password_hash(g.account.password_hash, request.form.get("current_password", "")[:256]):
+                raise ValueError("Initial password is incorrect.")
+            value = request.form.get("password", "")
+            if value != request.form.get("password_confirmation", ""):
+                raise ValueError("The new passwords do not match.")
+            if check_password_hash(g.account.password_hash, value):
+                raise ValueError("Choose a password different from the initial password.")
+            hashed = password(value)
+        except ValueError as error:
+            flash(str(error), "error")
+            return render_template("accounts/first-password.html"), 400
+        return save_password_change(hashed)
+    return render_template("accounts/first-password.html")
 
 
 @bp.route("/account/token/<value>", methods=["GET", "POST"])
@@ -471,6 +511,7 @@ def consume_token(value):
                 flash(str(error), "error")
                 return render_template("accounts/token.html", purpose=token.purpose), 400
             account.password_hash = hashed
+            account.must_change_password = False
             revoke(account.id)
             action = "password.reset_completed"
         else:
@@ -509,28 +550,51 @@ def administration():
 @bp.route("/admin/accounts/new", methods=["GET", "POST"])
 @require("admin", "system_admin")
 def create_account():
+    def show_form(status=200):
+        return render_profile("accounts/new.html", mail_enabled=mail_available()), status
+
     if request.method == "POST":
-        if not mail_available():
-            flash("Configure account email delivery before inviting users.", "error")
-            return render_profile("accounts/new.html"), 503
+        method = request.form.get("creation_method", "invite")
         try:
+            if method not in {"manual", "invite"}:
+                raise ValueError("Select how to create the account.")
+            if method == "invite" and not mail_available():
+                raise ValueError("Email invitations are unavailable. Choose Create without email.")
             values = profile_values()
             address = email(request.form.get("email", ""))
+            if method == "manual":
+                initial = request.form.get("initial_password", "")
+                if initial != request.form.get("initial_password_confirmation", ""):
+                    raise ValueError("The initial passwords do not match.")
+                hashed = password(initial)
+            else:
+                hashed = generate_password_hash(secrets.token_urlsafe(48))
         except ValueError as error:
             flash(str(error), "error")
-            return render_profile("accounts/new.html"), 400
+            return show_form(400)
         person = Person(**values)
         g.db.add(person)
         g.db.flush()
         account = UserAccount(person_id=person.id, email_normalized=address,
-            password_hash=generate_password_hash(secrets.token_urlsafe(48)), role="participant", status="pending")
+            password_hash=hashed, role="participant", status="pending")
+        if method == "manual":
+            account.admin_provisioned_at = utc_now()
+            account.must_change_password = True
+            if request.form.get("activate") == "yes":
+                account.status = "active"
         g.db.add(account)
         g.db.flush()
-        issue_token(account, "verify")
-        audit("account.created", account.id)
-        flash("Invitation queued. After email verification the user can request a password reset; staff approval is still required.")
+        audit("account.created", account.id, changes={"creation_method": method})
+        if method == "invite":
+            issue_token(account, "verify")
+            flash("Invitation queued. After email verification the user can request a password reset; staff approval is still required.")
+        else:
+            if account.status == "active":
+                audit("account.approved", account.id)
+            flash("Account created without email. Share the initial password directly; the user must change it at first sign-in."
+                  + (" The account is active." if account.status == "active" else " Staff approval is still required."))
         return redirect(url_for("accounts.administration"))
-    return render_profile("accounts/new.html")
+    return show_form()
 
 
 @bp.route("/admin/accounts/<int:account_id>", methods=["GET", "POST"])
@@ -541,7 +605,7 @@ def manage_account(account_id):
     if request.method == "POST":
         action = request.form.get("action", "")
         if action == "approve":
-            if target.status != "pending" or not target.email_verified_at:
+            if target.status != "pending" or not account_setup_complete(target):
                 abort(409)
             target.status = "active"
             audit("account.approved", target.id)
@@ -600,7 +664,7 @@ def manage_account(account_id):
 def protect_last_admin(target, role=None, blocking=False):
     if target.role == "system_admin" and target.status == "active" and (blocking or role != "system_admin"):
         others = g.db.scalar(select(UserAccount.id).where(UserAccount.role == "system_admin",
-            UserAccount.status == "active", UserAccount.email_verified_at.is_not(None), UserAccount.id != target.id))
+            UserAccount.status == "active", UserAccount.email_verified_at.is_not(None) | UserAccount.admin_provisioned_at.is_not(None), UserAccount.id != target.id))
         if not others:
             abort(409)
 
