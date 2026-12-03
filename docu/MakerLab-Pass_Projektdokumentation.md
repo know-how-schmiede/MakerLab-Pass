@@ -2,7 +2,7 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.2.1 · **Stand** 3. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.2.2 · **Stand** 3. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
 
@@ -34,6 +34,8 @@ Für den Pilot sind eine Station, eine kleine Testgruppe sowie Grundunterweisung
 Der Server prüft Rolle und Datensatzberechtigung bei jeder geschützten Aktion. Rollenvergabe und Änderungen an System-Admin-Konten sind System-Admins vorbehalten. Kontostatus, NFC-Zuordnungen und Nachweise sind Verwaltungsdaten. Freischaltungen, Praxisbestätigungen, Zertifikatsprüfung und Widerruf werden mit Zeitpunkt und ausführender Person dokumentiert. Einweisungen mit Nachweisen werden archiviert. Die Behandlung weiterhin benötigter Nachweise beim Löschen eines Benutzerkontos ist vor dem Produktivbetrieb festzulegen.
 
 Am Türterminal gelten zusätzlich die weiter unten beschriebenen Terminalrechte. Auch Admins und System-Admins erhalten dort ausschließlich Benutzersuche, Zertifikatsansicht und Zertifikatsbestätigung. Weitergehende Rollenrechte sind nur über den gesonderten Verwaltungszugang am Arbeitsplatz-PC verfügbar.
+
+Die Accounts-Liste erhält in Version 0.2.2 eine kombinierte Vorauswahl für Personengruppe, bei Studierenden zusätzlich Studiengang, Fakultät/Organisation sowie Kontostatus einschließlich gesperrter und nicht gesperrter Konten. Diese Filter gelten gemeinsam mit der Textsuche vor der Ausgabe der maximal 100 Treffer. Die Auswahl wird in der URL erhalten; Rücksetzen zeigt wieder alle für die Rolle zulässigen Konten. Inaktive Stammdaten bleiben für bestehende Zuordnungen filterbar. Staff-/Admin-Schutzregeln gelten auch bei direkten Filteraufrufen. Lokale Implementierung und Prüfung sind erfolgt; Nutzerabnahme der neuen Filter bleibt offen.
 
 ## Logging von Systemaktionen
 

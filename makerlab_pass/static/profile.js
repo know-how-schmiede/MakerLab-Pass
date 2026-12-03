@@ -1,5 +1,6 @@
 // Filter programme choices by faculty and clear a selection on organisation changes.
 for (const form of document.forms) {
+  if (form.hasAttribute('data-account-filters')) continue;
   const units = form.elements.namedItem('organization_unit_id');
   const programs = form.elements.namedItem('study_program_id');
   const group = form.elements.namedItem('person_group');
@@ -19,6 +20,26 @@ for (const form of document.forms) {
   units.addEventListener('change', () => update(true));
   group.addEventListener('change', () => update());
   update();
+}
+
+for (const form of document.querySelectorAll('form[data-account-filters]')) {
+  const group = form.elements.namedItem('person_group');
+  const units = form.elements.namedItem('organization_unit_id');
+  const programs = form.elements.namedItem('study_program_id');
+  function updateFilters(resetProgram = false) {
+    const student = group.value === 'student';
+    programs.closest('label').hidden = !student;
+    programs.disabled = !student;
+    if (!student || resetProgram) programs.value = '';
+    for (const option of programs.options) {
+      option.hidden = Boolean(option.value && units.value && option.dataset.faculty !== units.value);
+      option.disabled = option.hidden;
+    }
+    if (programs.selectedOptions[0]?.disabled) programs.value = '';
+  }
+  group.addEventListener('change', () => updateFilters());
+  units.addEventListener('change', () => updateFilters(true));
+  updateFilters();
 }
 
 for (const form of document.forms) {

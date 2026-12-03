@@ -535,16 +535,52 @@ def consume_token(value):
 @bp.get("/admin")
 @require("staff", "admin", "system_admin")
 def administration():
+    units = g.db.scalars(select(OrganizationUnit).order_by(OrganizationUnit.name)).all()
+    programs = g.db.scalars(select(StudyProgram).order_by(StudyProgram.name)).all()
+    unit_names = {unit.id: unit.name for unit in units}
+    program_names = {program.id: program.name for program in programs}
+    filters = {name: request.args.get(name, "").strip() for name in (
+        "person_group", "organization_unit_id", "study_program_id", "status")}
+    if filters["person_group"] not in {"", "student", "employee", "external"}:
+        abort(400, description="Select a valid person group.")
+    if filters["status"] not in {"", "active", "pending", "blocked", "not_blocked"}:
+        abort(400, description="Select a valid account status.")
+    # Programme is an optional additional filter for students only.
+    if filters["person_group"] != "student":
+        filters["study_program_id"] = ""
+    ids = {}
+    for key, choices in (("organization_unit_id", unit_names), ("study_program_id", program_names)):
+        value = filters[key]
+        if value:
+            if not re.fullmatch(r"[1-9][0-9]{0,17}", value) or int(value) not in choices:
+                abort(400, description="Select an existing organisation or study programme.")
+            ids[key] = int(value)
+    if "study_program_id" in ids and "organization_unit_id" in ids:
+        selected_program = next(program for program in programs if program.id == ids["study_program_id"])
+        if selected_program.faculty_id != ids["organization_unit_id"]:
+            abort(400, description="The study programme must belong to the selected faculty.")
     query = select(UserAccount, Person).join(Person, Person.id == UserAccount.person_id)
     if g.account.role == "staff":
         query = query.where(UserAccount.role == "participant")
     elif g.account.role == "admin":
         query = query.where(UserAccount.role != "system_admin")
+    if filters["person_group"]:
+        query = query.where(Person.person_group == filters["person_group"])
+    if "organization_unit_id" in ids:
+        query = query.where(Person.organization_unit_id == ids["organization_unit_id"])
+    if "study_program_id" in ids:
+        query = query.where(Person.study_program_id == ids["study_program_id"])
+    if filters["status"] == "not_blocked":
+        query = query.where(UserAccount.status != "blocked")
+    elif filters["status"]:
+        query = query.where(UserAccount.status == filters["status"])
     search = request.args.get("q", "").strip()[:100]
     if search:
         term = "%" + search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
         query = query.where(Person.first_name.ilike(term, escape="\\") | Person.last_name.ilike(term, escape="\\") | UserAccount.email_normalized.ilike(term, escape="\\"))
-    return render_template("accounts/admin.html", users=g.db.execute(query.order_by(UserAccount.id).limit(100)).all(), search=search)
+    return render_template("accounts/admin.html", users=g.db.execute(query.order_by(UserAccount.id).limit(100)).all(),
+        search=search, filters=filters, units=units, programs=programs,
+        unit_names=unit_names, program_names=program_names)
 
 
 @bp.route("/admin/accounts/new", methods=["GET", "POST"])

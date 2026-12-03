@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.2.1 · **Stand:** 3. Dezember 2026 · **Status:** neue manuelle Benutzeranlage in 0.2.1 lokal geprüft; bisherige Admin-/Profilfunktionen und installierte Webversion 0.2.0 vom Nutzer bestätigt; Update/weitere Abnahme offen
+**Version:** 0.2.2 · **Stand:** 3. Dezember 2026 · **Status:** Benutzeranlage ohne Mail vom Nutzer bestätigt, Version 0.2.2 benannt; neue Accounts-Filter lokal geprüft, deren Nutzerabnahme offen
 
 ## Umfang und bestätigte Entscheidungen
 
@@ -11,6 +11,18 @@ Die Anwendung bietet Anmeldung, Abmeldung, serverseitige Sitzungen, Selbstregist
 Am 3. Dezember 2026 hat der Nutzer `@hs-pforzheim.de` als erste erlaubte Domain bestätigt und eine **im Backend von Admins bearbeitbare, kommagetrennte Liste** verlangt. Migration `0002` legt `hs-pforzheim.de` einmalig an. Admins und System-Admins ändern die Liste unter **Settings → Allowed registration domains**. Ein führendes `@`, Großschreibung und Leerraum um Einträge werden normalisiert; doppelte Werte zusammengeführt. Nur exakt eingetragene Domains gelten, keine automatischen Subdomains. Die leere Liste sperrt Selbstregistrierung. Änderungen gelten ebenfalls bei E-Mail-Wechseln; vorhandene bestätigte Adressen bleiben erhalten.
 
 Die Organisation ist verpflichtend. Die vorhandene Vorauswahl „Fakultät für Technik“ kann der System-Admin ändern. Studiengänge müssen zunächst im Backend gepflegt werden; es werden keine erfundenen realen Studiengänge ausgeliefert. Studierende in einer Fakultät brauchen einen passenden aktiven Studiengang. Bei Organisationen entfällt das Feld. Ein Organisationswechsel setzt die bisherige Studiengangsauswahl in der Oberfläche zurück; der Server prüft die Kombination unabhängig davon. Bestehende inaktive Zuordnungen bleiben lesbar und können unverändert gespeichert werden. Geburtsdatum und Rückrufnummer sind vorläufig optional; deren endgültige Pflicht und Aufbewahrung sind vor dem Einsatz mit echten Personen abzustimmen.
+
+## Accounts-Liste filtern (0.2.2)
+
+Der Nutzer hat am 3. Dezember 2026 die Benutzeranlage ohne Mailfunktion als funktionierend bestätigt, Version **0.2.2** benannt und eine Vorauswahl für die Accounts-Liste verlangt. Der neue Filterausbau ist lokal geprüft; dafür liegt noch keine gesonderte Nutzerabnahme vor.
+
+Oberhalb der Liste lassen sich **Person group**, **Faculty / organisation** und **Account status** auswählen und gemeinsam mit der vorhandenen Namens-/E-Mail-Suche über **Apply filters** anwenden. Ohne Auswahl zeigt die Liste wie bisher alle im jeweiligen Rollenbereich zulässigen Konten. Alle Kriterien werden miteinander verknüpft und serverseitig angewendet, bevor höchstens 100 Treffer ausgegeben werden.
+
+Bei **Student** erscheint zusätzlich **Study programme**. Ohne Fakultätsauswahl sind alle Studiengänge wählbar; mit einer Fakultät nur deren Studiengänge. Der Studiengang ist als Filter optional. Ein Fakultätswechsel setzt die bisherige Studiengangsauswahl zurück. Bei einer anderen Personengruppe wird das Feld ausgeblendet und eine gegebenenfalls alte Studiengangsangabe auch serverseitig ignoriert. Inaktive Fakultäten und Studiengänge bleiben als gekennzeichnete Filter für bestehende Zuordnungen verfügbar.
+
+**Account status** bietet **All accounts**, **Not blocked**, **Active**, **Pending approval** und **Blocked only**. Gebannte beziehungsweise gesperrte Konten entsprechen dem bestehenden Status `blocked`; eine neue zweite Sperrkategorie wird dafür nicht angelegt. **Not blocked** umfasst aktive und ausstehende Konten. Personengruppe/Studiengang und Fakultät/Organisation sind zur Kontrolle auch in der Tabelle sichtbar.
+
+Die Auswahl steht als Vorauswahl der angezeigten Liste in der URL und bleibt beim Neuladen erhalten. **Reset filters** entfernt Filter und Textsuche. Es werden keine globalen oder persönlichen Standardfilter in der Datenbank gespeichert. Ungültige IDs, Statuswerte und unpassende Kombinationen aus Fakultät/Studiengang werden abgewiesen. Die Rollenbegrenzung gilt auch bei direkten Filter-URLs: Staff sieht ausschließlich Teilnehmerkonten, Admin keine geschützten System-Admin-Konten. Schema bleibt `0003`.
 
 ## Rechte und Kontozustände
 
@@ -118,7 +130,8 @@ Diese Version implementiert den Portal-/Arbeitsplatzzugang. Stationsidentität, 
 
 | Prüfung | Lokaler Stand | LXC / externer Nachweis |
 |---|---|---|
-| Benutzeranlage ohne Mail, Startpasswort, Erstwechsel und optionale Sofortfreischaltung | Automatisiert und im lokalen Browser bei deaktiviertem Mailtransport geprüft; alte Zugangsdaten danach abgewiesen, neues Passwort und Profilzugriff erfolgreich | Neue Funktion aus 0.2.1; reales Update und Nutzerabnahme offen |
+| Accounts-Filter für Personengruppe, Studiengang, Fakultät/Organisation und Sperrstatus | Neue kombinierte Serverprüfungen, Rollenbegrenzung, inaktive Zuordnungen, ungültige IDs und Filter vor 100-Treffer-Grenze erfolgreich; Browser bei 1440/390 px einschließlich Rücksetzen und URL-Auswahl erfolgreich | Neuer Filterstand 0.2.2; Nutzerabnahme offen |
+| Benutzeranlage ohne Mail, Startpasswort, Erstwechsel und optionale Sofortfreischaltung | Automatisiert und im lokalen Browser bei deaktiviertem Mailtransport geprüft; alte Zugangsdaten danach abgewiesen, neues Passwort und Profilzugriff erfolgreich | Nutzer bestätigt „das funktioniert“ und nennt Version 0.2.2. Die Funktion damit als erfolgreich abgenommen aufgenommen; keine zusätzlichen technischen Status-/Revisionsausgaben übermittelt |
 | Upgrade 0002 → 0003 mit ausstehendem Bestandskonto | Automatisiert; Status, Passwort-Hash und fehlende Mailbestätigung bleiben erhalten; kein erzwungener Passwortwechsel für Bestandskonten | Offen |
 | Adminanlage, Adminanmeldung, unbekannten Benutzer abweisen, Backend öffnen | Automatisiert und im lokalen Browser geprüft | Alle vier Punkte am 3. Dezember 2026 vom Nutzer als erfolgreich bestätigt |
 | Neuen Benutzer im Backend einladen | Automatisiert mit synthetischen Konten und Test-Mailtransport | Am 3. Dezember 2026 vom Nutzer als erfolgreich bestätigt, ausdrücklich ausgenommen die E-Mail-Funktion. Versand, Zustellung und Bestätigungslink bleiben offen; Ursache der offenen Mailfunktion nicht geklärt |

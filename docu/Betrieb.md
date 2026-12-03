@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.2.1 · **Stand:** 3. Dezember 2026
+**Version:** 0.2.2 · **Stand:** 3. Dezember 2026
 
 Für die erste Arbeit mit Linux gibt es eine eigene [Installations- und Update-Anleitung für Einsteiger](Installation-und-Updates.md). Sie erklärt die Konsolenbedienung, die Setup-Rückfragen und die Diagnosebefehle Schritt für Schritt. Dieser Betriebsleitfaden enthält die ergänzenden technischen Hintergründe und den Wiederherstellungsplan.
 
@@ -271,7 +271,7 @@ Die Skripte verlangen `requirements.lock` (vollständig aufgelöst, Versionspins
 
 ## Noch offene Betriebsabnahme
 
-Shell-Syntax, schreibfreie Vorschau, Installationsabbruch, private HTTP-Konfiguration und ausgewählte Updatefehlerpfade sind lokal geprüft. Die 40 Pythonprüfungen decken Konfiguration, befüllte Migrationen bis Schema 0003, manuelle Anlage ohne Mailtransport, verpflichtenden Erstpasswortwechsel, Kontoabläufe, Rechte, Tokenkonkurrenz, Sitzungen, Mailleases, simulierte SMTP-Versuche und Audit-Rollback ab. 24 Betriebs-/Kiosktests prüfen auch die bedingte Kontomailtimer-Aktivierung und das bereinigte Zugriffslogformat. Browserprüfungen umfassen Statusseite und sechs Kontoseiten auf Desktop und Mobilgeräten. Erstinstallation und echter Updateweg bis 0.1.2 sind im LXC bestätigt. Webversion 0.2.0 ist durch Nutzeraufnahmen bestätigt. Für 0.2.1 bleiben Update und Nutzerabnahme offen; reale SMTP-Zustellung, Wiederherstellung und mehrere echte Web-Worker sind weiter gemäß [Konten-Prüfplan](Konten-und-Anmeldung.md#prüfplan-und-tatsächlicher-stand) abzunehmen. Ressourcenvorschläge anhand gemessener CPU-/RAM-Nutzung, Latenzen und Datenbank-Wartezeiten anpassen.
+Shell-Syntax, schreibfreie Vorschau, Installationsabbruch, private HTTP-Konfiguration und ausgewählte Updatefehlerpfade sind lokal geprüft. Die 45 Pythonprüfungen decken Accounts-Filter, kombinierte Vorauswahl, Rollenbegrenzung und Filterung vor der Treffergrenze sowie Konfiguration, befüllte Migrationen bis Schema 0003, manuelle Anlage ohne Mailtransport, verpflichtenden Erstpasswortwechsel, Kontoabläufe, Rechte, Tokenkonkurrenz, Sitzungen, Mailleases, simulierte SMTP-Versuche und Audit-Rollback ab. 24 Betriebs-/Kiosktests prüfen auch die bedingte Kontomailtimer-Aktivierung und das bereinigte Zugriffslogformat. Browserprüfungen umfassen Statusseite und sechs Kontoseiten auf Desktop und Mobilgeräten. Erstinstallation und echter Updateweg bis 0.1.2 sind im LXC bestätigt. Webversion 0.2.0 ist durch Nutzeraufnahmen bestätigt. Benutzeranlage ohne Mail ist inzwischen vom Nutzer bestätigt, dabei Version 0.2.2 benannt. Für die neu ergänzten Accounts-Filter bleibt die Nutzerabnahme offen; reale SMTP-Zustellung, Wiederherstellung und mehrere echte Web-Worker sind weiter gemäß [Konten-Prüfplan](Konten-und-Anmeldung.md#prüfplan-und-tatsächlicher-stand) abzunehmen. Ressourcenvorschläge anhand gemessener CPU-/RAM-Nutzung, Latenzen und Datenbank-Wartezeiten anpassen.
 
 Für Chat-Infomails zusätzlich kurze und lange Ungelesen-Fristen, Versand an Teilnehmende und an Mitarbeitende/Admins, Lesen vor SMTP-Versand, Wiederanlauf nach Ausfall und Bündelung unter mehreren Web-Workern prüfen. Die bestehende Service-Struktur kann dafür weiterverwendet werden; die im Runtime-Vertrag beschriebene Chat-Planung ist noch zu implementieren.
 

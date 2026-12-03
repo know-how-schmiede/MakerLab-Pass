@@ -585,6 +585,105 @@ class AccountsTest(unittest.TestCase):
             self.assertEqual(db.scalars(select(AccountToken)).all(), [])
             self.assertEqual(db.scalars(select(AccountMail)).all(), [])
 
+    def filter_fixture(self):
+        result = {"active_student": self.add_account(), "blocked_student": self.add_account(status="blocked"),
+                  "other_student": self.add_account(), "employee": self.add_account(),
+                  "external": self.add_account(status="pending")}
+        with Session(self.engine) as db:
+            faculty = OrganizationUnit(name="Other synthetic faculty", unit_type="faculty", is_active=False)
+            organisation = OrganizationUnit(name="Synthetic partner organisation", unit_type="organization")
+            db.add_all([faculty, organisation])
+            db.flush()
+            program = StudyProgram(faculty_id=faculty.id, name="Other synthetic programme", is_active=False)
+            db.add(program)
+            db.flush()
+            for key, group in (("other_student", "student"), ("employee", "employee"), ("external", "external")):
+                user = db.get(UserAccount, result[key])
+                person = db.get(Person, user.person_id)
+                person.person_group = group
+                person.organization_unit_id = faculty.id if group == "student" else organisation.id
+                person.study_program_id = program.id if group == "student" else None
+            blocked = db.get(UserAccount, result["blocked_student"])
+            db.get(Person, blocked.person_id).first_name = "SelectedBlocked"
+            result.update(other_unit=faculty.id, other_program=program.id, organisation=organisation.id)
+            db.commit()
+        return result
+
+    def listed_accounts(self, **filters):
+        response = self.client.get("/admin", query_string=filters)
+        self.assertEqual(response.status_code, 200)
+        return set(map(int, re.findall(r'href="/admin/accounts/(\d+)"', response.text)))
+
+    def test_account_filters_combine_group_program_faculty_status_and_search(self):
+        rows = self.filter_fixture()
+        self.login()
+        self.assertEqual(self.listed_accounts(person_group="employee"), {rows["employee"]})
+        self.assertEqual(self.listed_accounts(person_group="external"), {rows["external"]})
+        self.assertEqual(self.listed_accounts(person_group="student", organization_unit_id=self.unit_id,
+            study_program_id=self.program_id, status="blocked", q="SelectedBlocked"), {rows["blocked_student"]})
+        self.assertEqual(self.listed_accounts(person_group="student", organization_unit_id=self.unit_id,
+            study_program_id=self.program_id, status="blocked", q="does-not-exist"), set())
+        self.assertEqual(self.listed_accounts(organization_unit_id=rows["organisation"]), {rows["employee"], rows["external"]})
+        self.assertEqual(self.listed_accounts(q="%_"), set())
+
+    def test_account_status_filter_includes_blocked_unblocked_active_and_pending(self):
+        rows = self.filter_fixture()
+        self.login()
+        all_ids = {self.admin_id, rows["active_student"], rows["blocked_student"], rows["other_student"], rows["employee"], rows["external"]}
+        self.assertEqual(self.listed_accounts(), all_ids)
+        self.assertEqual(self.listed_accounts(status="blocked"), {rows["blocked_student"]})
+        self.assertEqual(self.listed_accounts(status="not_blocked"), all_ids - {rows["blocked_student"]})
+        self.assertEqual(self.listed_accounts(status="pending"), {rows["external"]})
+        self.assertEqual(self.listed_accounts(status="active"), all_ids - {rows["blocked_student"], rows["external"]})
+
+    def test_study_filter_only_applies_to_students_and_inactive_assignments_remain_filterable(self):
+        rows = self.filter_fixture()
+        self.login()
+        self.assertEqual(self.listed_accounts(person_group="employee", study_program_id=self.program_id), {rows["employee"]})
+        self.assertEqual(self.listed_accounts(person_group="student", study_program_id=rows["other_program"]), {rows["other_student"]})
+        self.assertEqual(self.listed_accounts(person_group="student", organization_unit_id=rows["other_unit"],
+            study_program_id=rows["other_program"]), {rows["other_student"]})
+        page = self.client.get("/admin", query_string={"person_group": "student", "organization_unit_id": rows["other_unit"], "study_program_id": rows["other_program"], "status": "active"})
+        self.assertIn("Other synthetic faculty (inactive)", page.text)
+        self.assertIn("Other synthetic programme (inactive)", page.text)
+        self.assertRegex(page.text, r'<option value="student" selected>Student')
+        self.assertRegex(page.text, rf'<option value="{rows["other_program"]}"[^>]* selected')
+        self.assertIn('href="/admin">Reset filters', page.text)
+
+    def test_account_filters_validate_ids_and_do_not_bypass_role_scope(self):
+        rows = self.filter_fixture()
+        self.login()
+        for filters in ({"person_group": "admin"}, {"status": "banned"}, {"organization_unit_id": "0"},
+                        {"organization_unit_id": "9999999999999999999999"}, {"organization_unit_id": "1 OR 1=1"},
+                        {"person_group": "student", "study_program_id": "999999"},
+                        {"person_group": "student", "organization_unit_id": self.unit_id, "study_program_id": rows["other_program"]}):
+            with self.subTest(filters=filters):
+                self.assertEqual(self.client.get("/admin", query_string=filters).status_code, 400)
+        administrator = self.add_account("admin")
+        staff = self.add_account("staff")
+        self.login(administrator)
+        self.assertNotIn(self.admin_id, self.listed_accounts(person_group="student", organization_unit_id=self.unit_id))
+        self.login(staff)
+        selected = self.listed_accounts(person_group="student", organization_unit_id=self.unit_id)
+        self.assertEqual(selected, {rows["active_student"], rows["blocked_student"]})
+        self.assertNotIn(administrator, selected)
+
+    def test_account_filters_apply_before_the_hundred_row_limit(self):
+        with Session(self.engine) as db:
+            for index in range(105):
+                person = Person(first_name="TargetAfterLimit" if index == 104 else "Bulk", last_name="Synthetic",
+                                person_group="external", organization_unit_id=self.unit_id)
+                db.add(person)
+                db.flush()
+                user = UserAccount(person_id=person.id, email_normalized=f"bulk-{index}@example.invalid",
+                    password_hash=HASH, role="participant", status="blocked" if index == 104 else "active")
+                db.add(user)
+            db.commit()
+            target_id = user.id
+        self.login()
+        self.assertEqual(self.listed_accounts(person_group="external", status="blocked"), {target_id})
+        self.assertEqual(self.listed_accounts(q="TargetAfterLimit"), {target_id})
+
 
 class UpgradeTest(unittest.TestCase):
     def test_0002_upgrade_keeps_pending_invitation_unverified_and_does_not_force_old_passwords(self):

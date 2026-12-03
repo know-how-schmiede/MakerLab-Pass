@@ -9,6 +9,9 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const url = process.env.PREVIEW_URL || 'http://127.0.0.1:8766';
 const manualAccounts = process.argv.includes('--manual-accounts');
+const accountFilters = process.argv.includes('--account-filters');
+const focusedAccounts = manualAccounts || accountFilters;
+assert.ok(!(manualAccounts && accountFilters), 'Choose one focused account check');
 if (manualAccounts) {
   assert.equal(new URL(url).hostname, '127.0.0.1', 'Manual account tests require an isolated local server');
   assert.equal(process.env.PREVIEW_ALLOW_ACCOUNT_CREATION, 'synthetic', 'Allow synthetic test account creation explicitly');
@@ -57,7 +60,7 @@ try {
   };
   const version = (await readFile(path.join(root, 'version.py'), 'utf8')).match(/__version__ = "([^"]+)"/)[1];
   await command('Page.enable');
-  for (const [name, width, height, mobile] of (manualAccounts ? [] : [['installation-desktop.png', 1440, 1000, false], ['installation-mobil.png', 390, 844, true]])) {
+  for (const [name, width, height, mobile] of (focusedAccounts ? [] : [['installation-desktop.png', 1440, 1000, false], ['installation-mobil.png', 390, 844, true]])) {
     await command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
     await command('Page.navigate', { url });
     let loaded = false;
@@ -79,11 +82,12 @@ try {
     await writeFile(path.join(output, name), Buffer.from(shot.data, 'base64'));
     console.log(`${name}: ready, version ${version}, assets and layout verified (${width}px)`);
   }
-  if (process.argv.includes('--accounts') || manualAccounts) {
+  if (process.argv.includes('--accounts') || focusedAccounts) {
     const visit = async pathname => {
+      const target = new URL(url + pathname);
       await command('Page.navigate', { url: url + pathname });
       for (let attempt = 0; attempt < 100; attempt++) {
-        if (await evaluate(`document.readyState === 'complete' && location.pathname === ${JSON.stringify(pathname)} && Boolean(document.querySelector('.account-main'))`)) return;
+        if (await evaluate(`document.readyState === 'complete' && location.pathname === ${JSON.stringify(target.pathname)} && location.search === ${JSON.stringify(target.search)} && Boolean(document.querySelector('.account-main'))`)) return;
         await delay(50);
       }
       throw new Error(`Account page failed: ${pathname}`);
@@ -117,7 +121,7 @@ try {
       await writeFile(path.join(output, `konten-${name}-${mobile ? 'mobil' : 'desktop'}.png`), Buffer.from(shot.data, 'base64'));
       console.log(`${pathname}: version, labels and layout verified (${width}px)`);
     };
-    for (const [pathname, name] of (manualAccounts ? [] : [['/login', 'anmeldung'], ['/register', 'registrierung']])) {
+    for (const [pathname, name] of (focusedAccounts ? [] : [['/login', 'anmeldung'], ['/register', 'registrierung']])) {
       for (const [width, mobile] of [[1440, false], [390, true]]) await captureAccount(pathname, name, width, mobile);
     }
     assert.ok(process.env.PREVIEW_ACCOUNT_EMAIL && process.env.PREVIEW_ACCOUNT_PASSWORD, 'Synthetic preview account credentials required');
@@ -129,8 +133,53 @@ try {
       await delay(50);
     }
     assert.ok(signedIn, 'Synthetic account sign-in failed');
-    for (const [pathname, name] of (manualAccounts ? [['/admin/accounts/new', 'anlage-ohne-email']] : [['/portal', 'uebersicht'], ['/profile', 'profil'], ['/admin', 'verwaltung'], ['/admin/settings', 'einstellungen']])) {
+    for (const [pathname, name] of (manualAccounts ? [['/admin/accounts/new', 'anlage-ohne-email']] : accountFilters ? [['/admin', 'filter']] : [['/portal', 'uebersicht'], ['/profile', 'profil'], ['/admin', 'verwaltung'], ['/admin/settings', 'einstellungen']])) {
       for (const [width, mobile] of [[1440, false], [390, true]]) await captureAccount(pathname, name, width, mobile);
+    }
+    if (accountFilters) {
+      const state = await evaluate(`(() => {
+        const f=document.querySelector('[data-account-filters]');
+        const group=f.elements.person_group, units=f.elements.organization_unit_id, programs=f.elements.study_program_id;
+        const initiallyHidden=programs.disabled && programs.closest('label').hidden;
+        group.value='student'; group.dispatchEvent(new Event('change'));
+        const optionalStudentChoice=!programs.disabled && !programs.required && !programs.closest('label').hidden;
+        units.value=[...units.options].find(o=>o.textContent.startsWith('Fakultät für Technik')).value;
+        units.dispatchEvent(new Event('change'));
+        programs.value=[...programs.options].find(o=>o.textContent.startsWith('Synthetic Engineering')).value;
+        units.value=[...units.options].find(o=>o.textContent.startsWith('Other synthetic faculty')).value;
+        units.dispatchEvent(new Event('change'));
+        const facultyReset=programs.value === '' && [...programs.options].filter(o=>o.value && !o.disabled).every(o=>o.dataset.faculty === units.value);
+        group.value='employee'; group.dispatchEvent(new Event('change'));
+        const employeeHidden=programs.disabled && programs.closest('label').hidden && programs.value === '';
+        group.value='student'; group.dispatchEvent(new Event('change'));
+        units.value=[...units.options].find(o=>o.textContent.startsWith('Fakultät für Technik')).value;
+        units.dispatchEvent(new Event('change'));
+        programs.value=[...programs.options].find(o=>o.textContent.startsWith('Synthetic Engineering')).value;
+        f.elements.status.value='blocked'; f.elements.q.value='SelectedBlocked';
+        const valid=f.checkValidity();
+        if(valid) f.requestSubmit();
+        return {initiallyHidden,optionalStudentChoice,facultyReset,employeeHidden,valid};
+      })()`);
+      assert.ok(Object.values(state).every(Boolean), 'Conditional study programme filters failed');
+      let filtered = false;
+      for (let attempt = 0; attempt < 100; attempt++) {
+        filtered = await evaluate(`document.readyState === 'complete' && new URLSearchParams(location.search).get('status') === 'blocked' && document.querySelectorAll('tbody tr').length === 1 && document.querySelector('tbody').textContent.includes('SelectedBlocked')`);
+        if (filtered) break;
+        await delay(50);
+      }
+      assert.ok(filtered, 'Combined filter did not reduce the list');
+      const selectedPath = await evaluate('location.pathname + location.search');
+      for (const [width, mobile] of [[1440, false], [390, true]]) await captureAccount(selectedPath, 'filter-student-gesperrt', width, mobile);
+      assert.ok(await evaluate(`(() => { const f=document.querySelector('[data-account-filters]'); return f.elements.person_group.value === 'student' && f.elements.status.value === 'blocked' && Boolean(f.elements.study_program_id.value) && f.elements.q.value === 'SelectedBlocked'; })()`), 'Selected filters not preserved after reload');
+      await evaluate(`document.querySelector('.filter-actions a').click()`);
+      let reset = false;
+      for (let attempt = 0; attempt < 100; attempt++) {
+        reset = await evaluate(`document.readyState === 'complete' && location.search === '' && document.querySelectorAll('tbody tr').length > 1 && document.querySelector('[name=study_program_id]').disabled`);
+        if (reset) break;
+        await delay(50);
+      }
+      assert.ok(reset, 'Reset filters failed');
+      console.log('Account filters passed: optional student programme, faculty reset, combined search/status/group filters, URL selection preserved and reset.');
     }
     if (manualAccounts) {
       const waitFor = async (pathname, text = '') => {

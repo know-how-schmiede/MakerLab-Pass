@@ -2,9 +2,18 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.2.1
+**Aktuelle Version:** 0.2.2
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 3. Dezember 2026 — Version 0.2.2 — Accounts-Liste nach Gruppe, Studiengang, Organisation und Sperrstatus filtern
+
+- Nutzer bestätigt die Benutzeranlage ohne Mail als funktionierend, benennt Version 0.2.2 und verlangt Filter als Vorauswahl für die Accounts-Liste. Frühere offene Nutzerabnahme der manuellen Benutzeranlage entsprechend fortgeschrieben; neue Filter damit noch nicht als abgenommen behandelt.
+- Personengruppe, Fakultät/Organisation und Kontostatus einschließlich „Blocked only“/„Not blocked“ ergänzen die Textsuche. Bei Student erscheint ein optionaler Studiengang, passend zur gewählten Fakultät; bei Fakultätswechsel zurückgesetzt und außerhalb Student auch serverseitig ignoriert. Inaktive Stammdaten bleiben für vorhandene Zuordnungen filterbar.
+- Alle gewählten Bedingungen werden serverseitig vor der 100-Treffer-Grenze verknüpft. Standard bleibt „alle“ innerhalb der Rollenrechte. GET/URL erhält die Auswahl beim Neuladen; „Reset filters“ löscht Filter und Suche. Keine global gespeicherten Standardfilter angelegt. Rollenbegrenzung schützt weiterhin System-Admin-Konten vor Admins sowie Nicht-Teilnehmerkonten vor Staff. Ungültige IDs und widersprüchliche Fakultäts-/Studiengangskombinationen werden abgewiesen.
+- Personengruppe/Studiengang und Fakultät/Organisation zur Trefferkontrolle in der Tabelle ergänzt. Desktop- und Mobilansicht geprüft; breite Ergebnistabelle auf Mobilgeräten innerhalb des Tabellenbereichs scrollbar. Vier neue lokale Aufnahmen mit synthetischen Konten im Design-Guide verlinkt.
+- 45 Pythonprüfungen erfolgreich, darunter fünf neue Filterprüfungen für Kombinationen, Status, inaktive Zuordnungen, Rollenrechte, ungültige Filter und Auswahl vor der Treffergrenze. Vollständiger lokaler Chromecheck für Auswahl/Sichtbarkeit, Fakultätswechsel, kombinierte Treffer, URL-Erhalt und Zurücksetzen bei 1440/390 px erfolgreich.
+- Zentrale Version auf vom Nutzer gewünschte 0.2.2 gesetzt. Keine Migration notwendig; Schema bleibt 0003. Arbeitsanweisung, Prüfplan, Roadmap, Fachentwurf, Design-Guide, README und Betriebs-/Updatehinweise fortgeschrieben. Nutzerabnahme/Einspielen der neuen Filter bleibt offen. Keine Installation oder GitHub-Veröffentlichung ausgeführt. Dokumentationsprüfung und `git diff --check` erfolgreich.
 
 ## 3. Dezember 2026 — Version 0.2.1 — Benutzeranlage durch Admin ohne E-Mail-Funktion
 

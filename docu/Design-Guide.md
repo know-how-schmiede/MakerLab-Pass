@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.2.1 · **Stand:** 3. Dezember 2026 · **Status:** Gestaltungsentwürfe, Backend-Statusseite und lokal geprüfte Kontooberflächen
+**Version:** 0.2.2 · **Stand:** 3. Dezember 2026 · **Status:** Gestaltungsentwürfe, Backend-Statusseite und lokal geprüfte Kontooberflächen
 
 ## Bezug zur MakerLab-Homepage
 
@@ -25,6 +25,18 @@ Die folgenden beiden Aufnahmen zeigen die lokal gestartete Anwendung mit Testdat
 Bei laufender lokaler Anwendung lassen sich diese Bilder mit `node tools/capture-runtime.mjs` erneuern. Standardadresse ist `http://127.0.0.1:8766`; abweichende Adresse über `PREVIEW_URL`, Chrome-/Chromium-Pfad über `CHROME_BIN` setzen. Der Test prüft HTTP-Erfolg, Version, Bereitschaft, Bilder und horizontale Überläufe bei 1440 und 390 Pixeln.
 
 ## Kontooberflächen in 0.2.0
+
+### Accounts-Filter in 0.2.2
+
+Die Accounts-Seite enthält über der Liste kombinierbare Filter für Personengruppe, Fakultät/Organisation und Kontostatus. Bei Student erscheint der optionale Studiengang; ein Fakultätswechsel setzt ihn zurück. Die Tabelle zeigt zusätzlich Personengruppe/Studiengang und Fakultät/Organisation. Auf schmalen Bildschirmen wird nur der Tabellenbereich seitlich gescrollt, während die Formularfelder vollständig in einer Spalte bleiben.
+
+![Accounts mit Filterauswahl, lokaler Stand 0.2.2](screenshots/konten-filter-desktop.png)
+
+![Student und gesperrtes Konto vorausgewählt, lokale Mobilansicht 0.2.2](screenshots/konten-filter-student-gesperrt-mobil.png)
+
+Weitere Aufnahmen: [mobile Startauswahl](screenshots/konten-filter-mobil.png) und [kombinierte Desktopfilter](screenshots/konten-filter-student-gesperrt-desktop.png). Alle Aufnahmen verwenden synthetische Konten; eine Nutzerabnahme der neuen Filter liegt noch nicht vor.
+
+Der gezielte Browsercheck heißt `node tools/capture-runtime.mjs --account-filters`. Eine isolierte Testinstanz mit synthetischem Admin, mehreren Personengruppen, unterschiedlichen Fakultäten/Studiengängen und gesperrtem Testkonto bereitstellen. `PREVIEW_URL`, `PREVIEW_ACCOUNT_EMAIL` und `PREVIEW_ACCOUNT_PASSWORD` lokal setzen. Die synthetische Fixture aus `AccountsTest.filter_fixture` deckt die erwarteten Fälle ab. Der Check prüft Bedingung/Sichtbarkeit des Studiengangs, Auswahlrücksetzung, kombinierte Suche, URL-Erhalt, Zurücksetzen und Layout bei 1440/390 px.
 
 ### Benutzeranlage ohne Mail in 0.2.1
 
