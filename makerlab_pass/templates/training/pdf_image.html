@@ -1,0 +1,4 @@
+<div data-pdf-viewer>
+<div class="pdf-navigation" role="group" aria-label="PDF page zoom"><button type="button" class="quiet" data-pdf-zoom="out" disabled>Zoom out</button><span data-pdf-scale aria-live="polite">100%</span><button type="button" class="quiet" data-pdf-zoom="in">Zoom in</button><button type="button" class="quiet" data-pdf-zoom="fit">Fit to width</button></div>
+<div class="pdf-canvas" data-pdf-canvas tabindex="0" role="region" aria-label="PDF page image"><img class="pdf-page-image" src="{{ url_for('accounts.training_asset', asset_id=asset.id) }}" alt="{{ asset.alt_text }}"></div>
+</div>

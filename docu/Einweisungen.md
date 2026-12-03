@@ -1,97 +1,98 @@
-# Einweisungen erstellen und bearbeiten
+# Einweisungen mit PDF-Unterlagen
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.0 · **Stand:** 3. Dezember 2026 · **Status:** Lokal implementiert und geprüft; Serverupdate, fachliche Pilotinhalte und Nutzerabnahme offen
+**Version:** 0.3.1 · **Stand:** 3. Dezember 2026 · **Status:** PDF-Lesefluss lokal implementiert und geprüft; Serverupdate, eigene Unterlagen und Nutzerabnahme offen
 
-## Ablauf und Einstieg
+## Ablauf
 
-Teilnehmende können veröffentlichte Einweisungen unter **My Training** selbst starten. Eine vorherige Zuweisung ist nicht erforderlich. Eine Teilnahme besteht aus Pflichtinhalten und einer ausdrücklichen Lesebestätigung. Je nach Einweisung folgen ein Quiz, eine Praxisbestätigung und/oder eine zusätzliche Team-Bestätigung. Erst wenn alle Bedingungen erfüllt sind, entsteht ein befristeter Nachweis. Wiederholungen erzeugen neue Teilnahmen und Nachweise; frühere Abschlüsse bleiben erhalten.
+Teilnehmende starten veröffentlichte Einweisungen unter **My Training** selbst. Die hochgeladene PDF wird direkt auf der Webseite Seite für Seite dargestellt. Nach der letzten Seite bestätigt die Person die Lektüre durch **Eingabe ihres vollständigen Namens und einen Bestätigungshaken**. Falls konfiguriert, folgt ein Quiz. Eine zusätzlich erforderliche persönliche Einweisung ist in der Liste ausdrücklich vermerkt und wird gesondert vom Team bestätigt.
 
-Admins erreichen die Modulverwaltung über **My Training → Manage modules**. Welche Teamfunktionen verfügbar sind, legt der System-Admin unter **Settings → Permissions** fest. Neue Rechte werden dort als eigene Zeilen ergänzt. Bei einer schon gespeicherten Matrix beginnen neu hinzugekommene konfigurierbare Rechte ausgeschaltet; bestehende Entscheidungen bleiben erhalten. Die früher vorbereiteten Rechte für Modulverwaltung, Zuweisung und Praxis sind jetzt angebunden.
+Der Online-Teil und die vollständige Freigabe bleiben getrennt: Nach Lesebestätigung und gegebenenfalls bestandenem Quiz steht **Online part processed · personal instruction pending**, solange eine persönliche Einweisung fehlt. Erst wenn auch alle konfigurierten Team-Bestätigungen vorliegen, entsteht ein gültiger, befristeter Nachweis.
 
-Es werden keine fachlichen Einweisungen automatisch installiert. Die folgenden Screenshots zeigen ausschließlich synthetische Inhalte einer isolierten lokalen Testinstanz. Sie dienen der Erklärung der Bedienung und sind keine Designvorlagen oder fachlich freigegebenen Sicherheitsunterlagen.
+Der umfangreiche Textseiten-Editor aus 0.3.0 entfällt. Neue Versionen verwenden eine PDF als Inhalt; Kontrollfragen und individuelle Abschlussbedingungen bleiben erhalten. Es werden keine fachlichen Module automatisch installiert. Alle hier gezeigten Aufnahmen verwenden synthetische Testinhalte und Konten, keine freigegebenen Sicherheitsunterlagen.
 
-## Vorgaben für neue Einweisungen festlegen
+## Vorgaben für neue Einweisungen
 
-1. Mit dem Recht **Change defaults for new training versions** unter **Settings → Training defaults** wechseln.
-2. Die Gültigkeitsdauer in Tagen, die Bestehensgrenze und die benötigten Schritte wählen.
-3. **Save training defaults** wählen. Bestehende Entwürfe, veröffentlichte Versionen und Nachweise ändern sich dadurch nicht.
+Unter **Settings → Training defaults** Gültigkeitsdauer, Bestehensgrenze sowie erforderliches Quiz, persönliche Einweisung und zusätzliche Team-Bestätigung einstellen. **Save training defaults** ändert nur die Vorauswahl neuer leerer Entwürfe. Bestehende Versionen und Nachweise bleiben unverändert. Eine kopierte Version übernimmt die Bedingungen ihrer Vorlage.
 
-Ohne gespeicherte Vorgaben startet ein neuer Entwurf mit 365 Tagen Gültigkeit, deaktiviertem Quiz, 100 % Bestehensgrenze bei aktiviertem Quiz, erforderlicher Praxis und ohne zusätzliche Team-Bestätigung. Das sind bearbeitbare Startwerte. Gültigkeit: 1–3650 Tage; Bestehensgrenze: 1–100 %. Für jede einzelne Version lassen sich alle Werte ändern. Eine kopierte Version übernimmt die Bedingungen ihrer Vorlage, ein leerer neuer Entwurf die aktuellen Vorgaben.
+Die Startwerte ohne gespeicherte Vorgaben sind 365 Tage Gültigkeit, Quiz aus/100 % Bestehensgrenze, persönliche Einweisung an und zusätzliche Team-Bestätigung aus. Je Version ist das anpassbar; Gültigkeit 1–3650 Tage, Bestehensgrenze 1–100 %. Für eine rein digitale Einweisung das Praxiskennzeichen bewusst ausschalten.
 
-![Einweisungsvorgaben in den Settings, lokaler Stand 0.3.0](screenshots/einweisung-vorgaben-desktop.png)
+[Vorgaben Desktop](screenshots/einweisung-pdf-vorgaben-desktop.png) · [Vorgaben mobil](screenshots/einweisung-pdf-vorgaben-mobil.png)
 
-[Mobile Ansicht der Vorgaben](screenshots/einweisung-vorgaben-mobil.png)
+## Vorhandene PDF als Einweisung hochladen
 
-## Eigene Einweisung erstellen
+1. Als berechtigter Admin **My Training → Manage modules** öffnen. Unter **Create a module** einen eindeutigen Code, Titel und Sprachcode eingeben, etwa `en` oder `de`. Mit **Create draft** beginnen.
+2. Unter **Training details** Titel und Ansprechperson für Rückfragen pflegen. Bei Bedarf **Validity and completion conditions** aufklappen, die Vorgaben anpassen und **Save conditions** wählen.
+3. Unter **PDF instruction** die vorhandene PDF auswählen und **Upload PDF** wählen. Die Seiten werden automatisch erzeugt; einzelne Textseiten müssen nicht angelegt werden.
+4. Die PDF-Vorschau mit **Previous page**, **Next page** und den Zoom-Buttons prüfen. **Download original PDF** liefert die unveränderte Quelldatei.
+5. Falls gewünscht, Quizfragen ergänzen. Anschließend die Prüfung von Inhalt und Bedingungen bestätigen und **Publish version** wählen.
 
-1. **My Training → Manage modules** öffnen. Unter **Create a module** einen eindeutigen Code, den Titel und die Inhaltssprache eingeben, etwa `en` oder `de`.
-2. Mit **Create draft** einen Entwurf anlegen. Er ist nur für berechtigte Inhaltseditoren sichtbar.
-3. Titel, Beschreibung, eine Ansprechperson für Rückfragen und die Abschlussbedingungen pflegen. **Save conditions** speichert diese Angaben.
-4. Unter **Add a content page** Seitennummer, Titel und Text eingeben. Benötigte Seiten als **Required page** markieren und **Add page** wählen. Die Reihenfolge folgt den Seitennummern. Texte werden als Klartext angezeigt; HTML wird nicht ausgeführt.
-5. Unter der gespeicherten Seite **Add a PDF or image** öffnen, Datei und gegebenenfalls Bildbeschreibung wählen und **Upload file** verwenden. Mehrere Dateien je Seite sind möglich. Eine optionale HTTPS-Videoverknüpfung öffnet das Video separat.
+Unterstützt werden unverschlüsselte PDFs bis **20 MiB und 150 Seiten**. Beschädigte, passwortgeschützte oder zu aufwendig zu rendernde Dateien werden abgewiesen; der bisherige Entwurf bleibt erhalten. Der Import ist auf 20 Sekunden und höchstens 64 MiB gerenderte Seiten begrenzt. Es erfolgt keine Texterkennung für gescannte Dokumente; ihre Seitenbilder sind dennoch lesbar. Bei fehlendem auslesbarem Text zeigt die Oberfläche einen Hinweis auf eine barrierearme Fassung durch das Team.
 
-Unterstützt werden PDF, PNG, JPEG und WebP bis **8 MiB je Datei**, höchstens 16 Dateien je Seite. Bilder müssen eine Beschreibung haben und dürfen höchstens 16 Megapixel umfassen. PDFs werden als verknüpfte Unterlagen heruntergeladen, Bilder direkt auf der Seite angezeigt. Es handelt sich um Unterrichtsmaterial, nicht um den späteren Upload persönlicher Zertifikatsnachweise. ZIP-/SCORM-Kurspakete werden nicht importiert.
+![Vereinfachter Einweisungseditor mit PDF-Vorschau, lokale Testdaten 0.3.1](screenshots/einweisung-pdf-editor-desktop.png)
 
-[Editor auf dem Desktop](screenshots/einweisung-editor-desktop.png) · [Editor mobil](screenshots/einweisung-editor-mobil.png)
+[Editor mobil](screenshots/einweisung-pdf-editor-mobil.png)
 
-## Verständnisfragen und Veröffentlichung
+## Kontrollfragen und Sprachversionen
 
-Unter **Add a quiz question** die Frage und zwei bis vier Antwortmöglichkeiten eingeben. Genau eine Antwort ist richtig. Die Frage mit **Add question** übernehmen. Bei aktiviertem Quiz muss die Version mindestens eine Frage enthalten; bei deaktiviertem Quiz werden vorhandene Fragen nicht abgefragt. Teilnehmende erhalten keine Korrektheitsmarker im HTML. Nach einem Versuch wird das Ergebnis angezeigt; Wiederholungen sind möglich, begrenzt auf 20 Abgaben pro Teilnahme innerhalb von 15 Minuten.
+Wenn **Require a passed quiz** aktiviert ist, steht **Knowledge check → Add a quiz question** zur Verfügung. Jede Single-Choice-Frage hat zwei bis vier Antworten und genau eine richtige Antwort. Fragen lassen sich zum Bearbeiten aufklappen. Bei deaktiviertem Quiz bleiben vorhandene Fragen gespeichert, werden aber nicht abgefragt. Für eine Veröffentlichung mit Quiz ist mindestens eine gültige Frage erforderlich.
 
-Vor **Publish version** müssen mindestens eine Pflichtseite, eine Ansprechperson und die erforderlichen Quizfragen vorhanden sein. Die Inhalts- und Bedingungsprüfung ausdrücklich bestätigen. Anschließend ist die veröffentlichte Version für Teilnehmende verfügbar und unveränderlich: Texte, Dateien, Antworten und Abschlussbedingungen können nicht nachträglich überschrieben werden.
+Unter **Manage modules → Add a version or language** lassen sich neue leere oder kopierte Entwürfe erstellen. Kopien übernehmen PDF, Seiten, Fragen und Bedingungen. Eine Kopie in eine andere Sprache übersetzt das Dokument nicht; dafür die passende Sprachfassung hochladen. Für jeden Einweisungstyp und jede Sprache wird die jüngste veröffentlichte Version angeboten. Veröffentlichte Inhalte sind unveränderlich; Änderungen benötigen eine neue Version. Laufende Teilnahmen bleiben an ihrer bisherigen Version.
 
-Änderungen unter **Manage modules → Add a version or language** als neuen Entwurf anlegen. Entweder eine vorhandene Version samt Seiten, Dateien, Fragen und Bedingungen kopieren oder leer mit aktuellen Vorgaben beginnen. Sprachfassungen haben eigene Versionsnummern und werden getrennt veröffentlicht; eine Kopie übersetzt die Inhalte nicht automatisch. Für jeden Einweisungstyp und jede Sprache wird im Katalog die jüngste veröffentlichte Version angeboten. Begonnene Teilnahmen bleiben an ihrer ursprünglichen Version.
+[Quiz Desktop](screenshots/einweisung-pdf-quiz-desktop.png) · [Quiz mobil](screenshots/einweisung-pdf-quiz-mobil.png)
 
-## Einweisung selbst starten und fortsetzen
+## PDF auf der Webseite lesen
 
-1. **My Training** öffnen und unter **Available modules** die gewünschte Sprachfassung über **Start / resume** wählen.
-2. Die Inhaltsseiten öffnen, Unterlagen durcharbeiten und jeweils **Mark as read and return** wählen. Reines Aufrufen der Seite zählt nicht als Lesebestätigung.
-3. Nach allen Pflichtseiten die gemeinsame Lesebestätigung setzen und **Confirm reading** wählen.
-4. Falls erforderlich, **Take quiz** öffnen, je Frage eine Antwort auswählen und **Submit answers** wählen. Bei nicht bestandenem Test erneut versuchen oder die Unterlagen wiederholen.
-5. Falls Praxis oder zusätzliche Team-Bestätigung erforderlich sind, die angegebene Ansprechperson kontaktieren. Der Fortschritt zeigt die noch fehlenden Schritte.
+1. Unter **My Training → Available modules** die gewünschte Sprachfassung mit **Start / resume** wählen.
+2. **Continue reading PDF** öffnet die erste noch offene Seite. **Next page** merkt den Bearbeitungsstand und führt weiter. **Previous page** erlaubt den Rückblick. Die Lesebestätigung ist erst verfügbar, wenn alle Seiten durchlaufen wurden.
+3. **Zoom in**, **Zoom out** und **Fit to width** verändern die Ansicht innerhalb des Lesebereichs. Vergrößerte Seiten lassen sich dort seitlich scrollen; die restliche Webseite bleibt im Bildschirm.
+4. Auf der letzten Seite **Continue to reading confirmation** wählen. Den vollständigen Namen aus dem Profil in das leere Namensfeld eingeben, den Bestätigungshaken setzen und **Confirm reading** wählen.
 
-**Your attempts** setzt eine begonnene Teilnahme mit ihrem gespeicherten Fortschritt fort. Ein erneuter Start derselben noch offenen Version öffnet dieselbe Teilnahme. Nach ihrem Abschluss beginnt ein weiterer Start eine neue Wiederholung. Wird eine neue Version veröffentlicht, kann sie zusätzlich begonnen werden; die vorhandene Teilnahme ändert sich dadurch nicht.
+Der Name wird nicht vorbelegt. Der Server vergleicht ihn mit dem Profilnamen; Groß-/Kleinschreibung und zusätzliche Leerzeichen werden vereinheitlicht. Ein fehlender oder abweichender Name und ein fehlender Bestätigungshaken werden abgewiesen. Gespeichert werden der eingegebene vereinheitlichte Name, Zeitpunkt, Teilnahme und konkrete Inhaltsversion. Die Namensangabe wird nicht zusätzlich als Klartext in den Audit-Eintrag kopiert.
 
-[Katalog Desktop](screenshots/einweisung-katalog-desktop.png) · [Katalog mobil](screenshots/einweisung-katalog-mobil.png) · [Inhaltsseite Desktop](screenshots/einweisung-inhalt-desktop.png)
+Ein Download der Original-PDF allein ersetzt diesen Ablauf nicht. Seitenfortschritt und Bestätigung dokumentieren die Bedienung und die ausdrückliche Erklärung der angemeldeten Person; eine tatsächliche Lesedauer wird nicht gemessen.
 
-<img src="screenshots/einweisung-inhalt-mobil.png" alt="Mobile Inhaltsseite mit Bild, PDF-Download und ausdrücklicher Lesebestätigung, lokale Testdaten 0.3.0" width="390">
+<img src="screenshots/einweisung-pdf-seite-1-mobil.png" alt="PDF-Leser mit Seitennummer, Zoom und Weiter-Button, lokale Testdaten 0.3.1" width="390">
 
-[Quiz Desktop](screenshots/einweisung-quiz-desktop.png) · [Quiz mobil](screenshots/einweisung-quiz-mobil.png)
+[Hochformat Desktop](screenshots/einweisung-pdf-seite-1-desktop.png) · [Querformat Desktop](screenshots/einweisung-pdf-seite-2-desktop.png) · [Querformat mobil](screenshots/einweisung-pdf-seite-2-mobil.png)
 
-## Praxis und Abschlüsse als Team bestätigen
+![Ausdrückliche Lesebestätigung mit leerem Namensfeld und Haken nach allen PDF-Seiten, lokale Testdaten 0.3.1](screenshots/einweisung-pdf-lesebestaetigung-desktop.png)
 
-Unter **Accounts → Open account → Training progress and records** stehen die Teilnahmen und Nachweise einer Person. Die bestehenden Datensatzgrenzen gelten weiterhin; ein Recht zur Praxisbestätigung allein erlaubt keinen Zugriff auf geschützte System-Admin-Konten.
+[Namensbestätigung mobil](screenshots/einweisung-pdf-lesebestaetigung-mobil.png)
 
-- **Assign / enable module** weist ein Modul optional zu beziehungsweise hebt eine Zugriffspause auf. Teilnehmende benötigen diese Zuweisung grundsätzlich nicht zum Selbststart.
-- **Pause access** unterbindet Selbststart und weitere Bearbeitung dieser Einweisung. Vorhandene Nachweise werden damit nicht widerrufen.
-- **Confirm practical training** steht bei entsprechendem Recht nach Lesebestätigung und gegebenenfalls bestandenem Quiz bereit.
-- **Confirm training completion** bestätigt eine zusätzlich konfigurierte Teamfreigabe. Falls Praxis verlangt wird, muss sie zuvor bestätigt sein.
-- **Record completed in-person training** erfasst einen bereits vollständig erfüllten Präsenzabschluss. Version und vergangenes Abschlussdatum wählen und ausdrücklich bestätigen, dass alle Bedingungen einschließlich erforderlicher Praxis erfüllt sind. Das Ablaufdatum ergibt sich aus der gewählten Version.
+## Bearbeitungsstatus und persönliche Einweisung
 
-Niemand kann die eigene Praxis, den eigenen zusätzlichen Teamabschluss oder einen eigenen Präsenznachweis bestätigen. Dafür ist eine zweite berechtigte Person erforderlich. Gesperrte, noch nicht aktive oder noch im Erstpasswortwechsel befindliche Konten können keine neuen Abschlüsse erhalten.
+Nach der Lesebestätigung wird der Online-Teil ohne Quiz direkt als bearbeitet geführt. Bei aktiviertem Quiz muss dieses zuerst bestanden werden. **Take quiz** öffnet die Fragen; nach einer falschen Abgabe ist eine Wiederholung möglich. Je Teilnahme sind höchstens 20 Abgaben in 15 Minuten zulässig. Lernende erhalten keine Korrektheitsmarker im HTML.
 
-[Teamansicht Desktop](screenshots/einweisung-teambestaetigung-desktop.png) · [Teamansicht mobil](screenshots/einweisung-teambestaetigung-mobil.png)
+In **Available modules** steht je Sprachversion **Personal instruction required**, falls eine persönliche Einweisung benötigt wird. **Your attempts** nennt anschließend den genauen Status: Lesebestätigung offen, Quiz offen, Online-Teil bearbeitet/persönliche Einweisung offen oder abgeschlossen. Eine noch erforderliche Team-Bestätigung erscheint ebenfalls getrennt.
 
-## Nachweise, Wiederholung und Widerruf
+![Liste mit bearbeitetem Online-Teil und noch offener persönlicher Einweisung, lokale Testdaten 0.3.1](screenshots/einweisung-pdf-persoenliche-einweisung-offen-desktop.png)
 
-Ein Nachweis entsteht automatisch, sobald alle Bedingungen der konkreten Teilnahme erfüllt sind. Die Gültigkeitsdauer beginnt am Abschlusstag, nicht beim Start. Abschluss- und Ablaufdaten werden für `Europe/Berlin` berechnet; **Valid through** gilt einschließlich dieses Datums. Unter **Your records** beziehungsweise in der Teamansicht sind **Valid**, **Expired** und **Revoked** erkennbar.
+[Offene persönliche Einweisung mobil](screenshots/einweisung-pdf-persoenliche-einweisung-offen-mobil.png) · [Katalog Desktop](screenshots/einweisung-pdf-katalog-desktop.png) · [Katalog mobil](screenshots/einweisung-pdf-katalog-mobil.png)
 
-Mit dem Recht **Revoke training records** kann das Team einen Nachweis mit Begründung widerrufen. Er bleibt in der Historie sichtbar. Andere gültige Nachweise derselben Einweisung werden dadurch nicht widerrufen. Archivieren einer Version oder eines gesamten Moduls verhindert neue Starts und weitere Bearbeitung, erhält jedoch Fortschritt, Dateien und bereits erstellte Nachweise. Archivieren allein macht einen gültigen Nachweis nicht ungültig.
+Das Team öffnet **Accounts → Open account → Training progress and records**. Mit dem entsprechenden Matrixrecht bestätigt **Confirm practical training** die persönliche Einweisung nach Abschluss der Online-Schritte. Falls zusätzlich konfiguriert, folgt **Confirm training completion**. Niemand kann eigene Praxis-/Team-/Präsenzabschlüsse bestätigen. Datensatzgrenzen, Kontostatus und bestehende Schutzregeln gelten weiterhin.
 
-![Abgeschlossene Teilnahme mit befristetem Nachweis und getrennten Bestätigungen, lokale Testdaten 0.3.0](screenshots/einweisung-abschluss-desktop.png)
+[Teamansicht Desktop](screenshots/einweisung-pdf-teambestaetigung-desktop.png) · [Teamansicht mobil](screenshots/einweisung-pdf-teambestaetigung-mobil.png)
 
-[Mobile Abschlussansicht](screenshots/einweisung-abschluss-mobil.png)
+## Nachweise, Wiederholung und Bestandsschutz
 
-Konten mit Einweisungshistorie können vorerst nicht physisch gelöscht werden; stattdessen sperren. Die Aufbewahrungs-/Löschregeln müssen vor dem Produktivbetrieb festgelegt werden. Diese Nachweise steuern in 0.3.0 weder Türen noch Maschinen. Erinnerungsmails, persönliche PDF-Zertifikate, Gerätefreigaben und NFC-Auswertung folgen in späteren Schritten.
+Wenn alle Bedingungen erfüllt sind, entsteht genau ein Nachweis je Teilnahme. Die Gültigkeit beginnt am vollständigen Abschluss, nicht beim Start. **Valid through** gilt einschließlich des gespeicherten Ablaufdatums; Datumsberechnung in `Europe/Berlin`. Wiederholungen erzeugen neue Teilnahmen und Nachweise. Die bisherige Historie bleibt nachvollziehbar.
 
-## Technischer Prüfstand und offene Abnahme
+Die bestehenden Teamfunktionen bleiben verfügbar: optionale Zuweisung/Zugriffspause, vollständig erfüllten Präsenzabschluss erfassen, begründet widerrufen und Versionen/Module archivieren. Eine Zugriffspause oder Archivierung widerruft bestehende Nachweise nicht automatisch. Konten mit Einweisungshistorie können vorerst gesperrt, aber nicht physisch gelöscht werden.
 
-Migration **0005** ergänzt Einweisungstypen, Sprachversionen, Seiten, geschützte Datei-Inhalte, Fragen/Antworten, Zuweisungen, Teilnahmen, Lesefortschritt, Quizabgaben und Nachweise. Datei-Inhalte liegen in der Anwendungsdatenbank und werden mit ihr gesichert. Änderungen, Bestätigungen, Abschlüsse und Widerrufe teilen dieselbe Transaktion mit dem Audit-Eintrag. Versionierungs- und Vorgabenformulare erkennen veraltete Bearbeitungsstände.
+Veröffentlichte Text-/Bildversionen aus 0.3.0 werden durch das Update nicht umgeschrieben. Begonnene Teilnahmen können weiterbearbeitet werden; neue Lesebestätigungen benötigen auch dort Namen und Haken. Bereits vorhandene Bestätigungen bleiben bestehen. Für alte Bestätigungen wird kein nachträglicher Name erfunden. Neue Entwürfe und neue Veröffentlichungen verwenden den PDF-Ablauf.
 
-Die Bildprüfung nutzt die Formatbeschränkung und Validierungsfunktionen von [Pillow](https://pillow.readthedocs.io/en/stable/reference/Image.html). PDFs erhalten eine Formatkennungsprüfung und werden ausschließlich als Download ausgeliefert; es erfolgt keine automatische Umwandlung von PDF-Seiten in interaktive Inhalte. Alle Dateien werden über authentifizierte Routen ausgeliefert. Entwurfsdateien bleiben Inhaltseditoren vorbehalten; alte Dateien bleiben für die eigene Teilnahme abrufbar.
+[Abschluss Desktop](screenshots/einweisung-pdf-abschluss-desktop.png) · [Abschluss mobil](screenshots/einweisung-pdf-abschluss-mobil.png)
 
-Automatisiert geprüft sind der gesamte Abschlussablauf einschließlich Quizfehler und Wiederholung, getrennte Praxis-/Teamrechte, Zugriff auf fremde Teilnahmen, manipulierte Antworten/Seiten, Selbstbestätigungsverbot, paralleler Start/Abschluss, Archivierung, Zugriffspause, Versionserhalt, Uploadschutz, Matrixwiderruf in bestehenden Sitzungen, Audit-Rollback und Upgrade ab 0004 mit erhaltener Matrix. Der vollständige Browsertest erstellt einen synthetischen Kurs mit Bild/PDF und Quiz, veröffentlicht ihn, absolviert ihn mit einer anderen Person und prüft Darstellung bei 1440/390 px sowie einen unberechtigten direkten Bestätigungsaufruf.
+## Prüfstand und Betrieb
 
-Offen sind das tatsächliche Serverupdate auf 0.3.0, fachlich freigegebene Pilotinhalte, die Nutzerabnahme mit den eigenen Unterlagen und die Wiederherstellung einer befüllten Sicherung. Einweisungsvorgaben und Rollenrechte nach dem Update bewusst prüfen; neu ergänzte Rechte werden in einer bereits gespeicherten Matrix nicht automatisch erteilt.
+Migration **0006** ergänzt `training_documents`, die Seitenzuordnung zur PDF und `reading_confirmed_name`. Original-PDF, gerenderte Seiten und Fortschritt liegen in derselben gesicherten Anwendungsdatenbank. Keine neue Berechtigungsart erforderlich: Import, Vorschau und Veröffentlichung verwenden die bestehende Matrixberechtigung **Create, publish and archive training modules**. Die persönliche Einweisung verwendet weiterhin das getrennte Praxisrecht.
+
+Die Seitendarstellung erfolgt über [pypdfium2/PDFium](https://pypdfium2.readthedocs.io/en/stable/python_api.html). Der Import arbeitet in einem zeitlich begrenzten separaten Prozess; währenddessen wird die SQLite-Schreibsperre freigegeben. Vor dem Speichern werden Sitzung, Rolle, Matrixrecht und Entwurfsrevision erneut geprüft. Bei Konflikt, Rechte-/Sitzungswiderruf oder Audit-Fehler wird die neue PDF nicht übernommen; der bisherige Entwurf bleibt erhalten. PNG-Seiten und Originaldatei werden nur über authentifizierte Routen ausgeliefert.
+
+Automatisiert geprüft sind gültige/verschlüsselte/beschädigte/zu lange PDFs, Seitenreihenfolge, Namens-/Hakenprüfung, Vorschau, Bestandsschutz, kopierte Versionen, Quiz/Praxis, parallele Änderungen, Sitzungs-/Rechteentzug während des Imports sowie Audit-Rollback. Desktop-/Mobilprüfung bei 1440/390 px umfasst den gesamten Ablauf samt Zoom und Nachweis. Die Aufnahmen stehen hier bei der Bedienung; der Design-Guide enthält weiterhin nur Vorlagen.
+
+Zusätzlich wurden die inzwischen im Repo bereitgestellten zehn Original-PDFs unter `docu/einweisungen_bsp` mit dem tatsächlichen Import-Renderer geprüft: **alle 231 Seiten erfolgreich**, jeweils innerhalb der Importgrenzen. Die Quelldateien blieben bytegleich. Die erste und letzte Akkuseite wurden zusätzlich visuell kontrolliert. Dies prüft die technische Darstellung; es veröffentlicht keine dieser Einweisungen und ändert keine fachlichen Inhalte.
+
+Offen sind das tatsächliche Serverupdate auf 0.3.1 und die Nutzerabnahme des vollständigen Bedienungsablaufs mit den eigenen PDFs. Fachliche Inhalte, Aufbewahrung und Wiederherstellung mit befüllten Kursdateien bleiben vor dem Produktivbetrieb zu prüfen. Persönliche PDF-Zertifikate, Ablaufmails, NFC sowie Tür-/Maschinensteuerung sind nicht Teil dieses Schritts.

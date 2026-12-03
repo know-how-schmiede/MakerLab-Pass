@@ -1,10 +1,11 @@
 """Training authoring and version-bound participant workflows on portal transactions."""
 from datetime import date, datetime, timedelta
 import io
+import hashlib
 import re
 import secrets
 import warnings
-from urllib.parse import urlsplit
+import unicodedata
 from zoneinfo import ZoneInfo
 
 from flask import abort, flash, g, redirect, render_template, request, send_file, url_for
@@ -13,10 +14,14 @@ from sqlalchemy import delete, func, select
 from werkzeug.utils import secure_filename
 
 from .accounts import (bp, audit, can, ensure_permission, require, require_permission,
-                       set_setting, setting, target_account, account_setup_complete, limit)
+                       set_setting, setting, target_account, account_setup_complete, limit, now)
 from .models import Person, UserAccount, utc_now
+from .models import AccountSession
+from .permissions import load_policy
+from .pdf_import import render_pdf
 from .training_models import (Training, TrainingVersion, TrainingPage, QuizQuestion,
-    QuizOption, TrainingAssignment, TrainingAttempt, PageProgress, QuizSubmission, TrainingRecord, TrainingAsset)
+    QuizOption, TrainingAssignment, TrainingAttempt, PageProgress, QuizSubmission, TrainingRecord, TrainingAsset,
+    TrainingDocument)
 
 DEFAULTS_KEY = "training_defaults"
 BASE_DEFAULTS = {"validity_days": 365, "requires_quiz": False, "pass_percent": 100,
@@ -97,6 +102,10 @@ def pages_for(version_id):
                         .order_by(TrainingPage.position)).all()
 
 
+def document_for(version_id):
+    return g.db.scalar(select(TrainingDocument).where(TrainingDocument.training_version_id == version_id))
+
+
 def questions_for(version_id):
     return [(question, g.db.scalars(select(QuizOption).where(QuizOption.question_id == question.id)
                                    .order_by(QuizOption.position)).all())
@@ -161,9 +170,18 @@ def training_new_version(training_id):
     g.db.add(version)
     g.db.flush()
     if source:
+        source_document = document_for(source.id)
+        copied_document = None
+        if source_document:
+            copied_document = TrainingDocument(training_version_id=version.id, filename=source_document.filename,
+                sha256=source_document.sha256, page_count=source_document.page_count, data=source_document.data)
+            g.db.add(copied_document)
+            g.db.flush()
         for page in pages_for(source.id):
             copied_page = TrainingPage(training_version_id=version.id, **{key: getattr(page, key) for key in
-                ("position", "title", "content", "is_required", "video_url")})
+                ("position", "title", "content", "is_required", "video_url")},
+                document_id=copied_document.id if copied_document and page.document_id else None,
+                document_page_number=page.document_page_number)
             g.db.add(copied_page)
             g.db.flush()
             for asset in assets_for(page.id):
@@ -212,8 +230,9 @@ def validate_publish(version):
     if not version.title.strip() or not version.contact.strip():
         raise ValueError("Enter a title and a contact for questions before publishing.")
     pages = pages_for(version.id)
-    if not pages or not any(p.is_required for p in pages):
-        raise ValueError("Add at least one required content page before publishing.")
+    document = document_for(version.id)
+    if not document or len(pages) != document.page_count or any(p.document_id != document.id for p in pages):
+        raise ValueError("Upload a PDF document before publishing this version.")
     if version.requires_quiz:
         questions = questions_for(version.id)
         if not questions:
@@ -230,8 +249,15 @@ def training_editor(version_id):
     version = get(TrainingVersion, version_id)
     module = get(Training, version.training_id)
     def show(status=200):
+        pages = pages_for(version.id)
+        document = document_for(version.id)
+        selected = request.args.get("pdf_page", "1")
+        if not selected.isdecimal() or not 1 <= int(selected) <= max(1, len(pages)):
+            abort(400)
+        preview = pages[int(selected) - 1] if pages and document else None
         return render_template("training/editor.html", module=module, course=version,
-                               pages=pages_for(version.id), questions=questions_for(version.id), assets_for=assets_for), status
+            pages=pages, questions=questions_for(version.id), document=document,
+            preview=preview, preview_number=int(selected), assets_for=assets_for), status
     if request.method == "POST":
         check_revision(version)
         action = request.form.get("action", "")
@@ -245,21 +271,12 @@ def training_editor(version_id):
             editable(version)
             try:
                 if action == "settings":
-                    values = {"title": text_value("title", 160), "description": text_value("description", 5000, False),
+                    values = {"title": text_value("title", 160),
                               "contact": text_value("contact", 300), **completion_values()}
                     for key, value in values.items():
                         setattr(version, key, value)
                 elif action == "page":
-                    identifier = number("page_id", 0, 999999999)
-                    values = {"position": number("position", 1, 1000), "title": text_value("title", 160),
-                              "content": text_value("content", 20000), "is_required": request.form.get("is_required") == "yes",
-                              "video_url": video_link()}
-                    page = get(TrainingPage, identifier) if identifier else TrainingPage(training_version_id=version.id)
-                    if page.training_version_id != version.id:
-                        abort(400)
-                    for key, value in values.items():
-                        setattr(page, key, value)
-                    g.db.add(page)
+                    abort(400, "Text pages have been replaced by PDF uploads.")
                 elif action == "question":
                     identifier = number("question_id", 0, 999999999)
                     position = number("position", 1, 1000)
@@ -278,15 +295,11 @@ def training_editor(version_id):
                     for index, answer in enumerate(answers, 1):
                         if answer:
                             g.db.add(QuizOption(question_id=question.id, position=index, answer_text=answer, is_correct=index == correct))
-                elif action in {"delete_page", "delete_question"}:
-                    model = TrainingPage if action == "delete_page" else QuizQuestion
-                    item = get(model, number("item_id", 1, 999999999))
+                elif action == "delete_question":
+                    item = get(QuizQuestion, number("item_id", 1, 999999999))
                     if item.training_version_id != version.id:
                         abort(400)
-                    if action == "delete_question":
-                        g.db.execute(delete(QuizOption).where(QuizOption.question_id == item.id))
-                    else:
-                        g.db.execute(delete(TrainingAsset).where(TrainingAsset.page_id == item.id))
+                    g.db.execute(delete(QuizOption).where(QuizOption.question_id == item.id))
                     g.db.delete(item)
                 elif action == "publish":
                     validate_publish(version)
@@ -304,17 +317,95 @@ def training_editor(version_id):
     return show()
 
 
-def video_link():
-    value = text_value("video_url", 1000, False)
-    if value:
-        parts = urlsplit(value)
-        if parts.scheme != "https" or not parts.hostname or parts.username or parts.password or any(ord(c) < 33 for c in value):
-            raise ValueError("Video links must use HTTPS and must not contain credentials or spaces.")
-    return value
-
-
 def assets_for(page_id):
     return g.db.scalars(select(TrainingAsset).where(TrainingAsset.page_id == page_id).order_by(TrainingAsset.id)).all()
+
+
+@bp.post("/admin/training/versions/<int:version_id>/document")
+@require_permission("training.manage")
+def training_document_upload(version_id):
+    version = get(TrainingVersion, version_id)
+    editable(version)
+    check_revision(version)
+    if g.db.scalar(select(TrainingAttempt.id).where(TrainingAttempt.training_version_id == version.id)):
+        abort(409)
+    uploaded = request.files.get("file")
+    if not uploaded or not uploaded.filename:
+        flash("Choose a PDF document.", "error")
+        return redirect(url_for("accounts.training_editor", version_id=version.id))
+    filename = secure_filename(uploaded.filename)[:180]
+    data = uploaded.read(20 * 1024 * 1024 + 1)
+    uploaded.close()
+    if not filename.lower().endswith(".pdf") or not data or len(data) > 20 * 1024 * 1024:
+        flash("Choose a non-empty PDF document up to 20 MiB.", "error")
+        return redirect(url_for("accounts.training_editor", version_id=version.id))
+    actor_id, session_id = g.account.id, g.auth_session.id
+    # Release the SQLite write lock while the isolated renderer works. Recheck
+    # session, role policy and edit revision before any business state is changed.
+    g.db.commit()
+    error = None
+    try:
+        rendered = render_pdf(data)
+    except ValueError as failure:
+        error = str(failure)
+        rendered = []
+    g.db.expire_all()
+    g.permission_revision, g.permission_policy = load_policy(g.db)
+    g.account = g.db.get(UserAccount, actor_id, populate_existing=True)
+    g.auth_session = g.db.get(AccountSession, session_id, populate_existing=True)
+    if (not g.account or not g.auth_session or g.account.status != "active"
+            or g.account.must_change_password or not account_setup_complete(g.account)
+            or g.auth_session.expires_at <= now()
+            or now() - g.auth_session.last_seen_at >= setting("idle_minutes") * 60):
+        audit("training.access_denied", result="denied")
+        abort(403)
+    ensure_permission("training.manage")
+    version = get(TrainingVersion, version_id)
+    editable(version)
+    check_revision(version)
+    if error:
+        audit("training.pdf_rejected", result="denied", changes={"version_id": version.id})
+        flash(error, "error")
+        return redirect(url_for("accounts.training_editor", version_id=version.id))
+    previous = document_for(version.id)
+    old_page_ids = [page.id for page in pages_for(version.id)]
+    if old_page_ids:
+        g.db.execute(delete(TrainingAsset).where(TrainingAsset.page_id.in_(old_page_ids)))
+        g.db.execute(delete(TrainingPage).where(TrainingPage.id.in_(old_page_ids)))
+    if previous:
+        g.db.delete(previous)
+    g.db.flush()
+    document = TrainingDocument(training_version_id=version.id, filename=filename,
+        page_count=len(rendered), sha256=hashlib.sha256(data).hexdigest(), data=data)
+    g.db.add(document)
+    g.db.flush()
+    for index, content in enumerate(rendered, 1):
+        page = TrainingPage(training_version_id=version.id, position=index, title=f"Page {index}",
+            content=content["text"], is_required=True, document_id=document.id, document_page_number=index)
+        g.db.add(page)
+        g.db.flush()
+        g.db.add(TrainingAsset(page_id=page.id, filename=f"page-{index:04d}.png", content_type="image/png",
+            alt_text=f"{version.title}, PDF page {index} of {document.page_count}", data=content["image"]))
+    version.edit_revision += 1
+    event("training.pdf_uploaded", version, document_id=document.id, pages=document.page_count,
+          sha256=document.sha256, edit_revision=version.edit_revision)
+    flash(f"PDF uploaded: {document.page_count} pages are ready to read online.")
+    return redirect(url_for("accounts.training_editor", version_id=version.id))
+
+
+@bp.get("/training/documents/<int:document_id>")
+@require()
+def training_document(document_id):
+    document = get(TrainingDocument, document_id)
+    version = get(TrainingVersion, document.training_version_id)
+    module = get(Training, version.training_id)
+    if not can("training.manage"):
+        historic = g.db.scalar(select(TrainingAttempt.id).where(TrainingAttempt.person_id == g.account.person_id,
+            TrainingAttempt.training_version_id == version.id))
+        if not historic and (version.status != "published" or module.status != "active"):
+            abort(403)
+    return send_file(io.BytesIO(document.data), mimetype="application/pdf", download_name=document.filename,
+                     as_attachment=True, max_age=0)
 
 
 @bp.post("/admin/training/versions/<int:version_id>/assets")
@@ -327,6 +418,8 @@ def training_asset_upload(version_id):
         page = get(TrainingPage, number("page_id", 1, 999999999))
         if page.training_version_id != version.id:
             abort(400)
+        if page.document_id:
+            abort(409, "Replace the complete draft PDF to change its pages.")
         if g.db.scalar(select(func.count()).select_from(TrainingAsset).where(TrainingAsset.page_id == page.id)) >= 16:
             raise ValueError("A page can contain at most 16 files.")
         uploaded = request.files.get("file")
@@ -378,6 +471,8 @@ def training_asset_delete(asset_id):
     page = get(TrainingPage, asset.page_id)
     version = get(TrainingVersion, page.training_version_id)
     editable(version)
+    if page.document_id:
+        abort(409, "Replace the complete draft PDF to change its pages.")
     check_revision(version)
     version.edit_revision += 1
     g.db.delete(asset)
@@ -442,6 +537,20 @@ def record_status(record):
     return "Revoked" if record.revoked_at else "Expired" if record.expires_on < today() else "Valid"
 
 
+def attempt_status(attempt, version):
+    if attempt.completed_at:
+        return "Completed"
+    if not attempt.reading_confirmed_at:
+        return "Reading not yet confirmed"
+    if version.requires_quiz and not attempt.quiz_passed_at:
+        return "Reading confirmed · knowledge check pending"
+    if version.requires_practice and not attempt.practice_confirmed_at:
+        return "Online part processed · personal instruction pending"
+    if version.requires_staff_confirmation and not attempt.staff_confirmed_at:
+        return "Online part processed · team confirmation pending"
+    return "Online part processed"
+
+
 @bp.get("/training")
 @require_permission("training.own")
 def training_list():
@@ -463,7 +572,7 @@ def training_list():
     records = g.db.execute(select(TrainingRecord, TrainingVersion).join(TrainingVersion).where(
         TrainingRecord.person_id == g.account.person_id).order_by(TrainingRecord.id.desc())).all()
     return render_template("training/list.html", catalog=catalog, attempts=attempts, records=records,
-                           record_status=record_status)
+                           record_status=record_status, attempt_status=attempt_status)
 
 
 @bp.post("/training/versions/<int:version_id>/start")
@@ -504,24 +613,39 @@ def training_attempt(attempt_id):
     attempt, version = own_attempt(attempt_id)
     pages = pages_for(version.id)
     visited = progress_for(attempt)
+    def show(status=200):
+        person = get(Person, attempt.person_id)
+        record = g.db.scalar(select(TrainingRecord).where(TrainingRecord.attempt_id == attempt.id))
+        submissions = g.db.scalars(select(QuizSubmission).where(QuizSubmission.attempt_id == attempt.id)
+                                  .order_by(QuizSubmission.id.desc())).all()
+        return render_template("training/attempt.html", attempt=attempt, course=version, pages=pages,
+            visited=visited, writable=available(attempt, version), record=record, record_status=record_status,
+            submissions=submissions, ready=online_ready(attempt, version),
+            full_name=f"{person.first_name} {person.last_name}",
+            resume_page=next((p for p in pages if p.id not in visited), pages[0] if pages else None),
+            all_read=all(p.id in visited for p in pages if p.is_required), document=document_for(version.id)), status
     if request.method == "POST":
-        if request.form.get("action") != "reading" or request.form.get("confirm") != "yes":
+        if request.form.get("action") != "reading" or request.form.getlist("confirm") != ["yes"]:
             abort(400)
         if not available(attempt, version):
             abort(409)
         if any(page.is_required and page.id not in visited for page in pages):
             abort(409, "Read and mark every required page before confirming the reading.")
         if not attempt.reading_confirmed_at:
+            person = get(Person, attempt.person_id)
+            entered = request.form.get("reading_name", "")
+            normalize = lambda value: " ".join(unicodedata.normalize("NFKC", value).split())
+            expected = normalize(f"{person.first_name} {person.last_name}")
+            if (len(request.form.getlist("reading_name")) != 1 or len(entered) > 201
+                    or normalize(entered).casefold() != expected.casefold()):
+                flash("Enter your full name as shown in your profile to confirm the reading.", "error")
+                return show(400)
             attempt.reading_confirmed_at = utc_now()
+            attempt.reading_confirmed_name = normalize(entered)
             event("training.reading_confirmed", version, attempt_id=attempt.id, person_id=attempt.person_id)
             complete(attempt, version)
         return redirect(url_for("accounts.training_attempt", attempt_id=attempt.id))
-    record = g.db.scalar(select(TrainingRecord).where(TrainingRecord.attempt_id == attempt.id))
-    submissions = g.db.scalars(select(QuizSubmission).where(QuizSubmission.attempt_id == attempt.id)
-                              .order_by(QuizSubmission.id.desc())).all()
-    return render_template("training/attempt.html", attempt=attempt, course=version, pages=pages,
-        visited=visited, writable=available(attempt, version), record=record, record_status=record_status,
-        submissions=submissions, ready=online_ready(attempt, version))
+    return show()
 
 
 @bp.route("/training/attempts/<int:attempt_id>/pages/<int:page_id>", methods=["GET", "POST"])
@@ -531,6 +655,11 @@ def training_page(attempt_id, page_id):
     page = get(TrainingPage, page_id)
     if page.training_version_id != version.id:
         abort(404)
+    pages = pages_for(version.id)
+    index = next(i for i, item in enumerate(pages) if item.id == page.id)
+    visited = progress_for(attempt)
+    if page.document_id and any(item.id not in visited for item in pages[:index]):
+        abort(409, "Read the preceding PDF pages first.")
     if request.method == "POST":
         if not available(attempt, version):
             abort(409)
@@ -539,9 +668,13 @@ def training_page(attempt_id, page_id):
         if not g.db.get(PageProgress, (attempt.id, page.id)):
             g.db.add(PageProgress(attempt_id=attempt.id, page_id=page.id))
             event("training.page_read", version, attempt_id=attempt.id, page_id=page.id, person_id=attempt.person_id)
+        if page.document_id and index + 1 < len(pages):
+            return redirect(url_for("accounts.training_page", attempt_id=attempt.id, page_id=pages[index + 1].id))
         return redirect(url_for("accounts.training_attempt", attempt_id=attempt.id))
     return render_template("training/page.html", course=version, page=page, attempt=attempt,
-                           assets=assets_for(page.id), writable=available(attempt, version))
+        assets=assets_for(page.id), writable=available(attempt, version),
+        page_count=len(pages), page_number=index + 1, previous=pages[index - 1] if index else None,
+        next_page=pages[index + 1] if index + 1 < len(pages) else None)
 
 
 @bp.route("/training/attempts/<int:attempt_id>/quiz", methods=["GET", "POST"])

@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.3.0 · **Stand:** 3. Dezember 2026 · **Status:** Kontenmodell mit Migration 0002 implementiert; übrige Fachmodule im Entwurf
+**Version:** 0.3.1 · **Stand:** 3. Dezember 2026 · **Status:** Kontenmodell mit Migration 0002 implementiert; übrige Fachmodule im Entwurf
 
 ## Grundlagen
 
@@ -46,6 +46,16 @@ Alle Tabellen erhalten eine stabile Primärschlüsselspalte `id`, soweit kein zu
 Die Anmelde-E-Mail wird ausschließlich am Konto gepflegt und im Profil daraus angezeigt. `pending_email` wird erst nach Bestätigung übernommen. Rolle und Personengruppe sind unabhängig: Rollen sind `system_admin`, `admin`, `staff`, `hiwi` und `participant`; Personengruppen sind Studierende, Mitarbeitende und Externe. Die Fakultät für Technik ist eine konfigurierbare Vorauswahl. Sie wird über Konfiguration oder Stammdaten referenziert und nicht als feste Datenbank-ID vorausgesetzt.
 
 Passwörter werden nur als geeignete Passwort-Hashes gespeichert. Reset- und Bestätigungs-Tokens sowie Sitzungsgeheimnisse werden nicht im Klartext persistiert. Passwort-Reset, Tokenverbrauch und erforderliche Sitzungswiderrufe sind als zusammengehöriger Vorgang auszuführen. Gegenüber nicht angemeldeten Personen darf die Reset-Antwort keine Kontoexistenz offenlegen.
+
+## PDF-Lesefluss und Namensbestätigung 0.3.1
+
+Migration **0006** ergänzt `training_documents` mit eindeutiger `training_version_id`, bereinigtem Dateinamen, SHA-256, Seitenzahl und originalen PDF-Bytes. `training_pages.document_id` und `document_page_number` binden jede automatisch erzeugte Pflichtseite an diese Quelle; gerenderte PNGs liegen wie bisher unter `training_assets`. `training_attempts.reading_confirmed_name` hält den ausdrücklich eingetippten, vereinheitlichten Namen. Bestehende Tabellen werden additiv erweitert; historische Lesebestätigungen erhalten keinen nachträglichen Namen, bisherige Inhaltsversionen/Nachweise bleiben bestehen.
+
+PDF-Import und Ersatz nur in unbenutzten Entwürfen; neue Veröffentlichung verlangt PDF-Quelle und vollständige Seitenzuordnung. Eine Kopie erhält eine eigene Quellreferenz und unveränderte Bytes/Seiten. Quelldatei und erzeugte Seiten teilen die normale Datenbanksicherung. Textseiten aus 0.3.0 werden nicht automatisch umgewandelt; ihr Leser bleibt für bestehende Versionen verfügbar.
+
+Die PDF-Aufbereitung läuft außerhalb der Datenbanktransaktion in einem eigenen, zeitlich begrenzten Prozess. Nach Freigabe der SQLite-Sperre dürfen andere Anfragen weiterarbeiten. Anschließend erneute Prüfung von aktivem Konto/Sitzung, Laufzeiten, Rollenmatrix, Modulstatus und Entwurfsrevision. Erst dann PDF, Seiten, Revisionsänderung und Audit gemeinsam speichern. Fehler, konkurrierende Änderung oder Audit-Ausfall lassen den vorherigen Entwurf unberührt.
+
+`page_progress` merkt das Weiterblättern per POST; PDF-Seiten sind der Reihe nach zu bearbeiten. Die Lesebestätigung setzt alle Seiten, einen eingegebenen zum Profil passenden Namen und den Haken voraus. Unicode-/Leerraum-/Großschreibungsnormalisierung dient dem Vergleich. Der Name bleibt als Zeitpunktaufnahme in der Teilnahme, während das Audit nur Teilnahme-/Versions-/Personenreferenzen enthält. Der Online-Status wird aus Lesebestätigung und optionalem Quiz abgeleitet; eine fehlende persönliche Einweisung erzeugt keinen vorzeitigen vollständigen Nachweis.
 
 ## Implementierter Einweisungsstand 0.3.0
 

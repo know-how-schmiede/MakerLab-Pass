@@ -39,6 +39,17 @@ class TrainingVersion(Base):
         CheckConstraint("version_number > 0 AND edit_revision > 0"),)
 
 
+class TrainingDocument(Base):
+    __tablename__ = "training_documents"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    training_version_id: Mapped[int] = mapped_column(ForeignKey("training_versions.id"), unique=True)
+    filename: Mapped[str] = mapped_column(String(180))
+    sha256: Mapped[str] = mapped_column(String(64))
+    page_count: Mapped[int]
+    data: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+    __table_args__ = (CheckConstraint("page_count BETWEEN 1 AND 150"),)
+
+
 class TrainingPage(Base):
     __tablename__ = "training_pages"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -48,6 +59,8 @@ class TrainingPage(Base):
     content: Mapped[str] = mapped_column(Text)
     is_required: Mapped[bool] = mapped_column(Boolean, default=True)
     video_url: Mapped[str] = mapped_column(String(1000), default="")
+    document_id: Mapped[int | None] = mapped_column(ForeignKey("training_documents.id"))
+    document_page_number: Mapped[int | None]
     __table_args__ = (UniqueConstraint("training_version_id", "position"), CheckConstraint("position > 0"))
 
 
@@ -99,6 +112,7 @@ class TrainingAttempt(Base):
     training_version_id: Mapped[int] = mapped_column(ForeignKey("training_versions.id"), index=True)
     started_at: Mapped[str] = mapped_column(String(40), default=utc_now)
     reading_confirmed_at: Mapped[str | None] = mapped_column(String(40))
+    reading_confirmed_name: Mapped[str | None] = mapped_column(String(201))
     quiz_passed_at: Mapped[str | None] = mapped_column(String(40))
     practice_confirmed_at: Mapped[str | None] = mapped_column(String(40))
     practice_confirmed_by_account_id: Mapped[int | None] = mapped_column(ForeignKey("user_accounts.id", ondelete="SET NULL"))

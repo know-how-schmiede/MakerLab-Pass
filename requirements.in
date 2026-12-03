@@ -4,3 +4,4 @@ alembic>=1.14,<2
 gunicorn>=23,<26
 Pillow>=13,<14
 tzdata>=2026
+pypdfium2>=5,<6

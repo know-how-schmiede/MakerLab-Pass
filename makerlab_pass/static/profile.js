@@ -1,4 +1,20 @@
 // Filter programme choices by faculty and clear a selection on organisation changes.
+for (const viewer of document.querySelectorAll('[data-pdf-viewer]')) {
+  const scales = [100, 150, 200, 300];
+  let index = 0;
+  const canvas = viewer.querySelector('[data-pdf-canvas]');
+  for (const button of viewer.querySelectorAll('[data-pdf-zoom]')) {
+    button.addEventListener('click', () => {
+      canvas.classList.remove(`pdf-zoom-${scales[index]}`);
+      index = button.dataset.pdfZoom === 'fit' ? 0 : Math.max(0, Math.min(scales.length - 1,
+        index + (button.dataset.pdfZoom === 'in' ? 1 : -1)));
+      canvas.classList.add(`pdf-zoom-${scales[index]}`);
+      viewer.querySelector('[data-pdf-scale]').textContent = `${scales[index]}%`;
+      viewer.querySelector('[data-pdf-zoom=out]').disabled = index === 0;
+      viewer.querySelector('[data-pdf-zoom=in]').disabled = index === scales.length - 1;
+    });
+  }
+}
 for (const checkbox of document.querySelectorAll('.permission-check input:not(:disabled)')) {
   checkbox.addEventListener('change', () => {
     checkbox.nextElementSibling.textContent = checkbox.checked ? 'Allowed' : 'Not allowed';

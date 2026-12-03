@@ -134,7 +134,7 @@ try {
       const metrics = await command('Page.getLayoutMetrics');
       const shot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true,
         clip: { x: 0, y: 0, width, height: Math.ceil(metrics.cssContentSize.height), scale: 1 } });
-      await writeFile(path.join(output, `${trainingWorkflow ? 'einweisung' : 'konten'}-${name}-${mobile ? 'mobil' : 'desktop'}.png`), Buffer.from(shot.data, 'base64'));
+      await writeFile(path.join(output, `${trainingWorkflow ? 'einweisung-pdf' : 'konten'}-${name}-${mobile ? 'mobil' : 'desktop'}.png`), Buffer.from(shot.data, 'base64'));
       console.log(`${pathname}: version, labels and layout verified (${width}px)`);
     };
     for (const [pathname, name] of (focusedAccounts ? [] : [['/login', 'anmeldung'], ['/register', 'registrierung']])) {
@@ -174,21 +174,18 @@ try {
       await captureBoth('/admin/settings/training','vorgaben');
       await visit('/admin/training');
       await submit('main form',{code:`synthetic-browser-${Date.now()}`,title:'Synthetic workshop training',language_code:'en'});
-      await waitFor('/admin/training/versions/','Version and completion conditions');
+      await waitFor('/admin/training/versions/','Training details');
       const editor = await evaluate('location.pathname');
       const versionId = editor.split('/').at(-1);
-      await submit('form:has(input[name=action][value=settings])',{title:'Synthetic workshop training',description:'Browser test content. No real safety instruction.',contact:'Synthetic training team',validity_days:'30',pass_percent:'100',requires_quiz:true,requires_practice:true,requires_staff_confirmation:true});
+      await submit('form:has(input[name=action][value=settings])',{title:'Synthetic PDF instruction',contact:'Synthetic training team',validity_days:'30',pass_percent:'100',requires_quiz:true,requires_practice:true,requires_staff_confirmation:false});
       await waitFor(editor,'Training version saved.');
-      await submit('form:has(input[name=page_id][value="0"])',{position:'1',title:'Working safely',content:'Synthetic example only. Review the attached document and image before marking this page as read.',is_required:true});
-      await waitFor(editor,'Page 1');
-      for (const [filename,description] of [['training-upload.png','Synthetic yellow illustration'],['training-upload.pdf','']]) {
-        const document = await command('DOM.getDocument');
-        const field = await command('DOM.querySelector',{nodeId:document.root.nodeId,selector:'input[type=file]'});
-        await command('DOM.setFileInputFiles',{nodeId:field.nodeId,files:[path.join(root,'.local',filename)]});
-        await submit('form[enctype="multipart/form-data"]',{alt_text:description});
-        await waitFor(editor,'File uploaded.');
-        await visit(editor);
-      }
+      assert.equal(await evaluate(`Boolean(document.querySelector('[name=content]'))`),false,'Text page editor still present');
+      const document = await command('DOM.getDocument');
+      const field = await command('DOM.querySelector',{nodeId:document.root.nodeId,selector:'input[type=file]'});
+      await command('DOM.setFileInputFiles',{nodeId:field.nodeId,files:[path.join(root,'tests/fixtures/training-reading-two-pages.pdf')]});
+      await submit('form[enctype="multipart/form-data"]');
+      await waitFor(editor,'PDF uploaded: 2 pages');
+      await visit(editor);
       await submit('form:has(input[name=question_id][value="0"])',{position:'1',question_text:'Which answer is used in this synthetic test?',answer_1:'The first answer',answer_2:'The second answer',correct:'1'});
       await waitFor(editor,'Question 1');
       await captureBoth(editor,'editor');
@@ -197,16 +194,26 @@ try {
       await signIn(process.env.PREVIEW_TRAINING_PARTICIPANT_EMAIL);
       await captureBoth('/training','katalog');
       await submit(`form[action="/training/versions/${versionId}/start"]`);
-      await waitFor('/training/attempts/','Read the content');
+      await waitFor('/training/attempts/','Read the instruction');
       const attemptPath = await evaluate('location.pathname');
-      const pagePath = await evaluate(`new URL(document.querySelector('main ol a').href).pathname`);
-      await captureBoth(pagePath,'inhalt');
-      assert.equal(await evaluate(`document.images.length`),1,'Uploaded image missing');
-      assert.ok(await evaluate(`[...document.images].every(i=>i.complete && i.naturalWidth>0)`),'Broken uploaded image');
-      assert.equal(await evaluate(`(async()=>{const r=await fetch(document.querySelector('main a[href*="/training/assets/"]').href);return r.headers.get('Content-Type').split(';')[0];})()`),'application/pdf');
-      await submit('main section form',{read:true});
-      await waitFor(attemptPath,'1 of 1 pages');
-      await submit('form:has(input[name=action][value=reading])',{confirm:true});
+      const pagePath = await evaluate(`new URL(document.querySelector('main a[href*="/pages/"]').href).pathname`);
+      await captureBoth(pagePath,'seite-1');
+      assert.ok(await evaluate(`[...document.images].every(i=>i.complete && i.naturalWidth>0)`),'Broken PDF page image');
+      assert.ok(await evaluate(`document.images[0].naturalHeight>document.images[0].naturalWidth`),'Portrait page not preserved');
+      assert.ok(await evaluate(`(() => {document.querySelector('[data-pdf-zoom=in]').click(); const box=document.querySelector('[data-pdf-canvas]'); const ok=box.scrollWidth>box.clientWidth && document.documentElement.scrollWidth<=innerWidth; document.querySelector('[data-pdf-zoom=fit]').click(); return ok && document.querySelector('[data-pdf-scale]').textContent==='100%';})()`),'PDF zoom or contained scrolling failed');
+      await submit('main section form');
+      await waitFor(attemptPath+'/pages/','Page 2 of 2');
+      const secondPage = await evaluate('location.pathname');
+      await captureBoth(secondPage,'seite-2');
+      assert.ok(await evaluate(`document.images[0].naturalWidth>document.images[0].naturalHeight`),'Landscape page not preserved');
+      await submit('main section form');
+      await waitFor(attemptPath,'2 of 2 pages');
+      await captureBoth(attemptPath,'lesebestaetigung');
+      assert.equal(await evaluate(`document.querySelector('[name=reading_name]').value`),'','Name was prefilled');
+      await submit('form:has(input[name=action][value=reading])',{reading_name:'Wrong Name',confirm:true});
+      await waitFor(attemptPath,'Enter your full name as shown');
+      assert.equal(await evaluate(`document.body.innerText.includes('Take quiz')`),false,'Wrong name accepted');
+      await submit('form:has(input[name=action][value=reading])',{reading_name:'Synthetic User',confirm:true});
       await waitFor(attemptPath,'Take quiz');
       await captureBoth(attemptPath+'/quiz','quiz');
       const answers = await evaluate(`[...document.querySelectorAll('input[type=radio]')].map(e=>({name:e.name,value:e.value}))`);
@@ -216,18 +223,19 @@ try {
       await submit('main section form',{[answers[0].name]:answers[0].value});
       await waitFor(attemptPath,'Quiz passed');
       assert.equal(await evaluate(`document.body.innerText.includes('Valid record')`),false,'Premature completion');
+      await captureBoth('/training','persoenliche-einweisung-offen');
+      assert.ok(await evaluate(`document.body.innerText.includes('Online part processed · personal instruction pending')`),'Personal instruction not marked in list');
       await signIn(process.env.PREVIEW_ACCOUNT_EMAIL);
       const personPath=`/admin/accounts/${process.env.PREVIEW_TRAINING_PARTICIPANT_ID}/training`;
       await captureBoth(personPath,'teambestaetigung');
       await evaluate(`document.querySelector('button[value=practice]').click()`);
       await waitFor(personPath,'Training updated.');
-      await evaluate(`document.querySelector('button[value=confirm]').click()`);
       await waitFor(personPath,'Valid');
       await signIn(process.env.PREVIEW_TRAINING_PARTICIPANT_EMAIL);
       await captureBoth(attemptPath,'abschluss');
       assert.ok(await evaluate(`document.body.innerText.includes('Valid record')`),'Completion record missing');
       assert.equal(await evaluate(`(async()=>{const csrf=document.querySelector('[name=csrf]').value;return (await fetch(${JSON.stringify(personPath)},{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({csrf,action:'practice',attempt_id:${JSON.stringify(attemptPath.split('/').at(-1))}})})).status;})()`),403,'Participant forged team confirmation');
-      console.log('Training browser workflow passed: defaults, draft authoring, image/PDF upload, quiz editing, immutable publication, self start, reading, failed/passed quiz, separate practice/team confirmation, final record and direct permission denial; desktop/mobile labels and overflow checked.');
+      console.log('PDF training workflow passed: simple editor, real two-page PDF import, portrait/landscape page reading, empty name field, wrong name rejected, explicit acknowledgement, optional quiz, personal-instruction list marker, final record and permission denial; desktop/mobile labels and overflow checked.');
     }
     if (permissionsMatrix) {
       const waitFor = async (path, text) => {

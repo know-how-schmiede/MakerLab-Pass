@@ -8,3 +8,4 @@ script/* text eol=lf
 *.lock text eol=lf
 *.in text eol=lf
 *.mjs text eol=lf
+*.pdf binary

@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.0 · **Stand:** 3. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.0; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.3.1 · **Stand:** 3. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.1; weitere Funktions-/Betriebsabnahme offen
 
 ## Bedienung mit Bildschirmaufnahmen (0.2.4)
 
@@ -39,6 +39,10 @@ Als System-Admin **Settings → Permissions** öffnen. In der Spalte der gewüns
 ![Nutzeraufnahme 0.2.4: vollständige Rollen- und Rechtematrix mit geschützten Zellen und vorbereiteten Einweisungsrechten](screenshots/nutzer-0.2.4-rechtematrix-desktop.png)
 
 Die Aufnahmen dokumentieren die sichtbaren Ansichten. Technische Browserprüfungen und historische Bildschirmaufnahmen sind gesondert unter [Oberflächenprüfungen](Oberflaechenpruefung.md) beschrieben.
+
+## PDF-Einweisungen ab 0.3.1
+
+Unter **My Training** lesen Teilnehmende veröffentlichte PDFs Seite für Seite und bestätigen am Schluss mit vollständigem Profilnamen und Haken. Kontrollfragen bleiben optional; eine noch erforderliche persönliche Einweisung ist getrennt in der Liste erkennbar. Der Textseiten-Editor entfällt für neue Versionen. [Einweisungen](Einweisungen.md) beschreibt Upload, Vorschau, Namensprüfung und Status mit aktuellen Bedienungsbildern. Die bestehenden Matrixrechte bleiben maßgeblich; keine neue Rolle wird dafür eingeführt.
 
 ## Einweisungen ab 0.3.0
 

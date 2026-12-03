@@ -236,6 +236,9 @@ def profile_values(existing=None):
 
 @bp.before_request
 def begin_request():
+    if request.endpoint == "accounts.training_document_upload":
+        request.max_content_length = 20 * 1024 * 1024 + 64 * 1024
+        request.max_form_memory_size = 64 * 1024
     if request.endpoint == "accounts.training_asset_upload":
         request.max_content_length = 8 * 1024 * 1024 + 64 * 1024
         request.max_form_memory_size = 64 * 1024

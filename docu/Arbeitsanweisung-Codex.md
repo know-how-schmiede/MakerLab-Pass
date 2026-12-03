@@ -2,11 +2,19 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.3.0 · **Stand:** 3. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.3.1 · **Stand:** 3. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
 ## Verbindliche Anforderungen und offene Entscheidungen
+
+### Aktueller PDF-Lesefluss 0.3.1
+
+Neue Nutzerentscheidung: Bestehende PDF-Einweisungen einmal hochladen und Seite für Seite auf der Webseite anzeigen. Den umfangreichen Textseiten-Editor weglassen; Kontrollfragen bleiben optional. Am Schluss muss die Person bewusst den vollständigen Namen eingeben und einen Bestätigungshaken setzen. Eine zusätzliche persönliche Einweisung soll in der Liste kenntlich sein und separat bestätigt werden. Diese Entscheidung ersetzt den Textseiten-/Anhangsablauf aus 0.3.0 für neue Versionen.
+
+Lokal umgesetzt: PDF-Import bis 20 MiB/150 Seiten, Hoch-/Querformat, Seitenfortschritt mit Vor-/Zurück und Zoom, abschließende profilbezogene Namensprüfung, leeres Namensfeld, Zeitpunkt/Version/Name in der Teilnahme. Online-Teil bearbeitet ist von persönlicher Einweisung offen getrennt; keine vorzeitige vollständige Freigabe. Bestehende Quiz-/Praxis-/Matrixrechte verwenden, keine neue feste Rollenprüfung einführen. Bereits veröffentlichte Inhalte und Nachweise bleiben unverändert; alte Lesebestätigungen erhalten keinen erfundenen Namen. Neue Veröffentlichungen benötigen eine PDF.
+
+Schema 0006 ergänzt PDF-Quelle/Seitenbindung und Namensbestätigung. PDFium läuft in einem begrenzten separaten Prozess; währenddessen keine SQLite-Schreibsperre halten. Nach dem Rendern Sitzung, Matrixrecht und Entwurfsrevision erneut prüfen. Original und PNG-Seiten mit der Datenbank sichern. 93 Pythonprüfungen, 24 Betriebs-/Kiosktests und vollständiger Browserablauf mit 20 neuen Bedienungsbildern lokal geprüft. Bedienungsbilder bleiben außerhalb des Design-Guides. Update und Nutzerabnahme mit eigenen PDFs offen; keine neue Kopier-/Installationsfreigabe daraus ableiten.
 
 ### Aktueller Einweisungsstand 0.3.0
 

@@ -5,6 +5,7 @@ import io
 import json
 import re
 import unittest
+from pathlib import Path
 
 from alembic import command
 from PIL import Image
@@ -69,7 +70,15 @@ class TrainingTest(unittest.TestCase):
 
     def read(self, course, attempt, client=None):
         self.assertEqual(self.post(f"/training/attempts/{attempt}/pages/{course['page']}", {"read": "yes"}, client).status_code, 302)
-        self.assertEqual(self.post(f"/training/attempts/{attempt}", {"action": "reading", "confirm": "yes"}, client).status_code, 302)
+        self.assertEqual(self.post(f"/training/attempts/{attempt}", {"action": "reading", "confirm": "yes", "reading_name": "Synthetic User"}, client).status_code, 302)
+
+    def upload_pdf(self, version_id, contents=None, filename="instruction.pdf"):
+        if contents is None:
+            contents = (Path(__file__).parent / 'fixtures/training-reading-two-pages.pdf').read_bytes()
+        with Session(self.engine) as db:
+            revision = db.get(TrainingVersion, version_id).edit_revision
+        return self.post(f"/admin/training/versions/{version_id}/document", {
+            "revision": str(revision), "file": (io.BytesIO(contents), filename)})
 
     def quiz(self, course, attempt, right=True, client=None):
         return self.post(f"/training/attempts/{attempt}/quiz",
@@ -166,8 +175,7 @@ class TrainingTest(unittest.TestCase):
         self.assertEqual(self.editor_post(identifier, "publish", reviewed="yes").status_code, 400)
         self.assertEqual(self.editor_post(identifier, "settings", title="Pilot", description="Example", contact="Team",
             validity_days="45", pass_percent="50").status_code, 302)
-        self.assertEqual(self.editor_post(identifier, "page", page_id="0", position="1", title="First",
-            content="<script>unsafe()</script>", is_required="yes").status_code, 302)
+        self.assertEqual(self.upload_pdf(identifier).status_code, 302)
         self.assertEqual(self.editor_post(identifier, "publish", reviewed="yes").status_code, 302)
         self.assertEqual(self.editor_post(identifier, "settings", title="Changed").status_code, 409)
         self.assertEqual(self.post(f"/admin/training/{module}/version", {"language_code": "de", "source_version_id": str(identifier)}).status_code, 302)
@@ -175,7 +183,7 @@ class TrainingTest(unittest.TestCase):
             copied = db.scalar(select(TrainingVersion).where(TrainingVersion.language_code == "de"))
             self.assertEqual((copied.validity_days, copied.version_number, copied.status), (45, 1, "draft"))
             copy_page = db.scalar(select(TrainingPage).where(TrainingPage.training_version_id == copied.id))
-            self.assertEqual(copy_page.content, "<script>unsafe()</script>")
+            self.assertIn("<script>do_not_run()</script>", copy_page.content)
         self.assertEqual(self.post("/admin/settings/training", {"revision": "1", "validity_days": "180", "pass_percent": "100"}).status_code, 302)
         with Session(self.engine) as db:
             self.assertEqual(db.get(TrainingVersion, identifier).validity_days, 45)
@@ -185,7 +193,7 @@ class TrainingTest(unittest.TestCase):
             page_id = page.id
         page = self.client.get(f"/training/attempts/{attempt}/pages/{page_id}")
         self.assertIn("&lt;script&gt;", page.text)
-        self.assertNotIn("<script>unsafe()", page.text)
+        self.assertNotIn("<script>do_not_run()", page.text)
         self.assertNotIn("Start / resume · de", self.client.get("/training").text)
 
     def test_hiwi_grant_revoke_and_no_self_confirmation(self):
@@ -287,7 +295,10 @@ class TrainingTest(unittest.TestCase):
             "file": (io.BytesIO(b'%PDF-1.4\nsynthetic\n%%EOF'), "example.pdf")}).status_code, 302)
         with Session(self.engine) as db:
             self.assertEqual(len(db.scalars(select(TrainingAsset)).all()), 2)
-        self.assertEqual(self.editor_post(course['version'], "publish", reviewed="yes").status_code, 302)
+        # Simulate an existing 0.3.0 publication: legacy files stay usable and immutable.
+        with Session(self.engine) as db:
+            db.get(TrainingVersion, course['version']).status = 'published'
+            db.commit()
         self.assertEqual(self.post(upload, {"revision": "4", "page_id": str(course['page']), "file": (io.BytesIO(original), "example.png")}).status_code, 409)
         self.login(participant)
         response = self.client.get(f"/training/assets/{identifier}")
@@ -307,7 +318,7 @@ class TrainingTest(unittest.TestCase):
                 raise OperationalError('synthetic audit failure', {}, Exception('synthetic'))
         event.listen(engine, 'before_cursor_execute', fail)
         try:
-            self.assertEqual(self.post(f"/training/attempts/{attempt}", {"action": "reading", "confirm": "yes"}).status_code, 503)
+            self.assertEqual(self.post(f"/training/attempts/{attempt}", {"action": "reading", "confirm": "yes", "reading_name": "Synthetic User"}).status_code, 503)
         finally:
             event.remove(engine, 'before_cursor_execute', fail)
         with Session(self.engine) as db:
@@ -342,6 +353,7 @@ class TrainingTest(unittest.TestCase):
             next_version=db.scalar(select(TrainingVersion).where(TrainingVersion.version_number==2))
             next_id=next_version.id
         self.assertEqual(self.editor_post(next_id,'settings',title='Updated synthetic course',description='New content',contact='Team',validity_days='60',pass_percent='100').status_code,302)
+        self.assertEqual(self.upload_pdf(next_id).status_code,302)
         self.assertEqual(self.editor_post(next_id,'publish',reviewed='yes').status_code,302)
         self.login(participant)
         catalog=self.client.get('/training')
@@ -374,7 +386,7 @@ class TrainingTest(unittest.TestCase):
         attempt = int(results[0].location.rsplit('/',1)[-1])
         self.post(f"/training/attempts/{attempt}/pages/{course['page']}", {"read": "yes"}, clients[0])
         def confirm(client):
-            return self.post(f"/training/attempts/{attempt}", {"action": "reading", "confirm": "yes"}, client)
+            return self.post(f"/training/attempts/{attempt}", {"action": "reading", "confirm": "yes", "reading_name": "Synthetic User"}, client)
         with ThreadPoolExecutor(max_workers=2) as pool:
             results = list(pool.map(confirm, clients))
         self.assertEqual(sorted(r.status_code for r in results), [302, 409])

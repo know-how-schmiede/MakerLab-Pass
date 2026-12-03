@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.0 · **Stand:** 3. Dezember 2026
+**Version:** 0.3.1 · **Stand:** 3. Dezember 2026
 
 Für die erste Arbeit mit Linux gibt es eine eigene [Installations- und Update-Anleitung für Einsteiger](Installation-und-Updates.md). Sie erklärt die Konsolenbedienung, die Setup-Rückfragen und die Diagnosebefehle Schritt für Schritt. Dieser Betriebsleitfaden enthält die ergänzenden technischen Hintergründe und den Wiederherstellungsplan.
+
+## PDF-Einweisungen ab 0.3.1
+
+Migration **0006** ergänzt PDF-Quelle, Seitenzuordnung und Namensbestätigung, ohne bisherige Inhalte/Nachweise umzuschreiben. PDF-Originale und erzeugte Seiten liegen in derselben gesicherten Datenbank. Die neue Hash-Lockabhängigkeit `pypdfium2` enthält den PDF-Renderer; kein manuell eingerichteter Poppler-Dienst wird benötigt. Verfügbare Plattenkapazität und Wiederherstellung mit eigenen PDF-Unterlagen weiterhin praktisch abnehmen.
+
+Nur die geschützte PDF-Importroute akzeptiert bis 20 MiB Datei plus 64 KiB Formularrahmen. Normale Formulare behalten 64 KiB; ältere Anhangsimporte 8 MiB. Bei Reverse-Proxy-Einsatz die PDF-Anfrage entsprechend zulassen. Rendererprozess mit 20 Sekunden Zeitlimit, höchstens 150 Seiten, 4 MiB je PNG, 64 MiB Seiten insgesamt und begrenzten Bildmaßen; auf Linux zusätzlich CPU-/Speichergrenzen. Quelldaten/temporäre Renderdateien bleiben in einem privaten temporären Verzeichnis und werden nach dem Vorgang entfernt. Der Import hält beim Rendern keine SQLite-Schreibsperre und prüft vor der Speicherung Sitzung, Matrixrecht und Entwurfsrevision erneut. Prozess-/Parserfehler führen zu Ablehnung ohne Überschreiben des Entwurfs.
+
+Nach einem späteren Update die [PDF-Bedienung](Einweisungen.md) mit eigenen unverschlüsselten Unterlagen prüfen: Upload/Vorschau, Lesereihenfolge, Name/Haken, optionale Fragen, separat offene persönliche Einweisung und vollständiger Nachweis. Die vorhandenen Matrixrechte genügen; keine neue standardmäßige Rechteausweitung. 93 Pythonprüfungen, 24 Betriebs-/Kiosktests und Browserablauf bei 1440/390 px lokal erfolgreich; Serverupdate/Nutzerabnahme offen.
 
 ## Einweisungen ab 0.3.0
 

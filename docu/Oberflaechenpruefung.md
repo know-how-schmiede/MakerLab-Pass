@@ -2,15 +2,25 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.0 · **Stand:** 3. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.3.1 · **Stand:** 3. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## PDF-Leseprüfung in 0.3.1
+
+Der aktuelle Modus `node tools/capture-runtime.mjs --training` verwendet die im Repo enthaltene synthetische Datei `tests/fixtures/training-reading-two-pages.pdf` mit einer Hoch- und einer Querformatseite. Nur mit isoliertem Server unter `127.0.0.1`, synthetischem System-Admin/Teilnehmerkonto und `PREVIEW_ALLOW_TRAINING_CHANGES=synthetic` verwenden. Weiterhin benötigt: `PREVIEW_URL`, `PREVIEW_ACCOUNT_EMAIL`, `PREVIEW_ACCOUNT_PASSWORD`, `PREVIEW_TRAINING_PARTICIPANT_EMAIL`, `PREVIEW_TRAINING_PARTICIPANT_ID`. Lokale `training-upload.*`-Dateien werden für diesen Modus nicht mehr benötigt.
+
+Der Browser erstellt einen Entwurf, lädt die echte PDF hoch, prüft den fehlenden Textseiten-Editor, fügt eine Frage hinzu und veröffentlicht. Danach arbeitet ein Teilnehmer beide PDF-Seiten durch; Portrait-/Landscape-Darstellung, Zoom mit begrenztem Scrollbereich, Namensfeld ohne Vorbelegung, Ablehnung eines falschen Namens, bewusste Bestätigung und Quizversuche werden geprüft. Die Liste zeigt die noch offene persönliche Einweisung; das Team bestätigt sie und der Nachweis erscheint. Ein direkter Team-POST als Teilnehmer bleibt gesperrt.
+
+20 neue Desktop-/Mobilaufnahmen bei 1440/390 px stehen mit `einweisung-pdf-…` in `screenshots/` und sind in der [Bedienungsbeschreibung](Einweisungen.md) eingebunden. Beide gerenderten Test-PDF-Seiten, mobile Leseseite und Desktop-Namensformular wurden zusätzlich visuell kontrolliert. Die folgenden Beschreibungen/Dateien ab 0.3.0 sind historische Prüfstände; deren damaliger Textseiten-/Anhangsablauf ist durch den PDF-Import ersetzt.
+
+Zusätzlicher lokaler Renderingtest mit den neu bereitgestellten Originalunterlagen unter `docu/einweisungen_bsp`: 3DScanner 18, Airbrush/Lackieren 26, Akkus 33, Drohnen 24, FDM 19, Kleben/Schmieren 28, LaserCutter 20, Löten 21, SLA/Resin 20 und Transferpressen 22 Seiten. Alle zehn PDFs mit zusammen 231 Seiten erfolgreich verarbeitet; unveränderte Quellbytes verifiziert. Erste und letzte Akkuseite visuell kontrolliert. Renderausgaben/Prüfmetadaten ausschließlich unter ignoriertem `.local/real-pdf-review`, keine echte Veröffentlichung oder Teilnahme erzeugt.
 
 ## Einweisungsprüfung in 0.3.0
 
 Die aktuellen [Bedienungsbilder der Einweisungen](Einweisungen.md) zeigen eine isolierte lokale Testinstanz mit synthetischen Konten und ausdrücklich nicht fachlich freigegebenen Inhalten. Vierzehn Aufnahmen decken Vorgaben, Editor, Selbststart-Katalog, Inhaltsseite mit Bild/PDF, Quiz, Team-Bestätigungen und Nachweis auf Desktop/Mobil ab; sie gehören nicht in den Design-Guide.
 
-`node tools/capture-runtime.mjs --training` prüft den vollständigen Ablauf über die Browserformulare. Nur unter `127.0.0.1` mit synthetischem System-Admin und weiterem Teilnehmerkonto verwenden. `PREVIEW_URL`, `PREVIEW_ACCOUNT_EMAIL`, `PREVIEW_ACCOUNT_PASSWORD`, `PREVIEW_TRAINING_PARTICIPANT_EMAIL`, `PREVIEW_TRAINING_PARTICIPANT_ID` und `PREVIEW_ALLOW_TRAINING_CHANGES=synthetic` setzen. Unter `.local/training-upload.png` und `.local/training-upload.pdf` synthetische Dateien bereitstellen. Der Test legt einen Kurs, Uploads, Teilnahme und Nachweis in der Testdatenbank an; weder echte Konten noch reale Sicherheitsinhalte verwenden.
+Der damalige Browsermodus prüfte den vollständigen Ablauf über die Browserformulare. Für die heute aktuelle Prüfung den Abschnitt 0.3.1 oberhalb verwenden. Historische Voraussetzungen: nur unter `127.0.0.1` mit synthetischem System-Admin und weiterem Teilnehmerkonto verwenden. `PREVIEW_URL`, `PREVIEW_ACCOUNT_EMAIL`, `PREVIEW_ACCOUNT_PASSWORD`, `PREVIEW_TRAINING_PARTICIPANT_EMAIL`, `PREVIEW_TRAINING_PARTICIPANT_ID` und `PREVIEW_ALLOW_TRAINING_CHANGES=synthetic` setzen. Unter `.local/training-upload.png` und `.local/training-upload.pdf` synthetische Dateien bereitstellen. Der Test legt einen Kurs, Uploads, Teilnahme und Nachweis in der Testdatenbank an; weder echte Konten noch reale Sicherheitsinhalte verwenden.
 
 Geprüft sind Desktop-/Mobilbreite 1440/390 px, Versionsanzeige, Feldbeschriftung, Seitenüberlauf, Bilddarstellung/PDF-Typ, Veröffentlichung mit gesperrtem Editor, fehlgeschlagenes/bestandenes Quiz, getrennte Praxis-/Teamfreigabe und verweigerter direkter Bestätigungsaufruf als Teilnehmer. Inhaltsseite mobil und Abschlussansicht Desktop zusätzlich visuell kontrolliert. Historische Prüfaufnahmen ab 0.1.0 folgen unverändert.
 

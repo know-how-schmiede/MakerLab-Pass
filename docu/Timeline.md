@@ -2,9 +2,19 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.3.0
+**Aktuelle Version:** 0.3.1
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 3. Dezember 2026 — Version 0.3.1 — PDF-Seiten und ausdrückliche Namensbestätigung
+
+- Nutzer verlangt den vereinfachten Ablauf: vorhandene PDF hochladen, seitenweise online lesen, am Schluss vollständigen Namen eintippen und Bestätigungshaken setzen; optionale Kontrollfragen behalten und zusätzliche persönliche Einweisung in der Liste markieren. Textseiten-Editor durch einen kompakten PDF-Editor mit Vorschau und aufklappbaren Bedingungen/Quizfragen ersetzt.
+- Original-PDF und gerenderte PNG-Seiten geschützt gespeichert. PDFium-Renderer als eigener Prozess mit Zeit-/Größen-/Seitenbegrenzungen; SQLite-Sperre während des Renderns freigegeben. Vor Übernahme Sitzung, Matrixrecht und Version erneut geprüft. Bei ungültiger/verschlüsselter/zu großer PDF, Konflikt, Rechte-/Sitzungswiderruf oder Audit-Fehler bleibt der bisherige Entwurf erhalten.
+- PDF-Seiten mit Vor-/Zurück, Fortschritt, Hoch-/Querformat und Zoom bis 300 %; Vergrößerung scrollt im Lesebereich. Bestätigungsformular erst nach allen Seiten. Name anfangs leer, gegen aktuellen Profilnamen geprüft und mit Zeit/Version gespeichert; nicht zusätzlich im Audit kopiert. Kein Name für historische Bestätigungen erfunden. Veröffentlichte Altversionen/Nachweise bleiben erhalten, neue Veröffentlichungen benötigen eine PDF.
+- Nach Lesebestätigung und optionalem Quiz wird der Online-Teil als bearbeitet geführt. Noch erforderliche persönliche Einweisung steht ausdrücklich im Katalog und Bearbeitungsstatus; vollständiger Nachweis erst nach allen konfigurierten Bedingungen. Vorhandene Matrixrechte und Zuweisungs-/Praxisfunktionen weiterverwendet.
+- Migration 0006, PDFium-Abhängigkeit mit Hash-Lock, drei synthetische PDF-Testfixtures und 13 zusätzliche Tests ergänzt. Insgesamt 93 Pythonprüfungen sowie 24 Betriebs-/Kiosktests erfolgreich. Vollständiger Chrome-Ablauf bei 1440/390 px inklusive PDF-Import, Seitenformaten, Zoom, leerem/falschem/richtigem Namen, Quiz, offener persönlicher Einweisung und Nachweis erfolgreich. 20 neue Bedienungsbilder erstellt; PDF-Seiten sowie mobile Leseseite und Desktop-Namensbestätigung visuell kontrolliert.
+- Zusätzlich die während der Umsetzung im Repo bereitgestellten zehn Originaleinweisungen mit insgesamt 231 Seiten durch den tatsächlichen Import-Renderer geprüft; alle erfolgreich innerhalb der Grenzen. Quelldateien unverändert, erste/letzte Akkuseite visuell kontrolliert, temporäre Resultate nur lokal gespeichert. Keine dieser Einweisungen veröffentlicht oder fachlich geändert.
+- Einweisungsanleitung neu auf PDF-Bedienung ausgerichtet; weitere Projekt-, Datenbank-, Betriebs-/Updatehinweise, README, Roadmap und lokale Metadaten aktualisiert. Dokumentationsprüfung und `git diff --check` erfolgreich; lokale Abhängigkeitscaches von der Dokumentationssuche ausgenommen. Keine Veröffentlichung, kein Serverupdate und keine echten Unterlagen/Konten verändert. Abnahme mit eigenen PDFs nach Update bleibt offen.
 
 ## 3. Dezember 2026 — Version 0.3.0 — Einweisungen mit eigenen Inhalten und Selbststart
 
