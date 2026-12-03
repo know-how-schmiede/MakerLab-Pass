@@ -592,9 +592,7 @@ def list_badges(catalog, attempts, records):
     return module_badges, attempt_badges
 
 
-@bp.get("/training")
-@require_permission("training.own")
-def training_list():
+def training_overview(person_id):
     modules = g.db.scalars(select(Training).where(Training.status == "active").order_by(Training.code)).all()
     versions = g.db.scalars(select(TrainingVersion).where(TrainingVersion.status == "published")
         .order_by(TrainingVersion.language_code, TrainingVersion.version_number.desc())).all()
@@ -607,15 +605,25 @@ def training_list():
                 languages.setdefault(version.language_code, version)
         if languages:
             ordered = sorted(languages.values(), key=lambda value: (value.language_code != "en", value.language_code))
-            catalog.append((module, ordered, assignment_for(g.account.person_id, module.id)))
+            catalog.append((module, ordered, assignment_for(person_id, module.id)))
     attempts = g.db.execute(select(TrainingAttempt, TrainingVersion).join(TrainingVersion).where(
-        TrainingAttempt.person_id == g.account.person_id).order_by(TrainingAttempt.id.desc())).all()
+        TrainingAttempt.person_id == person_id).order_by(TrainingAttempt.id.desc())).all()
     records = g.db.execute(select(TrainingRecord, TrainingVersion).join(TrainingVersion).where(
-        TrainingRecord.person_id == g.account.person_id).order_by(TrainingRecord.id.desc())).all()
+        TrainingRecord.person_id == person_id).order_by(TrainingRecord.id.desc())).all()
     module_badges, attempt_badges = list_badges(catalog, attempts, records)
-    return render_template("training/list.html", catalog=catalog, attempts=attempts, records=records,
-        record_status=record_status, record_badge=record_badge, module_badges=module_badges,
-        attempt_badges=attempt_badges)
+    resumable = {}
+    for attempt, version in attempts:
+        if not attempt.completed_at and version.status == "published":
+            resumable.setdefault(version.training_id, attempt)
+    return dict(catalog=catalog, attempts=attempts, records=records,
+                module_badges=module_badges, attempt_badges=attempt_badges, resumable=resumable)
+
+
+@bp.get("/training")
+@require_permission("training.own")
+def training_list():
+    return render_template("training/list.html", **training_overview(g.account.person_id),
+                           record_status=record_status, record_badge=record_badge)
 
 
 @bp.post("/training/versions/<int:version_id>/start")

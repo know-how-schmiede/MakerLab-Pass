@@ -2,9 +2,19 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.3 · **Stand:** 3. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.3.4 · **Stand:** 3. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Persönliche Trainingsstartseite in 0.3.4
+
+`node tools/capture-runtime.mjs --portal-training` verwendet ausschließlich eine isolierte lokale Testinstanz und dieselben synthetischen `PREVIEW_*`-Zugangsdaten wie der Trainingsmodus; `PREVIEW_ALLOW_TRAINING_CHANGES=synthetic` ist erforderlich. Vorbereitete Daten: ein neues veröffentlichtes Modul sowie gültiger Abschluss, offener persönlicher Anteil, abgelaufener und widerrufener Nachweis.
+
+Chrome prüft bei 1440/390 px die Nutzeranzeige, die Trainingsliste direkt nach den drei Kontokacheln, Status und Ablaufdatum, nebeneinander angeordnete Namen/Aktionen auf Desktop und fehlenden Seitenüberlauf. Ein echter Start aus der Zeile wird ausgeführt und danach die Fortsetzen-Aktion geprüft. Nach Abmeldung darf keine Nutzeranzeige bleiben. Ein Aufruf von `/` mit gültiger Sitzung muss zur Übersicht führen. Die abschließende öffentliche Homepage-Prüfung im bisherigen `--training-status`-Modus meldet sich dafür vorher ab.
+
+[Persönliche Startseite Desktop](screenshots/startseite-trainings-uebersicht-desktop.png) · [Persönliche Startseite mobil](screenshots/startseite-trainings-uebersicht-mobil.png)
+
+107 Pythonprüfungen einschließlich sechs neuer Startseiten-/Identitätstests erfolgreich. Die Aufnahmen zeigen synthetische Daten und ergänzen die Bedienungsbeschreibung, nicht den Design-Guide. Serverupdate und reale Nutzerabnahme offen.
 
 ## Abschlussstatus und Homepage-Footer in 0.3.3
 

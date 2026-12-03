@@ -333,6 +333,7 @@ def database_failure(_error):
 @bp.context_processor
 def template_context():
     return dict(account=g.account, csrf=cookie.get("csrf"), version=__version__, roles=ROLES,
+                signed_in_person=g.db.get(Person, g.account.person_id) if g.account else None,
                 role_labels=ROLE_LABELS, account_setup_complete=account_setup_complete,
                 mail_enabled=mail_available(), can=can)
 
@@ -423,8 +424,11 @@ def register():
 @bp.get("/portal")
 @require(active=False)
 def portal():
+    from .training import training_overview
+    trainings = training_overview(g.account.person_id) if (
+        g.account.status == "active" and account_setup_complete(g.account) and can("training.own")) else None
     return render_template("accounts/portal.html", person=g.db.get(Person, g.account.person_id),
-                           mail_enabled=mail_available())
+                           mail_enabled=mail_available(), trainings=trainings)
 
 
 @bp.route("/profile", methods=["GET", "POST"])

@@ -2,7 +2,19 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.3 · **Stand:** 3. Dezember 2026 · **Status:** Akkus-Upload und Studenten-Leselauf vom Nutzer bestätigt; Statusanzeige 0.3.3 lokal geprüft, Update offen
+**Version:** 0.3.4 · **Stand:** 3. Dezember 2026 · **Status:** Akkus-Upload und Studenten-Leselauf vom Nutzer bestätigt; persönliche Startseite 0.3.4 lokal geprüft, Update offen
+
+## Trainings direkt auf der Startseite (0.3.4)
+
+Nach der Anmeldung zeigt **Overview** unter den drei Kontokacheln die Liste **Available training**. Links steht der Name der Einweisung, rechts der Button. **Start training** beginnt die Einweisung, **Continue training** setzt die vorhandene Teilnahme fort und **Repeat training** startet eine Wiederholung. Bei mehreren Sprachfassungen führt der Startbutton zur passenden Stelle unter **My Training**, damit die Sprache bewusst ausgewählt werden kann.
+
+Bei einem gültigen Abschluss stehen in derselben Zeile **✓ OK** und **Valid through** mit dem Ablaufdatum. Bereits vorhandene Abschlüsse werden berücksichtigt. Offene persönliche Einweisungen, abgelaufene und widerrufene Nachweise behalten ihre getrennten Anzeigen. Vom Team pausierte Zugänge zeigen **Access paused** ohne ausführbaren Startbutton. Entwürfe und archivierte Module werden nicht als verfügbar angeboten.
+
+Oben neben **Sign out** stehen unter **Signed in as** immer Name und E-Mail des tatsächlich angemeldeten Kontos, auch beim Betrachten fremder Konten. Der MakerLab-Pass-Link führt zur persönlichen Übersicht; auch `/` leitet bei vorhandener Sitzung dorthin. Abgelaufene oder gesperrte Sitzungen werden dort regulär geprüft. Ohne Anmeldung bleibt die öffentliche Homepage erreichbar.
+
+![Persönliche Startseite mit Nutzeranzeige und Trainingszeilen; synthetische Testdaten 0.3.4](screenshots/startseite-trainings-uebersicht-desktop.png)
+
+[Persönliche Startseite mobil](screenshots/startseite-trainings-uebersicht-mobil.png)
 
 ## Erfolgreiche Einweisungen erkennen (0.3.3)
 

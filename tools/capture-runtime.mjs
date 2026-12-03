@@ -14,7 +14,8 @@ const roleAccess = process.argv.includes('--role-access');
 const permissionsMatrix = process.argv.includes('--permissions');
 const uploadRegression = process.argv.includes('--upload-regression');
 const trainingStatus = process.argv.includes('--training-status');
-const trainingWorkflow = process.argv.includes('--training') || uploadRegression || trainingStatus;
+const portalTraining = process.argv.includes('--portal-training');
+const trainingWorkflow = process.argv.includes('--training') || uploadRegression || trainingStatus || portalTraining;
 const focusedAccounts = manualAccounts || accountFilters || roleAccess || permissionsMatrix || trainingWorkflow;
 assert.ok([manualAccounts, accountFilters, roleAccess, permissionsMatrix, trainingWorkflow].filter(Boolean).length <= 1, 'Choose one focused account check');
 if (trainingWorkflow) {
@@ -136,7 +137,7 @@ try {
       const metrics = await command('Page.getLayoutMetrics');
       const shot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true,
         clip: { x: 0, y: 0, width, height: Math.ceil(metrics.cssContentSize.height), scale: 1 } });
-      await writeFile(path.join(output, `${trainingStatus ? 'einweisung-status' : trainingWorkflow ? 'einweisung-pdf' : 'konten'}-${name}-${mobile ? 'mobil' : 'desktop'}.png`), Buffer.from(shot.data, 'base64'));
+      await writeFile(path.join(output, `${portalTraining ? 'startseite-trainings' : trainingStatus ? 'einweisung-status' : trainingWorkflow ? 'einweisung-pdf' : 'konten'}-${name}-${mobile ? 'mobil' : 'desktop'}.png`), Buffer.from(shot.data, 'base64'));
       console.log(`${pathname}: version, labels and layout verified (${width}px)`);
     };
     for (const [pathname, name] of (focusedAccounts ? [] : [['/login', 'anmeldung'], ['/register', 'registrierung']])) {
@@ -173,7 +174,30 @@ try {
       const captureBoth = async (path,name) => {
         for(const [width,mobile] of [[1440,false],[390,true]]) await captureAccount(path,name,width,mobile);
       };
-      if (trainingStatus) {
+      if (portalTraining) {
+        await signIn(process.env.PREVIEW_TRAINING_PARTICIPANT_EMAIL);
+        await command('Page.navigate',{url:url+'/'});
+        await waitFor('/portal','Available training');
+        for(const [width,mobile] of [[1440,false],[390,true]]) {
+          await captureAccount('/portal','uebersicht',width,mobile);
+          assert.ok(await evaluate(`document.querySelector('.signed-in-user').textContent.includes(${JSON.stringify(process.env.PREVIEW_TRAINING_PARTICIPANT_EMAIL)})`),'Signed-in identity missing');
+          assert.ok(await evaluate(`document.querySelector('.account-status').children.length===3 && Boolean(document.querySelector('.account-status + .portal-trainings'))`),'Training list must follow the three account tiles');
+          for(const state of ['valid','online','expired','revoked']) {
+            assert.ok(await evaluate(`Boolean(document.querySelector('.portal-training-row [data-training-status="${state}"]'))`),`Homepage missing state: ${state}`);
+          }
+          assert.ok(await evaluate(`document.querySelector('.portal-training-row [data-training-status=valid]').parentElement.textContent.includes('Valid through')`),'Valid record expiry missing');
+          if(!mobile) assert.ok(await evaluate(`Array.from(document.querySelectorAll('.portal-training-row')).every(row=>row.querySelector('.portal-training-name').getBoundingClientRect().right<=row.querySelector('.portal-training-actions').getBoundingClientRect().left)`),'Training names and actions must fit side by side');
+        }
+        await evaluate(`(() => {const row=Array.from(document.querySelectorAll('.portal-training-row')).find(row=>!row.querySelector('[data-training-status]'));if(!row) throw Error('New synthetic training required');row.querySelector('form').requestSubmit();})()`);
+        await waitFor('/training/attempts/','Read the instruction');
+        assert.ok(await evaluate(`document.querySelector('.signed-in-user').textContent.includes(${JSON.stringify(process.env.PREVIEW_TRAINING_PARTICIPANT_EMAIL)})`),'Identity lost during training');
+        await visit('/portal');
+        assert.ok(await evaluate(`Array.from(document.querySelectorAll('.portal-training-row')).some(row=>row.textContent.includes('New training') && row.textContent.includes('Continue training'))`),'Started training must be resumable');
+        await submit('.session-controls form',{});
+        await waitFor('/login','Sign in');
+        assert.ok(await evaluate(`!document.querySelector('.signed-in-user')`),'Identity remains after sign-out');
+        console.log('Personal homepage passed: root redirect, signed-in identity, training rows below tiles, four statuses/expiry, actual start/resume and sign-out; desktop/mobile layout checked.');
+      } else if (trainingStatus) {
         await signIn(process.env.PREVIEW_TRAINING_PARTICIPANT_EMAIL);
         await captureBoth('/training','liste');
         for(const state of ['valid','online','expired','revoked']) {
@@ -182,6 +206,8 @@ try {
         assert.ok(await evaluate(`document.querySelector('.training-module [data-training-status=valid]').textContent.includes('OK')`),'Valid training has no OK marker');
         assert.ok(await evaluate(`document.querySelector('.training-module [data-training-status=online]').textContent.includes('Online part completed')`),'Online completion not distinguished');
         assert.ok(await evaluate(`(() => {const table=document.querySelector('.training-records-table');const region=table?.closest('[role=region]');return table?.getBoundingClientRect().width>=660 && region?.tabIndex===0 && region.scrollWidth>region.clientWidth;})()`),'Mobile record table must keep readable columns in a focusable scroll region');
+        await submit('.session-controls form',{});
+        await waitFor('/login','Sign in');
         await captureBoth('/','homepage');
         assert.ok(await evaluate(`document.querySelector('footer').textContent.includes(${JSON.stringify('Version '+version)})`),'Homepage footer does not show central version');
         console.log('Training completion markers and homepage footer passed: OK, online only, expired and revoked; desktop/mobile labels and overflow checked.');

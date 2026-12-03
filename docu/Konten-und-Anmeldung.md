@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.3 · **Stand:** 3. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.3.4 · **Stand:** 3. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+
+## Angemeldetes Konto und persönliche Startseite (0.3.4)
+
+Im Kopfbereich der Kontoseiten zeigt **Signed in as** den Namen und die E-Mail des angemeldeten Kontos. Beim Öffnen eines anderen Benutzerprofils bleibt diese Anzeige beim eigenen Konto. Nach **Sign out** erscheint sie nicht mehr. Die Anmeldung und der MakerLab-Pass-Link führen zur persönlichen Übersicht mit den drei Kontokacheln und der neuen Trainingsliste. Noch nicht freigegebene Konten sehen ihren Kontostatus; die Trainingsliste setzt ein aktives, vollständig eingerichtetes Konto voraus.
+
+Starten, Fortsetzen und OK samt Ablaufdatum sind im [Einweisungsleitfaden mit Desktop-/Mobilaufnahmen](Einweisungen.md) beschrieben. Die neuen Aufnahmen sind Bedienungsbilder; der Design-Guide bleibt auf Gestaltungsvorlagen beschränkt.
 
 ## Bedienung mit Bildschirmaufnahmen (0.2.4)
 

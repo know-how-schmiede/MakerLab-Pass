@@ -2,9 +2,13 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.3 · **Stand:** 3. Dezember 2026
+**Version:** 0.3.4 · **Stand:** 3. Dezember 2026
 
 Für die erste Arbeit mit Linux gibt es eine eigene [Installations- und Update-Anleitung für Einsteiger](Installation-und-Updates.md). Sie erklärt die Konsolenbedienung, die Setup-Rückfragen und die Diagnosebefehle Schritt für Schritt. Dieser Betriebsleitfaden enthält die ergänzenden technischen Hintergründe und den Wiederherstellungsplan.
+
+## Persönliche Startseite in 0.3.4
+
+Nach dem normalen Update zeigt das Portal den angemeldeten Namen samt E-Mail und die Trainingsliste unter den drei Kontokacheln. Bei vorhandener Sitzung führt `/` zur persönlichen Übersicht; dort gelten die üblichen Sitzungs-/Kontoprüfungen. Ohne Sitzung bleibt `/` die öffentliche Statusseite. Automatische Readiness verwendet weiterhin `/health/ready`. Keine neue Migration oder Konfiguration; Schema 0006. Die neue Nutzeranzeige und ein vorhandener gültiger Trainingsabschluss sind nach dem Update noch im Nutzerbetrieb zu prüfen.
 
 ## Statusanzeige und Footer in 0.3.3
 

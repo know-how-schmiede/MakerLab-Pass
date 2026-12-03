@@ -2,9 +2,16 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.3.3
+**Aktuelle Version:** 0.3.4
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 3. Dezember 2026 — Version 0.3.4 — Persönliche Startseite mit Trainingsliste
+
+- Nutzer verlangt sichtbares angemeldetes Konto und unter den drei Kacheln der Homepage eine Liste verfügbarer Einweisungen: Name links, Startbutton rechts, bei gültigem Abschluss OK mit Ablaufdatum. Zentral auf Version 0.3.4 gestellt.
+- Gemeinsamer Kopfbereich zeigt Name und E-Mail des angemeldeten Kontos neben Sign out; beim Verwalten fremder Konten bleibt die eigene Identität sichtbar. Logo und Homepage-Aufruf mit Sitzung führen zur persönlichen Übersicht; diese validiert die Sitzung regulär. Öffentliche Homepage und Readiness bleiben ohne Anmeldung erreichbar.
+- Trainingsübersicht verwendet den bestehenden veröffentlichten Katalog und persönliche Abschlussdaten. Start, Fortsetzen und Wiederholen direkt aus der Zeile; Sprachwahl bei mehreren Fassungen bleibt erhalten. Fortsetzen öffnet die ursprüngliche veröffentlichte Teilnahme. Pausierte Zugänge ohne ausführbaren Startbutton; Entwürfe und archivierte Module ausgeschlossen. Gültiges OK, Ablauf, Widerruf und offener persönlicher Anteil entsprechen My Training.
+- 107 Pythonprüfungen erfolgreich, davon sechs neue Prüfungen zu Start/Fortschritt/Bestandsnachweisen, Zugriff und Sprachwahl, fremden Nachweisen, Identität/XSS sowie ausstehenden und abgelaufenen Sitzungen. Chrome bei 1440/390 px prüft die Liste unter den Kacheln, Name links/Aktionen rechts, Status/Ablaufdatum, echten Start/Fortsetzen und Abmeldung. Zwei synthetische Bedienungsbilder ergänzt. Schema unverändert 0006; Serverupdate/Nutzerabnahme offen.
 
 ## 3. Dezember 2026 — Version 0.3.3 — OK-Kennzeichen und Homepage-Version
 

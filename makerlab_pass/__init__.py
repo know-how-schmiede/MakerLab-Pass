@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from flask import Flask, Response, render_template, send_from_directory
+from flask import Flask, Response, redirect, render_template, send_from_directory, session, url_for
 from sqlalchemy.exc import SQLAlchemyError
 
 from version import __version__
@@ -37,6 +37,9 @@ def create_app(config_file=None):
 
     @app.get("/")
     def index():
+        # The portal validates the server-side session, including expiry/blocking.
+        if session.get("account_session"):
+            return redirect(url_for("accounts.portal"))
         healthy, _revision = ready()
         return render_template("index.html", version=__version__, healthy=healthy,
                                mode=config["mode"]), 200 if healthy else 503

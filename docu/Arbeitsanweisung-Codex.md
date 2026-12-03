@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.3.3 · **Stand:** 3. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.3.4 · **Stand:** 3. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
+
+## Aktuelle Ergänzung 0.3.4: Nutzeranzeige und Trainings auf der Startseite
+
+Nutzer beauftragt ausdrücklich Version 0.3.4: angemeldetes Konto sichtbar machen und unter den drei Kacheln der persönlichen Homepage eine Liste verfügbarer Trainings anzeigen. Je Zeile Name links, Aktion rechts und bei gültigem Abschluss OK samt Ablaufdatum. Die bestehende englische Oberflächensprache beibehalten; Start training, Continue training und Repeat training unterscheiden den Vorgang.
+
+Name/E-Mail im gemeinsamen Portal-Kopfbereich stammen ausschließlich vom angemeldeten Konto, nicht von einem gerade verwalteten Zielkonto. Die persönliche Übersicht verwendet denselben Katalog und dieselben personenbezogenen Statusdaten wie My Training. Laufende veröffentlichte Teilnahmen an ihrer ursprünglichen Version fortsetzen; bei mehreren Sprachen Auswahl vor neuem Start erhalten. Pausierte Zugänge nicht starten, Entwürfe/archivierte Module nicht als verfügbar anbieten. Bestehende Matrix- und Kontoprüfungen weiterverwenden; keine neuen Rechte oder Migration nötig, Schema 0006.
+
+Lokale Prüfung: 107 Pythonprüfungen einschließlich sechs neuer Startseiten-/Identitätstests; Chrome bei 1440/390 px mit fünf synthetischen Modulen, vier Statusfällen, tatsächlichem Start/Fortsetzen und Abmeldung. Zwei Bedienungsbilder ergänzt. Serverupdate und Nutzerabnahme von 0.3.4 sind offen; keine Produktionskonten geändert.
 
 ## Aktuelle Ergänzung 0.3.3: Abschlussanzeige und Homepage-Version
 
