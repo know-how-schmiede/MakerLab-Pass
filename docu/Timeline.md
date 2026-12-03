@@ -2,9 +2,19 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.1.2
+**Aktuelle Version:** 0.2.0
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 3. Dezember 2026 — Version 0.2.0 — Registrierung und Kontoverwaltung lokal umgesetzt
+
+- Nutzer bestätigt die Installation erneut allgemein und beauftragt den nächsten Roadmap-Punkt. Der belegte installierte Serverstand bleibt 0.1.2, Schema 0001; Kiosk-Setup bleibt 0.1.1. Keine neue Versions- oder Statusausgabe und keine Abnahme von 0.2.0 daraus abgeleitet.
+- Nutzer legt `@hs-pforzheim.de` als erste erlaubte E-Mail-Domain fest und verlangt ausdrücklich eine im Backend von Admins bearbeitbare kommagetrennte Liste. Migration und Backend setzen diese Entscheidung um; Normalisierung, doppelte Einträge, leere Liste und exakte Domains sind geprüft. Rollen-/Systemeinstellungen bleiben beim System-Admin.
+- Version 0.2.0 implementiert Anmeldung/Abmeldung, serverseitige Sitzungen, CSRF-/Anfragelimits, Registrierung mit einmaliger E-Mail-Bestätigung und separater Freischaltung, Passwort-Reset, Profil sowie E-Mail-/Passwortänderungen. Benutzerverwaltung ergänzt Suche, Einladung, Freischaltung, Sperre, Entsperrung, Löschung und System-Admin-Rollenvergabe; geschützte Konten und der letzte aktive System-Admin werden serverseitig berücksichtigt.
+- Organisationen und Studiengänge sind pflegbar/deaktivierbar. Die Fakultät für Technik bleibt eine änderbare Vorauswahl; es werden keine realen Studiengänge erfunden. Geburtsdatum und Rückrufnummer sind vorläufig optional. Migration 0002 erhält bestehende Daten; aktive administrativ provisionierte Bootstrap-Konten werden als bestätigt übernommen.
+- Frühe dauerhafte Kontomailqueue mit Tokenreferenzen, HMAC-Rekonstruktion statt Klartext-Bearern, begrenzten Wiederholungen und atomaren Leases implementiert. TLS-SMTP ist lokal konfigurierbar; ein Dateitransport dient ausschließlich synthetischen Homeoffice-Tests. Ohne Transport bleibt Registrierung gesperrt. Der bestehende Mailtimer startet nur bei konfiguriertem Transport; Erinnerungen und allgemeines SMTP-Backend/Outbox folgen weiterhin in 0.4.0. Gunicorn-Zugriffslogs lassen Tokenpfade aus.
+- 32 lokale Konto-/Runtimeprüfungen erfolgreich, einschließlich befülltem Upgrade 0001 → 0002, parallelem Tokenverbrauch/Versand, Rollen- und Datensatzrechten, Sitzungssperren, SMTP-Simulation, auditbedingtem Rollback und Kontolöschung mit erhaltenem Audit. 24 Betriebs-/Kiosktests ebenfalls erfolgreich. Browsercheck für sechs Kontoseiten bei 1440/390 px sowie Statusseite erfolgreich; Aufnahmen im Design-Guide aktualisiert. Der lokale Chromecheck benötigte Ausführung außerhalb der Sandbox. Dokumentationsprüfung und `git diff --check` erfolgreich.
+- [Kontenanleitung und Prüfplan](Konten-und-Anmeldung.md), Datenbankdokumentation, Arbeitsanweisung, Roadmap, Betrieb und Einsteigeranleitung abgeglichen. Offen: Veröffentlichung/Update von 0.2.0 im realen LXC, echte SMTP-TLS-Verbindung und Zustellung, reale Studiengänge, Nutzerabnahme, Wiederherstellung sowie die weiter getrennten Kiosk-/mTLS-/NFC-Nachweise. Keine Installation oder GitHub-Veröffentlichung ausgeführt.
 
 ## 2. Dezember 2026 — Version 0.1.2 — Webanzeige nach dem Serverupdate bestätigt
 

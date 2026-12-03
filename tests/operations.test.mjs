@@ -118,17 +118,36 @@ main --apply --homeoffice --public-url http://192.168.10.20:8080
   }
 });
 
-test('web startup checks readiness and disables unimplemented background jobs', () => {
+test('web startup checks readiness and keeps mail disabled without configured transport', () => {
   const result = run(`${common}
 systemctl() { printf 'SYSTEMCTL %s\\n' "$*"; }
 wait_ready() { printf 'READY_CHECKED\\n'; }
+runtime_at() { return 1; }
 start_runtime
 `);
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /start makerlab-pass.service/);
   assert.match(result.stdout, /READY_CHECKED/);
-  assert.match(result.stdout, /disable --now makerlab-pass-reminders.timer makerlab-pass-mail.timer/);
+  assert.match(result.stdout, /disable --now makerlab-pass-reminders.timer/);
+  assert.match(result.stdout, /disable --now makerlab-pass-mail.timer/);
   assert.doesNotMatch(result.stdout, /enable --now/);
+});
+
+test('configured account mail is resumed after checked web startup', () => {
+  const result = run(`${common}
+systemctl() { printf 'SYSTEMCTL %s\\n' "$*"; }
+wait_ready() { :; }
+runtime_at() { [[ $2 == account-mail-enabled ]]; }
+start_runtime
+`);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /enable --now makerlab-pass-mail.timer/);
+  assert.match(result.stdout, /disable --now makerlab-pass-reminders.timer/);
+});
+
+test('service access logs omit request URLs containing bearer links', () => {
+  const source = readFileSync(path.join(root, 'script/common.sh'), 'utf8');
+  assert.match(source, /--access-logformat '%%\(m\)s %%\(s\)s %%\(L\)s'/);
 });
 
 test('confirmed first install configures homeoffice and starts the checked homepage', () => {

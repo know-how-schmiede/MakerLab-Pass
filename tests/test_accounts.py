@@ -1,0 +1,452 @@
+"""Account workflows use synthetic people and isolated temporary installations."""
+from concurrent.futures import ThreadPoolExecutor
+from email import policy
+from email.parser import BytesParser
+import contextlib
+import io
+import re
+import tempfile
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+from sqlalchemy import event, select, text
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session
+from werkzeug.security import generate_password_hash, check_password_hash
+
+from makerlab_pass import create_app
+from makerlab_pass.account_mail import send_mail
+from makerlab_pass.accounts import bearer, digest
+from makerlab_pass.config import load_config
+from makerlab_pass.database import make_engine, migrate, migration_config
+from makerlab_pass.models import (AccountMail, AccountSession, AccountToken, AllowedEmailDomain,
+    AuditEvent, OrganizationUnit, Person, StudyProgram, UserAccount, utc_now)
+from tools.runtime import main
+from alembic import command
+
+PASSWORD = "synthetic-password-123"
+HASH = generate_password_hash(PASSWORD)
+
+
+class AccountsTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.directory = Path(self.temp.name)
+        self.config_file = self.directory / "config.toml"
+        with contextlib.redirect_stdout(io.StringIO()):
+            main(["init-config", "--output", str(self.config_file), "--data-dir", str(self.directory),
+                  "--public-url", "http://127.0.0.1:8766", "--mode", "homeoffice"])
+        with self.config_file.open("a", encoding="utf-8") as output:
+            output.write('\n[account_mail]\ntransport = "file"\n')
+        self.config = load_config(self.config_file)
+        self.engine = make_engine(self.config)
+        self.addCleanup(self.engine.dispose)
+        migrate(self.engine)
+        self.app = create_app(self.config_file)
+        self.addCleanup(self.app.extensions["makerlab_engine"].dispose)
+        self.app.testing = True
+        self.client = self.app.test_client()
+        with Session(self.engine) as db:
+            unit = db.scalar(select(OrganizationUnit))
+            db.add(StudyProgram(faculty_id=unit.id, name="Synthetic Engineering"))
+            db.commit()
+            self.unit_id = unit.id
+            self.program_id = db.scalar(select(StudyProgram.id))
+        self.admin_id = self.add_account("system_admin")
+
+    def add_account(self, role="participant", status="active", verified=True):
+        with Session(self.engine) as db:
+            person = Person(first_name="Synthetic", last_name="User", person_group="student",
+                organization_unit_id=self.unit_id, study_program_id=self.program_id)
+            db.add(person)
+            db.flush()
+            user = UserAccount(person_id=person.id, email_normalized=f"test-{person.id}@hs-pforzheim.de",
+                password_hash=HASH, role=role, status=status, email_verified_at=utc_now() if verified else None)
+            db.add(user)
+            db.commit()
+            return user.id
+
+    def post(self, url, data=None, client=None):
+        client = client or self.client
+        client.get("/login")
+        with client.session_transaction() as jar:
+            csrf = jar["csrf"]
+        return client.post(url, data={**(data or {}), "csrf": csrf})
+
+    def login(self, account_id=None, client=None, next_path=""):
+        with Session(self.engine) as db:
+            address = db.get(UserAccount, account_id or self.admin_id).email_normalized
+        return self.post("/login" + next_path, {"email": address, "password": PASSWORD}, client=client)
+
+    def registration(self, **overrides):
+        return dict(first_name="Test", last_name="Student", person_group="student",
+                    organization_unit_id=str(self.unit_id), study_program_id=str(self.program_id),
+                    email="new@hs-pforzheim.de", password=PASSWORD, **overrides)
+
+    def token_link(self, purpose, account_id=None):
+        with Session(self.engine) as db:
+            query = select(AccountToken).where(AccountToken.purpose == purpose).order_by(AccountToken.id.desc())
+            if account_id:
+                query = query.where(AccountToken.account_id == account_id)
+            token = db.scalar(query)
+            return "/account/token/" + bearer(self.config, token.nonce)
+
+    def test_registration_verification_approval_and_staff_scope(self):
+        response = self.post("/register", self.registration())
+        self.assertEqual(response.status_code, 302)
+        with Session(self.engine) as db:
+            user = db.scalar(select(UserAccount).where(UserAccount.email_normalized == "new@hs-pforzheim.de"))
+            account_id = user.id
+            self.assertEqual((user.role, user.status, user.email_verified_at), ("participant", "pending", None))
+            self.assertTrue(check_password_hash(user.password_hash, PASSWORD))
+        self.login(account_id)
+        self.assertIn("Confirmation needed", self.client.get("/portal").text)
+        self.assertEqual(self.client.get("/profile").status_code, 302)
+        link = self.token_link("verify", account_id)
+        self.assertEqual(self.client.get(link).status_code, 200)
+        with Session(self.engine) as db:
+            self.assertIsNone(db.get(UserAccount, account_id).email_verified_at)
+        self.assertEqual(self.post(link).status_code, 302)
+        self.assertEqual(self.post(link).status_code, 400)
+        staff_id = self.add_account("staff")
+        self.login(staff_id)
+        self.assertEqual(self.post(f"/admin/accounts/{account_id}", {"action": "approve"}).status_code, 302)
+        self.assertEqual(self.client.get(f"/admin/accounts/{self.admin_id}").status_code, 403)
+        self.assertEqual(self.client.get("/admin/settings").status_code, 403)
+        self.assertEqual(self.post(f"/admin/accounts/{account_id}", {"action": "block"}).status_code, 403)
+        self.login(account_id)
+        self.assertEqual(self.client.get("/profile").status_code, 200)
+        self.assertEqual(self.client.get("/admin").status_code, 403)
+
+    def test_admin_can_edit_comma_separated_domains_but_not_roles_or_sessions(self):
+        admin_id = self.add_account("admin")
+        self.login(admin_id)
+        response = self.post("/admin/settings", {"action": "domains", "domains": " @HS-Pforzheim.de, example.edu,example.edu "})
+        self.assertEqual(response.status_code, 302)
+        with Session(self.engine) as db:
+            self.assertEqual(set(db.scalars(select(AllowedEmailDomain.domain_normalized).where(AllowedEmailDomain.is_active.is_(True)))), {"hs-pforzheim.de", "example.edu"})
+        for value in ("*@hs-pforzheim.de", "https://example.edu", "bad\nheader.edu"):
+            self.post("/admin/settings", {"action": "domains", "domains": value})
+            with Session(self.engine) as db:
+                self.assertEqual(len(db.scalars(select(AllowedEmailDomain.id).where(AllowedEmailDomain.is_active.is_(True))).all()), 2)
+        self.assertEqual(self.post("/admin/settings", {"action": "sessions", "idle_minutes": "1", "session_hours": "1"}).status_code, 403)
+        participant = self.add_account()
+        self.assertEqual(self.post(f"/admin/accounts/{participant}", {"action": "role", "role": "admin"}).status_code, 403)
+        self.assertNotIn(f"/admin/accounts/{self.admin_id}", self.client.get("/admin").text)
+
+    def test_domains_closed_empty_and_exact_match_no_role_injection(self):
+        bad = self.registration()
+        bad["email"] = "test@sub.hs-pforzheim.de"
+        self.assertEqual(self.post("/register", bad).status_code, 400)
+        bad["email"] = "test@hs-pforzheim.de.attacker.example"
+        self.assertEqual(self.post("/register", bad).status_code, 400)
+        good = self.registration()
+        good.update(role="system_admin", status="active", email_verified_at="now")
+        self.assertEqual(self.post("/register", good).status_code, 302)
+        with Session(self.engine) as db:
+            user = db.scalar(select(UserAccount).where(UserAccount.email_normalized == good["email"]))
+            self.assertEqual((user.role, user.status, user.email_verified_at), ("participant", "pending", None))
+        self.login()
+        self.post("/admin/settings", {"action": "domains", "domains": ""})
+        self.assertIn("currently unavailable", self.client.get("/register").text)
+
+    def test_profile_faculty_validation_inactive_existing_and_xss(self):
+        participant = self.add_account()
+        self.login(participant)
+        with Session(self.engine) as db:
+            another = OrganizationUnit(name="Other faculty", unit_type="faculty")
+            db.add(another)
+            db.commit()
+            other_id = another.id
+        values = self.registration()
+        values["organization_unit_id"] = str(other_id)
+        self.assertEqual(self.post("/profile", values).status_code, 400)
+        values["organization_unit_id"] = str(self.unit_id)
+        values["first_name"] = '<script>alert("test")</script>'
+        self.assertEqual(self.post("/profile", values).status_code, 302)
+        self.assertNotIn('<script>alert("test")</script>', self.client.get("/profile").text)
+        with Session(self.engine) as db:
+            db.get(StudyProgram, self.program_id).is_active = False
+            db.commit()
+        self.assertEqual(self.post("/profile", values).status_code, 302)
+        self.assertEqual(self.post("/register", self.registration()).status_code, 400)
+
+    def test_csrf_logout_session_expiry_and_safe_next(self):
+        self.client.get("/login")
+        self.assertEqual(self.client.post("/login", data={"email": "x", "password": "x"}).status_code, 400)
+        for destination in ("https://evil.example/", "//evil.example/", "/\\evil.example/"):
+            response = self.login(next_path="?next=" + destination)
+            self.assertEqual(response.location, "/portal")
+        with Session(self.engine) as db:
+            row = db.scalar(select(AccountSession))
+            row.last_seen_at -= 1801
+            db.commit()
+        self.assertEqual(self.client.get("/profile").status_code, 302)
+        self.login()
+        self.post("/logout")
+        self.assertEqual(self.client.get("/portal").status_code, 302)
+
+    def test_reset_generic_response_one_time_and_all_sessions_revoked(self):
+        self.login()
+        second = self.app.test_client()
+        self.login(client=second)
+        first_response = self.post("/password/forgot", {"email": "unknown@hs-pforzheim.de"})
+        second_response = self.post("/password/forgot", {"email": "test-1@hs-pforzheim.de"})
+        self.assertEqual(first_response.status_code, second_response.status_code)
+        self.assertEqual(first_response.location, second_response.location)
+        link = self.token_link("reset", self.admin_id)
+        response = self.post(link, {"password": "replacement-test-password"})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(second.get("/portal").status_code, 302)
+        self.assertEqual(self.post(link, {"password": PASSWORD}).status_code, 400)
+        with Session(self.engine) as db:
+            self.assertTrue(check_password_hash(db.get(UserAccount, self.admin_id).password_hash, "replacement-test-password"))
+            self.assertEqual(db.scalars(select(AccountSession)).all(), [])
+            self.assertNotIn("replacement-test-password", str(db.scalars(select(AuditEvent.changes_json)).all()))
+
+    def test_concurrent_token_consumption(self):
+        self.post("/register", self.registration())
+        link = self.token_link("verify")
+        clients = [self.app.test_client(), self.app.test_client()]
+        for client in clients:
+            client.get(link)
+        def consume(client):
+            with client.session_transaction() as jar:
+                csrf = jar["csrf"]
+            return client.post(link, data={"csrf": csrf}).status_code
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            results = list(workers.map(consume, clients))
+        self.assertEqual(sorted(results), [302, 400])
+        with Session(self.engine) as db:
+            self.assertEqual(len(db.scalars(select(AuditEvent).where(AuditEvent.action == "email.verified")).all()), 1)
+
+    def test_role_change_revocation_block_and_last_admin(self):
+        participant = self.add_account()
+        other_client = self.app.test_client()
+        self.login(participant, other_client)
+        self.login()
+        self.assertEqual(self.post(f"/admin/accounts/{self.admin_id}", {"action": "block"}).status_code, 409)
+        self.assertEqual(self.post(f"/admin/accounts/{self.admin_id}", {"action": "role", "role": "admin"}).status_code, 409)
+        self.assertEqual(self.post(f"/admin/accounts/{participant}", {"action": "role", "role": "staff"}).status_code, 302)
+        self.assertEqual(other_client.get("/portal").status_code, 302)
+        self.post(f"/admin/accounts/{participant}", {"action": "block"})
+        response = self.login(participant, other_client)
+        self.assertEqual(response.status_code, 400)
+        with Session(self.engine) as db:
+            changes = db.scalar(select(AuditEvent.changes_json).where(AuditEvent.action == "account.role_changed"))
+            self.assertIn('"old_role": "participant"', changes)
+            self.assertIn('"new_role": "staff"', changes)
+
+    def test_account_delete_retains_audit_and_cancels_tokens(self):
+        self.post("/register", self.registration())
+        with Session(self.engine) as db:
+            user = db.scalar(select(UserAccount).where(UserAccount.email_normalized == "new@hs-pforzheim.de"))
+            account_id, person_id = user.id, user.person_id
+        self.login()
+        self.assertEqual(self.post(f"/admin/accounts/{account_id}", {"action": "delete", "confirm": "DELETE"}).status_code, 302)
+        with Session(self.engine) as db:
+            self.assertIsNone(db.get(UserAccount, account_id))
+            self.assertIsNone(db.get(Person, person_id))
+            self.assertEqual(db.scalars(select(AccountToken)).all(), [])
+            deletion = db.scalar(select(AuditEvent).where(AuditEvent.action == "account.deleted"))
+            self.assertIsNotNone(deletion)
+            self.assertIsNone(deletion.target_account_id)
+        self.assertEqual(send_mail(self.engine, self.config), 0)
+
+    def test_audit_failure_rolls_back_mutation(self):
+        self.login()
+        def fail_audit(_conn, _cursor, statement, _params, _context, _many):
+            if statement.startswith("INSERT INTO audit_events"):
+                raise OperationalError("audit unavailable", {}, Exception("test"))
+        engine = self.app.extensions["makerlab_engine"]
+        event.listen(engine, "before_cursor_execute", fail_audit)
+        try:
+            response = self.post("/admin/settings", {"action": "domains", "domains": "replacement.example"})
+            self.assertEqual(response.status_code, 503)
+        finally:
+            event.remove(engine, "before_cursor_execute", fail_audit)
+        with Session(self.engine) as db:
+            self.assertEqual(db.scalars(select(AllowedEmailDomain.domain_normalized)).all(), ["hs-pforzheim.de"])
+
+    def test_test_mail_has_link_no_token_in_database_or_audit_and_concurrent_queue(self):
+        self.post("/register", self.registration())
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            results = list(workers.map(lambda _: send_mail(self.engine, self.config), range(2)))
+        self.assertEqual(sum(results), 1)
+        files = list((self.directory / "test-mail").glob("*.eml"))
+        self.assertEqual(len(files), 1)
+        link = self.token_link("verify")
+        message = BytesParser(policy=policy.default).parsebytes(files[0].read_bytes())
+        self.assertIn(link, message.get_content())
+        with self.engine.connect() as conn:
+            dumped = "\n".join(conn.connection.driver_connection.iterdump())
+        self.assertNotIn(link.rsplit("/", 1)[1], dumped)
+        self.assertEqual(send_mail(self.engine, self.config), 0)
+
+    def test_smtp_failure_backoff_and_revoked_token_cancelled(self):
+        self.post("/register", self.registration())
+        config = {**self.config, "account_mail": {"transport": "tls", "host": "mail.invalid", "port": 465, "from_address": "test@example.edu"}}
+        with patch("smtplib.SMTP_SSL", side_effect=OSError("do not disclose SMTP secret")):
+            self.assertEqual(send_mail(self.engine, config), 0)
+        with Session(self.engine) as db:
+            job = db.scalar(select(AccountMail))
+            self.assertEqual((job.status, job.attempts, job.last_error_code), ("queued", 1, "delivery_failed"))
+            job.next_attempt_at = 0
+            db.scalar(select(AccountToken)).revoked_at = 1
+            db.commit()
+        self.assertEqual(send_mail(self.engine, config), 0)
+        with Session(self.engine) as db:
+            self.assertEqual(db.scalar(select(AccountMail.status)), "cancelled")
+
+    def test_email_change_preserves_old_until_verified_rechecks_domain_and_revokes_sessions(self):
+        self.login()
+        self.post("/email/change", {"email": "changed@hs-pforzheim.de", "current_password": PASSWORD})
+        link = self.token_link("email_change")
+        with Session(self.engine) as db:
+            self.assertEqual(db.get(UserAccount, self.admin_id).email_normalized, "test-1@hs-pforzheim.de")
+        self.assertEqual(self.post(link).status_code, 302)
+        self.assertEqual(self.client.get("/portal").status_code, 302)
+        with Session(self.engine) as db:
+            self.assertEqual(db.get(UserAccount, self.admin_id).email_normalized, "changed@hs-pforzheim.de")
+
+    def test_disabled_mail_configuration_blocks_registration_and_production_file_transport(self):
+        self.app.config["MAKERLAB_CONFIG"]["account_mail"]["transport"] = "disabled"
+        self.assertIn("currently unavailable", self.client.get("/register").text)
+        self.assertEqual(self.post("/register", self.registration()).status_code, 503)
+        original = self.config_file.read_text()
+        self.config_file.write_text(original.replace('mode = "homeoffice"', 'mode = "production"').replace('http://127.0.0.1:8766', 'https://makerlab.example.edu'))
+        with self.assertRaises(ValueError):
+            load_config(self.config_file)
+
+    def test_rate_limit_shared_across_clients(self):
+        with Session(self.engine) as db:
+            address = db.get(UserAccount, self.admin_id).email_normalized
+        for _ in range(8):
+            self.assertEqual(self.post("/login", {"email": address, "password": "wrong"}).status_code, 400)
+        self.assertEqual(self.post("/login", {"email": address, "password": PASSWORD}, self.app.test_client()).status_code, 429)
+
+    def test_every_account_template_renders_for_authorized_users(self):
+        self.login()
+        for url in ("/portal", "/profile", "/admin", "/admin/settings", "/admin/accounts/new", f"/admin/accounts/{self.admin_id}", "/password/forgot", "/register"):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn("MakerLab Pass", response.text)
+
+    def test_password_change_needs_current_password_and_revokes_sessions(self):
+        self.login()
+        self.post("/password/change", {"current_password": "wrong", "password": "new-test-password-123"})
+        with Session(self.engine) as db:
+            self.assertTrue(check_password_hash(db.get(UserAccount, self.admin_id).password_hash, PASSWORD))
+        self.post("/password/change", {"current_password": PASSWORD, "password": "new-test-password-123"})
+        self.assertEqual(self.client.get("/portal").status_code, 302)
+        with Session(self.engine) as db:
+            self.assertTrue(check_password_hash(db.get(UserAccount, self.admin_id).password_hash, "new-test-password-123"))
+
+    def test_expired_token_and_absolute_session_expiry(self):
+        self.post("/register", self.registration())
+        link = self.token_link("verify")
+        with Session(self.engine) as db:
+            db.scalar(select(AccountToken)).expires_at = 1
+            db.commit()
+        self.assertEqual(self.post(link).status_code, 400)
+        self.login()
+        with Session(self.engine) as db:
+            db.scalar(select(AccountSession)).expires_at = 1
+            db.commit()
+        self.assertEqual(self.client.get("/portal").status_code, 302)
+
+    def test_invitation_unblock_reissue_and_stammdaten(self):
+        self.login()
+        values = self.registration()
+        values["email"] = "invited@external.example"
+        self.assertEqual(self.post("/admin/accounts/new", values).status_code, 302)
+        with Session(self.engine) as db:
+            target_id = db.scalar(select(UserAccount.id).where(UserAccount.email_normalized == values["email"]))
+        previous = self.token_link("verify", target_id)
+        for action in ("block", "unblock", "resend"):
+            self.assertEqual(self.post(f"/admin/accounts/{target_id}", {"action": action}).status_code, 302)
+        self.assertEqual(self.post(previous).status_code, 400)
+        self.assertEqual(self.post(self.token_link("verify", target_id)).status_code, 302)
+        self.assertEqual(self.post("/admin/settings", {"action": "unit", "name": "Synthetic organisation", "unit_type": "organization"}).status_code, 302)
+        with Session(self.engine) as db:
+            unit = db.scalar(select(OrganizationUnit).where(OrganizationUnit.name == "Synthetic organisation"))
+            unit_id = unit.id
+        self.post("/admin/settings", {"action": "default", "unit_id": str(unit_id)})
+        values["organization_unit_id"] = str(unit_id)
+        values["study_program_id"] = ""
+        self.assertEqual(self.post("/profile", values).status_code, 302)
+        self.post("/admin/settings", {"action": "sessions", "idle_minutes": "10", "session_hours": "2"})
+        self.assertEqual(self.client.get("/admin/settings").status_code, 302)
+
+    def test_smtp_tls_success_and_reclaimed_lease_with_bounded_failure(self):
+        self.post("/register", self.registration())
+        config = {**self.config, "account_mail": {"transport": "starttls", "host": "mail.invalid", "port": 587, "from_address": "test@example.edu", "username": "test", "password": "synthetic-smtp-secret"}}
+        with patch("smtplib.SMTP") as smtp:
+            self.assertEqual(send_mail(self.engine, config), 1)
+            connection = smtp.return_value
+            connection.starttls.assert_called_once()
+            connection.login.assert_called_once_with("test", "synthetic-smtp-secret")
+            connection.send_message.assert_called_once()
+        with Session(self.engine) as db:
+            job = db.scalar(select(AccountMail))
+            job.status, job.attempts, job.lease_until, job.lease_token = "sending", 4, 1, "expired-test-lease"
+            db.commit()
+        with patch("smtplib.SMTP", side_effect=OSError("secret not logged")):
+            self.assertEqual(send_mail(self.engine, config), 0)
+        with Session(self.engine) as db:
+            job = db.scalar(select(AccountMail))
+            self.assertEqual((job.status, job.attempts), ("failed", 5))
+            job.status, job.lease_until = "sending", 1
+            db.commit()
+        with patch("smtplib.SMTP") as smtp:
+            self.assertEqual(send_mail(self.engine, config), 0)
+            smtp.assert_not_called()
+        with Session(self.engine) as db:
+            self.assertEqual(db.scalar(select(AccountMail.status)), "failed")
+
+    def test_changed_domain_blocks_email_change_token(self):
+        self.login()
+        self.post("/email/change", {"email": "other@hs-pforzheim.de", "current_password": PASSWORD})
+        link = self.token_link("email_change")
+        self.post("/admin/settings", {"action": "domains", "domains": "other.example"})
+        self.assertEqual(self.post(link).status_code, 409)
+        with Session(self.engine) as db:
+            self.assertEqual(db.get(UserAccount, self.admin_id).email_normalized, "test-1@hs-pforzheim.de")
+
+    def test_malformed_csrf_rejected_and_production_cookie_flags(self):
+        self.client.get("/login")
+        self.assertEqual(self.client.post("/login", data={"csrf": "ungültig"}).status_code, 400)
+        body = self.config_file.read_text().replace('mode = "homeoffice"', 'mode = "production"').replace('http://127.0.0.1:8766', 'https://makerlab.example.edu').replace('transport = "file"', 'transport = "disabled"')
+        self.config_file.write_text(body)
+        production = create_app(self.config_file)
+        self.addCleanup(production.extensions["makerlab_engine"].dispose)
+        response = production.test_client().get("/login", base_url="https://makerlab.example.edu")
+        flags = response.headers["Set-Cookie"]
+        for value in ("HttpOnly", "Secure", "SameSite=Lax"):
+            self.assertIn(value, flags)
+
+
+class UpgradeTest(unittest.TestCase):
+    def test_populated_0001_upgrade_preserves_account_hash_and_audit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            engine = make_engine({"data_dir": directory})
+            try:
+                config = migration_config()
+                with engine.begin() as conn:
+                    config.attributes["connection"] = conn
+                    command.upgrade(config, "0001")
+                    conn.execute(text("INSERT INTO people VALUES (1,'Synthetic','Bootstrap','employee')"))
+                    conn.execute(text("INSERT INTO user_accounts VALUES (1,1,'bootstrap@example.edu',:hash,'system_admin','active')"), {"hash": HASH})
+                    conn.execute(text("INSERT INTO audit_events VALUES (1,1,'account.created',1,'2026-12-01T00:00:00Z','success')"))
+                migrate(engine)
+                migrate(engine)
+                with Session(engine) as db:
+                    self.assertEqual(db.get(UserAccount, 1).password_hash, HASH)
+                    self.assertIsNotNone(db.get(UserAccount, 1).email_verified_at)
+                    self.assertEqual(db.get(AuditEvent, 1).action, "account.created")
+                    self.assertEqual(db.get(Person, 1).last_name, "Bootstrap")
+            finally:
+                engine.dispose()

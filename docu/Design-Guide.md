@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.1.2 · **Stand:** 2. Dezember 2026 · **Status:** lokale Gestaltungsentwürfe und erste Backend-Statusseite
+**Version:** 0.2.0 · **Stand:** 3. Dezember 2026 · **Status:** Gestaltungsentwürfe, Backend-Statusseite und lokal geprüfte Kontooberflächen
 
 ## Bezug zur MakerLab-Homepage
 
@@ -14,7 +14,7 @@ Die Aufnahmen unter „Beispielansichten“ zeigen die lokalen HTML-Entwürfe mi
 
 ## Erste installierbare Startseite
 
-Die Flask-Startseite in `makerlab_pass/templates/index.html` und `makerlab_pass/static/site.css` verwendet die vorhandene Bildmarke, Farbwelt und Systemschriften. Sie zeigt die Version aus `version.py`, den Betriebsmodus und die tatsächliche Datenbank-/Release-Bereitschaft. Anmeldung und Fachmodule werden als folgende Schritte beschrieben und nicht als bereits nutzbare Funktionen angeboten. Die bisherigen Vorschau-Screenshots unterhalb dieses Dokuments zeigen weiterhin die getrennten Designentwürfe.
+Die Flask-Startseite in `makerlab_pass/templates/index.html` und `makerlab_pass/static/site.css` verwendet die vorhandene Bildmarke, Farbwelt und Systemschriften. Sie zeigt die Version aus `version.py`, den Betriebsmodus und die tatsächliche Datenbank-/Release-Bereitschaft. Ab 0.2.0 führt die Statusseite zur tatsächlich implementierten Anmeldung; Einweisungen, Zertifikate, Chat und Anwesenheit bleiben als spätere Schritte gekennzeichnet. Die bisherigen Vorschau-Screenshots unterhalb dieses Dokuments zeigen weiterhin die getrennten Designentwürfe.
 
 Die folgenden beiden Aufnahmen zeigen die lokal gestartete Anwendung mit Testdatenbank, keine bereits abgenommene LXC-Installation:
 
@@ -23,6 +23,20 @@ Die folgenden beiden Aufnahmen zeigen die lokal gestartete Anwendung mit Testdat
 ![Installationsseite auf dem Mobilgerät](screenshots/installation-mobil.png)
 
 Bei laufender lokaler Anwendung lassen sich diese Bilder mit `node tools/capture-runtime.mjs` erneuern. Standardadresse ist `http://127.0.0.1:8766`; abweichende Adresse über `PREVIEW_URL`, Chrome-/Chromium-Pfad über `CHROME_BIN` setzen. Der Test prüft HTTP-Erfolg, Version, Bereitschaft, Bilder und horizontale Überläufe bei 1440 und 390 Pixeln.
+
+## Kontooberflächen in 0.2.0
+
+Anmeldung, Registrierung, Kontoübersicht, Profil, Benutzerverwaltung und Einstellungen verwenden die vorhandene Farbwelt, Systemschrift, beschriftete Formularfelder und Tastaturfokus. Die tatsächlich laufende Flask-Anwendung wurde mit synthetischen Konten lokal bei 1440 und 390 Pixeln geprüft, einschließlich Anmeldung im Browser, Studiengangsfilter, Versionstitel und horizontalem Seitenüberlauf. Diese Aufnahmen sind keine LXC- oder SMTP-Abnahme. Die nachfolgenden historischen Nutzeraufnahmen bleiben getrennt.
+
+![Anmeldung am Arbeitsplatz, lokaler Stand 0.2.0](screenshots/konten-anmeldung-desktop.png)
+
+![Registrierung auf dem Mobilgerät, synthetische Studiengangsliste](screenshots/konten-registrierung-mobil.png)
+
+![Backend mit kommagetrennter Domainliste und Sitzungseinstellungen](screenshots/konten-einstellungen-desktop.png)
+
+Weitere geprüfte Aufnahmen: [mobile Anmeldung](screenshots/konten-anmeldung-mobil.png), [Desktop-Registrierung](screenshots/konten-registrierung-desktop.png), [Übersicht](screenshots/konten-uebersicht-desktop.png), [mobile Übersicht](screenshots/konten-uebersicht-mobil.png), [Profil](screenshots/konten-profil-desktop.png), [mobiles Profil](screenshots/konten-profil-mobil.png), [Kontenverwaltung](screenshots/konten-verwaltung-desktop.png), [mobile Kontenverwaltung](screenshots/konten-verwaltung-mobil.png) und [mobile Einstellungen](screenshots/konten-einstellungen-mobil.png).
+
+`node tools/capture-runtime.mjs --accounts` ergänzt den normalen Statusseitencheck um diese sechs Kontoseiten. Dafür eine isolierte lokale Testinstanz mit synthetischem System-Admin, aktivem Test-Mailtransport und synthetischen Studiengängen bereitstellen; dessen Daten über `PREVIEW_ACCOUNT_EMAIL` und `PREVIEW_ACCOUNT_PASSWORD` lokal setzen. Das Skript schreibt keine Passwörter in die Ausgabe. Niemals mit echten Konten oder Produktivdaten für veröffentlichte Screenshots ausführen.
 
 ## Nutzeraufnahme aus dem Homeoffice LXC
 

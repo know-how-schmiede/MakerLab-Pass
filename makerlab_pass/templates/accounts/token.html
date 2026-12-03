@@ -1,0 +1,4 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Confirm account action{% endblock %}
+{% block content %}<div class="account-heading"><p class="eyebrow">Account security</p><h1>{{ 'Set a new password.' if purpose == 'reset' else 'Confirm your email.' }}</h1><p>{{ 'Choose a new password. All existing sessions will end.' if purpose == 'reset' else 'Confirm that you requested this action. Opening this page alone does not change your account.' }}</p></div>
+<section class="form-card narrow"><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">{% if purpose == 'reset' %}<label>New password<input type="password" name="password" minlength="12" maxlength="256" autocomplete="new-password" required></label>{% endif %}<button class="button">{{ 'Save password' if purpose == 'reset' else 'Confirm email address' }}</button></form></section>{% endblock %}

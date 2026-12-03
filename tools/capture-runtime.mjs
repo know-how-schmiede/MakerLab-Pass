@@ -74,6 +74,60 @@ try {
     await writeFile(path.join(output, name), Buffer.from(shot.data, 'base64'));
     console.log(`${name}: ready, version ${version}, assets and layout verified (${width}px)`);
   }
+  if (process.argv.includes('--accounts')) {
+    const visit = async pathname => {
+      await command('Page.navigate', { url: url + pathname });
+      for (let attempt = 0; attempt < 100; attempt++) {
+        if (await evaluate(`document.readyState === 'complete' && location.pathname === ${JSON.stringify(pathname)} && Boolean(document.querySelector('.account-main'))`)) return;
+        await delay(50);
+      }
+      throw new Error(`Account page failed: ${pathname}`);
+    };
+    const captureAccount = async (pathname, name, width, mobile) => {
+      await command('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile });
+      await visit(pathname);
+      const state = await evaluate(`({ width: innerWidth, scroll: document.documentElement.scrollWidth, title: document.title, labels: [...document.querySelectorAll('input:not([type=hidden]),select,textarea')].every(e => e.labels.length > 0) })`);
+      assert.ok(state.scroll <= state.width, `${pathname}: horizontal overflow at ${width}px`);
+      assert.ok(state.title.includes(version));
+      assert.ok(state.labels, `${pathname}: field without label`);
+      if (pathname === '/register') {
+        assert.ok(await evaluate(`document.querySelector('select[name=study_program_id]').required`));
+        assert.ok(await evaluate(`(() => { const s = document.querySelector('select[name=study_program_id]'); return [...s.options].filter(o => o.value && !o.disabled).length > 0; })()`));
+        assert.ok(await evaluate(`(() => {
+          const form = document.querySelector('main form');
+          const group = form.elements.namedItem('person_group');
+          const units = form.elements.namedItem('organization_unit_id');
+          const programs = form.elements.namedItem('study_program_id');
+          group.value = 'employee'; group.dispatchEvent(new Event('change'));
+          if (programs.required) return false;
+          group.value = 'student'; group.dispatchEvent(new Event('change'));
+          programs.value = [...programs.options].find(o => o.value && !o.disabled).value;
+          units.dispatchEvent(new Event('change'));
+          return programs.required && programs.value === '';
+        })()`), 'Programme validation and selection reset');
+      }
+      const metrics = await command('Page.getLayoutMetrics');
+      const shot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true,
+        clip: { x: 0, y: 0, width, height: Math.ceil(metrics.cssContentSize.height), scale: 1 } });
+      await writeFile(path.join(output, `konten-${name}-${mobile ? 'mobil' : 'desktop'}.png`), Buffer.from(shot.data, 'base64'));
+      console.log(`${pathname}: version, labels and layout verified (${width}px)`);
+    };
+    for (const [pathname, name] of [['/login', 'anmeldung'], ['/register', 'registrierung']]) {
+      for (const [width, mobile] of [[1440, false], [390, true]]) await captureAccount(pathname, name, width, mobile);
+    }
+    assert.ok(process.env.PREVIEW_ACCOUNT_EMAIL && process.env.PREVIEW_ACCOUNT_PASSWORD, 'Synthetic preview account credentials required');
+    await visit('/login');
+    await evaluate(`(() => { document.querySelector('[name=email]').value = ${JSON.stringify(process.env.PREVIEW_ACCOUNT_EMAIL)}; document.querySelector('[name=password]').value = ${JSON.stringify(process.env.PREVIEW_ACCOUNT_PASSWORD)}; document.querySelector('main form').requestSubmit(); })()`);
+    let signedIn = false;
+    for (let attempt = 0; attempt < 100; attempt++) {
+      if (await evaluate(`location.pathname === '/portal' && document.readyState === 'complete'`)) { signedIn = true; break; }
+      await delay(50);
+    }
+    assert.ok(signedIn, 'Synthetic account sign-in failed');
+    for (const [pathname, name] of [['/portal', 'uebersicht'], ['/profile', 'profil'], ['/admin', 'verwaltung'], ['/admin/settings', 'einstellungen']]) {
+      for (const [width, mobile] of [[1440, false], [390, true]]) await captureAccount(pathname, name, width, mobile);
+    }
+  }
   await command('Browser.close');
 } finally {
   socket?.close();

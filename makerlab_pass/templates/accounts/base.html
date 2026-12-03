@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MakerLab Pass – Version {{ version }} · {% block title %}Your account{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+  <script src="{{ url_for('static', filename='profile.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header><div class="wrap masthead"><a class="wordmark" href="{{ url_for('index') }}">MakerLab <strong>Pass</strong></a><span>Safety. Skills. Making.</span></div></header>
+  <nav class="wrap account-nav" aria-label="Main">
+    {% if account %}
+    <a href="{{ url_for('accounts.portal') }}">Overview</a>
+    {% if account.status == 'active' and account.email_verified_at %}<a href="{{ url_for('accounts.profile') }}">My profile</a>
+    {% if account.role != 'participant' %}<a href="{{ url_for('accounts.administration') }}">Accounts</a>{% endif %}
+    {% if account.role in ['admin','system_admin'] %}<a href="{{ url_for('accounts.settings') }}">Settings</a>{% endif %}{% endif %}
+    <form method="post" action="{{ url_for('accounts.logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="quiet">Sign out</button></form>
+    {% else %}<a href="{{ url_for('accounts.login') }}">Sign in</a><a href="{{ url_for('accounts.register') }}">Create account</a>{% endif %}
+  </nav>
+  <main id="main" class="wrap account-main">
+    {% for category, message in get_flashed_messages(with_categories=true) %}<div class="notice {{ 'error' if category == 'error' else '' }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer><div class="wrap">MakerLab Pass · Version {{ version }}<span>Safety training, certificates and NFC check-in.</span></div></footer>
+</body>
+</html>

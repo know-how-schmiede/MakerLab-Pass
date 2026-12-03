@@ -1,0 +1,11 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="account-heading"><p class="eyebrow">Join your MakerLab</p><h1>Create your account.</h1><p>Confirm your email address, then wait for staff approval. You do not need an NFC tag.</p></div>
+{% if enabled %}<section class="form-card"><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% include 'accounts/profile_fields.html' %}
+<div class="form-grid"><label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" value="{{ request.form.get('email','') }}" required></label>
+<label>Password · at least 12 characters<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required></label></div>
+<button class="button">Create account</button></form></section>
+{% else %}<aside class="notice">Self-registration is currently unavailable. Please contact the MakerLab team.</aside>{% endif %}
+{% endblock %}

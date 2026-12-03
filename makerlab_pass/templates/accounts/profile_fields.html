@@ -1,0 +1,12 @@
+{% set selected_unit = request.form.get('organization_unit_id', person.organization_unit_id|string if person and person.organization_unit_id else default_unit|string) %}
+{% set selected_program = request.form.get('study_program_id', person.study_program_id|string if person and person.study_program_id else '') %}
+<div class="form-grid">
+<label>First name<input name="first_name" autocomplete="given-name" maxlength="100" value="{{ request.form.get('first_name', person.first_name if person else '') }}" required></label>
+<label>Last name<input name="last_name" autocomplete="family-name" maxlength="100" value="{{ request.form.get('last_name', person.last_name if person else '') }}" required></label>
+<label>Birth date (optional)<input type="date" name="date_of_birth" autocomplete="bday" value="{{ request.form.get('date_of_birth', person.date_of_birth if person and person.date_of_birth else '') }}"></label>
+<label>Phone for callbacks (optional)<input type="tel" name="phone" autocomplete="tel" maxlength="50" value="{{ request.form.get('phone', person.phone if person else '') }}"></label>
+<label>Person group<select name="person_group" required>{% for value, label in [('student','Student'),('employee','Employee'),('external','External')] %}<option value="{{ value }}" {{ 'selected' if request.form.get('person_group', person.person_group if person else 'student') == value }}>{{ label }}</option>{% endfor %}</select></label>
+<label>Faculty / organisation<select name="organization_unit_id" required><option value="">Select organisation</option>{% for unit in units %}{% if unit.is_active or selected_unit == unit.id|string %}<option value="{{ unit.id }}" data-kind="{{ unit.unit_type }}" {{ 'selected' if selected_unit == unit.id|string }}>{{ unit.name }}{{ ' (inactive)' if not unit.is_active }}</option>{% endif %}{% endfor %}</select></label>
+<label class="program-field">Study programme<select name="study_program_id"><option value="">Select programme</option>{% for program in programs %}{% if program.is_active or selected_program == program.id|string %}<option value="{{ program.id }}" data-faculty="{{ program.faculty_id }}" {{ 'selected' if selected_program == program.id|string }}>{{ program.name }}{{ ' (inactive)' if not program.is_active }}</option>{% endif %}{% endfor %}</select></label>
+</div>
+<p class="hint">Students in a faculty must select a matching study programme. For organisations, no programme is required. Person group and account permissions are managed separately.</p>

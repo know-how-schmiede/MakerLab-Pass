@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.1.2 · **Stand:** 2. Dezember 2026
+**Version:** 0.2.0 · **Stand:** 3. Dezember 2026
 
 Für die erste Arbeit mit Linux gibt es eine eigene [Installations- und Update-Anleitung für Einsteiger](Installation-und-Updates.md). Sie erklärt die Konsolenbedienung, die Setup-Rückfragen und die Diagnosebefehle Schritt für Schritt. Dieser Betriebsleitfaden enthält die ergänzenden technischen Hintergründe und den Wiederherstellungsplan.
 
@@ -10,7 +10,7 @@ Für die erste Arbeit mit Linux gibt es eine eigene [Installations- und Update-A
 
 Der Server läuft in einem **Debian-13-LXC-Container unter Proxmox**. Die Skripte werden im Container ausgeführt. Proxmox, Netzwerk und der vorgeschaltete HTTPS-Reverse-Proxy werden separat administriert. Ein unprivilegierter LXC ohne Docker, Nesting oder privilegierte Gerätefreigaben genügt für den Webserver; der NFC-Leser bleibt lokal am Türterminal.
 
-Version 0.1.0 liefert eine installierbare Flask-Anwendung mit Status-Startseite, SQLAlchemy-Grundmodellen, Alembic-Migration und Runtime-CLI. `setupMakerLabPass --plan` bleibt schreibfrei; `--apply` installiert nach Bestätigung und startet auch den Webdienst. Registrierung, Web-Anmeldung und die übrigen Fachmodule fehlen noch. Der Nutzer hat die erfolgreiche Installation im Debian-13-LXC am 2. Dezember 2026 bestätigt und verwendet die Proxmox-Konsole als root. Die bestätigte Rechneradresse und Installationsbestätigung stehen in der ignorierten lokalen Projektkonfiguration `.local/test-environment.json`; sie sind keine allgemeinen Standards. Das echte Update von 0.1.0 auf 0.1.2 ist inzwischen mit Exit-Code 0, passender Revision und aktivem Dienst belegt. Datenerhalt anhand befüllter Testdatensätze und die Wiederherstellung bleiben offen. Version 0.1.1 ergänzt das separate Kiosk-Erstsetup.
+Version 0.1.0 liefert eine installierbare Flask-Anwendung mit Status-Startseite, SQLAlchemy-Grundmodellen, Alembic-Migration und Runtime-CLI. `setupMakerLabPass --plan` bleibt schreibfrei; `--apply` installiert nach Bestätigung und startet auch den Webdienst. Version 0.2.0 ergänzt Registrierung, Web-Anmeldung, Kontenverwaltung und eine frühe Kontomailqueue; Einrichtung und offene reale Nachweise stehen in [Konten und Anmeldung](Konten-und-Anmeldung.md). Die übrigen Fachmodule fehlen noch. Der Nutzer hat die erfolgreiche Installation im Debian-13-LXC am 2. Dezember 2026 bestätigt und verwendet die Proxmox-Konsole als root. Die bestätigte Rechneradresse und Installationsbestätigung stehen in der ignorierten lokalen Projektkonfiguration `.local/test-environment.json`; sie sind keine allgemeinen Standards. Das echte Update von 0.1.0 auf 0.1.2 ist inzwischen mit Exit-Code 0, passender Revision und aktivem Dienst belegt. Datenerhalt anhand befüllter Testdatensätze und die Wiederherstellung bleiben offen. Version 0.1.1 ergänzt das separate Kiosk-Erstsetup.
 
 Der frühere [Nutzer-Screenshot des LXC-Teststands](Design-Guide.md#nutzeraufnahme-aus-dem-homeoffice-lxc) vom 2. Dezember 2026 zeigt die erreichbare Startseite in Version 0.1.0 mit „Setup needs attention“. Danach hat der Nutzer die erfolgreiche Installation bestätigt. Neue Status-/Journal-/Bereitschaftsausgaben wurden nicht vorgelegt; keine konkrete Fehlerursache oder Behebung daraus ableiten. Neustart, Update und Wiederherstellung sind weiterhin gesondert zu prüfen.
 
@@ -207,7 +207,7 @@ bash /opt/makerlab-pass/current/script/setupMakerLabPassService
 bash /opt/makerlab-pass/current/script/statusMakerLabPass
 ```
 
-Das Setup legt noch keinen Admin automatisch an, weil die Web-Anmeldung erst in 0.2.0 folgt. Optional lässt sich ein erster System-Admin bereits interaktiv über `create-admin` mit verdeckter Passworteingabe vorbereiten. Dabei werden Passwort-Hash und Audit-Eintrag gespeichert. Die späteren SMTP-/Erinnerungseinstellungen sind noch nicht verfügbar; das Setup versendet keine E-Mail.
+Das Setup legt keinen Admin automatisch an. Ein erster System-Admin wird interaktiv über `create-admin` mit verdeckter Passworteingabe angelegt; danach ist ab dem tatsächlich installierten 0.2.0 die Anmeldung unter `/login` möglich. Passwort-Hash und Audit-Eintrag werden gemeinsam gespeichert. Kontomails benötigen den lokalen Konfigurationsblock aus [Konten und Anmeldung](Konten-und-Anmeldung.md); allgemeines SMTP-Backend und Erinnerungen sind noch nicht verfügbar. Das Setup selbst versendet keine E-Mail.
 
 ## Dateiaufbau und Dienste
 
@@ -221,9 +221,9 @@ Das Setup legt noch keinen Admin automatisch an, weil die Web-Anmeldung erst in 
 | `/var/lib/makerlab-pass` | Datenbank, private PDFs und Anwendungsdaten; für das Dienstkonto schreibbar |
 | `/var/backups/makerlab-pass/<zeit>-<kennung>` | Root-private Updatesicherung, Modus 0700 |
 
-Systemd verwaltet `makerlab-pass.service` und bei Aktivierung den Update-Timer. Unit-Dateien für Erinnerungen und Versand werden vorbereitet, deren Timer bleiben in 0.1.0 deaktiviert. Die späteren Prozesse sollen als kurzlebige Einzelprozesse arbeiten. Ein systemd-Timer startet denselben bereits aktiven Dienst nicht erneut. [systemd-Timerverhalten](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html).
+Systemd verwaltet `makerlab-pass.service` und bei Aktivierung den Update-Timer. Unit-Dateien für Erinnerungen und Versand werden vorbereitet. Ab 0.2.0 aktiviert der Startablauf den Kontomailtimer nur bei konfiguriertem Transport und erfolgreicher Webbereitschaft; der Erinnerungstimer bleibt deaktiviert. Die Mailprozesse arbeiten als kurzlebige Einzelprozesse. Ein systemd-Timer startet denselben bereits aktiven Dienst nicht erneut. [systemd-Timerverhalten](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html).
 
-Die erzeugten Units sind skriptverwaltet. Lokale Ergänzungen über systemd-Drop-ins pflegen; Port und Worker in der root-eigenen Installationskonfiguration ändern und anschließend das Service-Skript ausführen. Diensteinstellungen werden dabei neu erzeugt. Ein erforderliches SMTP-Geheimnis wird verschlüsselt in Backend-Einstellungen gespeichert; der dazugehörige Schlüssel liegt in der root-verwalteten Laufzeitkonfiguration außerhalb des Git-Repositories. Die konkrete Verschlüsselung ist noch zu implementieren.
+Die erzeugten Units sind skriptverwaltet. Lokale Ergänzungen über systemd-Drop-ins pflegen; Port und Worker in der root-eigenen Installationskonfiguration ändern und anschließend das Service-Skript ausführen. Diensteinstellungen werden dabei neu erzeugt. Der frühe Kontomailtransport aus 0.2.0 verwendet ausschließlich die geschützte lokale TOML-Konfiguration. Für das spätere allgemeine SMTP-Backend wird das Geheimnis verschlüsselt in Backend-Einstellungen gespeichert; der dazugehörige Schlüssel liegt in der root-verwalteten Laufzeitkonfiguration außerhalb des Git-Repositories. Diese Backend-Verschlüsselung ist noch zu implementieren. Gunicorn-Zugriffslogs enthalten in den neuen Units keine Requestpfade, damit Bestätigungs-/Reset-Links nicht protokolliert werden; externe Proxylogs entsprechend konfigurieren.
 
 ## Nichtinteraktiver Updateablauf
 
@@ -252,7 +252,7 @@ Keine bloße Git-Rücksetzung gegen eine bereits migrierte Datenbank durchführe
 
 ## Verbindlicher Runtime-Vertrag für die spätere Implementierung
 
-Die Skripte verlangen `requirements.lock` (vollständig aufgelöst, Versionspins und Hashes), `wsgi.py` mit `app`, `version.py` und `tools/runtime.py`. Diese Dateien sind ab 0.1.0 für die erste Statusseite enthalten. Fehlende Dateien verhindern weiterhin eine Installation. Der folgende Vertrag enthält auch spätere Mailfunktionen: `prepare-reminders` und `send-mail` brechen derzeit ausdrücklich mit einem Fehler ab; ihre Timer sind deaktiviert. Die übrigen Befehle sind implementiert, Web-Anmeldung und die Fachmodule stehen noch aus.
+Die Skripte verlangen `requirements.lock` (vollständig aufgelöst, Versionspins und Hashes), `wsgi.py` mit `app`, `version.py` und `tools/runtime.py`. Diese Dateien sind ab 0.1.0 für die erste Statusseite enthalten. Fehlende Dateien verhindern weiterhin eine Installation. Der folgende Vertrag enthält auch spätere Mailfunktionen: `prepare-reminders` bricht weiterhin ausdrücklich ab; sein Timer bleibt deaktiviert. `send-mail` verarbeitet ab 0.2.0 die frühe Kontomailqueue; deren Timer wird nur bei konfiguriertem Kontomailtransport aktiviert. `account-mail-enabled` meldet per Exit-Code 0 einen konfigurierten Transport, sonst 1. Web-Anmeldung und Kontenabläufe sind implementiert, die übrigen Fachmodule stehen noch aus. Einrichtung und Nachweise stehen in [Konten und Anmeldung](Konten-und-Anmeldung.md).
 
 `tools/runtime.py` muss mit dem Python-Interpreter des Releases folgende Befehle bereitstellen und bei Fehlern einen Exit-Code ungleich null liefern:
 
@@ -264,13 +264,14 @@ Die Skripte verlangen `requirements.lock` (vollständig aufgelöst, Versionspins
 | `create-admin` | Ersten System-Admin mit verdeckter Passworteingabe anlegen; Eingabe aus TTY lesen, da `runuser` verwendet wird |
 | `maintenance-info` | Projektversion, Migrationsstand und Admin-Kontokennungen ohne Passwörter oder SMTP-Geheimnisse anzeigen |
 | `prepare-reminders` | Fällige Nachrichten unter Beachtung des Backend-Zeitfensters idempotent erzeugen und veraltete Nachrichten verwerfen |
-| `send-mail --limit 20` | Fällige Chat-Infomails idempotent einplanen; anschließend höchstens 20 fällige Nachrichten mit atomarer Reservierung, erneuter Lesestatus-/Berechtigungsprüfung und begrenzten Wiederholungen verarbeiten |
+| `send-mail --limit 20` | Aktuell höchstens 20 fällige Kontomails mit atomarer Lease und begrenzten Wiederholungen verarbeiten; bei deaktiviertem Transport ohne Versand erfolgreich beenden. Chat-/Erinnerungsmails folgen später. |
+| `account-mail-enabled` | Exit-Code 0 bei konfiguriertem Kontomailtransport, sonst 1; keine Ausgabe von Geheimnissen |
 
 `GET /health/ready` muss nur bei erreichbarer Datenbank und passendem Migrationsstand HTTP 200 liefern, dessen Textkörper exakt der Datei `REVISION` des laufenden Releases entspricht, ohne abschließenden Zeilenumbruch. SMTP-Ausfall macht das Portal nicht unbenutzbar, wird aber im Backend als Versandfehler angezeigt. Sitzungen und Warteschlange müssen zwischen Web-Workern geteilt sein. Ausschließlich genau definierte Proxy-Header vertrauenswürdiger Reverse Proxies berücksichtigen.
 
 ## Noch offene Betriebsabnahme
 
-Shell-Syntax, schreibfreie Vorschau, Installationsabbruch, private HTTP-Konfiguration und ausgewählte Updatefehlerpfade werden lokal geprüft. Backendtests prüfen Konfiguration, Migration mit Datenerhalt, Datenbankbereitschaft, erste Startseite und optionale Adminanlage mit Audit. Im Debian-13-LXC bleiben Erstinstallation, zweiter Servicelauf, unverändertes Update, tatsächliches Update, fehlgeschlagene Migration, Wiederherstellung und mehrere Web-Worker abzunehmen. Tests für Mailtimer, SMTP-Ausfall und Versandrückstand folgen mit deren Implementierung. Ressourcenvorschläge anhand gemessener CPU-/RAM-Nutzung, Latenzen und Datenbank-Wartezeiten anpassen.
+Shell-Syntax, schreibfreie Vorschau, Installationsabbruch, private HTTP-Konfiguration und ausgewählte Updatefehlerpfade sind lokal geprüft. Die 32 Pythonprüfungen decken Konfiguration, befüllte Migration 0001 → 0002, Kontoabläufe, Rechte, Tokenkonkurrenz, Sitzungen, Mailleases, simulierte SMTP-Versuche und Audit-Rollback ab. 24 Betriebs-/Kiosktests prüfen auch die bedingte Kontomailtimer-Aktivierung und das bereinigte Zugriffslogformat. Browserprüfungen umfassen Statusseite und sechs Kontoseiten auf Desktop und Mobilgeräten. Erstinstallation und echter Updateweg bis 0.1.2 sind im LXC bestätigt. Für 0.2.0 bleiben Update, reale SMTP-Zustellung, Wiederherstellung und mehrere echte Web-Worker gemäß [Konten-Prüfplan](Konten-und-Anmeldung.md#prüfplan-und-tatsächlicher-stand) abzunehmen. Ressourcenvorschläge anhand gemessener CPU-/RAM-Nutzung, Latenzen und Datenbank-Wartezeiten anpassen.
 
 Für Chat-Infomails zusätzlich kurze und lange Ungelesen-Fristen, Versand an Teilnehmende und an Mitarbeitende/Admins, Lesen vor SMTP-Versand, Wiederanlauf nach Ausfall und Bündelung unter mehreren Web-Workern prüfen. Die bestehende Service-Struktur kann dafür weiterverwendet werden; die im Runtime-Vertrag beschriebene Chat-Planung ist noch zu implementieren.
 

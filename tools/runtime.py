@@ -17,7 +17,7 @@ from werkzeug.security import generate_password_hash
 
 from makerlab_pass.config import load_config, validate_url
 from makerlab_pass.database import check_database, make_engine, migrate
-from makerlab_pass.models import AuditEvent, Person, UserAccount
+from makerlab_pass.models import AuditEvent, Person, UserAccount, OrganizationUnit, utc_now
 from version import __version__
 
 
@@ -53,18 +53,19 @@ def create_admin(engine):
         confirmation = getpass.getpass("Repeat password: ")
         if password != confirmation or len(password) < 12:
             raise ValueError("Passwords must match and contain at least 12 characters")
-        person = Person(first_name=first_name, last_name=last_name, person_group="employee")
+        unit = session.scalar(select(OrganizationUnit.id).where(OrganizationUnit.is_active.is_(True)))
+        person = Person(first_name=first_name, last_name=last_name, person_group="employee", organization_unit_id=unit)
         session.add(person)
         session.flush()
         account = UserAccount(person_id=person.id, email_normalized=email,
                               password_hash=generate_password_hash(password),
-                              role="system_admin", status="active")
+                              role="system_admin", status="active", email_verified_at=utc_now())
         session.add(account)
         session.flush()
         session.add(AuditEvent(actor_account_id=account.id, target_account_id=account.id,
                                action="account.created"))
         session.commit()
-    print("System administrator created. Web sign-in follows in version 0.2.0.")
+    print("System administrator created. Sign in at /login from a workplace browser.")
 
 
 def main(argv=None):
@@ -75,7 +76,7 @@ def main(argv=None):
     init.add_argument("--data-dir", required=True)
     init.add_argument("--public-url", required=True)
     init.add_argument("--mode", choices=["production", "homeoffice"], default="production")
-    for name in ("migrate", "check", "create-admin", "maintenance-info", "prepare-reminders"):
+    for name in ("migrate", "check", "create-admin", "maintenance-info", "prepare-reminders", "account-mail-enabled"):
         commands.add_parser(name)
     mail = commands.add_parser("send-mail")
     mail.add_argument("--limit", type=int, default=20)
@@ -83,9 +84,11 @@ def main(argv=None):
     if args.command == "init-config":
         init_config(args)
         return
-    if args.command in {"prepare-reminders", "send-mail"}:
-        raise ValueError("Reminder and mail modules are not implemented; keep their timers disabled")
+    if args.command == "prepare-reminders":
+        raise ValueError("Reminder module is not implemented; keep its timer disabled")
     config = load_config()
+    if args.command == "account-mail-enabled":
+        return 0 if config["account_mail"]["transport"] != "disabled" else 1
     engine = make_engine(config)
     try:
         if args.command == "migrate":
@@ -97,20 +100,25 @@ def main(argv=None):
         elif args.command == "create-admin":
             check_database(engine)
             create_admin(engine)
+        elif args.command == "send-mail":
+            from makerlab_pass.account_mail import send_mail
+            check_database(engine)
+            count = send_mail(engine, config, args.limit)
+            print(f"Account mail accepted by transport: {count}. Transport: {config['account_mail']['transport']}.")
         elif args.command == "maintenance-info":
             revision = check_database(engine)
             print(f"Version: {__version__} | Schema: {revision} | Mode: {config['mode']}")
             with Session(engine) as session:
                 admins = session.scalars(select(UserAccount.id).where(UserAccount.role == "system_admin")).all()
-                print("System administrator IDs:", ", ".join(map(str, admins)) or "none (web sign-in not yet available)")
+                print("System administrator IDs:", ", ".join(map(str, admins)) or "none (use create-admin)")
     finally:
         engine.dispose()
 
 
 if __name__ == "__main__":
     try:
-        main()
+        sys.exit(main())
     except (ValueError, KeyError, OSError, SQLAlchemyError):
         # Never expose credentials, paths from config, or SQL parameter values.
-        print("Runtime failed: verify arguments, configuration and database; mail modules are not available in 0.1.0.", file=sys.stderr)
+        print("Runtime failed: verify arguments, configuration and database. Reminder module is not available.", file=sys.stderr)
         sys.exit(1)

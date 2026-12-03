@@ -1,0 +1,10 @@
+{% extends 'accounts/base.html' %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="account-heading"><p class="eyebrow">My account</p><h1>My profile.</h1><p>{{ account.email_normalized }}</p></div>
+<section class="form-card"><h2>Personal details</h2><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">{% include 'accounts/profile_fields.html' %}<button class="button">Save profile</button></form></section>
+<div class="form-grid settings-grid">
+<section class="form-card"><h2>Change email address</h2><p>Your current address stays valid until the new address is confirmed.</p><form method="post" action="{{ url_for('accounts.change_email') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><label>New email<input name="email" type="email" maxlength="254" required autocomplete="email"></label><label>Current password<input name="current_password" type="password" maxlength="256" required autocomplete="current-password"></label><button class="button">Send confirmation</button></form></section>
+<section class="form-card"><h2>Change password</h2><p>All sessions end after a password change.</p><form method="post" action="{{ url_for('accounts.change_password') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><label>Current password<input name="current_password" type="password" maxlength="256" required autocomplete="current-password"></label><label>New password<input name="password" type="password" minlength="12" maxlength="256" required autocomplete="new-password"></label><button class="button">Change password</button></form></section>
+</div>
+{% endblock %}

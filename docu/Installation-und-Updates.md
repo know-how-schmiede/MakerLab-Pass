@@ -2,11 +2,11 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.1.2 · **Stand:** 2. Dezember 2026
+**Version:** 0.2.0 · **Stand:** 3. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
-Seit Version 0.1.0 gibt es eine erste Statusseite mit Versionsanzeige und Datenbankprüfung. Der Nutzer hat die erfolgreiche Serverinstallation am 2. Dezember 2026 bestätigt; ein echter Update-Test bleibt offen. Registrierung, Web-Anmeldung, Einweisungen und NFC-Anwesenheit folgen später. Das separate Kiosk-Erstsetup aus Version 0.1.1 hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+Seit Version 0.1.0 gibt es eine erste Statusseite mit Versionsanzeige und Datenbankprüfung. Der Nutzer hat die erfolgreiche Serverinstallation und anschließend das echte Update auf 0.1.2 bestätigt. Version 0.2.0 ergänzt lokal geprüfte Registrierung und Kontoverwaltung; deren reales Update ist noch offen. Einweisungen und NFC-Anwesenheit folgen später. Die [Kontenanleitung](Konten-und-Anmeldung.md) erklärt ersten Admin, Domainliste, Mailkonfiguration und Abnahme. Das separate Kiosk-Erstsetup aus Version 0.1.1 hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
 
 ## Welchen Abschnitt brauchst du
 
@@ -161,7 +161,7 @@ Die Adresse kannst du dir erneut anzeigen lassen:
 printf 'http://%s:8080\n' "$MAKERLAB_TEST_IP"
 ```
 
-Öffne diese Adresse im Browser deines PCs im selben erreichbaren Netzwerk. Sie gehört in die Adresszeile des Browsers, nicht als Befehl in die Proxmox-Konsole. Die erste Seite soll `MakerLab Pass`, die installierte Version und `Application ready` anzeigen. Der bestätigte erste Serverstand war 0.1.0; inzwischen ist auch der erfolgreiche Updateweg auf 0.1.2 mit passender Revision und Bereitschaft belegt. Ein Web-Login ist noch nicht vorhanden.
+Öffne diese Adresse im Browser deines PCs im selben erreichbaren Netzwerk. Sie gehört in die Adresszeile des Browsers, nicht als Befehl in die Proxmox-Konsole. Die erste Seite soll `MakerLab Pass`, die installierte Version und `Application ready` anzeigen. Der bestätigte erste Serverstand war 0.1.0; inzwischen ist auch der erfolgreiche Updateweg auf 0.1.2 mit passender Revision und Bereitschaft belegt. Ab dem tatsächlich eingespielten 0.2.0 ist der Web-Login unter `/login` vorhanden; erste Adminanlage und Mailkonfiguration sind in [Konten und Anmeldung](Konten-und-Anmeldung.md) beschrieben.
 
 Wenn du Port `8080` geändert hast, muss derselbe Port in der Testadresse und in den folgenden Diagnosebefehlen stehen. Der Homeoffice-Modus verwendet HTTP innerhalb des privaten Netzes. Der spätere Produktionsbetrieb mit HTTPS-Reverse-Proxy wird im [Betriebsleitfaden](Betrieb.md) beschrieben.
 
@@ -230,7 +230,7 @@ systemctl list-timers --all makerlab-pass-update.timer --no-pager
 
 `disabled` bedeutet, dass der Timer nicht für den automatischen Start eingerichtet ist; bei dieser Abfrage ist ein von null abweichender Rückgabewert dann erwartbar. Der Timer ist ein Zeitplan für den Aufruf des Updateskripts. [Debian-Dokumentation zu systemctl](https://manpages.debian.org/trixie/systemd/systemctl.1.en.html)
 
-Lass automatische Updates für die ersten Tests ausgeschaltet. Wenn sie später gewünscht sind, den gespeicherten Wert `AUTO_UPDATE` und die Dienste gemeinsam nach dem [Betriebsleitfaden](Betrieb.md#dateiaufbau-und-dienste) konfigurieren. Ein bloßes manuelles Einschalten des Timers ändert die gespeicherte Setup-Einstellung nicht. Mail- und Erinnerungstimer bleiben in 0.1.0 unabhängig davon deaktiviert.
+Lass automatische Updates für die ersten Tests ausgeschaltet. Wenn sie später gewünscht sind, den gespeicherten Wert `AUTO_UPDATE` und die Dienste gemeinsam nach dem [Betriebsleitfaden](Betrieb.md#dateiaufbau-und-dienste) konfigurieren. Ein bloßes manuelles Einschalten des Timers ändert die gespeicherte Setup-Einstellung nicht. Der Erinnerungstimer bleibt deaktiviert. Ab 0.2.0 aktiviert der Startablauf den Kontomailtimer nur bei konfiguriertem Mailtransport; ohne Konfiguration bleibt auch dieser deaktiviert.
 
 ## Debian getrennt aktualisieren
 

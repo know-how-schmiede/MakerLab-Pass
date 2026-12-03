@@ -14,11 +14,14 @@ def create_app(config_file=None):
     config = load_config(config_file)
     app = Flask(__name__)
     app.config.update(SECRET_KEY=config["secret_key"], DEBUG=False,
+                      MAKERLAB_CONFIG=config, MAX_CONTENT_LENGTH=64 * 1024,
                       SESSION_COOKIE_HTTPONLY=True,
                       SESSION_COOKIE_SAMESITE="Lax",
                       SESSION_COOKIE_SECURE=config["mode"] == "production")
     engine = make_engine(config)
     app.extensions["makerlab_engine"] = engine
+    from .accounts import bp
+    app.register_blueprint(bp)
 
     def ready():
         try:
@@ -50,7 +53,7 @@ def create_app(config_file=None):
     def response_headers(response):
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Referrer-Policy"] = "same-origin"
+        response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; style-src 'self'; img-src 'self'; "
             "object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")

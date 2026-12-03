@@ -48,7 +48,8 @@ summary() {
   printf '  bash %s/current/script/upDateMakerLabPassService\n' "$APP_DIR"
   printf '  journalctl -u %s -n 80 --no-pager\n' "$SERVICE"
   printf ' Details/Wiederherstellung: docu/Betrieb.md\n'
-  printf ' SMTP/Erinnerungen: noch nicht verfuegbar; zugehoerige Timer sind deaktiviert.\n'
+  printf ' Kontomails: lokal konfigurieren; Mail-Timer nach Einrichtung aktivieren (docu/Konten-und-Anmeldung.md).\n'
+  printf ' Erinnerungen: noch nicht verfuegbar; Timer bleibt deaktiviert.\n'
   printf '============================================================\n'
   exit "$status"
 }
@@ -152,8 +153,12 @@ stop_runtime() {
 start_runtime() {
   systemctl start "$SERVICE"
   wait_ready
-  # Background modules do not exist yet; never schedule placeholder jobs.
-  systemctl disable --now makerlab-pass-reminders.timer makerlab-pass-mail.timer
+  systemctl disable --now makerlab-pass-reminders.timer
+  if runtime_at "$APP_DIR/current" account-mail-enabled; then
+    systemctl enable --now makerlab-pass-mail.timer
+  else
+    systemctl disable --now makerlab-pass-mail.timer
+  fi
 }
 write_units() {
   local units=/etc/systemd/system unit
@@ -168,7 +173,7 @@ Group=$APP_USER
 WorkingDirectory=$APP_DIR/current
 Environment=MAKERLAB_PASS_CONFIG=$CONFIG_FILE
 Environment=PYTHONDONTWRITEBYTECODE=1
-ExecStart=$APP_DIR/current/.venv/bin/gunicorn --bind 0.0.0.0:$PORT --workers $WORKERS --worker-class sync --timeout 60 --access-logfile - --error-logfile - wsgi:app
+ExecStart=$APP_DIR/current/.venv/bin/gunicorn --bind 0.0.0.0:$PORT --workers $WORKERS --worker-class sync --timeout 60 --access-logfile - --access-logformat '%%(m)s %%(s)s %%(L)s' --error-logfile - wsgi:app
 Restart=on-failure
 RestartSec=5
 TimeoutStopSec=90

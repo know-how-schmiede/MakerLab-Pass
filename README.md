@@ -4,9 +4,9 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.1.2** · **Status: server installation confirmed by the user; separate kiosk setup implemented, LXC kiosk acceptance pending**
+**Version: 0.2.0** · **Status: account workflows implemented and locally tested; live server remains at confirmed 0.1.2**
 
-MakerLab Pass is being built as a participant portal and NFC status station for a university makerspace. Version 0.1.1 added setup for a separate kiosk test container. Version 0.1.2 fixes release-revision read permissions in first installation and updates. The user has confirmed a successful live server update from 0.1.0 to 0.1.2, including the expected revision and readiness; the separate kiosk setup remains at 0.1.1. Registration, web sign-in, training, certificates, chat and attendance are planned features.
+MakerLab Pass is being built as a participant portal and NFC status station for a university makerspace. Version 0.2.0 adds sign-in, registration with email confirmation and staff approval, password recovery, profiles, roles, organisation lists and account administration. Admins can edit allowed registration domains as a comma-separated list; `hs-pforzheim.de` is the user-confirmed initial domain. Account email delivery must be configured before self-registration becomes available. The [account guide](docu/Konten-und-Anmeldung.md) covers setup, rights and acceptance checks. The user has confirmed the live server at 0.1.2 and the separate kiosk setup at 0.1.1; deployment of 0.2.0 is still pending. Training, certificates, chat and attendance remain planned.
 
 ## First installation in a homeoffice LXC
 
@@ -24,10 +24,15 @@ bash script/setupMakerLabPass --apply --homeoffice --public-url http://CONTAINER
 
 Replace `CONTAINER-IP` with the container's private IPv4 address. Accept or change the prompts, then enter `JA` to install. The installer creates a dedicated service account, installs locked dependencies, migrates the database, starts the web service and checks the homepage. Open the printed address in a browser on your PC; the Proxmox console itself does not display a graphical webpage. Automatic application updates default to off in homeoffice mode. This mode serves the initial status page over private HTTP; production mode requires an HTTPS reverse proxy. See [installation and operations](docu/Betrieb.md) for checks and diagnostics.
 
+## Implemented account functions
+
+- Sign-in and server-side sessions with configurable idle and absolute limits, CSRF protection and shared request limits.
+- Self-registration, one-time email confirmation and password reset, separate staff approval, profile and email/password changes.
+- Staff account search and approval; admin account management and comma-separated registration domains; system-admin roles, protected accounts and organisation/study-programme lists.
+- Atomic account audit events and a persistent account-mail queue with TLS SMTP or a homeoffice-only file transport for synthetic tests. SMTP settings remain in protected local configuration; the full SMTP backend and general outbox follow later.
+
 ## Planned features
 
-- Self-registration with allowed email domains, email verification and staff approval.
-- Participant profiles, faculties, study programmes and role-based administration.
 - Versioned training modules with reading confirmation, quizzes, practical instruction and expiry dates.
 - PDF certificate upload, review, recognition and deletion with dependent permission updates.
 - Personal and administrative views of expiring training records.
@@ -56,9 +61,10 @@ The detailed project documents are maintained in German.
 | [Database design](docu/Datenbank.md) | Proposed schema, relationships, constraints and audit events |
 | [Installation and operations](docu/Betrieb.md) | Debian 13 LXC, suggested resources and defaults, workers, install/update scripts and recovery |
 | [Installation and updates for beginners](docu/Installation-und-Updates.md) | German walkthrough for the Proxmox console, first setup, manual updates, Debian maintenance and troubleshooting |
+| [Accounts and sign-in](docu/Konten-und-Anmeldung.md) | Initial admin, configurable domains, account roles, transactional mail, local checks and pending live acceptance |
 | [Kiosk test terminal](docu/Kiosk-Testterminal.md) | Separate Debian LXC with Chromium, Openbox, an always-on virtual screen and Windows Remote Desktop; setup and acceptance checks |
 | [Design guide and screenshots](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop screens and a mobile example |
-| [Project version](version.py) | Central version source, currently `0.1.2` |
+| [Project version](version.py) | Central version source, currently `0.2.0` |
 | [License](LICENSE) | MIT license |
 
 ## Proposed technology
@@ -71,13 +77,13 @@ The user has confirmed the server installation. The first real server update fro
 
 ## Operations scripts
 
-The scripts follow the installation, service and update steps used by NeoFab/NeoFab2. First installation now also starts the web service; the separate service script can reapply its configuration. They print an end-of-run console summary. GitHub updates are noninteractive and can run daily through systemd, with backups, migrations and a readiness check. Mail and reminder timers remain disabled until those modules exist.
+The scripts follow the installation, service and update steps used by NeoFab/NeoFab2. First installation now also starts the web service; the separate service script can reapply its configuration. They print an end-of-run console summary. GitHub updates are noninteractive and can run daily through systemd, with backups, migrations and a readiness check. The reminder timer remains disabled. The account-mail timer is enabled after readiness only when an account-mail transport has been configured.
 
 ```bash
 bash script/setupMakerLabPass --plan
 ```
 
-The plan does not change installation targets. The runtime entry points and hash lock are included. An [earlier user-supplied LXC screenshot](docu/Design-Guide.md#nutzeraufnahme-aus-dem-homeoffice-lxc) shows “Setup needs attention”; the user subsequently confirmed successful installation on 2 December 2026. The later status output confirms successful update to 0.1.2, schema 0001 and the expected commit 9d2da8f. Retention of populated records and restoration remain separate acceptance checks. The initial page exposes no administration or personal records; an optional first administrator can be provisioned through the runtime CLI, while web sign-in follows in 0.2.0.
+The plan does not change installation targets. The runtime entry points and hash lock are included. An [earlier user-supplied LXC screenshot](docu/Design-Guide.md#nutzeraufnahme-aus-dem-homeoffice-lxc) shows “Setup needs attention”; the user subsequently confirmed successful installation on 2 December 2026. The later status output confirms successful update to 0.1.2, schema 0001 and the expected commit 9d2da8f. Retention of populated records and restoration remain separate acceptance checks. The initial status page exposes no personal records. Version 0.2.0 adds protected portal and administration routes; provision the first administrator through the runtime CLI. Follow the [account guide](docu/Konten-und-Anmeldung.md) after deploying that version.
 
 ## Design preview
 
@@ -104,7 +110,7 @@ node tools/check-docs.mjs
 
 The operations tests use isolated fixtures and simulated host commands; they do not install services. To regenerate screenshots and check the preview layouts, run `node tools/capture-design.mjs` while the preview server is running. Chrome is required; set `CHROME_BIN` for a different executable location. Bash is required for operations tests; set `BASH_BIN` if needed.
 
-The Python checks need Python 3.13 and the dependencies from `requirements.lock` in a virtual environment. The backend currently covers the installation foundation; the domain modules, retention checks with populated records and real LXC restoration acceptance remain open. The current project version is maintained in [version.py](version.py).
+The Python checks need Python 3.13 and the dependencies from `requirements.lock` in a virtual environment. The backend covers the installation foundation and account workflows. Tests include a populated 0001-to-0002 migration, account permissions, token concurrency, mail leases and audit rollback. The remaining domain modules, real SMTP delivery and real LXC update/restoration acceptance remain open. The current project version is maintained in [version.py](version.py).
 
 ## Project assets
 

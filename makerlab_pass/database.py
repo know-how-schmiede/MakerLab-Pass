@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def make_engine(config):
     database = Path(config["data_dir"]) / "makerlab-pass.sqlite3"
     engine = create_engine(URL.create("sqlite", database=str(database)),
-                           connect_args={"timeout": 5})
+                           connect_args={"timeout": 5}, hide_parameters=True)
 
     @event.listens_for(engine, "connect")
     def sqlite_settings(connection, _record):
@@ -29,7 +29,7 @@ def make_engine(config):
     @event.listens_for(engine, "begin")
     def explicit_transaction(connection):
         # sqlite3 legacy mode otherwise leaves DDL outside actual transactions.
-        connection.exec_driver_sql("BEGIN")
+        connection.exec_driver_sql("BEGIN IMMEDIATE" if connection.get_execution_options().get("sqlite_immediate") else "BEGIN")
 
     return engine
 

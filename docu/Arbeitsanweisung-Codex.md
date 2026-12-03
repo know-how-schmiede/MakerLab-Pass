@@ -2,11 +2,19 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.1.2 · **Stand:** 2. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.2.0 · **Stand:** 3. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
-Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Fachmodule sind weiterhin umzusetzen.
+Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft; die reale Abnahme und weitere Fachmodule sind noch offen.
 
 ## Verbindliche Anforderungen und offene Entscheidungen
+
+### Aktueller Kontenstand 0.2.0
+
+Die erneute allgemeine Installationsbestätigung vom 3. Dezember 2026 berücksichtigen; der belegte installierte Serverstand bleibt 0.1.2 mit Schema 0001, Kiosk-Setup 0.1.1. Keine Installation oder Abnahme von 0.2.0 daraus ableiten. Registrierung und Kontoverwaltung sind jetzt lokal implementiert; [Konten und Anmeldung](Konten-und-Anmeldung.md) enthält Einrichtung und Prüfplan.
+
+Bestätigte Nutzerentscheidung vom 3. Dezember 2026: `@hs-pforzheim.de` als erste erlaubte Domain; die Domainliste muss im Backend **von Admins als kommagetrennte Liste** anpassbar sein. Dies erweitert die vorher nur für System-Admins vorgesehene Domainpflege. Rollenvergabe, geschützte System-Admin-Konten und Sitzungs-/Stammdateneinstellungen bleiben System-Admins vorbehalten.
+
+Lokale Prüfungen umfassen befüllte Migration 0001 → 0002, Rollen-/Datensatzrechte, Freischaltung, Tokenverbrauch unter Konkurrenz, Sitzungssperren, Mailqueue und Audit-Rollback sowie Browserlayouts. Reale SMTP-TLS-Verbindung und Zustellung, Studiengangsliste, Update im LXC und Nutzerabnahme bleiben offen. Geburtsdatum/Rückrufnummer sind vorläufig optional; deren Pflicht und Aufbewahrung vor echten Personendaten abstimmen. SMTP-Zugangsdaten ausschließlich lokal konfigurieren. Die allgemeine SMTP-Backend-/Outboxverwaltung bleibt Teil von 0.4.0. Die Stations-/Terminalabgrenzung mit mTLS ist weiterhin umzusetzen; am Kiosk bis dahin keine Verwaltungsanmeldung einsetzen.
 
 Vor Änderungen die Projektdokumentation, Roadmap, den betroffenen Datenbank-/Betriebsabschnitt und vorhandene Arbeitsbereichsanweisungen lesen. Bestehende Änderungen erhalten. Die Roadmap bestimmt die Reihenfolge; diese Anweisung ersetzt keine übrigen Projektfunktionen wie Einweisungen, Zertifikate, Rollen, Audit-Log und Chat.
 

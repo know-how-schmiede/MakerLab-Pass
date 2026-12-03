@@ -73,7 +73,7 @@ class RuntimeTest(unittest.TestCase):
             session.add(Person(first_name="Test", last_name="Person", person_group="student"))
             session.commit()
         migrate(self.engine)
-        self.assertEqual(check_database(self.engine), "0001")
+        self.assertEqual(check_database(self.engine), "0002")
         with Session(self.engine) as session:
             self.assertEqual(session.scalar(select(Person.first_name)), "Test")
         with self.engine.connect() as connection:
@@ -99,7 +99,7 @@ class RuntimeTest(unittest.TestCase):
         self.assertIn("frame-ancestors 'none'", page.headers["Content-Security-Policy"])
         with client.get("/static/site.css") as stylesheet:
             self.assertEqual(stylesheet.status_code, 200)
-        self.assertEqual(client.get("/admin").status_code, 404)
+        self.assertEqual(client.get("/admin").status_code, 302)
 
     def test_sqlite_schema_changes_rollback_with_failed_transaction(self):
         with self.assertRaises(ValueError):
@@ -148,12 +148,12 @@ class RuntimeTest(unittest.TestCase):
 
     def test_cli_migration_and_check_use_deployment_config(self):
         env = {**os.environ, "MAKERLAB_PASS_CONFIG": str(self.config_file)}
-        for command in ("migrate", "check", "maintenance-info"):
+        for command in ("migrate", "check", "maintenance-info", "send-mail"):
             result = subprocess.run([sys.executable, "tools/runtime.py", command],
                                     cwd=ROOT, env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertNotIn(self.config["secret_key"], result.stdout + result.stderr)
-        for command in ("prepare-reminders", "send-mail"):
+        for command in ("prepare-reminders",):
             result = subprocess.run([sys.executable, "tools/runtime.py", command],
                                     cwd=ROOT, env=env, capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)

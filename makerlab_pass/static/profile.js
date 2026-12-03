@@ -1,0 +1,22 @@
+// Filter programme choices by faculty and clear a selection on organisation changes.
+for (const form of document.forms) {
+  const units = form.elements.namedItem('organization_unit_id');
+  const programs = form.elements.namedItem('study_program_id');
+  const group = form.elements.namedItem('person_group');
+  if (!units || !programs || !group) continue;
+  function update(reset = false) {
+    const faculty = units.selectedOptions[0]?.dataset.kind === 'faculty';
+    if (reset) programs.value = '';
+    programs.closest('label').hidden = !faculty;
+    programs.disabled = !faculty;
+    programs.required = faculty && group.value === 'student';
+    for (const option of programs.options) {
+      option.hidden = Boolean(option.value && option.dataset.faculty !== units.value);
+      option.disabled = option.hidden;
+    }
+    if (programs.selectedOptions[0]?.disabled) programs.value = '';
+  }
+  units.addEventListener('change', () => update(true));
+  group.addEventListener('change', () => update());
+  update();
+}

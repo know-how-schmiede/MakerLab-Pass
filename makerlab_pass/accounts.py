@@ -1,0 +1,681 @@
+"""Portal-only account workflows. All mutations and audits share a transaction."""
+from datetime import date
+from functools import wraps
+import hashlib
+import hmac
+import json
+import re
+import secrets
+import time
+from urllib.parse import urlsplit
+
+from flask import (Blueprint, abort, current_app, flash, g, redirect, render_template,
+                   request, session as cookie, url_for)
+from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.orm import Session
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from .models import (AccountMail, AccountSession, AccountToken, AllowedEmailDomain,
+                     AuditEvent, AuthLimit, OrganizationUnit, Person, StudyProgram,
+                     SystemSetting, UserAccount, utc_now)
+from version import __version__
+
+bp = Blueprint("accounts", __name__)
+ROLES = ("participant", "staff", "admin", "system_admin")
+GENERIC_MAIL = "If the address is eligible, an email with the next step will be sent."
+DUMMY_HASH = generate_password_hash("unusable-" + secrets.token_urlsafe(32))
+
+
+def now():
+    return int(time.time())
+
+
+def digest(value):
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+def bearer(config, nonce):
+    # Domain-separated HMAC allows the mail worker to reconstruct a bearer without
+    # storing plaintext tokens or mail payloads. Database access alone is insufficient.
+    return hmac.new(config["secret_key"].encode(),
+                    ("makerlab-account-token-v1:" + nonce).encode(), hashlib.sha256).hexdigest()
+
+
+def audit(action, target=None, result="success", changes=None):
+    g.db.add(AuditEvent(actor_account_id=g.account.id if g.account else None,
+                        target_account_id=target, action=action, result=result,
+                        request_id=g.request_id,
+                        changes_json=json.dumps(changes) if changes else None))
+
+
+def setting(key):
+    value = g.db.scalar(select(SystemSetting.value_json).where(SystemSetting.key == key))
+    return json.loads(value) if value is not None else None
+
+
+def set_setting(key, value):
+    row = g.db.scalar(select(SystemSetting).where(SystemSetting.key == key))
+    if row:
+        row.value_json = json.dumps(value)
+    else:
+        g.db.add(SystemSetting(key=key, value_json=json.dumps(value)))
+
+
+def domain(value):
+    value = value.strip().lstrip("@").casefold()
+    try:
+        value = value.encode("idna").decode("ascii")
+    except UnicodeError:
+        raise ValueError("Enter valid email domains.") from None
+    if len(value) > 253 or not re.fullmatch(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}", value):
+        raise ValueError("Enter valid email domains, separated by commas.")
+    return value
+
+
+def email(value):
+    value = value.strip().casefold()
+    if len(value) > 254 or value.count("@") != 1:
+        raise ValueError("Enter a valid email address.")
+    local, host = value.split("@")
+    if not re.fullmatch(r"[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}", local) or local.startswith(".") or local.endswith(".") or ".." in local:
+        raise ValueError("Enter a valid email address.")
+    return local + "@" + domain(host)
+
+
+def allowed(address):
+    return bool(g.db.scalar(select(AllowedEmailDomain.id).where(
+        AllowedEmailDomain.domain_normalized == address.rsplit("@", 1)[1],
+        AllowedEmailDomain.is_active.is_(True))))
+
+
+def password(value):
+    if not 12 <= len(value) <= 256:
+        raise ValueError("Use a password with 12 to 256 characters.")
+    return generate_password_hash(value)
+
+
+def mail_available():
+    return current_app.config["MAKERLAB_CONFIG"]["account_mail"]["transport"] != "disabled"
+
+
+def issue_token(account, purpose, pending_email=None):
+    timestamp = now()
+    for previous in g.db.scalars(select(AccountToken).where(
+            AccountToken.account_id == account.id, AccountToken.purpose == purpose,
+            AccountToken.used_at.is_(None), AccountToken.revoked_at.is_(None))):
+        previous.revoked_at = timestamp
+    nonce = secrets.token_hex(32)
+    value = bearer(current_app.config["MAKERLAB_CONFIG"], nonce)
+    token = AccountToken(account_id=account.id, purpose=purpose, nonce=nonce,
+                         token_digest=digest(value), pending_email=pending_email,
+                         expires_at=timestamp + (3600 if purpose == "reset" else 86400))
+    g.db.add(token)
+    g.db.flush()
+    g.db.add(AccountMail(token_id=token.id))
+
+
+def revoke(account_id):
+    g.db.execute(delete(AccountSession).where(AccountSession.account_id == account_id))
+    for token in g.db.scalars(select(AccountToken).where(AccountToken.account_id == account_id,
+            AccountToken.used_at.is_(None), AccountToken.revoked_at.is_(None))):
+        token.revoked_at = now()
+
+
+def limit(action, identity="", maximum=8):
+    # Shared across workers; do not retain raw email or IP addresses.
+    secret = current_app.config["SECRET_KEY"].encode()
+    g.db.execute(delete(AuthLimit).where(AuthLimit.window_start < now() - 86400))
+    for suffix, cap in (("ip:" + (request.remote_addr or "unknown"), maximum * 4),
+                        ("identity:" + identity, maximum)):
+        key = hmac.new(secret, (action + ":" + suffix).encode(), hashlib.sha256).hexdigest()
+        row = g.db.scalar(select(AuthLimit).where(AuthLimit.key_digest == key))
+        if not row:
+            g.db.add(AuthLimit(key_digest=key, window_start=now(), attempts=1))
+        elif now() - row.window_start >= 900:
+            row.window_start, row.attempts = now(), 1
+        elif row.attempts >= cap:
+            audit("auth.rate_limited", result="denied")
+            abort(429)
+        else:
+            row.attempts += 1
+
+
+def require(*roles, active=True):
+    def decorate(function):
+        @wraps(function)
+        def wrapped(*args, **kwargs):
+            if not g.account:
+                return redirect(url_for("accounts.login", next=request.path))
+            if active and (g.account.status != "active" or not g.account.email_verified_at):
+                return redirect(url_for("accounts.portal"))
+            if roles and g.account.role not in roles:
+                audit("access.denied", g.account.id, "denied")
+                abort(403)
+            return function(*args, **kwargs)
+        return wrapped
+    return decorate
+
+
+def target_account(account_id, minimum="staff"):
+    target = g.db.get(UserAccount, account_id)
+    if not target:
+        abort(404)
+    if (g.account.role not in ROLES[ROLES.index(minimum):]
+            or (target.role == "system_admin" and g.account.role != "system_admin")
+            or (g.account.role == "staff" and target.role != "participant")):
+        audit("access.denied", result="denied")
+        abort(403)
+    return target
+
+
+def profile_values(existing=None):
+    result = {}
+    for key in ("first_name", "last_name"):
+        result[key] = request.form.get(key, "").strip()
+        if not result[key] or len(result[key]) > 100:
+            raise ValueError("Enter first and last names (at most 100 characters each).")
+    result["person_group"] = request.form.get("person_group", "")
+    if result["person_group"] not in {"student", "employee", "external"}:
+        raise ValueError("Select a person group.")
+    birthday = request.form.get("date_of_birth", "")
+    try:
+        result["date_of_birth"] = date.fromisoformat(birthday) if birthday else None
+    except ValueError:
+        raise ValueError("Enter a valid birth date.") from None
+    if result["date_of_birth"] and result["date_of_birth"] > date.today():
+        raise ValueError("Birth date must not be in the future.")
+    result["phone"] = request.form.get("phone", "").strip()
+    if len(result["phone"]) > 50:
+        raise ValueError("Phone number is too long.")
+    unit_id = request.form.get("organization_unit_id", "")
+    program_id = request.form.get("study_program_id", "")
+    if not unit_id.isdecimal() or (program_id and not program_id.isdecimal()):
+        raise ValueError("Select an organisation and a matching study programme.")
+    unit = g.db.get(OrganizationUnit, int(unit_id))
+    if not unit or (not unit.is_active and (not existing or existing.organization_unit_id != unit.id)):
+        raise ValueError("Select an active organisation.")
+    program = g.db.get(StudyProgram, int(program_id)) if program_id else None
+    if unit.unit_type == "organization":
+        program = None
+    elif result["person_group"] == "student" and not program:
+        raise ValueError("Students in a faculty must select a study programme.")
+    if program and (program.faculty_id != unit.id or
+            (not program.is_active and (not existing or existing.study_program_id != program.id))):
+        raise ValueError("The study programme must belong to the selected faculty and be active.")
+    result["organization_unit_id"] = unit.id
+    result["study_program_id"] = program.id if program else None
+    return result
+
+
+@bp.before_request
+def begin_request():
+    g.account, g.auth_session = None, None
+    g.request_id = secrets.token_hex(16)
+    g.db = Session(current_app.extensions["makerlab_engine"].execution_options(sqlite_immediate=True))
+    # Serialize short portal transactions before reading: token consumption and
+    # last-admin checks remain atomic with multiple SQLite/Gunicorn workers.
+    g.db.connection()
+    if "csrf" not in cookie:
+        cookie["csrf"] = secrets.token_urlsafe(32)
+    raw = cookie.get("account_session")
+    if raw:
+        row = g.db.scalar(select(AccountSession).where(AccountSession.session_digest == digest(raw)))
+        if row:
+            account = g.db.get(UserAccount, row.account_id)
+            if (not account or account.status == "blocked" or row.expires_at <= now()
+                    or now() - row.last_seen_at >= setting("idle_minutes") * 60):
+                audit("session.expired", account.id if account else None)
+                g.db.delete(row)
+                cookie.pop("account_session", None)
+            else:
+                g.account, g.auth_session = account, row
+                row.last_seen_at = now()
+    if request.method == "POST":
+        supplied = request.form.get("csrf", "")
+        if not hmac.compare_digest(supplied.encode(), cookie["csrf"].encode()):
+            audit("csrf.denied", result="denied")
+            abort(400)
+
+
+@bp.after_request
+def finish_request(response):
+    try:
+        if response.status_code < 500:
+            g.db.commit()
+        else:
+            g.db.rollback()
+    except SQLAlchemyError:
+        g.db.rollback()
+        cookie.pop("_flashes", None)
+        return current_app.make_response((render_template("accounts/message.html",
+            title="Service temporarily unavailable",
+            message="Your change could not be saved. Please try again later."), 503))
+    return response
+
+
+@bp.teardown_request
+def close_request(_error):
+    if hasattr(g, "db"):
+        g.db.close()
+
+
+@bp.errorhandler(IntegrityError)
+def conflict(_error):
+    g.db.rollback()
+    audit("account.conflict", result="denied")
+    return render_template("accounts/message.html", title="Change could not be saved",
+                           message="The data conflicts with an existing record. Please try again."), 409
+
+
+@bp.errorhandler(SQLAlchemyError)
+def database_failure(_error):
+    g.db.rollback()
+    return render_template("accounts/message.html", title="Service temporarily unavailable",
+                           message="Your change could not be saved. Please try again later."), 503
+
+
+@bp.context_processor
+def template_context():
+    return dict(account=g.account, csrf=cookie.get("csrf"), version=__version__, roles=ROLES)
+
+
+def render_profile(template, **kwargs):
+    return render_template(template,
+        units=g.db.scalars(select(OrganizationUnit).order_by(OrganizationUnit.name)).all(),
+        programs=g.db.scalars(select(StudyProgram).order_by(StudyProgram.name)).all(),
+        default_unit=setting("default_organization"), **kwargs)
+
+
+@bp.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        try:
+            address = email(request.form.get("email", ""))
+        except ValueError:
+            address = "invalid"
+        limit("login", address)
+        account = g.db.scalar(select(UserAccount).where(UserAccount.email_normalized == address))
+        valid = check_password_hash(account.password_hash if account else DUMMY_HASH,
+                                    request.form.get("password", "")[:256])
+        if not valid or not account or account.status == "blocked":
+            audit("login.failed", result="denied")
+            flash("Email or password is incorrect, or the account is unavailable.", "error")
+            return render_template("accounts/login.html"), 400
+        if g.auth_session:
+            g.db.delete(g.auth_session)
+        cookie.clear()
+        raw = secrets.token_urlsafe(48)
+        cookie.update(account_session=raw, csrf=secrets.token_urlsafe(32))
+        g.db.add(AccountSession(account_id=account.id, session_digest=digest(raw), context="portal",
+            created_at=now(), last_seen_at=now(), expires_at=now() + setting("session_hours") * 3600))
+        g.account = account
+        audit("login.succeeded", account.id)
+        destination = request.args.get("next", "")
+        parsed = urlsplit(destination)
+        if (not destination.startswith("/") or destination.startswith("//")
+                or parsed.scheme or parsed.netloc or "\\" in destination
+                or any(ord(char) < 32 for char in destination)):
+            destination = url_for("accounts.portal")
+        return redirect(destination)
+    return render_template("accounts/login.html")
+
+
+@bp.post("/logout")
+@require(active=False)
+def logout():
+    audit("session.logged_out", g.account.id)
+    g.db.delete(g.auth_session)
+    cookie.clear()
+    return redirect(url_for("accounts.login"))
+
+
+@bp.route("/register", methods=["GET", "POST"])
+def register():
+    enabled = mail_available() and bool(g.db.scalar(select(AllowedEmailDomain.id).where(AllowedEmailDomain.is_active.is_(True))))
+    if request.method == "POST":
+        limit("register", request.form.get("email", "").strip().casefold()[:254], 4)
+        if not enabled:
+            abort(503)
+        try:
+            values = profile_values()
+            address = email(request.form.get("email", ""))
+            if not allowed(address):
+                raise ValueError("This email domain is not allowed for registration.")
+            hashed = password(request.form.get("password", ""))
+        except ValueError as error:
+            flash(str(error), "error")
+            return render_profile("accounts/register.html", enabled=enabled), 400
+        if not g.db.scalar(select(UserAccount.id).where(UserAccount.email_normalized == address)):
+            person = Person(**values)
+            g.db.add(person)
+            g.db.flush()
+            account = UserAccount(person_id=person.id, email_normalized=address,
+                password_hash=hashed, role="participant", status="pending")
+            g.db.add(account)
+            g.db.flush()
+            issue_token(account, "verify")
+            audit("account.registered", account.id)
+        flash(GENERIC_MAIL)
+        return redirect(url_for("accounts.login"))
+    return render_profile("accounts/register.html", enabled=enabled)
+
+
+@bp.get("/portal")
+@require(active=False)
+def portal():
+    return render_template("accounts/portal.html", person=g.db.get(Person, g.account.person_id))
+
+
+@bp.route("/profile", methods=["GET", "POST"])
+@require()
+def profile():
+    person = g.db.get(Person, g.account.person_id)
+    if request.method == "POST":
+        try:
+            values = profile_values(person)
+        except ValueError as error:
+            flash(str(error), "error")
+            return render_profile("accounts/profile.html", person=person), 400
+        for key, value in values.items():
+            setattr(person, key, value)
+        audit("account.profile_changed", g.account.id)
+        flash("Profile saved.")
+        return redirect(url_for("accounts.profile"))
+    return render_profile("accounts/profile.html", person=person)
+
+
+@bp.route("/password/forgot", methods=["GET", "POST"])
+def forgot():
+    if request.method == "POST":
+        try:
+            address = email(request.form.get("email", ""))
+        except ValueError:
+            address = "invalid"
+        limit("reset", address, 4)
+        account = g.db.scalar(select(UserAccount).where(UserAccount.email_normalized == address))
+        if account and account.status != "blocked" and account.email_verified_at and mail_available():
+            issue_token(account, "reset")
+        audit("password.reset_requested")
+        flash(GENERIC_MAIL)
+        return redirect(url_for("accounts.forgot"))
+    return render_template("accounts/forgot.html")
+
+
+@bp.post("/email/resend")
+@require(active=False)
+def resend():
+    limit("verify", str(g.account.id), 4)
+    if not g.account.email_verified_at and mail_available():
+        issue_token(g.account, "verify")
+    flash(GENERIC_MAIL)
+    return redirect(url_for("accounts.portal"))
+
+
+@bp.post("/email/change")
+@require()
+def change_email():
+    limit("email_change", str(g.account.id), 4)
+    try:
+        address = email(request.form.get("email", ""))
+        if not allowed(address):
+            raise ValueError("This email domain is not allowed.")
+        if not check_password_hash(g.account.password_hash, request.form.get("current_password", "")[:256]):
+            raise ValueError("Current password is incorrect.")
+        if not mail_available():
+            raise ValueError("Email delivery is not configured.")
+        if address == g.account.email_normalized:
+            raise ValueError("Enter a different email address.")
+        if not g.db.scalar(select(UserAccount.id).where(UserAccount.email_normalized == address)):
+            issue_token(g.account, "email_change", address)
+        audit("email.change_requested", g.account.id)
+        flash(GENERIC_MAIL)
+    except ValueError as error:
+        flash(str(error), "error")
+    return redirect(url_for("accounts.profile"))
+
+
+@bp.post("/password/change")
+@require()
+def change_password():
+    limit("password_change", str(g.account.id))
+    try:
+        if not check_password_hash(g.account.password_hash, request.form.get("current_password", "")[:256]):
+            raise ValueError("Current password is incorrect.")
+        hashed = password(request.form.get("password", ""))
+    except ValueError as error:
+        flash(str(error), "error")
+        return redirect(url_for("accounts.profile"))
+    g.account.password_hash = hashed
+    revoke(g.account.id)
+    audit("password.changed", g.account.id)
+    cookie.clear()
+    flash("Password changed. Sign in again on each device.")
+    return redirect(url_for("accounts.login"))
+
+
+@bp.route("/account/token/<value>", methods=["GET", "POST"])
+def consume_token(value):
+    token = g.db.scalar(select(AccountToken).where(AccountToken.token_digest == digest(value)))
+    account = g.db.get(UserAccount, token.account_id) if token else None
+    valid = (token and account and not token.used_at and not token.revoked_at
+             and token.expires_at > now() and account.status != "blocked")
+    if not valid:
+        return render_template("accounts/message.html", title="Link unavailable",
+            message="This link has expired or has already been used. Request a new email."), 400
+    if request.method == "POST":
+        if token.purpose == "reset":
+            try:
+                hashed = password(request.form.get("password", ""))
+            except ValueError as error:
+                flash(str(error), "error")
+                return render_template("accounts/token.html", purpose=token.purpose), 400
+            account.password_hash = hashed
+            revoke(account.id)
+            action = "password.reset_completed"
+        else:
+            if token.purpose == "email_change":
+                if not allowed(token.pending_email) or g.db.scalar(select(UserAccount.id).where(
+                        UserAccount.email_normalized == token.pending_email, UserAccount.id != account.id)):
+                    abort(409)
+                account.email_normalized = token.pending_email
+                revoke(account.id)
+                action = "email.changed"
+            else:
+                action = "email.verified"
+            account.email_verified_at = utc_now()
+        token.used_at = now()
+        audit(action, account.id)
+        flash("Saved. You can sign in; staff approval is required for new accounts.")
+        return redirect(url_for("accounts.login"))
+    return render_template("accounts/token.html", purpose=token.purpose)
+
+
+@bp.get("/admin")
+@require("staff", "admin", "system_admin")
+def administration():
+    query = select(UserAccount, Person).join(Person, Person.id == UserAccount.person_id)
+    if g.account.role == "staff":
+        query = query.where(UserAccount.role == "participant")
+    elif g.account.role == "admin":
+        query = query.where(UserAccount.role != "system_admin")
+    search = request.args.get("q", "").strip()[:100]
+    if search:
+        term = "%" + search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        query = query.where(Person.first_name.ilike(term, escape="\\") | Person.last_name.ilike(term, escape="\\") | UserAccount.email_normalized.ilike(term, escape="\\"))
+    return render_template("accounts/admin.html", users=g.db.execute(query.order_by(UserAccount.id).limit(100)).all(), search=search)
+
+
+@bp.route("/admin/accounts/new", methods=["GET", "POST"])
+@require("admin", "system_admin")
+def create_account():
+    if request.method == "POST":
+        if not mail_available():
+            flash("Configure account email delivery before inviting users.", "error")
+            return render_profile("accounts/new.html"), 503
+        try:
+            values = profile_values()
+            address = email(request.form.get("email", ""))
+        except ValueError as error:
+            flash(str(error), "error")
+            return render_profile("accounts/new.html"), 400
+        person = Person(**values)
+        g.db.add(person)
+        g.db.flush()
+        account = UserAccount(person_id=person.id, email_normalized=address,
+            password_hash=generate_password_hash(secrets.token_urlsafe(48)), role="participant", status="pending")
+        g.db.add(account)
+        g.db.flush()
+        issue_token(account, "verify")
+        audit("account.created", account.id)
+        flash("Invitation queued. After email verification the user can request a password reset; staff approval is still required.")
+        return redirect(url_for("accounts.administration"))
+    return render_profile("accounts/new.html")
+
+
+@bp.route("/admin/accounts/<int:account_id>", methods=["GET", "POST"])
+@require("staff", "admin", "system_admin")
+def manage_account(account_id):
+    target = target_account(account_id)
+    person = g.db.get(Person, target.person_id)
+    if request.method == "POST":
+        action = request.form.get("action", "")
+        if action == "approve":
+            if target.status != "pending" or not target.email_verified_at:
+                abort(409)
+            target.status = "active"
+            audit("account.approved", target.id)
+        else:
+            target_account(account_id, "admin")
+            if action == "profile":
+                try:
+                    values = profile_values(person)
+                except ValueError as error:
+                    flash(str(error), "error")
+                    return render_profile("accounts/manage.html", target=target, person=person), 400
+                for key, value in values.items():
+                    setattr(person, key, value)
+                audit("account.profile_changed", target.id)
+            elif action == "role":
+                if g.account.role != "system_admin":
+                    audit("access.denied", result="denied")
+                    abort(403)
+                role = request.form.get("role")
+                if role not in ROLES:
+                    abort(400)
+                protect_last_admin(target, role=role)
+                previous = target.role
+                target.role = role
+                revoke(target.id)
+                audit("account.role_changed", target.id, changes={"old_role": previous, "new_role": role})
+            elif action in {"block", "unblock"}:
+                protect_last_admin(target, blocking=True)
+                target.status = "blocked" if action == "block" else "pending"
+                revoke(target.id)
+                audit("account.blocked" if action == "block" else "account.unblocked", target.id)
+            elif action == "resend":
+                if target.status != "pending" or target.email_verified_at or not mail_available():
+                    abort(409)
+                issue_token(target, "verify")
+                audit("email.verification_requested", target.id)
+            elif action == "delete":
+                protect_last_admin(target, blocking=True)
+                if request.form.get("confirm") != "DELETE":
+                    abort(400)
+                revoke(target.id)
+                audit("account.deleted", target.id, changes={"deleted_account_id": target.id})
+                g.db.flush()
+                g.db.delete(target)
+                g.db.flush()  # Audit references use SET NULL; the event survives.
+                g.db.delete(person)
+                flash("Account and profile deleted; audit history retained.")
+                return redirect(url_for("accounts.administration"))
+            else:
+                abort(400)
+        flash("Account updated.")
+        return redirect(url_for("accounts.manage_account", account_id=account_id))
+    return render_profile("accounts/manage.html", target=target, person=person)
+
+
+def protect_last_admin(target, role=None, blocking=False):
+    if target.role == "system_admin" and target.status == "active" and (blocking or role != "system_admin"):
+        others = g.db.scalar(select(UserAccount.id).where(UserAccount.role == "system_admin",
+            UserAccount.status == "active", UserAccount.email_verified_at.is_not(None), UserAccount.id != target.id))
+        if not others:
+            abort(409)
+
+
+@bp.route("/admin/settings", methods=["GET", "POST"])
+@require("admin", "system_admin")
+def settings():
+    if request.method == "POST":
+        action = request.form.get("action")
+        try:
+            if action == "domains":
+                entries = request.form.get("domains", "")
+                if len(entries) > 4000:
+                    raise ValueError("Domain list is too long.")
+                domains = sorted({domain(item) for item in entries.split(",") if item.strip()})
+                existing = {row.domain_normalized: row for row in g.db.scalars(select(AllowedEmailDomain))}
+                for host, row in existing.items():
+                    row.is_active = host in domains
+                for host in domains:
+                    if host not in existing:
+                        g.db.add(AllowedEmailDomain(domain_normalized=host, is_active=True))
+                audit("allowed_domains.changed", changes={"domains": domains})
+            else:
+                if g.account.role != "system_admin":
+                    audit("access.denied", result="denied")
+                    abort(403)
+                if action == "sessions":
+                    idle = int(request.form.get("idle_minutes", "0"))
+                    hours = int(request.form.get("session_hours", "0"))
+                    if not 1 <= idle <= 1440 or not 1 <= hours <= 168:
+                        raise ValueError("Idle minutes: 1–1440. Absolute session hours: 1–168.")
+                    set_setting("idle_minutes", idle)
+                    set_setting("session_hours", hours)
+                    # Invalidate existing sessions when lifetime policy changes.
+                    g.db.execute(delete(AccountSession))
+                    audit("session_settings.changed", changes={"idle_minutes": idle, "session_hours": hours})
+                elif action == "default":
+                    unit = g.db.get(OrganizationUnit, int(request.form.get("unit_id", "0")))
+                    if not unit or not unit.is_active:
+                        raise ValueError("Select an active organisation.")
+                    set_setting("default_organization", unit.id)
+                    audit("default_organization.changed")
+                elif action == "unit":
+                    name = request.form.get("name", "").strip()
+                    kind = request.form.get("unit_type")
+                    if not name or len(name) > 150 or kind not in {"faculty", "organization"}:
+                        raise ValueError("Enter an organisation name and valid type.")
+                    g.db.add(OrganizationUnit(name=name, unit_type=kind))
+                    audit("organization.created")
+                elif action == "program":
+                    faculty = g.db.get(OrganizationUnit, int(request.form.get("faculty_id", "0")))
+                    name = request.form.get("name", "").strip()
+                    if not faculty or not faculty.is_active or faculty.unit_type != "faculty" or not name or len(name) > 150:
+                        raise ValueError("Select an active faculty and enter a programme name.")
+                    g.db.add(StudyProgram(faculty_id=faculty.id, name=name))
+                    audit("study_program.created")
+                elif action in {"toggle_unit", "toggle_program"}:
+                    model = OrganizationUnit if action == "toggle_unit" else StudyProgram
+                    row = g.db.get(model, int(request.form.get("record_id", "0")))
+                    if not row:
+                        abort(404)
+                    row.is_active = not row.is_active
+                    audit("organization.changed" if model == OrganizationUnit else "study_program.changed")
+                else:
+                    abort(400)
+        except ValueError as error:
+            flash(str(error) if str(error) and not str(error).startswith("invalid literal") else "Enter valid values.", "error")
+            return redirect(url_for("accounts.settings"))
+        flash("Settings saved.")
+        return redirect(url_for("accounts.settings"))
+    hosts = g.db.scalars(select(AllowedEmailDomain.domain_normalized).where(
+        AllowedEmailDomain.is_active.is_(True)).order_by(AllowedEmailDomain.domain_normalized)).all()
+    counts = {}
+    for status in ("queued", "sending", "failed"):
+        counts[status] = len(g.db.scalars(select(AccountMail.id).where(AccountMail.status == status)).all())
+    return render_profile("accounts/settings.html", domains=", ".join(hosts),
+        idle_minutes=setting("idle_minutes"), session_hours=setting("session_hours"),
+        mail_enabled=mail_available(), mail_counts=counts)

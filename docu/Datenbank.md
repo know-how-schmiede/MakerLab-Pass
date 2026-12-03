@@ -2,11 +2,19 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.1.2 · **Stand:** 2. Dezember 2026 · **Status:** Fachentwurf; erste Konto-/Audit-Grundlage implementiert
+**Version:** 0.2.0 · **Stand:** 3. Dezember 2026 · **Status:** Kontenmodell mit Migration 0002 implementiert; übrige Fachmodule im Entwurf
 
 ## Grundlagen
 
-SQLAlchemy, SQLite und Alembic sind ab 0.1.0 enthalten. Migration `0001` implementiert zunächst die Grundtabellen `people`, `user_accounts` und `audit_events` für eine optionale erste Adminanlage. Die im Folgenden beschriebenen vollständigen Profile, Rollenabläufe und übrigen Tabellen sind weiterhin der Fachentwurf; sie werden schrittweise ergänzt. Die zentrale Projektversion steht in [version.py](../version.py); der Migrationsstand wird separat verwaltet. Türsteuerung und Gebäude- oder Raumzutrittsberechtigungen gehören nicht zum Modell.
+SQLAlchemy, SQLite und Alembic sind ab 0.1.0 enthalten. Migration `0001` implementiert die Grundtabellen `people`, `user_accounts` und `audit_events`. Migration `0002` erweitert Profile/Konten und ergänzt `organization_units`, `study_programs`, `allowed_email_domains`, `system_settings`, `account_tokens`, `sessions`, `auth_limits` und die frühe Kontomailqueue `account_mail`. Ein befülltes Upgrade erhält bestehende Konten, Passwort-Hashes und Audit-Einträge; vorhandene aktive Bootstrap-Konten werden als bestätigt übernommen. Alte Organisationszuordnungen bleiben zunächst nullable, neue/gespeicherte vollständige Profile werden fachlich validiert. Die zentrale Projektversion steht in [version.py](../version.py); der Migrationsstand wird separat verwaltet. Türsteuerung und Gebäude- oder Raumzutrittsberechtigungen gehören nicht zum Modell.
+
+### Tatsächliche Kontoimplementierung in 0.2.0
+
+Der folgende Tabellenkatalog bleibt der vollständige Zielentwurf. Aktuell verwenden Kontotokens die Zwecke `verify`, `email_change` und `reset`, UTC-Epochsekunden für Fristen und einen zufälligen `nonce` zusätzlich zum Token-Digest. Der Bearer wird für den Versand per HMAC mit dem lokalen Anwendungsschlüssel rekonstruiert. Klartext-Bearer werden nicht in der Datenbank abgelegt. `account_mail` referenziert ausschließlich den Token und speichert Status, Versuche, Fälligkeit, Lease und bereinigten Fehlercode. Die allgemeine verschlüsselte `mail_outbox` ist noch nicht implementiert.
+
+Sitzungen sind in dieser Version ausschließlich `portal`-Sitzungen, ohne Stationsbezug; Widerruf entfernt die Sitzung. Der spätere Terminalkontext und mTLS fehlen weiterhin. Systemsettings enthalten derzeit Schlüssel und JSON-Werte; Änderungen erhalten Zeitpunkt/Akteur über das Audit-Log. Personendatum und Telefon sind vorläufig optional. Organisationen und Studiengänge können angelegt und deaktiviert werden, nicht physisch gelöscht. Die Fakultät für Technik ist die änderbare Vorauswahl. Erlaubte Domains sind initial `hs-pforzheim.de` und nach Nutzerentscheidung auch durch Admins als kommagetrennte Liste pflegbar.
+
+`audit_events` ergänzt `request_id` und gezielt freigegebene `changes_json`, beispielsweise alte/neue Rolle. Löschung erhält die Ereignisse über `SET NULL`; ein zusätzliches Löschmetadatum bewahrt die ehemalige numerische Konto-ID. Kontoänderungen, Token-/Queueanlage und Audit werden gemeinsam gespeichert. Kurze SQLite-Transaktionen mit `BEGIN IMMEDIATE` serialisieren die Kontoaktionen, Tokenverbrauch und Mailreservierung. `auth_limits` speichert HMAC-Schlüssel und begrenzte Zeitfenster statt Klartextadressen oder IPs. Details und Nachtests stehen in [Konten und Anmeldung](Konten-und-Anmeldung.md).
 
 Alle Tabellen erhalten eine stabile Primärschlüsselspalte `id`, soweit kein zusammengesetzter Schlüssel angegeben ist. Fremdschlüssel werden als solche geprüft. Zeitpunkte werden einheitlich in UTC gespeichert; Geburts-, Abschluss- und Ablaufdaten sind Datumswerte. Die Anzeige richtet sich nach der konfigurierten Zeitzone. Ein Nachweis ist bis einschließlich Ablaufdatum gültig, sofern er nicht widerrufen ist. Statuswerte werden durch feste zulässige Werte und Constraints begrenzt.
 
@@ -263,4 +271,4 @@ Für Ablaufmails zusätzlich Fristgrenzen, Zeitzone, Ersatznachweise, Verlänger
 
 Für Chats beide Kommunikationsrichtungen, fremde Gesprächs- und Kontextzugriffe, gefälschte Lesebestätigungen sowie Sichtbarkeit/Fokus auf mehreren Geräten prüfen. Hintergrundabrufe und Inbox-Ansichten müssen ungelesen bleiben. Fristgrenze, teilweises Lesen, Lesen während der Queue-Wartezeit, Bündelung, neue Phase nach vollständigem Lesen, Friständerung, deaktivierter Versand, Rollenwechsel und parallele Planung dürfen keine verfrühten oder doppelt geplanten Hinweise auslösen. Der direkte Link muss nach Login zum berechtigten Vorgang führen; fremde Rücksprung-URLs sind abzulehnen.
 
-Dieser Entwurf dokumentiert den vollständigen Zielumfang. Die erste Konto-/Audit-Grundlage mit Migration und lokalen Tests ist enthalten; weitere Modelle, Migrationen und die beschriebenen fachlichen Laufzeitprüfungen stehen noch aus. Die Reihenfolge ist in der [Roadmap](Roadmap.md) festgehalten.
+Dieser Entwurf dokumentiert den vollständigen Zielumfang. Kontenmodell, Portalabläufe und frühe Kontomailqueue mit Migration 0002 und lokalen Tests sind enthalten; die übrigen Modelle und fachlichen Laufzeitprüfungen stehen noch aus. Die Reihenfolge ist in der [Roadmap](Roadmap.md) festgehalten.
