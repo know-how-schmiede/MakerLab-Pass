@@ -1,4 +1,9 @@
 // Filter programme choices by faculty and clear a selection on organisation changes.
+for (const checkbox of document.querySelectorAll('.permission-check input:not(:disabled)')) {
+  checkbox.addEventListener('change', () => {
+    checkbox.nextElementSibling.textContent = checkbox.checked ? 'Allowed' : 'Not allowed';
+  });
+}
 for (const form of document.forms) {
   if (form.hasAttribute('data-account-filters')) continue;
   const units = form.elements.namedItem('organization_unit_id');

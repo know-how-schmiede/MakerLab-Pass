@@ -2,13 +2,17 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.2.3 · **Stand:** 3. Dezember 2026 · **Status:** Kontenmodell mit Migration 0002 implementiert; übrige Fachmodule im Entwurf
+**Version:** 0.2.4 · **Stand:** 3. Dezember 2026 · **Status:** Kontenmodell mit Migration 0002 implementiert; übrige Fachmodule im Entwurf
 
 ## Grundlagen
 
 SQLAlchemy, SQLite und Alembic sind ab 0.1.0 enthalten. Migration `0001` implementiert die Grundtabellen `people`, `user_accounts` und `audit_events`. Migration `0002` erweitert Profile/Konten und ergänzt `organization_units`, `study_programs`, `allowed_email_domains`, `system_settings`, `account_tokens`, `sessions`, `auth_limits` und die frühe Kontomailqueue `account_mail`. Ein befülltes Upgrade erhält bestehende Konten, Passwort-Hashes und Audit-Einträge; vorhandene aktive Bootstrap-Konten werden als bestätigt übernommen. Alte Organisationszuordnungen bleiben zunächst nullable, neue/gespeicherte vollständige Profile werden fachlich validiert. Die zentrale Projektversion steht in [version.py](../version.py); der Migrationsstand wird separat verwaltet. Türsteuerung und Gebäude- oder Raumzutrittsberechtigungen gehören nicht zum Modell.
 
 ### Tatsächliche Kontoimplementierung in 0.2.0
+
+Ab 0.2.4 speichert `system_settings` unter `role_permissions` die Matrix als JSON mit monotoner `revision` und einer Bool-Zuordnung je Rollen-/Rechteschlüssel. Kein neues Schema; Stand bleibt 0004. Der Katalog in `makerlab_pass/permissions.py` definiert Startwerte, feste Rechte, Abhängigkeiten und vorbereitete Einweisungsrechte. Ohne Datensatz gelten die bisherigen Rollenrechte; fehlt in einem gespeicherten Stand ein künftig ergänztes Recht, gilt es für normale Rollen als aus. Feste System-Admin-/Eigenkontorechte werden unabhängig von gespeicherten Werten geprüft.
+
+Matrixänderungen lesen und vergleichen die Revision unter der vorhandenen kurzen SQLite-Schreibtransaktion. Veraltete Formulare führen zu HTTP 409, unbekannte/gesperrte Werte oder widersprüchliche Voraussetzungen zu HTTP 400. Speichern und `permissions.changed` mit Akteur, Vorgangskennung, Revision sowie alten/neuen Bool-Werten sind atomar. Eine neue Anfrage lädt die aktuelle Matrix aus derselben Datenbank; kein Rechtecache pro Worker und kein Sitzungsneustart erforderlich. Unverändertes Speichern erzeugt keine neue Revision. Sicherung/Wiederherstellung der vorhandenen Datenbank umfasst damit auch die Rollenrechte.
 
 Ab 0.2.3 erweitert Migration `0004` die zulässigen Kontorollen um `hiwi`. `person_group` und `study_program_id` bleiben unverändert. Der Rollenfilter wirkt auf `user_accounts.role`, getrennt vom Personengruppenfilter auf `people.person_group`. Hiwi erhält serverseitig nur lesenden Zugriff auf Teilnehmerkonten; Rollenvergabe bleibt beim System-Admin. Reale Rollenwechsel erzeugen ein Audit-Ereignis mit alter/neuer Rolle und widerrufen Sitzungen/Tokens; unverändertes Speichern ist ohne Widerruf möglich.
 

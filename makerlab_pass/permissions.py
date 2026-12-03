@@ -1,0 +1,113 @@
+"""Versioned role permissions shared by server checks and the settings matrix."""
+from dataclasses import dataclass
+import json
+
+from sqlalchemy import select
+
+from .models import SystemSetting
+
+ROLES = ("participant", "hiwi", "staff", "admin", "system_admin")
+ROLE_LABELS = {"participant": "Participant", "hiwi": "Hiwi – Student assistant",
+               "staff": "Staff", "admin": "Admin", "system_admin": "System admin"}
+TEAM = ("hiwi", "staff", "admin", "system_admin")
+STAFF = ("staff", "admin", "system_admin")
+ADMINS = ("admin", "system_admin")
+POLICY_KEY = "role_permissions"
+
+
+@dataclass(frozen=True)
+class Permission:
+    key: str
+    label: str
+    defaults: tuple = ()
+    fixed: str = ""  # 'all' for personal access, 'system' for protected operations
+    prepared: bool = False
+    requires: tuple = ()
+
+
+PERMISSIONS = (
+    Permission("profile.own", "Manage own profile and password", fixed="all"),
+    Permission("accounts.read_participants", "Search and view participant accounts", TEAM),
+    Permission("accounts.read_team", "Search and view team accounts", ADMINS, requires=("accounts.read_participants",)),
+    Permission("accounts.create", "Create accounts / invite participants", ADMINS, requires=("accounts.read_participants",)),
+    Permission("accounts.edit", "Edit other profiles", ADMINS, requires=("accounts.read_participants",)),
+    Permission("accounts.approve", "Approve accounts", STAFF, requires=("accounts.read_participants",)),
+    Permission("accounts.block", "Block / unblock accounts", ADMINS, requires=("accounts.read_participants",)),
+    Permission("accounts.delete", "Delete accounts", ADMINS, requires=("accounts.read_participants",)),
+    Permission("accounts.resend", "Resend invitations / confirmation emails", ADMINS, requires=("accounts.read_participants",)),
+    Permission("settings.domains", "Change allowed registration domains", ADMINS),
+    Permission("mail.status", "View account email queue status", ADMINS),
+    Permission("roles.assign", "Assign account roles", fixed="system"),
+    Permission("accounts.protected", "Manage protected system-admin accounts", fixed="system"),
+    Permission("settings.system", "Manage session limits and organisation lists", fixed="system"),
+    Permission("permissions.manage", "Manage this permissions matrix", fixed="system"),
+    Permission("training.assign", "Assign / unlock training for participants", STAFF, prepared=True, requires=("accounts.read_participants",)),
+    Permission("training.confirm_practice", "Confirm practical training", STAFF, prepared=True, requires=("accounts.read_participants",)),
+    Permission("training.manage", "Create and edit training modules", ADMINS, prepared=True),
+)
+BY_KEY = {permission.key: permission for permission in PERMISSIONS}
+
+
+def locked(permission, role):
+    return role == "system_admin" or bool(permission.fixed)
+
+
+def fixed_value(permission, role):
+    return role == "system_admin" or permission.fixed == "all"
+
+
+def default_policy():
+    return {role: {p.key: fixed_value(p, role) if locked(p, role) else role in p.defaults
+                   for p in PERMISSIONS} for role in ROLES}
+
+
+def load_policy(db):
+    row = db.scalar(select(SystemSetting).where(SystemSetting.key == POLICY_KEY))
+    if row is None:
+        return 0, default_policy()
+    stored = json.loads(row.value_json)
+    if (not isinstance(stored, dict) or type(stored.get("revision")) is not int
+            or stored["revision"] < 1 or not isinstance(stored.get("roles"), dict)):
+        raise ValueError("Invalid permissions configuration")
+    policy = {}
+    for role in ROLES:
+        values = stored["roles"].get(role, {})
+        if not isinstance(values, dict):
+            raise ValueError("Invalid permissions configuration")
+        policy[role] = {}
+        for p in PERMISSIONS:
+            # Missing future permissions fail closed for an already saved policy.
+            value = values.get(p.key, False)
+            if type(value) is not bool:
+                raise ValueError("Invalid permissions configuration")
+            policy[role][p.key] = fixed_value(p, role) if locked(p, role) else value
+    return stored["revision"], policy
+
+
+def allowed(policy, role, key):
+    return role in ROLES and key in BY_KEY and policy[role].get(key) is True
+
+
+def parse_matrix(form):
+    policy = default_policy()
+    accepted = {"csrf", "revision"}
+    for role in ROLES:
+        for p in PERMISSIONS:
+            name = f"permission.{role}.{p.key}"
+            accepted.add(name)
+            if name in form:
+                if locked(p, role):
+                    raise ValueError("Protected permissions cannot be changed.")
+                if form.getlist(name) != ["1"]:
+                    raise ValueError("Invalid permission value.")
+            if not locked(p, role):
+                policy[role][p.key] = name in form
+    if set(form) - accepted:
+        raise ValueError("Unknown permission or role.")
+    for role in ROLES:
+        for p in PERMISSIONS:
+            if policy[role][p.key]:
+                for prerequisite in p.requires:
+                    if not policy[role][prerequisite]:
+                        raise ValueError(f"{ROLE_LABELS[role]}: {p.label} requires {BY_KEY[prerequisite].label}.")
+    return policy

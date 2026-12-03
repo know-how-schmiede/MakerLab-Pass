@@ -2,11 +2,17 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.2.3 · **Stand:** 3. Dezember 2026
+**Version:** 0.2.4 · **Stand:** 3. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Seit Version 0.1.0 gibt es eine erste Statusseite mit Versionsanzeige und Datenbankprüfung. Der Nutzer hat die erfolgreiche Serverinstallation und anschließend das echte Update auf 0.1.2 bestätigt. Webversion 0.2.0 und wesentliche Kontenfunktionen sind inzwischen vom Nutzer bestätigt. Die Benutzeranlage ohne Mailversand ist inzwischen vom Nutzer als funktionierend bestätigt; er nennt Version 0.2.2. Die neu ergänzten Accounts-Filter dieser Version sind lokal geprüft und noch nicht vom Nutzer abgenommen. Einweisungen und NFC-Anwesenheit folgen später. Die [Kontenanleitung](Konten-und-Anmeldung.md) erklärt ersten Admin, Domainliste, Mailkonfiguration und Abnahme. Das separate Kiosk-Erstsetup aus Version 0.1.1 hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Neue Rechtematrix in 0.2.4
+
+Die Rollenauswahl in 0.2.3 ist inzwischen vom Nutzer bestätigt. Version 0.2.4 ist lokal vorbereitet und noch nicht auf den Server eingespielt. Nach Veröffentlichung und dem unten beschriebenen Update als System-Admin **Settings → Permissions** öffnen. Rollen stehen in Spalten, Rechte in Zeilen. Checkbox ändern und **Save permissions** wählen; gespeicherte Änderungen wirken ab dem nächsten Seitenaufruf. Geschützte Zellen sind fest. Einweisungsrechte sind vorbereitet, das Einweisungsmodul folgt später.
+
+Das Datenbankschema bleibt 0004. Die gespeicherte Matrix liegt in der normalen Anwendungsdatenbank und muss mit dieser gesichert werden. Für die spätere Abnahme Speichern/Neuladen sowie Erteilen und Entziehen eines Rechts mit einem Testkonto gemäß [Konten-Prüfplan](Konten-und-Anmeldung.md#prüfplan-und-tatsächlicher-stand) prüfen.
 
 ## Welchen Abschnitt brauchst du
 

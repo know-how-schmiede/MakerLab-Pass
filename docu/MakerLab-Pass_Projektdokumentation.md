@@ -2,7 +2,7 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.2.3 · **Stand** 3. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.2.4 · **Stand** 3. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
 
@@ -23,6 +23,8 @@ Für den Pilot sind eine Station, eine kleine Testgruppe sowie Grundunterweisung
 - Der System-Admin kann die automatische Abmeldung und das Inaktivitätslimit einstellen, beispielsweise 30 Minuten. Der Server beendet abgelaufene Sitzungen. Gespeicherter Einweisungsfortschritt bleibt verfügbar.
 
 ## Rollen und Rechte
+
+Ab 0.2.4 definiert eine ausschließlich vom System-Admin bearbeitbare Matrix unter Settings → Permissions die konfigurierbaren Rechte je Rolle. Die folgende Tabelle beschreibt die Startwerte. Unter anderem lassen sich Kontofreischaltung und andere Kontoaktionen rollenweise ein-/ausschalten; Datensatzgrenzen werden getrennt von Aktionsrechten geprüft. Geschützte Systemrechte bleiben beim System-Admin. Einweisungszuweisung, Praxisbestätigung und Modulverwaltung werden als getrennte vorbereitete Rechte angeboten, bis die Fachfunktionen implementiert sind. Alle tatsächlichen Endpunkte müssen die zentrale Matrix serverseitig berücksichtigen; jede Änderung wird atomar protokolliert und wirkt ab der nächsten Anfrage.
 
 | Rolle | Rechte |
 |---|---|

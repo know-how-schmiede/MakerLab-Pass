@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 from flask import (Blueprint, abort, current_app, flash, g, redirect, render_template,
                    request, session as cookie, url_for)
-from sqlalchemy import delete, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -20,11 +20,10 @@ from .models import (AccountMail, AccountSession, AccountToken, AllowedEmailDoma
                      AuditEvent, AuthLimit, OrganizationUnit, Person, StudyProgram,
                      SystemSetting, UserAccount, utc_now)
 from version import __version__
+from .permissions import (PERMISSIONS, POLICY_KEY, ROLE_LABELS, ROLES, allowed as permission_allowed,
+                          load_policy, locked, parse_matrix)
 
 bp = Blueprint("accounts", __name__)
-ROLES = ("participant", "hiwi", "staff", "admin", "system_admin")
-ROLE_LABELS = {"participant": "Participant", "hiwi": "Hiwi – Student assistant",
-               "staff": "Staff", "admin": "Admin", "system_admin": "System admin"}
 GENERIC_MAIL = "If the address is eligible, an email with the next step will be sent."
 DUMMY_HASH = generate_password_hash("unusable-" + secrets.token_urlsafe(32))
 
@@ -163,13 +162,34 @@ def require(*roles, active=True):
     return decorate
 
 
-def target_account(account_id, minimum="hiwi"):
+def can(permission):
+    return bool(g.account and permission_allowed(g.permission_policy, g.account.role, permission))
+
+
+def ensure_permission(permission):
+    if not can(permission):
+        audit("access.denied", result="denied")
+        abort(403)
+
+
+def require_permission(permission):
+    def decorate(function):
+        @wraps(function)
+        @require()
+        def wrapped(*args, **kwargs):
+            ensure_permission(permission)
+            return function(*args, **kwargs)
+        return wrapped
+    return decorate
+
+
+def target_account(account_id):
     target = g.db.get(UserAccount, account_id)
     if not target:
         abort(404)
-    if (g.account.role not in ROLES[ROLES.index(minimum):]
-            or (target.role == "system_admin" and g.account.role != "system_admin")
-            or (g.account.role in {"hiwi", "staff"} and target.role != "participant")):
+    permission = ("accounts.protected" if target.role == "system_admin" else
+                  "accounts.read_participants" if target.role == "participant" else "accounts.read_team")
+    if not can(permission):
         audit("access.denied", result="denied")
         abort(403)
     return target
@@ -217,11 +237,13 @@ def profile_values(existing=None):
 @bp.before_request
 def begin_request():
     g.account, g.auth_session = None, None
+    g.permission_policy = {}
     g.request_id = secrets.token_hex(16)
     g.db = Session(current_app.extensions["makerlab_engine"].execution_options(sqlite_immediate=True))
     # Serialize short portal transactions before reading: token consumption and
     # last-admin checks remain atomic with multiple SQLite/Gunicorn workers.
     g.db.connection()
+    g.permission_revision, g.permission_policy = load_policy(g.db)
     if "csrf" not in cookie:
         cookie["csrf"] = secrets.token_urlsafe(32)
     raw = cookie.get("account_session")
@@ -287,7 +309,8 @@ def database_failure(_error):
 @bp.context_processor
 def template_context():
     return dict(account=g.account, csrf=cookie.get("csrf"), version=__version__, roles=ROLES,
-                role_labels=ROLE_LABELS, account_setup_complete=account_setup_complete, mail_enabled=mail_available())
+                role_labels=ROLE_LABELS, account_setup_complete=account_setup_complete,
+                mail_enabled=mail_available(), can=can)
 
 
 def render_profile(template, **kwargs):
@@ -535,8 +558,11 @@ def consume_token(value):
 
 
 @bp.get("/admin")
-@require("hiwi", "staff", "admin", "system_admin")
+@require()
 def administration():
+    if not (can("accounts.read_participants") or can("accounts.read_team") or can("accounts.protected")):
+        audit("access.denied", result="denied")
+        abort(403)
     units = g.db.scalars(select(OrganizationUnit).order_by(OrganizationUnit.name)).all()
     programs = g.db.scalars(select(StudyProgram).order_by(StudyProgram.name)).all()
     unit_names = {unit.id: unit.name for unit in units}
@@ -564,10 +590,14 @@ def administration():
         if selected_program.faculty_id != ids["organization_unit_id"]:
             abort(400, description="The study programme must belong to the selected faculty.")
     query = select(UserAccount, Person).join(Person, Person.id == UserAccount.person_id)
-    if g.account.role in {"hiwi", "staff"}:
-        query = query.where(UserAccount.role == "participant")
-    elif g.account.role == "admin":
-        query = query.where(UserAccount.role != "system_admin")
+    scope = []
+    if can("accounts.read_participants"):
+        scope.append(UserAccount.role == "participant")
+    if can("accounts.read_team"):
+        scope.append(UserAccount.role.not_in(("participant", "system_admin")))
+    if can("accounts.protected"):
+        scope.append(UserAccount.role == "system_admin")
+    query = query.where(or_(*scope))
     if filters["role"]:
         query = query.where(UserAccount.role == filters["role"])
     if filters["person_group"]:
@@ -590,13 +620,15 @@ def administration():
 
 
 @bp.route("/admin/accounts/new", methods=["GET", "POST"])
-@require("admin", "system_admin")
+@require_permission("accounts.create")
 def create_account():
     def show_form(status=200):
         return render_profile("accounts/new.html", mail_enabled=mail_available()), status
 
     if request.method == "POST":
         method = request.form.get("creation_method", "invite")
+        if method == "manual" and request.form.get("activate") == "yes":
+            ensure_permission("accounts.approve")
         try:
             if method not in {"manual", "invite"}:
                 raise ValueError("Select how to create the account.")
@@ -640,22 +672,24 @@ def create_account():
 
 
 @bp.route("/admin/accounts/<int:account_id>", methods=["GET", "POST"])
-@require("hiwi", "staff", "admin", "system_admin")
+@require()
 def manage_account(account_id):
     target = target_account(account_id)
     person = g.db.get(Person, target.person_id)
     if request.method == "POST":
-        if g.account.role == "hiwi":
-            audit("access.denied", target.id, "denied")
-            abort(403)
         action = request.form.get("action", "")
+        action_permissions = {"approve": "accounts.approve", "profile": "accounts.edit",
+            "role": "roles.assign", "block": "accounts.block", "unblock": "accounts.block",
+            "resend": "accounts.resend", "delete": "accounts.delete"}
+        if action not in action_permissions:
+            abort(400)
+        ensure_permission(action_permissions[action])
         if action == "approve":
             if target.status != "pending" or not account_setup_complete(target):
                 abort(409)
             target.status = "active"
             audit("account.approved", target.id)
         else:
-            target_account(account_id, "admin")
             if action == "profile":
                 try:
                     values = profile_values(person)
@@ -666,9 +700,6 @@ def manage_account(account_id):
                     setattr(person, key, value)
                 audit("account.profile_changed", target.id)
             elif action == "role":
-                if g.account.role != "system_admin":
-                    audit("access.denied", result="denied")
-                    abort(403)
                 role = request.form.get("role")
                 if role not in ROLES:
                     abort(400)
@@ -718,12 +749,16 @@ def protect_last_admin(target, role=None, blocking=False):
 
 
 @bp.route("/admin/settings", methods=["GET", "POST"])
-@require("admin", "system_admin")
+@require()
 def settings():
+    if not (can("settings.domains") or can("mail.status") or can("settings.system")):
+        audit("access.denied", result="denied")
+        abort(403)
     if request.method == "POST":
         action = request.form.get("action")
         try:
             if action == "domains":
+                ensure_permission("settings.domains")
                 entries = request.form.get("domains", "")
                 if len(entries) > 4000:
                     raise ValueError("Domain list is too long.")
@@ -736,9 +771,7 @@ def settings():
                         g.db.add(AllowedEmailDomain(domain_normalized=host, is_active=True))
                 audit("allowed_domains.changed", changes={"domains": domains})
             else:
-                if g.account.role != "system_admin":
-                    audit("access.denied", result="denied")
-                    abort(403)
+                ensure_permission("settings.system")
                 if action == "sessions":
                     idle = int(request.form.get("idle_minutes", "0"))
                     hours = int(request.form.get("session_hours", "0"))
@@ -791,3 +824,35 @@ def settings():
     return render_profile("accounts/settings.html", domains=", ".join(hosts),
         idle_minutes=setting("idle_minutes"), session_hours=setting("session_hours"),
         mail_enabled=mail_available(), mail_counts=counts)
+
+
+@bp.route("/admin/settings/permissions", methods=["GET", "POST"])
+@require_permission("permissions.manage")
+def permission_settings():
+    def show(status=200):
+        return render_template("accounts/permissions.html", permissions=PERMISSIONS,
+            policy=g.permission_policy, revision=g.permission_revision, locked=locked), status
+
+    if request.method == "POST":
+        submitted_revision = request.form.get("revision", "")
+        if (len(request.form.getlist("revision")) != 1 or not re.fullmatch(r"[0-9]{1,18}", submitted_revision)):
+            abort(400)
+        if int(submitted_revision) != g.permission_revision:
+            flash("The permissions changed in another session. Review the current matrix before saving again.", "error")
+            return show(409)
+        try:
+            policy = parse_matrix(request.form)
+        except ValueError as error:
+            audit("permissions.invalid", result="denied")
+            flash(str(error), "error")
+            return show(400)
+        changes = [{"role": role, "permission": p.key, "old": g.permission_policy[role][p.key], "new": policy[role][p.key]}
+                   for role in ROLES for p in PERMISSIONS if g.permission_policy[role][p.key] != policy[role][p.key]]
+        if changes:
+            set_setting(POLICY_KEY, {"revision": g.permission_revision + 1, "roles": policy})
+            audit("permissions.changed", changes={"revision": g.permission_revision + 1, "changes": changes})
+            flash("Permissions saved. Changes apply on the next request, including existing sessions.")
+        else:
+            flash("Permissions are unchanged.")
+        return redirect(url_for("accounts.permission_settings"))
+    return show()

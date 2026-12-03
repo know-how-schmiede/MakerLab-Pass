@@ -2,9 +2,24 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.2.3
+**Aktuelle Version:** 0.2.4
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 3. Dezember 2026 — Version 0.2.4 — Konfigurierbare Rollenrechte in den Settings
+
+- Nutzer bestätigt die funktionierende Rollenauswahl und verlangt eine durch System-Admin bearbeitbare Matrix: Rollen in Spalten, Rechte in Zeilen. Rollenabnahme aus 0.2.3 geschlossen; neue Matrix als lokale Umsetzung dokumentiert.
+- Reiter **Settings → Permissions** mit beschrifteten Checkboxen, festen geschützten Zellen und mobiler horizontaler Tabelle mit feststehender Rechtsspalte ergänzt. Konfigurierbare Kontoaktionen, Teilnehmer-/Teamansicht, Domainpflege und Mailstatus verwenden dieselbe zentrale Prüfung in Navigation, Formularen und direkten Aufrufen. Sofortige Aktivierung bei Benutzeranlage erfordert zusätzlich Kontofreischaltungsrecht.
+- Matrix wird in `system_settings` unter `role_permissions` mit Revision gespeichert, zusammen mit detailliertem Audit-Ereignis. Veraltete Formulare werden abgewiesen; Änderungen wirken auch in bestehenden Sitzungen ab der nächsten Anfrage. Keine neue Migration; Schema bleibt 0004. Fehlende zukünftige Rechte bleiben in gespeicherten Matrizen aus. Persönliche Grundrechte und geschützte System-Admin-Rechte bleiben fest.
+- Einweisung zuweisen/freischalten, Praxis bestätigen und Module bearbeiten getrennt als vorbereitete Rechte erfasst. Sie sind speicherbar, aber das Einweisungsmodul und seine Fachaktionen folgen später; keine Einweisungsfunktion als fertig dargestellt.
+- 64 Pythonprüfungen sowie 24 Betriebs-/Kiosktests erfolgreich. Desktop-/Mobilbrowser bei 1440/390 px: Matrix speichern und erneut laden, Hiwi-Kontofreischaltung erteilen und tatsächlich verwenden, entziehen und direkten POST mit 403 abweisen, Matrixzugriff als Hiwi verweigern. Vier Aufnahmen mit synthetischen Konten ergänzt.
+- Version, Anleitungen, Fachentwurf, Prüfplan, Roadmap und lokale Testmetadaten fortgeschrieben. Dokumentationsprüfung und `git diff --check` erfolgreich. Keine Veröffentlichung, kein Serverupdate und keine Änderung echter Konten ausgeführt; Matrix-Nutzerabnahme nach Update offen. Zuletzt separat belegter Serverstand bleibt 0.2.3.
+
+## 3. Dezember 2026 — Version 0.2.3 — Veröffentlichung und laufender Serverstand geprüft
+
+- Nutzer meldet, Hiwi noch nicht auswählen zu können. Veröffentlichung und Server daher unabhängig lesend geprüft: GitHub `main` zeigt Commit `d139bfd168fbf35d82a0164d0922eebdc18bdd27`; `/health/ready` an der bestätigten Serveradresse antwortet mit HTTP 200 und exakt derselben Revision. `/login` liefert HTTP 200 mit Version 0.2.3 im HTML-Titel. Damit ist der zuvor nur lokal dokumentierte Stand inzwischen veröffentlicht und im Nutzerbetrieb erreichbar.
+- Ursache einer fehlenden Auswahl damit nicht pauschal auf eine alte Serverversion zurückgeführt. Im geprüften Code steht Hiwi unter **Account role → Role**, unterhalb des Profilformulars und ausschließlich für angemeldete System-Admins. **Person group** bietet weiterhin nur Student/Employee/External. Nutzer auf diese getrennten Felder und **Save role** hingewiesen; die konkrete Auswahl im angemeldeten Nutzerbrowser bleibt noch zu bestätigen.
+- Nur Bereitschaft und Versionsseite ohne Anmeldung abgerufen. Keine Konto-/Rollenänderung, Installation oder Veröffentlichung ausgeführt. Neue CLI-/Update-/Sicherungsprotokolle liegen weiterhin nicht vor. Anleitungen und lokale Testmetadaten abgeglichen; Dokumentationsprüfung und `git diff --check` erfolgreich.
 
 ## 3. Dezember 2026 — Version 0.2.3 — Rollenfilter und Hiwi mit Leserechten
 

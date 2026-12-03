@@ -11,8 +11,13 @@ const url = process.env.PREVIEW_URL || 'http://127.0.0.1:8766';
 const manualAccounts = process.argv.includes('--manual-accounts');
 const accountFilters = process.argv.includes('--account-filters');
 const roleAccess = process.argv.includes('--role-access');
-const focusedAccounts = manualAccounts || accountFilters || roleAccess;
-assert.ok([manualAccounts, accountFilters, roleAccess].filter(Boolean).length <= 1, 'Choose one focused account check');
+const permissionsMatrix = process.argv.includes('--permissions');
+const focusedAccounts = manualAccounts || accountFilters || roleAccess || permissionsMatrix;
+assert.ok([manualAccounts, accountFilters, roleAccess, permissionsMatrix].filter(Boolean).length <= 1, 'Choose one focused account check');
+if (permissionsMatrix) {
+  assert.equal(new URL(url).hostname, '127.0.0.1', 'Permission tests require an isolated local server');
+  assert.equal(process.env.PREVIEW_ALLOW_PERMISSION_CHANGES, 'synthetic', 'Allow synthetic test permission changes explicitly');
+}
 if (roleAccess) {
   assert.equal(new URL(url).hostname, '127.0.0.1', 'Role tests require an isolated local server');
   assert.equal(process.env.PREVIEW_ALLOW_ROLE_CHANGES, 'synthetic', 'Allow synthetic test role changes explicitly');
@@ -138,8 +143,48 @@ try {
       await delay(50);
     }
     assert.ok(signedIn, 'Synthetic account sign-in failed');
-    for (const [pathname, name] of (manualAccounts ? [['/admin/accounts/new', 'anlage-ohne-email']] : roleAccess ? [['/admin', 'rollenfilter']] : accountFilters ? [['/admin', 'filter']] : [['/portal', 'uebersicht'], ['/profile', 'profil'], ['/admin', 'verwaltung'], ['/admin/settings', 'einstellungen']])) {
+    for (const [pathname, name] of (manualAccounts ? [['/admin/accounts/new', 'anlage-ohne-email']] : permissionsMatrix ? [['/admin/settings/permissions', 'rechtematrix']] : roleAccess ? [['/admin', 'rollenfilter']] : accountFilters ? [['/admin', 'filter']] : [['/portal', 'uebersicht'], ['/profile', 'profil'], ['/admin', 'verwaltung'], ['/admin/settings', 'einstellungen']])) {
       for (const [width, mobile] of [[1440, false], [390, true]]) await captureAccount(pathname, name, width, mobile);
+    }
+    if (permissionsMatrix) {
+      const waitFor = async (path, text) => {
+        for (let attempt=0; attempt<100; attempt++) {
+          if (await evaluate(`document.readyState==='complete' && location.pathname===${JSON.stringify(path)} && document.body.innerText.includes(${JSON.stringify(text)})`)) return;
+          await delay(50);
+        }
+        throw new Error(`Permission workflow failed: ${path}`);
+      };
+      const signIn = async email => {
+        await visit('/login');
+        await evaluate(`(() => {const f=document.querySelector('main form'); f.elements.email.value=${JSON.stringify(email)}; f.elements.password.value=${JSON.stringify(process.env.PREVIEW_ACCOUNT_PASSWORD)}; f.requestSubmit();})()`);
+        await waitFor('/portal','Hello');
+      };
+      await visit('/admin');
+      const targets = await evaluate(`(() => {const rows=[...document.querySelectorAll('tbody tr')]; return {hiwi:rows.find(r=>r.cells[4].textContent.includes('Hiwi')).cells[1].textContent.trim(),pending:rows.filter(r=>r.cells[5].textContent.includes('pending')).map(r=>new URL(r.querySelector('a').href).pathname)};})()`);
+      assert.ok(targets.pending.length>=2,'Two synthetic pending participants required');
+      await visit('/admin/settings/permissions');
+      assert.ok(await evaluate(`[...document.querySelectorAll('[data-role=system_admin]')].every(e=>e.disabled && e.checked)`), 'Protected system-admin cells not locked');
+      const changeHiwi = async checked => {
+        await evaluate(`(() => {for(const key of ['accounts.approve','training.assign']) {const e=document.querySelector('[data-role=hiwi][data-permission="'+key+'"]'); e.checked=${checked}; e.dispatchEvent(new Event('change'));} document.querySelector('main form').requestSubmit();})()`);
+        await waitFor('/admin/settings/permissions','Permissions saved.');
+      };
+      await changeHiwi(true);
+      for (const [width,mobile] of [[1440,false],[390,true]]) await captureAccount('/admin/settings/permissions','rechtematrix-hiwi',width,mobile);
+      assert.ok(await evaluate(`document.querySelector('[data-role=hiwi][data-permission="training.assign"]').checked`), 'Prepared training permission not persisted');
+      await signIn(targets.hiwi);
+      await visit(targets.pending[0]);
+      assert.ok(await evaluate(`Boolean(document.querySelector('button[value=approve]'))`),'Granted approval button missing');
+      await evaluate(`document.querySelector('button[value=approve]').click()`);
+      await waitFor(targets.pending[0],'Account updated.');
+      await signIn(process.env.PREVIEW_ACCOUNT_EMAIL);
+      await visit('/admin/settings/permissions');
+      await changeHiwi(false);
+      await signIn(targets.hiwi);
+      await visit(targets.pending[1]);
+      assert.equal(await evaluate(`Boolean(document.querySelector('button[value=approve]'))`),false,'Revoked approval button still present');
+      assert.equal(await evaluate(`(async () => {const csrf=document.querySelector('[name=csrf]').value; return (await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({csrf,action:'approve'})})).status;})()`),403,'Direct POST bypassed revoked permission');
+      assert.equal(await evaluate(`(async () => (await fetch('/admin/settings/permissions')).status)()`),403,'Hiwi opened protected matrix');
+      console.log('Permission matrix passed: role columns/permission rows, locked system cells, prepared training settings, real Hiwi approval grant and revoke, direct POST denied and matrix access protected.');
     }
     if (roleAccess) {
       const waitFor = async (path, text) => {

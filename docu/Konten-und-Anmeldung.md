@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.2.3 · **Stand:** 3. Dezember 2026 · **Status:** neuer Rollenfilter und Hiwi-Leserechte in 0.2.3 lokal geprüft; Nutzerabnahme/Update offen
+**Version:** 0.2.4 · **Stand:** 3. Dezember 2026 · **Status:** 0.2.3-Rollenauswahl vom Nutzer bestätigt; Rechtematrix 0.2.4 lokal geprüft, Update und Abnahme offen
 
 ## Umfang und bestätigte Entscheidungen
 
@@ -22,13 +22,29 @@ Bei **Student** erscheint zusätzlich **Study programme**. Ohne Fakultätsauswah
 
 **Account status** bietet **All accounts**, **Not blocked**, **Active**, **Pending approval** und **Blocked only**. Gebannte beziehungsweise gesperrte Konten entsprechen dem bestehenden Status `blocked`; eine neue zweite Sperrkategorie wird dafür nicht angelegt. **Not blocked** umfasst aktive und ausstehende Konten. Personengruppe/Studiengang und Fakultät/Organisation sind zur Kontrolle auch in der Tabelle sichtbar.
 
-Die Auswahl steht als Vorauswahl der angezeigten Liste in der URL und bleibt beim Neuladen erhalten. **Reset filters** entfernt Filter und Textsuche. Es werden keine globalen oder persönlichen Standardfilter in der Datenbank gespeichert. Ungültige IDs, Statuswerte und unpassende Kombinationen aus Fakultät/Studiengang werden abgewiesen. Die Rollenbegrenzung gilt auch bei direkten Filter-URLs: Hiwi und Staff sehen ausschließlich Teilnehmerkonten, Admin keine geschützten System-Admin-Konten. Ab 0.2.3 erweitert Migration `0004` die zulässigen Rollen.
+Die Auswahl steht als Vorauswahl der angezeigten Liste in der URL und bleibt beim Neuladen erhalten. **Reset filters** entfernt Filter und Textsuche. Es werden keine globalen oder persönlichen Standardfilter in der Datenbank gespeichert. Ungültige IDs, Statuswerte und unpassende Kombinationen aus Fakultät/Studiengang werden abgewiesen. Die Rollenbegrenzung gilt auch bei direkten Filter-URLs: In der Startkonfiguration sehen Hiwi und Staff ausschließlich Teilnehmerkonten, Admin keine geschützten System-Admin-Konten. Ab 0.2.4 steuert die Matrix den Teilnehmer-/Teambereich; System-Admin-Konten bleiben geschützt. Ab 0.2.3 erweitert Migration `0004` die zulässigen Rollen.
 
 ## Rechte und Kontozustände
 
-Ab 0.2.3 gibt es einen eigenen Filter **Role**, zusätzlich zur **Person group**. Personengruppe beschreibt die Zugehörigkeit (Student, Employee, External), die Rolle die Kontorechte. Ein Student kann daher Participant, Hiwi oder Staff sein. Die Rolle **Hiwi – Student assistant** wurde auf ausdrückliche Nutzerentscheidung mit eingeschränkten Rechten umgesetzt: Teilnehmerkonten suchen und ansehen, keine Freischaltung oder sonstige Verwaltung. Eigene Profil-/Passwortfunktionen bleiben verfügbar. Aus der Rolle allein werden keine Regeln für die noch geplanten Anwesenheitswertungen abgeleitet.
+### Rechtematrix ab 0.2.4
+
+Der Nutzer hat den funktionierenden Rollenwechsel bestätigt und eine Matrix unter **Settings** beauftragt: Rollen in den Spalten, Rechte in den Zeilen. Der neue Reiter **Permissions** ist ausschließlich für aktive System-Admins zugänglich. Unter **General** bleiben die bisherigen Einstellungen. Der System-Admin setzt oder entfernt Haken und speichert mit **Save permissions**. Die Änderungen gelten rollenweit für alle entsprechenden Konten, ab der nächsten Anfrage auch in bereits angemeldeten Sitzungen.
+
+Konfigurierbar sind Teilnehmerkonten lesen, Teamkonten lesen, neue Konten anlegen/einladen, fremde Profile bearbeiten, Konten freischalten, sperren/entsperren, löschen, Bestätigungsmails erneut anfordern, erlaubte Domains ändern und den Mailqueue-Status ansehen. Teilnehmer- und Teamzugriff sind getrennte Rechte: Ein Hiwi mit zusätzlichem Recht „Approve accounts“ erhält dadurch keine Einsicht in Teamkonten. Zugriff auf Teamkonten sowie schreibende Kontoaktionen setzen lesenden Teilnehmerzugriff voraus; widersprüchliche Kombinationen werden beim Speichern mit Erklärung abgewiesen.
+
+Die Startwerte entsprechen 0.2.3: Hiwi liest Teilnehmende, Staff darf zusätzlich Konten freischalten, Admin verwaltet ungeschützte Konten und Domains. Nach dem Speichern ist für konfigurierbare Aktionen die Matrix maßgeblich. Eine sofortige Aktivierung bei Benutzeranlage erfordert zusätzlich das Kontofreischaltungsrecht. Buttons, Navigation und direkte GET-/POST-Aufrufe verwenden dieselben Rechte; ein ausgeblendeter Button allein ist keine Zugriffskontrolle. Die nachfolgende Rollentabelle beschreibt diese Startwerte.
+
+Die Rechte **Einweisung zuweisen/freischalten**, **Praxis bestätigen** und **Einweisungsmodule bearbeiten** sind separat vorbereitet und speicherbar. Sie tragen die Kennzeichnung **Prepared · training module pending**: Das Einweisungsmodul ist noch nicht implementiert; ein Haken aktiviert deshalb derzeit keine Einweisungsfunktion. Diese Werte werden für die spätere Integration aufbewahrt. Neue Fachmodule müssen die gemeinsame Rechteprüfung verwenden.
+
+Persönlicher Profil-/Passwortzugang bleibt für alle Rollen erhalten. Rollenvergabe, geschützte System-Admin-Konten, Sitzungseinstellungen/Organisationslisten und Matrixverwaltung bleiben fest auf System-Admins beschränkt. Deren Spalte ist fest erlaubt; geschützte Zellen lassen sich weder in der Oberfläche noch durch gefälschte Formularwerte ändern. Kontostatus, Erstpasswortwechsel und Datensatzgrenzen gelten weiterhin unabhängig von Matrixhaken. Die spätere Terminalbegrenzung darf durch Rollenrechte nicht aufgeweicht werden.
+
+Gespeichert wird eine versionierte Rollenmatrix in der bestehenden Datenbank. Bei paralleler Bearbeitung verhindert eine Revisionsprüfung das Überschreiben eines neueren Stands; die aktuelle Matrix muss dann erneut geprüft werden. Änderung und Audit-Eintrag mit Akteur, Zeitpunkt, Revision und alten/neuen Werten werden gemeinsam gespeichert. Ein Audit-Schreibfehler rollt die Rechteänderung zurück. Es gibt keinen prozessübergreifend veralteten Rechtecache. Ohne gespeicherte Matrix gelten die bisherigen Startwerte; in einer gespeicherten Matrix fehlende neue Rechte beginnen ausgeschaltet, ausgenommen die festen Systemrechte. Schema bleibt 0004.
+
+Ab 0.2.3 gibt es einen eigenen Filter **Role**, zusätzlich zur **Person group**. Personengruppe beschreibt die Zugehörigkeit (Student, Employee, External), die Rolle die Kontorechte. Ein Student kann daher Participant, Hiwi oder Staff sein. Die Rolle **Hiwi – Student assistant** wurde auf ausdrückliche Nutzerentscheidung mit eingeschränkten Rechten umgesetzt: standardmäßig Teilnehmerkonten suchen und ansehen, keine Freischaltung oder sonstige Verwaltung. Ab 0.2.4 kann der System-Admin konfigurierbare Rechte in der Matrix ergänzen. Eigene Profil-/Passwortfunktionen bleiben verfügbar. Aus der Rolle allein werden keine Regeln für die noch geplanten Anwesenheitswertungen abgeleitet.
 
 Ein System-Admin ändert die Rolle unter **Open account → Account role → Save role**. Erst das Speichern übernimmt die Auswahl. Die Rückmeldung nennt die gespeicherte Rolle; Personengruppe und Studiengang bleiben erhalten. Die aktuelle Rolle wird danach in der Liste angezeigt und vom Rollenfilter unabhängig von der Personengruppe ausgewertet. Das erneute Speichern derselben Rolle beendet keine Sitzungen; eine tatsächliche Änderung widerruft weiterhin die betroffenen Sitzungen und Tokens.
+
+Wenn Hiwi nicht auffindbar ist: Im geöffneten Benutzerkonto **unter das Profilformular scrollen**. Die Auswahl steht im separaten Abschnitt **Account role**, nicht bei **Person group**. Nur ein angemeldeter System-Admin sieht den Rollen-Editor. Am 3. Dezember 2026 wurden Veröffentlichung und laufender Serverstand 0.2.3 mit übereinstimmender Revision über GitHub und den Bereitschaftsendpunkt geprüft; der Nutzer bestätigt inzwischen: „ok, funktioniert jetzt mit den Rollen“.
 
 | Rolle / Zustand | Verfügbare Kontofunktionen |
 |---|---|
@@ -135,7 +151,10 @@ Diese Version implementiert den Portal-/Arbeitsplatzzugang. Stationsidentität, 
 
 | Prüfung | Lokaler Stand | LXC / externer Nachweis |
 |---|---|---|
-| Rollenfilter unabhängig von Personengruppe; Participant → Staff/Hiwi → Participant | Automatisiert und im Browser geprüft: gespeicherte Rolle/Filtertreffer korrekt, Student und Studiengang erhalten | Neuer Stand 0.2.3; Nutzerabnahme offen |
+| Rechtematrix: Rollen als Spalten, Rechte als Zeilen, System-Admin-Zugriff | Automatisiert und im Browser bei 1440/390 px geprüft; andere Rollen dürfen weder lesen noch speichern | Neuer Stand 0.2.4; Update und Nutzerabnahme offen |
+| Rechte erteilen/entziehen und laufende Sitzungen | Hiwi-Kontofreischaltung erlaubt und wieder gesperrt; direkte POST-Aufrufe, getrennte Teamrechte und eigene Profilrechte geprüft | Reale Abnahme offen |
+| Matrixspeicherung, Revision, Audit und geschützte Zellen | Persistenz in zweiter App, Konflikt bei veralteter Revision, CSRF, manipulierte Werte, Voraussetzungen und Audit-Rollback geprüft | Reale Abnahme offen |
+| Rollenfilter unabhängig von Personengruppe; Participant → Staff/Hiwi → Participant | Automatisiert und im Browser geprüft: gespeicherte Rolle/Filtertreffer korrekt, Student und Studiengang erhalten | Rollenauswahl vom Nutzer bestätigt; weitergehende Prüffälle bleiben separat offen |
 | Hiwi liest Teilnehmende, sämtliche fremden Kontoänderungen gesperrt | GET-Ansichten, direkte POST-Aktionen, Schutz von Teamkonten/Einstellungen und eigener Profilzugang automatisiert; Browser zeigt reine Leseansicht | Neuer Rechteumfang vom Nutzer gewählt; reale Abnahme offen |
 | Migration 0003 → 0004 | Bestehende Konten, Audit-Referenzen, Sitzungen, Tokens und Mailqueue erhalten; unterbrochener Tabellenumbau und ungültige Fremdschlüssel rollen zurück; Fremdschlüsselprüfung danach aktiv | Reales Update/Wiederherstellung offen |
 | Accounts-Filter für Personengruppe, Studiengang, Fakultät/Organisation und Sperrstatus | Neue kombinierte Serverprüfungen, Rollenbegrenzung, inaktive Zuordnungen, ungültige IDs und Filter vor 100-Treffer-Grenze erfolgreich; Browser bei 1440/390 px einschließlich Rücksetzen und URL-Auswahl erfolgreich | Neuer Filterstand 0.2.2; Nutzerabnahme offen |

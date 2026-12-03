@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.2.3 · **Stand:** 3. Dezember 2026 · **Status:** Gestaltungsentwürfe, Backend-Statusseite und lokal geprüfte Kontooberflächen
+**Version:** 0.2.4 · **Stand:** 3. Dezember 2026 · **Status:** Gestaltungsentwürfe, Backend-Statusseite und lokal geprüfte Kontooberflächen
 
 ## Bezug zur MakerLab-Homepage
 
@@ -25,6 +25,18 @@ Die folgenden beiden Aufnahmen zeigen die lokal gestartete Anwendung mit Testdat
 Bei laufender lokaler Anwendung lassen sich diese Bilder mit `node tools/capture-runtime.mjs` erneuern. Standardadresse ist `http://127.0.0.1:8766`; abweichende Adresse über `PREVIEW_URL`, Chrome-/Chromium-Pfad über `CHROME_BIN` setzen. Der Test prüft HTTP-Erfolg, Version, Bereitschaft, Bilder und horizontale Überläufe bei 1440 und 390 Pixeln.
 
 ## Kontooberflächen in 0.2.0
+
+### Settings-Rechtematrix in 0.2.4
+
+Settings bietet **General** und für System-Admins **Permissions**. Die Matrix zeigt Rechte als Zeilen und die fünf Rollen als Spalten, mit beschrifteten Checkboxen und markierten festen Zellen. Vorbereitete Einweisungsrechte sind ausdrücklich als noch nicht verfügbare Fachfunktionen gekennzeichnet. Auf Mobilgeräten lässt sich die Tabelle seitlich scrollen; die Rechtsspalte bleibt sichtbar.
+
+![Rechtematrix mit beispielhaft erteilten Hiwi-Rechten, lokaler Stand 0.2.4](screenshots/konten-rechtematrix-hiwi-desktop.png)
+
+![Mobile Rechtematrix mit feststehender Rechtsspalte, lokaler Stand 0.2.4](screenshots/konten-rechtematrix-mobil.png)
+
+Weitere Aufnahmen: [Startwerte Desktop](screenshots/konten-rechtematrix-desktop.png), [Hiwi-Auswahl mobil](screenshots/konten-rechtematrix-hiwi-mobil.png). Alle Aufnahmen zeigen synthetische Konten und lokale Testrechte.
+
+`node tools/capture-runtime.mjs --permissions` prüft Darstellung und Speicherung sowie den vollständigen Ablauf: Hiwi erhält Kontofreischaltung, führt sie aus, der System-Admin entzieht sie wieder, danach verweigert auch ein direkter POST die Aktion. Vorbereitete Einweisungsrechte werden auf Speicherung geprüft, nicht auf eine noch fehlende Fachfunktion. Dafür ausschließlich eine isolierte lokale Testinstanz unter `127.0.0.1` mit synthetischem System-Admin, Hiwi und mindestens zwei ausstehenden Teilnehmerkonten verwenden; `PREVIEW_URL`, `PREVIEW_ACCOUNT_EMAIL`, `PREVIEW_ACCOUNT_PASSWORD` und `PREVIEW_ALLOW_PERMISSION_CHANGES=synthetic` lokal setzen. Der Test verändert Rollenrechte und schaltet ein synthetisches Konto frei. Desktop/Mobil, geschützte Systemzellen und Hiwi-Sperre der Matrix sind geprüft; reale Abnahme bleibt offen.
 
 ### Rollenfilter und Hiwi in 0.2.3
 
