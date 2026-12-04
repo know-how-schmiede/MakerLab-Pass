@@ -37,9 +37,9 @@ try{
       for(const [width,mobile]of[[1440,false],[390,true]]){
         await command('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile});await delay(200);
         const state=await evaluate(`({width:innerWidth,scroll:document.documentElement.scrollWidth,broken:[...document.images].filter(i=>!i.complete||!i.naturalWidth).length,labels:[...document.querySelectorAll('input:not([type=hidden]),select,textarea')].every(e=>e.labels.length>0),title:document.title})`);
-        assert.ok(state.scroll<=state.width,`${name} overflow ${width}`);assert.equal(state.broken,0);assert.ok(state.labels);assert.ok(state.title.includes('0.5.1'));
+        assert.ok(state.scroll<=state.width,`${name} overflow ${width}`);assert.equal(state.broken,0);assert.ok(state.labels);assert.ok(state.title.includes('0.5.2'));
         const metrics=await command('Page.getLayoutMetrics');const result=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width,height:Math.ceil(metrics.cssContentSize.height),scale:1}});
-        await writeFile(`docu/screenshots/chat-${name}-${mobile?'mobil':'desktop'}.png`,Buffer.from(result.data,'base64'));
+        await writeFile(`docu/screenshots/chat-team-${name}-${mobile?'mobil':'desktop'}.png`,Buffer.from(result.data,'base64'));
       }
       console.log(name+': desktop/mobile labels, assets and layout verified');
       await command('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
@@ -48,16 +48,23 @@ try{
     return {command,evaluate,waitFor,visit,submit,capture,login,browserContextId};
   };
   await mkdir('docu/screenshots',{recursive:true});
-  const participant=await newPage(),contact=await newPage();
+  const participant=await newPage(),contact=await newPage(),staff=await newPage();
   await contact.login(1);await contact.visit(origin+'/admin/settings/chat');await contact.capture('einstellungen');
   assert.equal(await contact.evaluate(`document.querySelector('[name=unread_delay_minutes]').value`),'60');
   assert.equal(await contact.evaluate(`document.querySelector('[name=mail_enabled]').checked`),false);
-  await participant.login(2);await participant.visit(origin+'/messages');await participant.capture('postfach');
-  await participant.visit(origin+'/messages/new');await participant.capture('neues-gespraech');
+  await contact.visit(origin+'/messages');await contact.capture('postfach');
+  await contact.visit(origin+'/messages/new');await contact.capture('neue-nachricht');
+  await participant.login(2);
   await participant.command('Emulation.setFocusEmulationEnabled',{enabled:true});
   await participant.visit(origin+'/messages/1?focus=2');
   await participant.waitFor(`document.querySelector('#message-2') && !document.querySelector('#message-2').hasAttribute('data-read-ticket')`);
-  await participant.capture('gespraech');
+  await participant.capture('nutzer');
+  await staff.login(3);await staff.visit(origin+'/messages/1?team=1');await staff.capture('team');
+  assert.equal(await staff.evaluate(`document.querySelectorAll('.chat-system').length`),2);
+  assert.equal(await participant.evaluate(`document.querySelector('.chat-user').getBoundingClientRect().right>document.querySelector('.chat-system').getBoundingClientRect().right`),true);
+  assert.equal(await staff.evaluate(`document.querySelector('.chat-user').getBoundingClientRect().right>document.querySelector('.chat-system').getBoundingClientRect().right`),true);
+  assert.notEqual(await staff.evaluate(`getComputedStyle(document.querySelector('.chat-user .chat-body')).color`),await staff.evaluate(`getComputedStyle(document.querySelector('.chat-system .chat-body')).color`));
+  assert.notEqual(await staff.evaluate(`getComputedStyle(document.querySelector('.chat-room-heading')).color`),'rgb(255, 255, 255)');
   await participant.command('Emulation.setFocusEmulationEnabled',{enabled:false});
   const {targetId:blank}=await browser('Target.createTarget',{url:'about:blank',browserContextId:participant.browserContextId});
   await browser('Target.activateTarget',{targetId:blank});

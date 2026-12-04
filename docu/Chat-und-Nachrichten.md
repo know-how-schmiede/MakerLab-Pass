@@ -2,70 +2,78 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Konten](Konten-und-Anmeldung.md) · [E-Mail](E-Mail-und-Zertifikate.md) · [Betrieb](Betrieb.md)
 
-**Version:** 0.5.1 · **Stand:** 4. Dezember 2026
+**Version:** 0.5.2 · **Stand:** 4. Dezember 2026
 
-Der interne Textchat verbindet jeweils ein Teilnehmerkonto mit einer ausgewählten Ansprechperson. Beide können ein Gespräch beginnen und antworten. Er funktioniert ohne E-Mail. Die folgenden Aufnahmen zeigen ausschließlich synthetische Konten einer lokalen Testumgebung.
+Jedes Nutzerkonto hat einen dauerhaften Chat mit **MakerLab**. Auf der Systemseite arbeiten berechtigte Admins, Mitarbeitende und gegebenenfalls Hiwis gemeinsam im Team-Postfach. Nutzer wählen keinen einzelnen Ansprechpartner und benötigen keinen Betreff. Diese Umsetzung ersetzt auf Nutzerwunsch das persönliche Zwei-Personen-Modell aus 0.5.1. Die Aufnahmen zeigen ausschließlich synthetische Konten einer lokalen Testumgebung.
 
-## Nach dem Update einrichten
+## Als Nutzer an MakerLab schreiben
 
-Als System-Admin **Settings → Permissions** öffnen. Für die gewünschten Teamrollen **Act as a chat contact for participants** mit dem benötigten Teilnehmer-Lesezugriff erlauben. **Start conversations with participants** erlaubt zusätzlich den Gesprächsbeginn durch diese Teamrolle. Neue konfigurierbare Rechte bleiben in einer bereits gespeicherten Matrix zunächst ausgeschaltet. System-Admins besitzen die geschützten Rechte bereits.
+**Messages** öffnen, Nachricht eingeben und **Send** wählen. Die Nachricht geht an das MakerLab-Team. Bestehende Nachrichten erscheinen beim nächsten Öffnen wieder, auch nach Abmeldung oder Neustart. Das Team kann auf die gleiche Weise zuerst an dich schreiben. Für diesen Chat ist kein E-Mail-Versand erforderlich.
 
-Danach unter **Settings → Chat** die gewünschten Ansprechpersonen markieren und speichern. Es gibt anfangs keine automatisch ausgewählten Kontakte. Nur aktive, vollständig eingerichtete Teamkonten mit dem Kontaktrecht stehen zur Auswahl. Die Auswahl gilt für neue Gespräche in beiden Richtungen. Das Entfernen aus der Liste beendet vorhandene Gespräche nicht. Kontosperren, Rollen-/Rechteentzug und Kontextzugriff werden dagegen auch bei vorhandenen Gesprächen erneut geprüft.
+Teamnachrichten stehen immer **links mit blauem Text**, Nutzernachrichten **rechts mit grünem Text**. Die farbigen Sprechblasen unterstützen die Zuordnung. Das gilt in beiden Ansichten, auch wenn ein Mitarbeiter selbst geantwortet hat. Bei einer Teamnachricht ist zusätzlich die tatsächlich schreibende Person angegeben.
 
-**Unread delay in minutes** ist mit **60 Minuten** vorbelegt und zwischen 1 und 10080 Minuten änderbar. **Enable email hints for unread chat messages** bleibt zunächst aus. Diese Auswahl und der Startwert wurden vom Nutzer bestätigt. Echte Mailtests bleiben auf später verschoben; für den Chat selbst sind keine zusätzlichen LXC-Rechte, offenen Eingangsports oder neuen Dienste nötig.
+![Nutzeransicht mit dauerhaftem MakerLab-Chat und zwei Team-Absendern](screenshots/chat-team-nutzer-desktop.png)
 
-![Ausgewählter Kontakt, 60 Minuten und deaktivierte Infomails](screenshots/chat-einstellungen-desktop.png)
+![Nutzeransicht mobil, Team links und Nutzer rechts](screenshots/chat-team-nutzer-mobil.png)
 
-![Chat-Einstellungen mobil](screenshots/chat-einstellungen-mobil.png)
+## Gemeinsam im Team antworten
 
-## Postfach und neues Gespräch
+Berechtigte Teammitglieder öffnen über **Messages** das gemeinsame Postfach. Links stehen Nutzer und Ungelesen-Zähler, rechts nach Auswahl der vollständige Verlauf des Nutzers. **Find a chat** sucht bestehende Chats nach Namen. Jede berechtigte Person sieht denselben Verlauf und kann übernehmen oder antworten; es gibt keine Bindung an den ursprünglichen Mitarbeiter.
 
-Über **Messages** das eigene Postfach öffnen. Neben dem Navigationspunkt und je Gespräch steht die Anzahl ungelesener Nachrichten. Das Postfach zeigt ausschließlich eigene Gespräche; eine Adminrolle erlaubt keinen allgemeinen Zugriff auf fremde Inhalte. **New conversation** öffnet die Empfängerauswahl.
+![Gemeinsames Postfach mit Nutzerliste](screenshots/chat-team-postfach-desktop.png)
 
-![Eigenes Postfach mit Betreff, Gegenüber und Ungelesen-Zähler](screenshots/chat-postfach-desktop.png)
+![Postfach mobil](screenshots/chat-team-postfach-mobil.png)
 
-![Postfach mobil](screenshots/chat-postfach-mobil.png)
+Mit **New message** einen berechtigten Nutzer auswählen und schreiben. Besteht schon ein Verlauf, wird dieser geöffnet. Eine zweite Unterhaltung mit demselben Konto wird nicht angelegt. Mobil führt der Zurück-Pfeil wieder zur Nutzerliste. Über **My chat with MakerLab** können Teammitglieder bei Bedarf ihren eigenen persönlichen Chat öffnen; **Team inbox** wechselt zurück. Die vorhandenen Konto-Leserechte begrenzen weiterhin die Zielkonten, insbesondere geschützte System-Admins.
 
-Teilnehmende wählen eine freigegebene Ansprechperson; berechtigte Kontakte wählen ein aktives Teilnehmerkonto. Mit **Choose recipient** die Auswahl übernehmen, dann Betreff und Nachricht eingeben. Optional unter **Regarding** eine für beide Seiten zugängliche Einweisung oder ein eigenes externes Zertifikat zuordnen. Fremde Zertifikate sind nicht auswählbar. Im Gespräch führt ein Kontextlink zum zugehörigen Vorgang. Es gibt keine Dateianhänge im Chat; Zertifikate bleiben im vorhandenen Upload-/Prüfbereich.
+![Teamansicht: Admin und Mitarbeiter schreiben auf derselben linken Systemseite](screenshots/chat-team-team-desktop.png)
 
-Der Betreff erlaubt 160 Zeichen, der Nachrichtentext 4000 Zeichen. **Send and start conversation** legt das Gespräch mit genau diesen zwei Mitgliedern an. Wiederholte Übermittlung desselben Formulars erzeugt keine zweite Nachricht. Eine nachträgliche Übertragung auf andere Gesprächspartner ist nicht vorgesehen.
+![Gemeinsamer Verlauf mobil](screenshots/chat-team-team-mobil.png)
 
-![Empfängerauswahl und Textformular mit optionalem Kontext](screenshots/chat-neues-gespraech-desktop.png)
+![Nutzer für eine neue Teamnachricht auswählen](screenshots/chat-team-neue-nachricht-desktop.png)
 
-![Neues Gespräch mobil](screenshots/chat-neues-gespraech-mobil.png)
+![Nutzerauswahl mobil](screenshots/chat-team-neue-nachricht-mobil.png)
 
-## Antworten und Gelesen-Anzeige
+## Rechte einrichten
 
-Eigene Nachrichten erscheinen gelb, eingehende hellgrau, jeweils mit Datum und Uhrzeit. **Sent** bedeutet gespeichert. **Read** bedeutet, dass der Browser die eingehende Nachrichtenblase in einer sichtbaren, fokussierten Gesprächsansicht als angezeigt bestätigt hat. Es belegt weder Verständnis noch eine fachliche Freigabe. Die Anzeigezeit stammt vom Server; mehrere Geräte verwenden dieselben gespeicherten Bestätigungen.
+Als System-Admin **Settings → Permissions** öffnen. **Read and reply in the shared MakerLab team inbox** erlaubt den gemeinsamen Zugriff und Antworten. **Start team chats with users** erlaubt zusätzlich den Gesprächsbeginn durch das Team. Der benötigte Konto-Lesezugriff muss ebenfalls bestehen.
 
-Das Öffnen des Postfachs, Hintergrundabrufe und der Mail-Link allein setzen nichts auf gelesen. Ein Hintergrund-Tab oder eine außerhalb des sichtbaren Bereichs liegende Nachrichtenblase erhält keine automatische Lesebestätigung. Ein signiertes, sitzungsgebundenes Anzeigeticket und aktuelle Mitgliedschaft werden serverseitig geprüft; tatsächliche menschliche Wahrnehmung kann der Server nicht nachweisen. Ohne JavaScript funktioniert der Formularversand mit Seitenwechsel, aber keine automatische Gelesen-Anzeige.
+Ohne gespeicherte Rollenmatrix sind Admins, Mitarbeitende und System-Admins zunächst berechtigt. In bereits gespeicherten Matrizen gelten die vorhandenen Chatrechte; fehlende konfigurierbare Rechte bleiben aus. Hiwis können ausdrücklich freigeschaltet werden. Normale Nutzer sehen ausschließlich ihren eigenen Chat. Rechteentzug und Kontosperren wirken ab der nächsten Anfrage. Am NFC-Terminal gibt es weiterhin keinen Chat.
 
-Unter **Your reply** antworten. Neue Nachrichten und Gelesen-Status werden regelmäßig aktualisiert. Längere Gespräche laden zunächst 50 Nachrichten, beginnend beim ersten ungelesenen Eintrag oder beim aktuellen Ende. **Earlier messages** öffnet ältere Einträge. Nach einem Verbindungsfehler bleibt der Text im geöffneten Antwortformular erhalten; erneut senden. Ein Neuladen speichert keinen lokalen Entwurf. Nach abgelaufener Sitzung oder entzogenem Zugriff entfernt der nächste erfolgreiche Berechtigungscheck sichtbare Gesprächsinhalte und fordert eine erneute Anmeldung beziehungsweise Klärung an.
+## Lesestatus und längere Verläufe
 
-![Gespräch mit eigenen und eingehenden Nachrichten sowie Status](screenshots/chat-gespraech-desktop.png)
+**Sent** bedeutet serverseitig gespeichert. **Read by team** bedeutet, dass mindestens eine berechtigte Person die Nutzernachricht in einer aktiven, sichtbaren Ansicht angezeigt hat. Der Ungelesen-Status ist auf der Teamseite gemeinsam: Das Team muss dieselbe Nachricht nicht mehrfach abarbeiten. Die erste lesende Person und der Zeitpunkt werden gespeichert. Teamnachrichten erhalten **Read**, sobald der Nutzer sie sichtbar angezeigt hat.
 
-![Gespräch und Antwortformular mobil](screenshots/chat-gespraech-mobil.png)
+Postfach, Mail-Link und Hintergrundabrufe allein setzen nichts gelesen. Auch innerhalb des scrollbaren Verlaufs verdeckte Nachrichten bleiben ungelesen. Signierte sitzungsgebundene Tickets und CSRF schützen die expliziten Bestätigungen. Der Server prüft aktuelle Zugriffsrechte; die Browsermeldung belegt weder tatsächliches menschliches Lesen noch Verständnis oder eine fachliche Freigabe. Ohne JavaScript funktioniert der Formularversand, aber keine automatische Gelesen-Anzeige.
 
-## Später: optionale Infomails
+Der Verlauf lädt zunächst bis zu 50 Nachrichten. Über **Earlier messages** ältere Einträge aufrufen; **Latest / unread** führt zum aktuellen Abschnitt. Antworten sind Text bis 4000 Zeichen; Anhänge werden weiterhin im Zertifikatsbereich hochgeladen. Bei einem Verbindungsfehler bleibt der Text im geöffneten Antwortformular erhalten. Erneut senden ist gegen doppelte Speicherung abgesichert. Ein Neuladen speichert keinen lokalen Entwurf.
 
-Erst nach dem späteren echten SMTP-Test den gemeinsamen Mailtransport unter **Settings → Email** aktivieren und Chat-Hinweise separat unter **Settings → Chat** einschalten. SMTP-Zugangsdaten werden dort nicht erneut benötigt. Die vorhandenen Versandtimer verarbeiten auch Chat-Hinweise; ein besonderer Chatdienst ist nicht nötig.
+## Einstellungen und spätere Infomails
 
-Die älteste noch ungelesene Nachricht bestimmt die Frist. Weitere Nachrichten verschieben sie nicht. Je Gespräch, Empfänger und ungelesener Phase wird höchstens ein erfolgreicher Hinweis geplant. Erst wenn sämtliche Nachrichten gelesen wurden, beginnt mit der nächsten Nachricht eine neue Phase. Beide Kommunikationsrichtungen sind gleich behandelt. Wird zunächst nur die älteste Nachricht gelesen, gilt die Frist der nächsten noch ungelesenen Nachricht.
+**Settings → Chat** steuert ausschließlich die optionalen Mailhinweise. Die Auswahl **Team email recipients** bestimmt deren Empfänger und begrenzt keinen Chat-Zugriff. Ohne Auswahl werden alle aktuell berechtigten Teammitglieder berücksichtigt. Nutzer erhalten Hinweise an ihre bestätigte eigene Adresse. Der Startwert bleibt **60 Minuten**, änderbar zwischen 1 und 10080 Minuten; Mail bleibt zunächst ausgeschaltet und der echte Mailtest auf später verschoben.
 
-Die Mail enthält ausschließlich einen allgemeinen Hinweis und einen direkten Link zur ersten noch ungelesenen Nachricht. Betreff und Text des Gesprächs werden nicht versendet. Der Login erhält den internen Zielpfad; ein fremdes Konto erhält dadurch keinen Zugriff. Vor jedem Versandversuch werden Lesestatus, aktive Konten, Mitgliedschaft, Rechte, Kontext, bestätigte Empfängeradresse und Aktivierung erneut geprüft. Gelesene oder unzulässige Hinweise werden verworfen. Ein bereits an SMTP übergebener Versand lässt sich nicht zurückrufen; wie bei der übrigen Outbox kann ein Absturz nach SMTP-Annahme vor der lokalen Bestätigung eine Wiederholung verursachen.
+![Mailhinweise ausgeschaltet, Frist 60 Minuten, Empfängerauswahl nur für E-Mail](screenshots/chat-team-einstellungen-desktop.png)
 
-Die Versandübersicht unter **Settings → Email** enthält auch Chat-Aufträge. Fehler werden über die gemeinsame Outbox mit begrenzten Wiederholungen behandelt; eine manuelle Wiederholung prüft die Voraussetzungen erneut. Wartezeit, Timer, Queue und SMTP bestimmen gemeinsam den tatsächlichen Zustellzeitpunkt.
+![Mail-Einstellungen mobil](screenshots/chat-team-einstellungen-mobil.png)
+
+Hinweise verwenden die bestehende SMTP-Konfiguration, verschlüsselte Outbox und Versandtimer. Ein Hinweis je Empfänger und ungelesener Phase; weitere Nachrichten verschieben die Frist der ältesten noch ungelesenen Nachricht nicht. Sobald ein berechtigtes Teammitglied alle Nutzernachrichten gelesen hat, werden ausstehende Teamhinweise für diese Phase verworfen. Vor jedem Versuch werden Rechte, Kontostatus, Empfängeradresse, Aktivierung und aktueller Lesestand erneut geprüft. Die Mail enthält nur einen allgemeinen Hinweis und den Login-Link zur Nachricht, keine Texte oder Betreffe aus dem Verlauf. Bereits an SMTP übergebene Mails lassen sich nicht zurückrufen; ein Absturz nach SMTP-Annahme kann wie bei der übrigen Outbox eine Wiederholung verursachen.
+
+## Update und Übernahme vorhandener Chats
+
+Das reguläre Update auf **0.5.2** führt Migration **0010** aus. Vorhandene Einzelgespräche aus 0.5.1 werden je Nutzer zu einem Verlauf zusammengeführt. Nachrichtentexte, IDs, tatsächliche Absender und Lesestatus bleiben erhalten; alte Gesprächslinks zeigen den zusammengeführten Verlauf. Frühere Betreffe werden als Herkunft an den alten Nachrichten angezeigt. Die damaligen Kontextdaten bleiben gespeichert; neue Nachrichten benötigen keine Vorgangszuordnung.
+
+Diese Verläufe sind anschließend für das berechtigte Team gemeinsam zugänglich. Alte Chat-Mailaufträge werden beendet und Chat-Infomails beim Modellwechsel ausgeschaltet. Falls sie zuvor aktiv waren, später nach Prüfung der neuen Teamempfänger bewusst erneut aktivieren. Vorhandene Timer reichen aus; es sind keine zusätzlichen LXC-Rechte, Eingangsports oder neuen Dienste nötig.
 
 ## Prüfplan und tatsächlicher Stand
 
 | Prüfung | Stand |
 |---|---|
-| Update auf 0.5.0 | Vom Nutzer als erfolgreich bestätigt; genaue Revision und Schemaausgabe nicht neu übermittelt |
-| Lokale Chat-Fachprüfung | 22 neue Pythonprüfungen: Mitgliedschaft, Rollen/Rechte, Kontext, Formularwiederholung, Parallelversand, CSRF, sitzungsgebundene Lesequittungen, atomarer Audit-Rollback, Mailphasen und Migration mit befüllter Outbox |
-| Desktop/Mobil | Chrome mit zwei isolierten Konten bei 1440/390 px; Auswahl, Postfach, Antwort, tatsächlich ungelesene Ankunft im Hintergrund-Tab, Vordergrundbestätigung, Status beim Absender und Offline-Wiederholung geprüft; acht Bedienungsbilder, Gespräch mobil und Einstellungen am Desktop visuell kontrolliert |
-| Migration 0008 → 0009 | Lokal mit bestehenden Mailaufträgen und Erinnerungsreferenz, Wiederholung und Fremdschlüsselprüfung erfolgreich |
-| Echte Mailverbindung und Zustellung | Ausdrücklich auf später verschoben; sämtliche lokalen Chat-Mailtests verwenden Ersatzversand |
-| LXC-Update auf 0.5.1 | Noch offen; nach Veröffentlichung regulär aktualisieren und Chat mit zwei Testkonten prüfen |
-| Aufbewahrung, Archivierung, Löschung | Organisatorisch vor dem Pilot festlegen; keine automatische Löschung, einfache Kontolöschung bei Chat-Historie blockiert |
+| Bekannter Nutzerbetrieb | Erfolgreiches Update auf 0.5.0 bestätigt; genaue Revision/Schemaausgabe nicht neu übermittelt |
+| Gemeinsamer Chat | 24 Chatprüfungen, insgesamt 185 Pythonprüfungen und 27 Betriebs-/Kiosktests erfolgreich: Teamzugriff, Hiwi-Freigabe/Entzug, Nutzerisolation, Autoren, gemeinsamer Lesestatus, Persistenz nach neuem Appstart, Parallelversand, Mailhinweise und Migration |
+| Browser | Nutzer, Admin und Mitarbeiter in getrennten Chrome-Sitzungen, 1440/390 px; feste Seiten/Textfarben, Hintergrund-Tab bleibt ungelesen, Vordergrundbestätigung, Statusabgleich und Offline-Wiederholung erfolgreich; zehn synthetische Bilder |
+| Migration 0009 → 0010 | Mit zwei befüllten Einzelgesprächen, verschiedenen Absendern, Lesequittungen, Mailauftrag und alten Links/FKs lokal geprüft; wiederholter Migrationslauf erfolgreich |
+| LXC-Update auf 0.5.2 | Offen; regulär aktualisieren und gemeinsamen Verlauf mit zwei Team-Testkonten und einem Nutzer prüfen |
+| Echte Mailzustellung | Ausdrücklich auf später verschoben; lokale Tests verwenden ausschließlich Ersatzversand |
+| Aufbewahrung/Löschung | Vor Pilot organisatorisch festlegen; keine automatische Löschung. Einfache Kontolöschung bei Chat-/Autoren-/Leserhistorie blockiert |
 
-Terminal und Arbeitsplatz bleiben getrennt: Am NFC-Terminal gibt es keine Chat-Routen, auch nicht für System-Admins. Datenbank und lokale Konfiguration gemeinsam sichern. Chattexte liegen im geschützten Anwendungsdatenbestand; Audit und Mailhinweise enthalten ausschließlich freigegebene Metadaten, keine Gesprächsinhalte.
+Datenbank und lokale Konfiguration gemeinsam sichern. Chattexte liegen im geschützten Anwendungsdatenbestand. Audit und Infomails enthalten keine Gesprächsinhalte.

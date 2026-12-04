@@ -770,8 +770,11 @@ def manage_account(account_id):
                 from .training_models import TrainingAssignment, TrainingRecord
                 from .certificate_models import Certificate, MailOutbox
                 from .station_models import NfcTag, Visit
-                from .chat_models import ConversationMember
+                from .chat_models import ConversationMember, ChatMessage, ChatReceipt, ChatNotificationJob
                 if (g.db.scalar(select(ConversationMember.id).where(ConversationMember.account_id == target.id))
+                        or g.db.scalar(select(ChatMessage.id).where(ChatMessage.sender_account_id == target.id))
+                        or g.db.scalar(select(ChatReceipt.message_id).where(ChatReceipt.read_by_account_id == target.id))
+                        or g.db.scalar(select(ChatNotificationJob.id).where(ChatNotificationJob.recipient_account_id == target.id))
                         or g.db.scalar(select(NfcTag.id).where(NfcTag.person_id == person.id))
                         or g.db.scalar(select(Visit.id).where(Visit.person_id == person.id))
                         or g.db.scalar(select(Certificate.id).where(Certificate.person_id == person.id))

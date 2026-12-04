@@ -10,13 +10,17 @@ from makerlab_pass.models import Person, UserAccount
 
 def main():
     fixture=ChatTest();fixture.setUp()
-    fixture.setup_course()
-    conversation=fixture.conversation(body="Can you help me arrange my practical instruction?",subject="Practical instruction appointment")
+    conversation=fixture.conversation(body="Can you help me arrange my practical instruction?")
+    staff=fixture.add_account("staff")
     fixture.login()
     fixture.send(conversation,body="Yes. Please suggest a suitable time for your visit.")
+    fixture.login(staff)
+    fixture.send(conversation,body="I can take over your practical instruction on Tuesday. We all see the same history here.")
     with Session(fixture.engine) as db:
-        db.get(Person,db.get(UserAccount,fixture.admin_id).person_id).first_name="MakerLab"
-        db.get(Person,db.get(UserAccount,fixture.admin_id).person_id).last_name="Contact"
+        db.get(Person,db.get(UserAccount,fixture.admin_id).person_id).first_name="Robin"
+        db.get(Person,db.get(UserAccount,fixture.admin_id).person_id).last_name="Admin"
+        db.get(Person,db.get(UserAccount,staff).person_id).first_name="Sam"
+        db.get(Person,db.get(UserAccount,staff).person_id).last_name="Staff"
         db.get(Person,db.get(UserAccount,fixture.participant).person_id).first_name="Alex"
         db.get(Person,db.get(UserAccount,fixture.participant).person_id).last_name="Example"
         db.commit()

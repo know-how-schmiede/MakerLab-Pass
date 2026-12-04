@@ -2,6 +2,10 @@
 (() => {
   const badge=document.querySelector('[data-chat-unread]');
   const panel=document.querySelector('[data-chat-conversation]');
+  document.querySelector('#chat-user-search')?.addEventListener('input',event=>{
+    const query=event.target.value.trim().toLocaleLowerCase();
+    for(const entry of document.querySelectorAll('[data-chat-user]'))entry.hidden=!entry.textContent.toLocaleLowerCase().includes(query);
+  });
   const updateBadge=value=>{if(badge){badge.textContent=value?` (${value})`:'';badge.dataset.count=value;}};
   const json=async(url,options={})=>{
     const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(8000),...options});
@@ -10,33 +14,39 @@
   };
   if(!panel){if(badge)setInterval(()=>json('/messages/unread').then(data=>updateBadge(data.unread)).catch(()=>{}),15000);return;}
   const id=panel.dataset.chatConversation,feed=panel.querySelector('.chat-feed'),form=panel.querySelector('form'),status=panel.querySelector('#chat-status');
+  const side=panel.dataset.team==='1'?'team=1&':'';
+  const updateThread=data=>{const pill=document.querySelector('[aria-current=page] [data-thread-unread]');if(pill){pill.textContent=data.conversation_unread;pill.hidden=!data.conversation_unread;}};
+  const markRead=element=>{element.removeAttribute('data-read-ticket');element.querySelector('[data-delivery]').textContent=element.dataset.system==='true'?'Read':'Read by team';};
   let after=Number(panel.dataset.lastSequence),polling=false,reading=false,sending=false,lastActivity=0,stopped=false;
-  const fail=error=>{status.textContent=error.message;if(error.denied){stopped=true;feed.replaceChildren();form.hidden=true;}};
+  const fail=error=>{status.textContent=error.message;if(error.denied){stopped=true;feed.replaceChildren();form.hidden=true;document.querySelector('.chat-sidebar')?.replaceChildren();document.querySelector('.chat-room-heading')?.replaceChildren();}};
   const unreadElements=()=>[...feed.querySelectorAll('[data-read-ticket]')];
   const visible=element=>{
-    const rect=element.getBoundingClientRect();return rect.bottom>0&&rect.top<innerHeight&&rect.right>0&&rect.left<innerWidth&&rect.height>0;
+    const rect=element.getBoundingClientRect(),clip=feed.getBoundingClientRect();return rect.bottom>Math.max(0,clip.top)&&rect.top<Math.min(innerHeight,clip.bottom)&&rect.right>0&&rect.left<innerWidth&&rect.height>0;
   };
   const acknowledge=async()=>{
     if(stopped||reading||document.visibilityState!=='visible'||!document.hasFocus())return;
     const elements=unreadElements().filter(visible).slice(0,50);if(!elements.length)return;
     reading=true;
     try{
-      const data=await json(`/messages/${id}/read`,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':panel.dataset.csrf},body:JSON.stringify({visible:true,focused:true,receipts:elements.map(e=>({id:Number(e.dataset.messageId),ticket:e.dataset.readTicket}))})});
-      for(const value of data.read_ids){const element=feed.querySelector(`[data-message-id="${value}"]`);if(element){element.removeAttribute('data-read-ticket');element.querySelector('.chat-message-meta span').textContent='Read';}}
+      const data=await json(`/messages/${id}/read?${side}`,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':panel.dataset.csrf},body:JSON.stringify({visible:true,focused:true,receipts:elements.map(e=>({id:Number(e.dataset.messageId),ticket:e.dataset.readTicket}))})});
+      for(const value of data.read_ids){const element=feed.querySelector(`[data-message-id="${value}"]`);if(element)markRead(element);}
       updateBadge(data.unread);
+      updateThread(data);
     }catch(error){fail(error);}finally{reading=false;}
   };
-  const observer=new IntersectionObserver(()=>acknowledge(),{threshold:0});
+  const observer=new IntersectionObserver(()=>acknowledge(),{root:feed,threshold:0});
   const observe=()=>unreadElements().forEach(element=>observer.observe(element));
   const poll=async()=>{
     if(stopped||polling)return;polling=true;
     try{
-      const data=await json(`/messages/${id}/updates?after=${after}`);
+      const stickToEnd=feed.scrollHeight-feed.scrollTop-feed.clientHeight<80;
+      const data=await json(`/messages/${id}/updates?${side}after=${after}`);
       const template=document.createElement('template');template.innerHTML=data.html;
       for(const element of [...template.content.children])if(!feed.querySelector(`#${element.id}`))feed.append(element);
       after=data.last_sequence;
-      for(const value of data.read_ids){const state=feed.querySelector(`#message-${value} [data-delivery]`);if(state)state.textContent='Read';}
-      updateBadge(data.unread);status.textContent='';observe();acknowledge();
+      for(const value of data.read_ids){const element=feed.querySelector(`#message-${value}`);if(element)markRead(element);}
+      if(stickToEnd)feed.scrollTop=feed.scrollHeight;
+      updateBadge(data.unread);updateThread(data);status.textContent='';observe();acknowledge();
       if(data.has_more)setTimeout(poll,0);
     }catch(error){fail(error);}finally{polling=false;}
   };
@@ -46,10 +56,13 @@
     catch(error){fail(error);}finally{sending=false;form.querySelector('button').disabled=false;}
   });
   for(const name of ['focus','visibilitychange','scroll','resize'])addEventListener(name,acknowledge,{passive:true});
+  feed.addEventListener('scroll',acknowledge,{passive:true});
   for(const name of ['pointerdown','keydown'])addEventListener(name,()=>{
     if(stopped||document.visibilityState!=='visible'||!document.hasFocus()||Date.now()-lastActivity<10000)return;
     lastActivity=Date.now();json('/messages/activity',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':panel.dataset.csrf},body:'{}'}).catch(fail);
   },{passive:true});
-  const focus=new URL(location.href).searchParams.get('focus');if(focus&&/^\d+$/.test(focus))feed.querySelector(`#message-${focus}`)?.scrollIntoView({block:'center'});
+  const focus=new URL(location.href).searchParams.get('focus');
+  const target=focus&&/^\d+$/.test(focus)?feed.querySelector(`#message-${focus}`):feed.querySelector('[data-read-ticket]');
+  if(target)feed.scrollTop=target.offsetTop-feed.offsetTop-20;else feed.scrollTop=feed.scrollHeight;
   observe();poll();setInterval(poll,4000);setInterval(acknowledge,1500);
 })();
