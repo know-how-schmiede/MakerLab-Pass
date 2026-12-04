@@ -2,7 +2,15 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.5.1 · **Stand:** 4. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche und Chat bis Schema 0009 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.5.2 · **Stand:** 4. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche und Chat bis Schema 0010 implementiert; spätere Erweiterungen im Entwurf
+
+## Implementierter Stand 0.5.2, Schema 0010
+
+Ein aktiver `conversations`-Datensatz je Nutzer wird durch den partiellen eindeutigen Index `uq_chat_user_thread` auf `participant_account_id WHERE merged_into_id IS NULL` erzwungen. `contact_account_id` ist leer, da das System kein einzelnes Mitarbeiterkonto ist. Genau zwei logische Seiten bleiben: Nutzer mit `account_id`, gemeinsame Teamseite ohne persönliches Konto. Zugriff auf die Teamseite wird pro Anfrage über aktuelle Rechte und Konto-Lesescope geprüft.
+
+`chat_messages.sender_account_id` hält den tatsächlichen Autor, unabhängig von der gemeinsamen Seite. Der Wiederholungsschlüssel umfasst logische Seite, Autor und Client-ID. `chat_message_receipts.read_by_account_id` hält die erste lesende Person, Teamquittungen sind gemeinsam. Mailjobs haben zusätzlich ein explizites `recipient_account_id` und sind eindeutig auf Seite/Phase/Empfänger, damit Hinweise an mehrere Teammitglieder korrekt gebündelt und gemeinsam beendet werden können.
+
+Migration 0010 baut die fünf Chat-Tabellen mit eingefrorenem DDL neu auf. Alte Gespräche werden pro Nutzer sortiert nach Nachrichtenzeit/ID zusammengeführt, Texte und Nachrichten-IDs erhalten. Alte IDs bleiben über `merged_into_id` als Linkalias erhalten. `legacy_conversation_id` bewahrt Betreff/Kontext-Herkunft; tatsächliche Autoren und bisherige Lesezeiten/-personen werden übernommen. Alte Mailjobs bleiben historisch beendet erhalten, ausstehende Chat-Outboxeinträge werden storniert und Chat-Mailaktivierung auf aus gesetzt. Neue Phasennummern trennen die neue Teamzuständigkeit vom Altmodell. Migrationslauf atomar, FK-Prüfung vor Commit und erneute FK-Erzwingung; befüllter Übergang und Wiederholung getestet.
 
 ## Implementierter Stand 0.5.1, Schema 0009
 
@@ -245,38 +253,22 @@ Alle Worker nutzen dieselbe lokale SQLite-Datenbank mit WAL, aktivierten Fremdsc
 
 ## Interner Chat, Lesestatus und verzögerte Info-Mails
 
-Gespräche verbinden im ersten Umfang genau ein Teilnehmerkonto mit einer aktiven Ansprechperson aus Staff, Admin oder System-Admin. Die Gesprächsmitgliedschaft wird zusätzlich zur aktuellen Konto- und Rollenberechtigung geprüft. Weder allgemeine Benutzerverwaltung noch ein System-Admin-Status eröffnen allein Zugriff auf sämtliche Chat-Inhalte. Eine optionale Einweisungs-/Zertifikatsreferenz darf nur gesetzt und angezeigt werden, wenn beide Gesprächspartner für den Vorgang berechtigt sind.
+| Tabelle | Aktueller Inhalt und Regeln |
+|---|---|
+| `conversations` | Nutzerkonto, Ersteller/Creation-Key, Zeiten, optionaler alter Betreff/Kontext und `merged_into_id`; genau ein aktiver Verlauf je Nutzer, alte Gesprächs-IDs als Alias erhalten |
+| `conversation_members` | Logische Nutzerseite mit Konto und Teamseite mit NULL-Konto, je Gespräch/Art eindeutig; `episode_number` steigt erst nach vollständiger Lektüre vor der nächsten neuen Nachricht |
+| `chat_messages` | Gespräch, eindeutige serverseitige Folge, logische Absenderseite, tatsächlicher `sender_account_id`, Client-ID, Text/Zeit, optionale alte Herkunft; atomar und unschädlich wiederholbar |
+| `chat_message_receipts` | Nachricht/Empfängerseite als zusammengesetzter PK, nullable `read_at`, erste lesende Person `read_by_account_id`; pro Nachricht genau die Gegenseite, Teamstatus gemeinsam |
+| `chat_notification_jobs` | Empfängerseite, explizites Empfängerkonto, Phase, erste ungelesene Nachricht, Fälligkeit, eindeutiger Outboxbezug, Benachrichtigung/Phasenabschluss; eindeutig auf Seite/Phase/Konto |
+| `system_settings.chat_settings` | Revision, optionale Team-Mailempfänger `contact_ids`, `mail_enabled` und Frist; keine Zusatz-Settings-Tabelle. Keine Auswahl bedeutet alle aktuell berechtigten Team-Mailempfänger; Auswahl steuert nicht den Chat-Zugriff |
 
-| Tabelle | Wesentliche Felder | Regeln |
-|---|---|---|
-| `conversations` | `id`, `participant_account_id`, `contact_account_id`, `subject`, `created_by_account_id`, `creation_key`, `training_id`, `certificate_id`, `created_at`, `last_message_at` | Stabile Gesprächs-ID für den direkten Link; optionaler fachlicher Kontext wird serverseitig typ- und berechtigungsgeprüft |
-| `conversation_members` | `id`, `conversation_id`, `account_id`, `member_kind`, `episode_number` | Konto je Gespräch eindeutig; genau eine teilnehmende Person und eine berechtigte Ansprechperson; ausgeschiedene oder gesperrte Konten dürfen nicht senden oder Inhalte abrufen |
-| `chat_messages` | `id`, `conversation_id`, `sequence_number`, `sender_member_id`, `client_message_id`, `body_text`, `sent_at` | Nachrichtenfolge je Gespräch eindeutig und serverseitig vergeben; Absender gehört zum Gespräch; Kombination aus Absender-Mitgliedschaft und Client-ID eindeutig gegen doppelte Sendewiederholungen |
-| `chat_message_receipts` | `message_id`, `recipient_member_id`, `read_at` | Zusammengesetzter Primärschlüssel; Empfänger gehört zum selben Gespräch und ist nicht der Absender; `read_at = NULL` bedeutet ungelesen |
-| `system_settings.chat_settings` | JSON: `revision`, `contact_ids`, `mail_enabled`, `unread_delay_minutes` | Globale Konfiguration durch System-Admin; initial keine Kontakte, Mail aus und 60 Minuten, zulässig 1–10080 Minuten; SMTP zusätzlich aktivieren |
-| `chat_notification_jobs` | `id`, `recipient_member_id`, `episode_number`, `first_unread_message_id`, `due_at`, `outbox_id`, `notified_at`, `episode_closed_at` | Eindeutig auf Mitglied/Phase; Gespräch durch Mitglied bestimmt, Outbox-Verknüpfung verpflichtend und eindeutig; Status in Outbox |
+Nutzerzugriff nur auf eigenen Verlauf, Teamzugriff über aktuelle Matrix/Konto-Leserechte. Rolle oder Kontaktliste allein erzeugen keine zusätzliche persönliche Mitgliedschaft. Rollen-/Rechteentzug, Pflichtpasswortwechsel und Kontosperren unterbinden Zugriff beziehungsweise Mailplanung sofort bei erneuter Prüfung. Terminal enthält keine Chat-Routen.
 
-Nachricht, Empfänger-Lesedatensatz, neue beziehungsweise aktualisierte ungelesene Phase und Audit-Ereignis werden in derselben Transaktion gespeichert. **Sent** bedeutet diese erfolgreiche Speicherung. Der Server setzt `read_at` ausschließlich über eine berechtigte Bestätigung des Empfängers. Diese sendet die Oberfläche erst, wenn die betreffende eingegangene Nachricht im geöffneten, sichtbaren und fokussierten Chat angezeigt wird. Abrufen der Gesprächsliste, Vorladen, Versand einer Antwort oder Abruf durch den Sender setzen keine Lesebestätigung. Bestätigungen sind idempotent, unveränderlich in Richtung gelesen und über alle Geräte geteilt. Die Ungelesen-Anzahl wird aus den Empfänger-Datensätzen berechnet.
+Lesebestätigungen benötigen signierte sitzungsgebundene Tickets und CSRF; gesamte Quittungsmenge vor Mutation validieren. Client meldet Fokus und echte Sichtbarkeit innerhalb des Scrollbereichs. Erstes `read_at`/Leserkonto bleibt bestehen. Teamlektüre gilt gemeinsam, mehrere Geräte verwenden dieselbe Quittung. Hintergrund/GET/Inbox/Mail-Link setzen nichts gelesen und Polling verlängert keine Sitzung. Die Browsermeldung belegt keine menschliche Wahrnehmung.
 
-### Ungelesene Phase und Mailplanung
+Mailphase und Frist richten sich nach der ältesten noch ungelesenen Nachricht. Teilweises Lesen aktualisiert ausstehende Referenz/Fälligkeit; weitere Nachrichten starten die Frist nicht neu. Ein Job je Empfängerkonto/Seite/Phase, zusätzliche Teamempfänger getrennt, Teamlektüre beendet ausstehende Hinweise aller Empfänger. Vor jedem Versuch aktive Konten, verifizierte Adresse, aktuellen Zugriff, Empfängerauswahl, Aktivierung und Lesestand prüfen. Inhalte bleiben aus Mail und Audit; Link führt nach Login zur konkreten Nachricht. Bereits an SMTP übergebene Mails können nicht zurückgerufen werden.
 
-1. Die erste ungelesene eingegangene Nachricht eröffnet je Empfänger eine neue Phase mit fortlaufender `episode_number`. `due_at` ist der UTC-Eingangszeitpunkt der ältesten noch ungelesenen Nachricht plus die konfigurierte Wartezeit. Zusätzliche Nachrichten verschieben diese Frist nicht nach hinten.
-2. Der bestehende kurze Versandlauf `send-mail --limit 20` plant zunächst fällige Chat-Hinweise. Er ist unabhängig von der stündlichen Ablaufprüfung und dem morgendlichen Versandfenster für Zertifikatsvorwarnungen. Wartezeit wird in verstrichenen Minuten gerechnet; der Vorgang darf nach Ausfällen nachgeholt werden.
-3. Fälligkeit, aktive Einstellungen, Kontostatus, bestätigte Empfängeradresse, Gesprächsberechtigung und weiterhin ungelesene Nachrichten in einer Transaktion prüfen. Für eine Phase genau einen `mail_outbox`-Eintrag mit Vorlage `chat.unread` anlegen und `outbox_id` atomar setzen. Gleichzeitige Worker dürfen keinen zweiten Auftrag anlegen.
-4. Vor jedem tatsächlichen SMTP-Versuch dieselben Voraussetzungen erneut prüfen. Gelesene beziehungsweise unberechtigt gewordene Vorgänge verwerfen; eine geänderte bestätigte Empfängeradresse aktualisieren oder über eine kontrollierte Neuplanung übernehmen. Mailnutzdaten enthalten nur neutrale Hinweisangaben und den direkten HTTPS-Link, keine Chat-Texte oder Gesprächsbetreffe.
-5. Nach SMTP-Annahme Phase auf `notified` setzen. Weitere Nachrichten während derselben ungelesenen Phase erzeugen keinen weiteren Mail-Hinweis. Werden alle eingegangenen Nachrichten gelesen, die Phase mit `episode_closed_at` abschließen und gegebenenfalls noch offene Queue-Einträge auf `cancelled` setzen. Eine spätere neue Nachricht darf eine neue Phase eröffnen.
-
-Teilweises Lesen aktualisiert die Referenz auf die älteste noch ungelesene Nachricht; eine bereits erfolgte Benachrichtigung wird dadurch nicht zurückgesetzt. Friständerungen berechnen nur noch ausstehende Fälligkeiten neu. Bei deaktiviertem SMTP oder deaktivierten Chat-Hinweisen wird nichts versendet; nach Aktivierung nur weiterhin relevante Phasen berücksichtigen. Wiederholungen verwenden denselben Auftrag und die bestehende SMTP-Fehlerbehandlung. Auch hier kann eine nach Mailserverannahme erfolgte Lesebestätigung die bereits versendete E-Mail nicht zurückholen.
-
-Der direkte Link hat beispielsweise die Form `/messages/<conversation-id>#message-<message-id>`. Der Login übernimmt ausschließlich ein geprüftes internes Rücksprungziel; fremde Rücksprung-URLs werden abgewiesen. Nach Anmeldung werden Mitgliedschaft und gegebenenfalls die Kontextberechtigung erneut geprüft. Die verlinkte Unterhaltung beziehungsweise Nachricht wird angezeigt; erst deren aktive Anzeige führt zur Lesebestätigung.
-
-### Protokollierung, Indizes und Aufbewahrung
-
-Audit-Aktionen: `conversation.created`, `chat.message_sent`, `chat.message_read`, `chat_notification_settings.changed`, `chat_notification.queued`, `chat_notification.cancelled` und die vorhandenen `mail.sent`/`mail.failed`. Gespeichert werden IDs, Akteur, Zeitpunkt und Ergebnis. Keine Nachrichtentexte, Betreffe oder Linkinhalte ins Audit-Log kopieren. Eine gebündelte Lesebestätigung darf ein gemeinsames Audit-Ereignis für mehrere gelesene Nachrichten erzeugen.
-
-Indizes vorsehen für Gespräch plus Nachrichtenfolge, Mitgliedschaft je Konto, ungelesene Empfängerdatensätze sowie Status plus Fälligkeit der Chat-Aufträge. Fremdschlüssel und fachliche Prüfungen müssen verhindern, dass Sender, Empfänger oder Referenznachricht aus verschiedenen Gesprächen kombiniert werden. Kontosperre, Rollen-/Mitgliedschaftsverlust und Kontolöschung widerrufen Zugriff und ausstehende Mail-Hinweise. Historische Mitgliedsreferenzen bleiben bis zur festgelegten Bereinigung erhalten; eine physische Kontolöschung kann `account_id` auf NULL setzen, ohne Nachrichten automatisch kaskadierend zu löschen. Ungelesene Aufträge für gelöschte Empfänger müssen vorher beendet sein.
-
-Aufbewahrung und Löschung von Chat-Inhalten, Lesebestätigungen und Versandmetadaten sind vor dem Produktivbetrieb festzulegen. Der Ausgangsentwurf enthält Textnachrichten; Dateien, Gruppenfunktionen und weitere Nachrichtenarten sind nicht spezifiziert.
+Audit hält IDs, Akteur, Zeitpunkt und Ergebnis. SQLite-Schreibtransaktionen serialisieren Sequenzen, Quittungen, Phase und Audit. Chatdaten werden nicht automatisch gelöscht. Konten mit Nachrichten-, Mitglieds-, Leser- oder Chat-Mailhistorie sind vor einfacher physischer Löschung geschützt. Aufbewahrung und kontrollierte Bereinigung vor Pilot festlegen; Datenbank und Konfiguration gemeinsam sichern.
 
 ## Beziehungen im Überblick
 

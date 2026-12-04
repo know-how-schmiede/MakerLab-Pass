@@ -2,9 +2,18 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.1
+**Aktuelle Version:** 0.5.2
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 4. Dezember 2026 — Version 0.5.2 — gemeinsamer MakerLab-Chat statt Einzelkontakte
+
+- Nutzer präzisiert: WhatsApp-ähnlicher Chat zwischen Nutzer und System; berechtigte Admins/Mitarbeitende und optional Hiwis bearbeiten gemeinsam denselben persistenten Verlauf oder schreiben Nutzer zuerst an. Team links, Nutzer rechts, zwei Textfarben. Diese Entscheidung ersetzt das persönliche Zwei-Personen-/Betreffmodell aus 0.5.1.
+- Ein Verlauf je Nutzer, gemeinsame Teamseite und Nutzerliste neben dem Gespräch, blau/grüne Textfarben und Blasen mit gleichbleibender Richtung in allen Ansichten. Tatsächlicher Teamautor sichtbar. Neue Nachrichten ohne Betreff oder Kontextwahl. Teamzugriff/Initiierung und optionale Hiwi-Freigabe über Matrix, Zielkonten zusätzlich mit vorhandenen Konto-Leserechten geprüft; keine Chat-Routen am Terminal.
+- Gemeinsame Team-Lesequittung speichert die erste lesende Person; aktiver Fokus und Sichtbarkeit innerhalb des scrollbaren Verlaufs erforderlich. Andere Teammitglieder erhalten denselben Status. Reine Listen, GET/Polling und Mail-Links quittieren nichts. Persistente Nachrichten und Autorenzuordnung, atomarer Audit-Rollback, idempotenter und konkurrierender Versand bleiben erhalten.
+- Migration 0010 übernimmt bestehende private Gespräche chronologisch in einen Verlauf je Nutzer, erhält Texte, IDs, tatsächliche Autoren, Lesezeiten und alte Links. Alte Betreffe und Kontextdaten bleiben als Herkunft gespeichert. Aktive Alt-Mailaufträge beendet, Infomails beim Modellwechsel ausgeschaltet; Empfängerauswahl steuert nur noch Team-Mailhinweise. Startfrist 60 Minuten, echte Mailtests weiterhin verschoben.
+- 24 Chatprüfungen einschließlich befüllter Migration, Persistenz nach neuem Appstart, Rechte-/Hiwigrenzen, gemeinsamer Lesestatus und Mailunterdrückung; insgesamt 185 Pythonprüfungen und 27 Betriebs-/Kiosktests erfolgreich. Drei isolierte Chrome-Sitzungen bei 1440/390 px mit Nutzer-/Teamansicht, tatsächlichem Hintergrund-Tab und Offline-Wiederholung erfolgreich. Zehn Bedienungsbilder, Teamdesktop und Nutzermobil visuell kontrolliert; helle Chatkopfzeile erhielt explizite dunkle Schrift nach visueller Prüfung.
+- Anleitungen, Datenmodell, Spezifikation und Roadmap einschließlich Versionsübersicht aktualisiert. Keine echte Installation oder Mailkonfiguration geändert. Reales Update auf 0.5.2, spätere SMTP-Zustellung und organisatorische Aufbewahrung offen; bestätigter Nutzerstand bleibt 0.5.0. Nächster Funktionsmeilenstein 0.6.0.
 
 ## 4. Dezember 2026 — Version 0.5.1 — Chat und bestätigtes Update auf 0.5.0
 

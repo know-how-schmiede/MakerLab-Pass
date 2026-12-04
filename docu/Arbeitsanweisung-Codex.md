@@ -2,11 +2,23 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.1 · **Stand:** 4. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.2 · **Stand:** 4. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
-## Aktueller Auftrag 0.5.1: interner Chat
+## Aktueller Auftrag 0.5.2: gemeinsamer System-Chat
+
+Nutzer lehnt das persönliche Kontakt-/Betreffmodell aus 0.5.1 ab und beschreibt einen WhatsApp-ähnlichen Chat: eingeloggter Nutzer schreibt an das System; Admins, Mitarbeitende und gegebenenfalls Hiwis bearbeiten diesen gemeinsam oder beginnen selbst einen Chat mit einem Nutzer. Verlauf persistent speichern. Teamnachrichten links, Nutzer rechts und zwei unterscheidbare Textfarben. Diese jüngere Anweisung ersetzt die frühere Einzelkontakt-/Mitgliedschaftsentscheidung, auch bezüglich berechtigtem Teamzugriff auf bisherige Chats.
+
+Umgesetzt als Korrekturversion 0.5.2, Schema 0010: ein aktiver Verlauf je Nutzerkonto, gemeinsame logische Systemseite ohne persönliches Kontaktkonto, tatsächlicher `sender_account_id` je Nachricht und `read_by_account_id` je Quittung. Teamzugriff und Initiierung über vorhandene zentrale Matrixrechte, Hiwis optional freischalten; gespeicherte Rollenwerte erhalten und fehlende Rechte geschlossen lassen. Kontoleserechte einschließlich geschützter Konten zusätzlich prüfen. Teilnehmer sehen nur ihren Verlauf; Terminal enthält keine Chat-Routen.
+
+Desktop mit Nutzerliste links und Verlauf rechts, mobil Listen-/Gesprächswechsel. System links/blau, Nutzer rechts/grün in beiden Ansichten, tatsächlicher Teamautor sichtbar. Kein Betreff oder Kontextformular für neue Nachrichten. Gemeinsames Team-Ungelesen: Sobald eine berechtigte Person eine sichtbare eingehende Nachricht im Vordergrund bestätigt, ist diese auf der Teamseite gelesen. Erste lesende Person speichern; Hintergrund/verdeckt im scrollbaren Bereich nicht quittieren. Persistenz nach Abmeldung/Appneustart und unschädliche Wiederholungen erhalten.
+
+Migration führt alte Einzelgespräche je Nutzer chronologisch zusammen, behält Texte, IDs, Autoren, Lesezeiten und alte Links; alte Betreffe/Kontexte als Herkunft erhalten. Alte Chatjobs beenden und Mailhinweise beim Modellwechsel ausschalten. Vorhandene Kontaktauswahl dient nur noch Team-Mailempfängern, nicht Zugriff. Keine Auswahl bedeutet alle berechtigten Teamempfänger. 60 Minuten Startwert erhalten; echte Mailtests weiterhin verschoben. Keine echten LXC-/Mailänderungen; bestätigter Nutzerstand bleibt 0.5.0.
+
+24 Chatprüfungen und vollständige Regression; drei isolierte Browsersitzungen bei 1440/390 px mit Team-/Nutzeransicht, zwei tatsächlichen Teamautoren, Farbrichtung, Hintergrundlesestatus und Offline-Wiederholung. Zehn aktuelle synthetische Bilder in der [Chatanleitung](Chat-und-Nachrichten.md). Roadmapübersicht mit vier Spalten erhalten; 0.6.0 bleibt nächster Funktionsmeilenstein. Aufbewahrung/Archivierung/Löschung weiter vor Pilot festlegen; einfache Kontolöschung bei Chat-, Autoren- oder Leserhistorie sperren.
+
+## Frühere Umsetzung 0.5.1: durch die Teamentscheidung ersetzt
 
 Nutzer bestätigt am 4. Dezember 2026 das erfolgreiche Update auf **0.5.0** und beauftragt 0.5.1. Genaue Revision und Schemaausgabe sind nicht neu übermittelt; diese Bestätigung ersetzt keine Hardware-/Proxyabnahme. Kontakte im Backend auswählbar und **60 Minuten** als änderbarer Startwert sind ausdrücklich bestätigt. Chat-Infomails bleiben zunächst aus, echte E-Mail-Tests weiterhin auf später verschoben.
 

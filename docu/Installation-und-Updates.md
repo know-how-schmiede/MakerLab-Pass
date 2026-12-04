@@ -2,17 +2,17 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.1 · **Stand:** 4. Dezember 2026
+**Version:** 0.5.2 · **Stand:** 4. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
 
-## Neu in 0.5.1: Chat
+## Neu in 0.5.2: gemeinsamer Team-Chat
 
-Das erfolgreiche Update auf **0.5.0** ist vom Nutzer bestätigt. Der normale Updateweg auf **0.5.1** migriert auf **0009**. Danach als System-Admin unter **Settings → Permissions** die Kontakt-/Gesprächsrechte für gewünschte Teamrollen aktivieren und unter **Settings → Chat** Ansprechpersonen wählen. Neue Rechte bleiben in gespeicherten Matrizen zunächst aus. Die Frist startet bei 60 Minuten, Chat-Infomails bleiben ausgeschaltet. Der Chat funktioniert ohne Mail. [Bedienung und Prüfplan](Chat-und-Nachrichten.md) zeigen die nächsten Schritte mit Bildern.
+Das erfolgreiche Update auf **0.5.0** ist bestätigt. Der normale Updateweg auf **0.5.2** migriert auf **0010**. Nach dem Update als System-Admin unter **Settings → Permissions** Teamzugriff und Gesprächsbeginn für die gewünschten Rollen prüfen; Hiwis bei Bedarf freischalten. Nutzer schreiben direkt an MakerLab, das berechtigte Team arbeitet gemeinsam im Verlauf. Die alte Einzelkontaktwahl ist für den Chat entfallen. [Bedienung und Prüfplan](Chat-und-Nachrichten.md) zeigen Nutzer- und Teamansicht mit Bildern.
 
-Keine zusätzlichen LXC-Sonderrechte oder neuen Chat-Dienste nötig. Beim Update von 0.5.0 sind vorhandene Mailtimer ausreichend; deren echte Zustellung wird weiterhin erst später geprüft. Das Update auf 0.5.1 und die Nutzung mit zwei Testkonten sind noch abzunehmen.
+Vorhandene Chats aus 0.5.1 werden zusammengeführt, Texte/Absender/Lesestatus und Links erhalten. Die Migration beendet alte Mailhinweise und lässt Chat-Infomails ausgeschaltet. 60 Minuten bleiben Startwert; **Settings → Chat** steuert nur optionale Mailhinweise und Team-Mailempfänger. Echte Mailtests später. Keine zusätzlichen LXC-Rechte oder Chat-Dienste nötig; vorhandene Mailtimer genügen. Reales Update auf 0.5.2 mit Nutzer- und zwei Team-Testkonten noch abnehmen.
 
 ## Neu in 0.5.0: Terminal und Anwesenheit
 
@@ -246,7 +246,7 @@ Wenn kein neuer Stand vorhanden ist, meldet es `Bereits aktuell und bereit`; der
 
 ### Nach dem Update
 
-Für Version **0.5.1** muss die Runtime-Prüfung Schema **0009** melden. Der normale Updater übernimmt die Abhängigkeiten und Migrationen; nicht nur einzelne Python-Dateien austauschen. Nur beim ersten Wechsel aus einem älteren Stand ohne eingerichtete Hintergrunddienste anschließend einmal die Dienstkonfiguration mit dem neu installierten Skript übernehmen; von 0.5.0 auf 0.5.1 ist für Chat kein zusätzlicher Serviceschritt nötig:
+Für Version **0.5.2** muss die Runtime-Prüfung Schema **0010** melden. Der normale Updater übernimmt die Abhängigkeiten und Migrationen; nicht nur einzelne Python-Dateien austauschen. Nur beim ersten Wechsel aus einem älteren Stand ohne eingerichtete Hintergrunddienste anschließend einmal die Dienstkonfiguration mit dem neu installierten Skript übernehmen; von 0.5.0 auf 0.5.2 ist für Chat kein zusätzlicher Serviceschritt nötig:
 
 ```bash
 bash /opt/makerlab-pass/current/script/setupMakerLabPassService

@@ -2,15 +2,15 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.1 · **Stand:** 4. Dezember 2026
+**Version:** 0.5.2 · **Stand:** 4. Dezember 2026
 
 Für die erste Arbeit mit Linux gibt es eine eigene [Installations- und Update-Anleitung für Einsteiger](Installation-und-Updates.md). Sie erklärt die Konsolenbedienung, die Setup-Rückfragen und die Diagnosebefehle Schritt für Schritt. Dieser Betriebsleitfaden enthält die ergänzenden technischen Hintergründe und den Wiederherstellungsplan.
 
-## Aktueller Betrieb ab 0.5.1
+## Aktueller Betrieb ab 0.5.2
 
-Der Nutzer bestätigt das erfolgreiche Update auf **0.5.0**, ohne neue Commit-/Schemaausgabe. Das folgende Update auf 0.5.1 führt Migration **0009** aus und erhält vorhandene Daten. Keine zusätzlichen LXC-Rechte, Eingangsports oder neuen Dienste sind für den Chat nötig. Bestehende Mailtimer planen Chat-Hinweise im kurzen `send-mail`-Lauf. Beim Wechsel von 0.5.0 ist kein zusätzlicher Serviceschritt für Chat erforderlich; vorhandene Dienste/Timer müssen aktiv sein. Der dokumentierte alte Übergangsschritt gilt weiter, falls diese noch fehlen.
+Das Korrekturupdate auf 0.5.2 führt Schema **0010** ein: gemeinsames MakerLab-Postfach mit einem persistenten Verlauf je Nutzer statt persönlicher Einzelkontakte. Alte Einzelgespräche werden unter Erhalt von Nachrichten/Autoren/Lesezeiten zusammengeführt; alte Links bleiben gültig. Die berechtigte Teamseite kann diese Verläufe gemeinsam lesen und beantworten. Chat-Zugriff/Initiierung unter **Settings → Permissions** für gewünschte Rollen und optional Hiwis prüfen. Die bisherige Auswahl unter **Settings → Chat** steuert ausschließlich Mailempfänger.
 
-Nach dem Update System-Admin: erforderliche neue Matrixrechte vergeben, **Settings → Chat**, Kontakte auswählen und speichern. 60 Minuten ist der bestätigte änderbare Startwert. Chat-Infomails bleiben aus, echte Mailtests später. [Chat und Nachrichten](Chat-und-Nachrichten.md) enthält Bedienung, acht synthetische Aufnahmen und Prüfplan. Aufbewahrung/Archivierung/Löschung vor Pilot klären; keine automatische Löschung. Datenbank und Konfiguration gemeinsam sichern. Chat ist nur am Arbeitsplatz verfügbar.
+Die Migration beendet alte ausstehende Chatmails und schaltet Chat-Infomails beim Modellwechsel aus. 60 Minuten Startwert bleiben erhalten. Echte Mailtests bleiben ausdrücklich auf später verschoben; der Chat funktioniert ohne Versand. Keine zusätzlichen LXC-Rechte, Ports oder Dienste nötig; bestehende Timer verwenden. [Chat und Nachrichten](Chat-und-Nachrichten.md) enthält neue Bedienung und zehn synthetische Desktop-/Mobilbilder. Bekannter Nutzerstand bleibt das bestätigte Update auf 0.5.0; 0.5.2 noch real abnehmen. Datenbank und Konfiguration gemeinsam sichern, Aufbewahrung/Löschung vor Pilot klären.
 
 ## Aktueller Betrieb ab 0.5.0
 

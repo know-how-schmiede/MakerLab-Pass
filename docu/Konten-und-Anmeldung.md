@@ -2,11 +2,11 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.1 · **Stand:** 4. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.5.2 · **Stand:** 4. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
 
-## Nachrichten ab 0.5.1 und bestätigter Update-Stand
+## Nachrichten ab 0.5.2 und bestätigter Update-Stand
 
-Der Nutzer hat das erfolgreiche Update auf **0.5.0** bestätigt. Der nächste Stand 0.5.1 ergänzt **Messages** für eigene Gespräche und **Settings → Chat** für Kontaktauswahl und optionale Infomails. Chat-Kontakt und Gesprächsbeginn sind eigene Matrixrechte; in gespeicherten Matrizen zunächst aus. Keine allgemeine Einsicht fremder Chats durch Adminrollen. 60 Minuten als Startwert bestätigt, Mail bleibt aus. [Chat und Nachrichten](Chat-und-Nachrichten.md) enthält Bilder und Prüfplan. Konten mit Chat-Historie können über die einfache Kontolöschung nicht entfernt werden.
+Der Nutzer bestätigt das erfolgreiche Update auf **0.5.0**. Version 0.5.2 ergänzt den korrigierten gemeinsamen MakerLab-Chat: normale Nutzer sehen einen eigenen persistenten Verlauf, berechtigte Teamrollen alle für sie freigegebenen Nutzerchats und können gemeinsam antworten. **Read and reply in the shared MakerLab team inbox** sowie **Start team chats with users** steuern Teamzugriff und Initiierung. Hiwis können optional über die Matrix freigeschaltet werden; vorhandene Konto-Leserechte bleiben nötig. Keine Kontaktauswahl für den Nutzer. 60 Minuten Startfrist und Mail aus; [Chat und Nachrichten](Chat-und-Nachrichten.md) zeigt aktuelle Bilder. Einfache Kontolöschung bei Chat-/Autoren-/Leserhistorie wird blockiert.
 
 ## NFC und Anwesenheit ab 0.5.0
 

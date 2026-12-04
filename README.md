@@ -4,7 +4,7 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.5.1** · **Status: internal chat implemented and locally tested; user confirmed the update to 0.5.0; real email tests deferred**
+**Version: 0.5.2** · **Status: shared team chat implemented and locally tested; user confirmed the update to 0.5.0; real email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
 
@@ -75,9 +75,11 @@ The [training user guide](docu/Einweisungen.md) explains the workflow with five 
 - Private attendance, reasoned corrections and daily completed hours/occupancy, including midnight and DST handling.
 - HTTPS reader/button event adapter; actual USB/PC/SC/GPIO integration follows the selected hardware.
 
-## Implemented chat (0.5.1)
+## Implemented chat (0.5.2)
 
-Private participant/contact text conversations, subjects and optional training/certificate context, unread counts, visible foreground read receipts and shared status across devices. System-admins select contacts under **Settings → Chat**. Optional generic email hints use the existing encrypted outbox, default to off and start with an editable 60-minute delay. See the [chat guide with screenshots and checks](docu/Chat-und-Nachrichten.md).
+One persistent user-to-MakerLab chat per account, with a shared inbox for authorized admins, staff and optionally student assistants. The team can start a chat with a user or jointly reply in the same history. A user list sits beside the selected chat; system messages always appear on the left in blue, user messages on the right in green. Actual authors, timestamps, unread counts and shared team read receipts remain visible. No subject or personal contact selection is required.
+
+Migration 0010 merges earlier private-contact conversations without losing messages, authors or receipts and retains old conversation links. Optional email hints remain off, with an editable 60-minute delay; team recipients are configurable separately from inbox access. See the [chat guide with screenshots and checks](docu/Chat-und-Nachrichten.md).
 
 ## Planned features
 
@@ -104,12 +106,12 @@ The detailed project documents are maintained in German.
 | [Training user guide](docu/Einweisungen.md) | Creating modules, settings defaults, uploads, self-start, quizzes, team confirmation and records |
 | [NFC and attendance](docu/NFC-und-Anwesenheit.md) | Station certificates, explicit attendance, restricted staff terminal and deployment checks |
 | [Email and certificates](docu/E-Mail-und-Zertifikate.md) | SMTP, external evidence, activity requirements, expiry reminders and acceptance checks |
-| [Chat and messages](docu/Chat-und-Nachrichten.md) | Selectable contacts, private conversations, read receipts and optional delayed mail hints |
+| [Chat and messages](docu/Chat-und-Nachrichten.md) | Shared MakerLab inbox, persistent user threads, team read receipts and optional mail hints |
 | [Accounts and sign-in](docu/Konten-und-Anmeldung.md) | Initial admin, configurable domains, account roles, transactional mail, local checks and pending live acceptance |
 | [Kiosk test terminal](docu/Kiosk-Testterminal.md) | Separate Debian LXC with Chromium, Openbox, an always-on virtual screen and Windows Remote Desktop; setup and acceptance checks |
 | [Design guide and templates](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop design templates and a mobile example |
 | [Interface checks and earlier test states](docu/Oberflaechenpruefung.md) | Local browser checks, synthetic screenshots and historical runtime observations |
-| [Project version](version.py) | Central version source, currently `0.5.1` |
+| [Project version](version.py) | Central version source, currently `0.5.2` |
 | [License](LICENSE) | MIT license |
 
 ## Proposed technology

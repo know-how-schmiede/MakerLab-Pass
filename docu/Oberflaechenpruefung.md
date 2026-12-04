@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.1 · **Stand:** 4. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.2 · **Stand:** 4. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.5.2: gemeinsames Team-Postfach
+
+Chrome mit drei isolierten Sitzungen für Nutzer, Admin und Mitarbeiter bei 1440/390 px. Postfach/Nutzersuche, Nutzerauswahl, permanenter Verlauf mit zwei tatsächlichen Teamautoren und Antwortformular. Team links/blau, Nutzer rechts/grün in beiden Ansichten durch Geometrie und berechnete Textfarbe geprüft. Kopfzeile nach visueller Kontrolle mit expliziter dunkler Schrift korrigiert. Zehn synthetische Aufnahmen stehen in der [Chatanleitung](Chat-und-Nachrichten.md); Teamdesktop und Nutzermobil visuell geprüft. Keine fehlenden Labels, defekten Bilder oder horizontaler Überlauf.
+
+Zusätzlicher leerer Tab nimmt dem Nutzerchat tatsächlich den Fokus; neue Systemnachricht bleibt trotz Polling ungelesen und wird erst bei Vordergrund/Sichtbarkeit quittiert. Die Systemseite erhält denselben Status. Offlineantwort behält Text/Client-Kennung, erneuter Versand nach Verbindung funktioniert. Sichtbarkeit ist an den scrollbaren Chatbereich gebunden. Backend prüft Teamrollen/Hiwis, Nutzerisolation, Persistenz, gemeinsam erste lesende Person, Mailunterdrückung sowie befüllte Altgesprächsmigration separat.
+
+`tools/preview_chat.py` nutzt nur temporäre Testdaten. Kein echter Mailversand, keine produktiven Konten und keine LXC-Änderung. Bestätigter Nutzerstand 0.5.0; reale Abnahme von 0.5.2 offen. Die folgenden 0.5.1-Aufnahmen beschreiben das inzwischen ersetzte erste Chatmodell.
 
 ## Lokale Prüfung 0.5.1: Chat mit getrennten Konten
 
