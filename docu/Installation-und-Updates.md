@@ -2,15 +2,21 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.0 · **Stand:** 4. Dezember 2026
+**Version:** 0.5.1 · **Stand:** 4. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
-Die aktuelle Anwendung enthält Konten, PDF-Einweisungen und ab 0.4.0 externe Zertifikate, Tätigkeitsregeln sowie SMTP und Ablaufmails. Der Nutzer bestätigt am 4. Dezember 2026 eine erfolgreiche Neuinstallation von **0.3.4** in einem neuen LXC. Eine genaue Revision wurde nicht mitgeteilt; die nachfolgend entwickelte Version 0.4.0 ist damit noch nicht auf diesem Container abgenommen. Für den Wechsel von 0.3.4 auf 0.4.0 gilt der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update). Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Neu in 0.5.1: Chat
+
+Das erfolgreiche Update auf **0.5.0** ist vom Nutzer bestätigt. Der normale Updateweg auf **0.5.1** migriert auf **0009**. Danach als System-Admin unter **Settings → Permissions** die Kontakt-/Gesprächsrechte für gewünschte Teamrollen aktivieren und unter **Settings → Chat** Ansprechpersonen wählen. Neue Rechte bleiben in gespeicherten Matrizen zunächst aus. Die Frist startet bei 60 Minuten, Chat-Infomails bleiben ausgeschaltet. Der Chat funktioniert ohne Mail. [Bedienung und Prüfplan](Chat-und-Nachrichten.md) zeigen die nächsten Schritte mit Bildern.
+
+Keine zusätzlichen LXC-Sonderrechte oder neuen Chat-Dienste nötig. Beim Update von 0.5.0 sind vorhandene Mailtimer ausreichend; deren echte Zustellung wird weiterhin erst später geprüft. Das Update auf 0.5.1 und die Nutzung mit zwei Testkonten sind noch abzunehmen.
 
 ## Neu in 0.5.0: Terminal und Anwesenheit
 
-Für die neue Version führt das normale Update Migration **0008** aus. Ohne Terminalaktivierung bleibt der vorhandene Portalzugang nutzbar; Stationen, Karten und Besuchsverwaltung liegen im Backend unter **Settings → Stations**, beim Konto unter **Manage NFC cards** und unter **Attendance**. Neue konfigurierbare Matrixrechte bei Bedarf ausdrücklich erteilen. Der bekannte neu installierte Nutzerstand ist 0.3.4; echte Mailtests bleiben verschoben.
+Für die neue Version führt das normale Update Migration **0008** aus. Ohne Terminalaktivierung bleibt der vorhandene Portalzugang nutzbar; Stationen, Karten und Besuchsverwaltung liegen im Backend unter **Settings → Stations**, beim Konto unter **Manage NFC cards** und unter **Attendance**. Neue konfigurierbare Matrixrechte bei Bedarf ausdrücklich erteilen. Das Update auf 0.5.0 wurde inzwischen als erfolgreich bestätigt; echte Mailtests bleiben verschoben.
 
 Ein echtes Terminal verlangt einen getrennten HTTPS-/mTLS-Zugang und einen lokal vorgeschalteten Proxy. Dafür die tatsächlichen Hostnamen, CA-/Zertifikatsdateien, Ports und Terminalnetze festlegen. Nicht einfach den laufenden HTTP-Test auf Produktion umschalten. Erst nach vollständiger Konfiguration das neue Service-Skript ausführen: Es stoppt und startet die Dienste jetzt bewusst neu, damit die Loopback-Bindung tatsächlich gilt. Die [NFC-Anleitung](NFC-und-Anwesenheit.md) enthält den vollständigen Ablauf samt Beispielen und offenen Hardware-/LXC-Prüfungen.
 
@@ -240,7 +246,7 @@ Wenn kein neuer Stand vorhanden ist, meldet es `Bereits aktuell und bereit`; der
 
 ### Nach dem Update
 
-Für Version **0.5.0** muss die Runtime-Prüfung Schema **0008** melden. Der normale Updater übernimmt die Abhängigkeiten und Migrationen; nicht nur einzelne Python-Dateien austauschen. Beim ersten Wechsel aus einer älteren Version anschließend einmal die Dienstkonfiguration mit dem neu installierten Skript übernehmen:
+Für Version **0.5.1** muss die Runtime-Prüfung Schema **0009** melden. Der normale Updater übernimmt die Abhängigkeiten und Migrationen; nicht nur einzelne Python-Dateien austauschen. Nur beim ersten Wechsel aus einem älteren Stand ohne eingerichtete Hintergrunddienste anschließend einmal die Dienstkonfiguration mit dem neu installierten Skript übernehmen; von 0.5.0 auf 0.5.1 ist für Chat kein zusätzlicher Serviceschritt nötig:
 
 ```bash
 bash /opt/makerlab-pass/current/script/setupMakerLabPassService

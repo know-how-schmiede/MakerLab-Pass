@@ -129,7 +129,8 @@ class StationTest(unittest.TestCase):
         with self.device.session_transaction(base_url=BASE) as jar:jar['account_session']=raw
         self.assertEqual(self.get_terminal('/terminal/staff').status_code,403)
         self.staff_login()
-        for path in ('/admin','/admin/settings','/profile','/training','/admin/accounts/new','/admin/settings/permissions'):
+        for path in ('/admin','/admin/settings','/profile','/training','/admin/accounts/new','/admin/settings/permissions',
+                     '/messages','/messages/new','/messages/1','/messages/unread','/admin/settings/chat'):
             self.assertEqual(self.get_terminal(path).status_code,404,path)
         self.assertEqual(self.post_terminal('/terminal/people/'+str(self.participant),{'action':'delete','confirmed':'yes'}).status_code,403)
 

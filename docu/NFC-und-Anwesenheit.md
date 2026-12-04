@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Installation](Installation-und-Updates.md) · [Betrieb](Betrieb.md) · [Kiosk](Kiosk-Testterminal.md) · [E-Mail und Zertifikate](E-Mail-und-Zertifikate.md)
 
-**Version:** 0.5.0 · **Stand:** 4. Dezember 2026
+**Version:** 0.5.1 · **Stand:** 4. Dezember 2026
 
 0.5.0 ergänzt NFC-Kartenzuordnung, Stationszertifikate, eine getrennte Terminalanwendung, explizite Anwesenheitsbuchungen und geschützte Besuchsauswertungen. Die folgenden Aufnahmen verwenden ausschließlich synthetische Personen und Testkarten. Die Browser-Testumgebung setzt eine synthetische Geräteidentität; echte mTLS-Handshakes werden separat mit einer lokalen Test-CA geprüft. Eine produktive LXC-/NGINX-/Reader-Abnahme ist damit nicht erfolgt.
 
@@ -158,4 +158,4 @@ Aufruf: `python3 tools/terminal_reader.py --config /eigener/pfad/reader.toml`. D
 | Besuchszeiten und Korrekturen | Begründung, Revision, Überschneidung, Audit-Rollback sowie Tages-/Sommerzeitberechnung geprüft | Rücksicherung und organisatorische Regeln offen |
 | Mailversand | Unverändert separat konfigurierbar | Auf Nutzerwunsch erst später testen |
 
-Der bekannte neu installierte Nutzerstand bleibt **0.3.4**. 0.4.0 und 0.5.0 sind ohne neue Serverausgabe nicht als dort installiert oder abgenommen zu behandeln. In diesem Arbeitspaket wurden weder echte Stationen registriert noch Container-/Proxykonfigurationen geändert oder E-Mails versendet.
+Der Nutzer hat inzwischen das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt; reale Hardware-/Proxyabnahme bleibt offen. In diesem Arbeitspaket wurden weder echte Stationen registriert noch Container-/Proxykonfigurationen geändert oder E-Mails versendet.

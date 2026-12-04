@@ -107,9 +107,11 @@ def main(argv=None):
         elif args.command == "send-mail":
             from makerlab_pass.account_mail import send_mail
             from makerlab_pass.notifications import send_outbox
+            from makerlab_pass.chat import prepare_chat_notifications
             check_database(engine)
             if not 1 <= args.limit <= 100:
                 raise ValueError("Mail limit must be between 1 and 100")
+            prepare_chat_notifications(engine, config)
             # Both queues get capacity even during a backlog in the other queue.
             if args.limit == 1:
                 from makerlab_pass.certificate_models import MailOutbox

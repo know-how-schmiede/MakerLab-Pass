@@ -2,9 +2,15 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.5.0 · **Stand** 4. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.5.1 · **Stand** 4. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Umgesetzter Meilenstein 0.5.1
+
+Das erfolgreiche Update auf **0.5.0** wurde vom Nutzer bestätigt; 0.5.1 ist lokal umgesetzt. Chat mit ausgewählten Kontakten, Betreff und optionalem berechtigtem Einweisungs-/Zertifikatskontext, genau zwei Mitgliedern, eigenem Postfach und Textnachrichten in beiden Richtungen. Lesestatus wird explizit nur für sichtbare eingehende Nachrichten in fokussierter Ansicht bestätigt. Hintergrundabrufe markieren nichts gelesen und verlängern keine Sitzung. Keine allgemeine Einsicht fremder Chats durch Adminrollen, keine Chat-Routen am Terminal.
+
+Die Auswahl der Ansprechpersonen und 60 Minuten als änderbarer Startwert sind bestätigt; Infomails zunächst aus. Optionale Hinweise verwenden bestehenden verschlüsselten Outbox-/SMTP-Versand, bündeln je ungelesener Phase und prüfen Lesestatus sowie aktuelle Rechte vor jedem Versuch neu. Keine Gesprächstexte/-betreffe in Audit oder Mails. Migration 0009 und Datenhaltung stehen in [Datenbank](Datenbank.md); [Chat und Nachrichten](Chat-und-Nachrichten.md) dokumentiert Bedienung, synthetische Bilder und lokale Prüfungen. Reales Update auf 0.5.1, SMTP-Zustellung und Aufbewahrungs-/Löschkonzept bleiben offen. Nächster Meilenstein 0.6.0.
 
 ## Umgesetzter Meilenstein 0.5.0
 
@@ -265,7 +271,7 @@ Version 0.1.0 enthält die erste installierbare Flask-Startseite mit tatsächlic
 - Pflichtstatus von Geburtsdatum und Telefonnummer sowie Aufbewahrung von Profilen, Nachweisen und PDFs.
 - Aufbewahrung, Anonymisierung und Bereinigung von Audit-Ereignissen einschließlich verbleibender Referenzen auf gelöschte Konten und Datensätze.
 - SMTP-Server und freigegebener Absender der Hochschule, öffentliche HTTPS-Adresse, Erinnerungsfristen und Betriebs-/Backuproutinen; Aufbewahrung der Versandmetadaten.
-- Gewünschte Ungelesen-Frist für Chat-Infomails (Vorschlag 60 Minuten), verfügbare Ansprechpersonen sowie Aufbewahrung, Archivierung und Löschung von Chat-Inhalten und Lesemetadaten.
+- Aufbewahrung, Archivierung und Löschung von Chat-Inhalten und Lesemetadaten vor Pilot festlegen. Auswählbare Ansprechpersonen und 60 Minuten als änderbarer Startwert sind bestätigt; Chat-Infomails zunächst aus.
 - Bedienung der geplanten Anwesenheitsbuchungen, Zugriffsrechte, Aufbewahrung, Löschung und benötigte Auswertungen/Exporte; Umgang mit vergessenen Abmeldungen und Korrekturen. Der Bedarf an individuellen Tätigkeitssperren und einer vollständigen Historie sämtlicher NFC-Scans bleibt gesondert offen.
 - Endgültige Reader-/Tag-Kombination: ACS ACR1252U oder weiterer Reader-Kandidat `B0H8CRTRMV`; Modell, Anschlussvariante, NFC-/UID-Auslesung und Terminal-Kompatibilität vor der Auswahl prüfen. Produktzuordnung der in der Hardwareliste gesammelten Amazon-Kurzlinks sowie Bauform/Abmessungen des verlinkten NTAG215-Artikels `B0CSW9R7P7` klären. Aluminiumkarten `B0HGPYQF99`: konkrete Material-/Maßangaben, Laserbeschriftung und NFC-Aufbau auf Metall klären und praktisch prüfen. Spätere deutsche Übersetzungen bleiben offen.
 - Konkretes Terminalgerät und Bildschirmbedienung, Mitarbeiter-Anmeldemethode nach NFC-Erkennung, Dauer der Ergebnisanzeige, Terminal-Inaktivitätslimit und Scan-Verhalten während einer Mitarbeitersitzung; genaue Bedeutung der Zertifikatsbestätigung und technische Durchsetzung der Trennung vom Arbeitsplatz-Zugang.

@@ -4,13 +4,13 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.5.0** · **Status: NFC terminal, mTLS station registry and attendance implemented and locally tested; LXC/hardware acceptance pending**
+**Version: 0.5.1** · **Status: internal chat implemented and locally tested; user confirmed the update to 0.5.0; real email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
 
 Version 0.4.0 adds external PDF certificate submission and review, separate practice confirmation, deletion with linked credit revocation, configurable activity requirements, participant expiry views, encrypted SMTP settings, a test-email activation gate and automatic expiry reminders with a durable outbox. The [email and certificate guide](docu/E-Mail-und-Zertifikate.md) explains the workflow with synthetic desktop/mobile screenshots.
 
-The user confirmed a successful fresh installation of **0.3.4** in a new LXC on 4 December 2026. Its exact revision was not supplied; this does not confirm deployment of 0.4.0. Earlier account workflows and the 0.3.4 training homepage/PDF completion are confirmed by the user. Real SMTP delivery, the 0.4.0 LXC update, backup restoration and hardware acceptance remain open. NFC and attendance are implemented locally in 0.5.0; deployment and actual reader/button hardware remain unverified. Chat follows in 0.5.1. The user has deferred real email testing.
+The user confirmed the successful update to **0.5.0** on 4 December 2026, following the earlier fresh installation of 0.3.4. The exact deployed revision and schema output were not supplied. Earlier account workflows and the 0.3.4 training homepage/PDF completion are confirmed. Real SMTP delivery, backup restoration and actual terminal/reader hardware acceptance remain open. Real email testing has explicitly been deferred.
 
 Version 0.5.0 adds a separate restricted terminal app, registered mTLS station certificates, hashed NFC card assignment/blocking, explicit check-in/check-out, staff password sign-in, protected certificate images and permitted confirmations. Private attendance records include corrections with reasons and daily completed-interval summaries. The [NFC and attendance guide](docu/NFC-und-Anwesenheit.md) covers the workflow and deployment prerequisites. No real LXC, reader or email configuration was changed.
 
@@ -75,8 +75,12 @@ The [training user guide](docu/Einweisungen.md) explains the workflow with five 
 - Private attendance, reasoned corrections and daily completed hours/occupancy, including midnight and DST handling.
 - HTTPS reader/button event adapter; actual USB/PC/SC/GPIO integration follows the selected hardware.
 
+## Implemented chat (0.5.1)
+
+Private participant/contact text conversations, subjects and optional training/certificate context, unread counts, visible foreground read receipts and shared status across devices. System-admins select contacts under **Settings → Chat**. Optional generic email hints use the existing encrypted outbox, default to off and start with an editable 60-minute delay. See the [chat guide with screenshots and checks](docu/Chat-und-Nachrichten.md).
+
 ## Planned features
-- Internal chat between participants and staff/admins, with conversation history, unread counts and explicit read receipts. Messages left unread beyond a backend-configured delay will trigger a bundled email with a direct conversation link, in either direction. Suggested delay: 60 minutes.
+
 - A protected audit-log browsing interface; transactional logging of account, training, certificate and email changes is already implemented.
 - English as the default interface language, with German planned as the first additional language.
 
@@ -100,11 +104,12 @@ The detailed project documents are maintained in German.
 | [Training user guide](docu/Einweisungen.md) | Creating modules, settings defaults, uploads, self-start, quizzes, team confirmation and records |
 | [NFC and attendance](docu/NFC-und-Anwesenheit.md) | Station certificates, explicit attendance, restricted staff terminal and deployment checks |
 | [Email and certificates](docu/E-Mail-und-Zertifikate.md) | SMTP, external evidence, activity requirements, expiry reminders and acceptance checks |
+| [Chat and messages](docu/Chat-und-Nachrichten.md) | Selectable contacts, private conversations, read receipts and optional delayed mail hints |
 | [Accounts and sign-in](docu/Konten-und-Anmeldung.md) | Initial admin, configurable domains, account roles, transactional mail, local checks and pending live acceptance |
 | [Kiosk test terminal](docu/Kiosk-Testterminal.md) | Separate Debian LXC with Chromium, Openbox, an always-on virtual screen and Windows Remote Desktop; setup and acceptance checks |
 | [Design guide and templates](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop design templates and a mobile example |
 | [Interface checks and earlier test states](docu/Oberflaechenpruefung.md) | Local browser checks, synthetic screenshots and historical runtime observations |
-| [Project version](version.py) | Central version source, currently `0.3.4` |
+| [Project version](version.py) | Central version source, currently `0.5.1` |
 | [License](LICENSE) | MIT license |
 
 ## Proposed technology

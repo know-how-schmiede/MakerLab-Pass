@@ -160,7 +160,7 @@ def require(*roles, active=True):
         @wraps(function)
         def wrapped(*args, **kwargs):
             if not g.account:
-                return redirect(url_for("accounts.login", next=request.path))
+                return redirect(url_for("accounts.login", next=request.full_path.removesuffix("?")))
             if active and (g.account.status != "active" or not account_setup_complete(g.account)):
                 return redirect(url_for("accounts.portal"))
             if roles and g.account.role not in roles:
@@ -278,13 +278,15 @@ def begin_request():
                 cookie.pop("account_session", None)
             else:
                 g.account, g.auth_session = account, row
-                row.last_seen_at = now()
+                if request.endpoint not in {"accounts.chat_updates", "accounts.chat_unread"}:
+                    row.last_seen_at = now()
     if request.method == "POST":
         form = request.form
         if upload and sum(len(key.encode("utf-8")) + len(value.encode("utf-8"))
                           for key, value in form.items(multi=True)) > UPLOAD_FIELD_LIMIT:
             raise RequestEntityTooLarge()
-        supplied = form.get("csrf", "")
+        supplied = request.headers.get("X-CSRF-Token", "") if request.endpoint in {
+            "accounts.chat_read", "accounts.chat_activity"} and request.is_json else form.get("csrf", "")
         if not hmac.compare_digest(supplied.encode(), cookie["csrf"].encode()):
             audit("csrf.denied", result="denied")
             abort(400)
@@ -342,7 +344,9 @@ def database_failure(_error):
 
 @bp.context_processor
 def template_context():
+    from .chat_routes import unread_count
     return dict(account=g.account, csrf=cookie.get("csrf"), version=__version__, roles=ROLES,
+                chat_unread=unread_count(g.db, g.account, g.permission_policy),
                 signed_in_person=g.db.get(Person, g.account.person_id) if g.account else None,
                 role_labels=ROLE_LABELS, account_setup_complete=account_setup_complete,
                 mail_enabled=mail_available(), can=can)
@@ -766,12 +770,14 @@ def manage_account(account_id):
                 from .training_models import TrainingAssignment, TrainingRecord
                 from .certificate_models import Certificate, MailOutbox
                 from .station_models import NfcTag, Visit
-                if (g.db.scalar(select(NfcTag.id).where(NfcTag.person_id == person.id))
+                from .chat_models import ConversationMember
+                if (g.db.scalar(select(ConversationMember.id).where(ConversationMember.account_id == target.id))
+                        or g.db.scalar(select(NfcTag.id).where(NfcTag.person_id == person.id))
                         or g.db.scalar(select(Visit.id).where(Visit.person_id == person.id))
                         or g.db.scalar(select(Certificate.id).where(Certificate.person_id == person.id))
                         or g.db.scalar(select(TrainingAssignment.id).where(TrainingAssignment.person_id == person.id))
                         or g.db.scalar(select(TrainingRecord.id).where(TrainingRecord.person_id == person.id))):
-                    abort(409, "This account has training, card or attendance history. Use blocking to retain its records.")
+                    abort(409, "This account has training, card, attendance or chat history. Use blocking to retain its records.")
                 revoke(target.id)
                 for item in g.db.scalars(select(MailOutbox).where(MailOutbox.recipient_account_id == target.id,
                         MailOutbox.status.in_(["queued", "sending", "failed"]))):
@@ -805,6 +811,7 @@ def settings():
         if request.method == "GET":
             for permission, endpoint in (("training.defaults", "training_defaults"), ("mail.configure", "mail_settings"),
                     ("stations.manage", "station_settings"),
+                    ("chat.settings", "chat_settings"),
                     ("notifications.training", "mail_settings"), ("certificates.configure", "certificate_settings"),
                     ("activities.manage", "activity_settings"), ("permissions.manage", "permission_settings")):
                 if can(permission):

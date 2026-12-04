@@ -2,13 +2,19 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.0 · **Stand:** 4. Dezember 2026
+**Version:** 0.5.1 · **Stand:** 4. Dezember 2026
 
 Für die erste Arbeit mit Linux gibt es eine eigene [Installations- und Update-Anleitung für Einsteiger](Installation-und-Updates.md). Sie erklärt die Konsolenbedienung, die Setup-Rückfragen und die Diagnosebefehle Schritt für Schritt. Dieser Betriebsleitfaden enthält die ergänzenden technischen Hintergründe und den Wiederherstellungsplan.
 
+## Aktueller Betrieb ab 0.5.1
+
+Der Nutzer bestätigt das erfolgreiche Update auf **0.5.0**, ohne neue Commit-/Schemaausgabe. Das folgende Update auf 0.5.1 führt Migration **0009** aus und erhält vorhandene Daten. Keine zusätzlichen LXC-Rechte, Eingangsports oder neuen Dienste sind für den Chat nötig. Bestehende Mailtimer planen Chat-Hinweise im kurzen `send-mail`-Lauf. Beim Wechsel von 0.5.0 ist kein zusätzlicher Serviceschritt für Chat erforderlich; vorhandene Dienste/Timer müssen aktiv sein. Der dokumentierte alte Übergangsschritt gilt weiter, falls diese noch fehlen.
+
+Nach dem Update System-Admin: erforderliche neue Matrixrechte vergeben, **Settings → Chat**, Kontakte auswählen und speichern. 60 Minuten ist der bestätigte änderbare Startwert. Chat-Infomails bleiben aus, echte Mailtests später. [Chat und Nachrichten](Chat-und-Nachrichten.md) enthält Bedienung, acht synthetische Aufnahmen und Prüfplan. Aufbewahrung/Archivierung/Löschung vor Pilot klären; keine automatische Löschung. Datenbank und Konfiguration gemeinsam sichern. Chat ist nur am Arbeitsplatz verfügbar.
+
 ## Aktueller Betrieb ab 0.5.0
 
-Das normale Update führt Migration **0008** aus. Konten, Nachweise, Zertifikate und Mailqueues bleiben erhalten; neue NFC-/Anwesenheitsrechte in gespeicherten Matrizen ausdrücklich erteilen. Der vorhandene HTTP-Portaltest bleibt bei deaktiviertem Terminal unverändert möglich. Der bestätigte neu installierte LXC-Stand ist weiterhin 0.3.4, echte Mailtests bleiben auf später verschoben.
+Das normale Update führt Migration **0008** aus. Konten, Nachweise, Zertifikate und Mailqueues bleiben erhalten; neue NFC-/Anwesenheitsrechte in gespeicherten Matrizen ausdrücklich erteilen. Der vorhandene HTTP-Portaltest bleibt bei deaktiviertem Terminal unverändert möglich. Der damalige Neuinstallationsstand war 0.3.4; inzwischen ist das Update auf 0.5.0 vom Nutzer bestätigt. Echte Mailtests bleiben verschoben.
 
 Ein aktiviertes echtes Terminal verlangt Produktions-HTTPS, getrennte Hostnamen, einen lokalen vertrauenswürdigen Proxy und ausdrücklich konfigurierte Terminalnetze. Die Anwendung trennt `wsgi.py` und `wsgi_terminal.py`; die Dienste binden dann beide nur an Loopback. `makerlab-pass-terminal.service` nutzt dieselbe Prozesssandbox und Datenbank, aber ausschließlich Terminalrouten und ein eigenes Cookie. `tools/runtime.py terminal-enabled` und `terminal-bind` liefern den Konfigurationsstatus beziehungsweise die sichere lokale Bindeadresse für das Service-Skript.
 
@@ -241,7 +247,7 @@ Der Admin kann beim Setup die Werte mit Enter übernehmen oder ändern. Im Produ
 
 Vorwarnfrist und Wiederholungsfristen einer Einweisung sind unabhängig. Eine Erinnerungsmail verlängert keinen Nachweis. Die Hochschul-Mailservervorgaben bestimmen tatsächlichen SMTP-Host, Port, Authentifizierung und Absender.
 
-Chat-Infomails nutzen denselben SMTP-Zugang und dieselbe Outbox. Der kurze Versandlauf plant zunächst fällige Chat-Hinweise und versendet sie nach erneuter Lesestatus-/Berechtigungsprüfung. Damit gilt für Chat-Hinweise die eingestellte Wartezeit auch außerhalb des morgendlichen Versandfensters für Zertifikatsvorwarnungen. Ein Web-Worker startet keinen eigenen Chat-Timer. Chat-Anzeige und Ungelesen-Zähler bleiben auch bei deaktiviertem SMTP nutzbar. Vorgeschlagene 60 Minuten sind ein Ausgangswert, den der Admin im Backend ändern kann; Queue und SMTP können die tatsächliche Zustellung verzögern.
+Chat-Infomails nutzen denselben SMTP-Zugang und dieselbe Outbox. Der kurze Versandlauf plant zunächst fällige Chat-Hinweise und versendet sie nach erneuter Lesestatus-/Berechtigungsprüfung. Damit gilt für Chat-Hinweise die eingestellte Wartezeit auch außerhalb des morgendlichen Versandfensters für Zertifikatsvorwarnungen. Ein Web-Worker startet keinen eigenen Chat-Timer. Chat-Anzeige und Ungelesen-Zähler bleiben auch bei deaktiviertem SMTP nutzbar. Die bestätigten 60 Minuten sind ein Ausgangswert, den der Admin im Backend ändern kann; Queue und SMTP können die tatsächliche Zustellung verzögern.
 
 ## Einfache Einstiegsskripte
 
@@ -326,7 +332,7 @@ Die Skripte verlangen `requirements.lock` (vollständig aufgelöst, Versionspins
 | `create-admin` | Ersten System-Admin mit verdeckter Passworteingabe anlegen; Eingabe aus TTY lesen, da `runuser` verwendet wird |
 | `maintenance-info` | Projektversion, Migrationsstand und Admin-Kontokennungen ohne Passwörter oder SMTP-Geheimnisse anzeigen |
 | `prepare-reminders` | Fällige Nachrichten unter Beachtung des Backend-Zeitfensters idempotent erzeugen und veraltete Nachrichten verwerfen |
-| `send-mail --limit 20` | Aktuell höchstens 20 fällige Kontomails mit atomarer Lease und begrenzten Wiederholungen verarbeiten; bei deaktiviertem Transport ohne Versand erfolgreich beenden. Chat-/Erinnerungsmails folgen später. |
+| `send-mail --limit 20` | Zunächst fällige Chat-Hinweise planen, danach zusammen höchstens 20 fällige Konto-/Outbox-Mails mit atomarer Lease und begrenzten Wiederholungen verarbeiten; vor Chat-/Erinnerungsversand aktuelle Voraussetzungen erneut prüfen. Bei deaktiviertem Transport ohne Versand erfolgreich beenden. |
 | `account-mail-enabled` | Exit-Code 0 bei konfiguriertem Kontomailtransport, sonst 1; keine Ausgabe von Geheimnissen |
 
 `GET /health/ready` muss nur bei erreichbarer Datenbank und passendem Migrationsstand HTTP 200 liefern, dessen Textkörper exakt der Datei `REVISION` des laufenden Releases entspricht, ohne abschließenden Zeilenumbruch. SMTP-Ausfall macht das Portal nicht unbenutzbar, wird aber im Backend als Versandfehler angezeigt. Sitzungen und Warteschlange müssen zwischen Web-Workern geteilt sein. Ausschließlich genau definierte Proxy-Header vertrauenswürdiger Reverse Proxies berücksichtigen.
@@ -335,6 +341,6 @@ Die Skripte verlangen `requirements.lock` (vollständig aufgelöst, Versionspins
 
 Shell-Syntax, schreibfreie Vorschau, Installationsabbruch, private HTTP-Konfiguration und ausgewählte Updatefehlerpfade sind lokal geprüft. Die 80 Pythonprüfungen decken zusätzlich den Einweisungsablauf, Uploads, getrennte Bestätigungen, Versionserhalt und Migration 0005 ab; die bisherigen Fälle umfassen Matrixverwaltung, Erteilen/Entziehen in bestehenden Sitzungen, getrennte Anlage/Freischaltung, feste Rechte, veraltete Formulare, Persistenz und Audit-Rollback sowie Rollen-/Accounts-Filter, Hiwi-Leserechte, Rollenwechsel, kombinierte Vorauswahl, Rollenbegrenzung und Filterung vor der Treffergrenze sowie Konfiguration, befüllte Migrationen bis Schema 0004 und Abbruch/Rollback des Tabellenumbaus, manuelle Anlage ohne Mailtransport, verpflichtenden Erstpasswortwechsel, Kontoabläufe, Rechte, Tokenkonkurrenz, Sitzungen, Mailleases, simulierte SMTP-Versuche und Audit-Rollback ab. 24 Betriebs-/Kiosktests prüfen auch die bedingte Kontomailtimer-Aktivierung und das bereinigte Zugriffslogformat. Browserprüfungen umfassen Statusseite und sechs Kontoseiten auf Desktop und Mobilgeräten. Erstinstallation und echter Updateweg bis 0.1.2 sind im LXC bestätigt. Webversion 0.2.0 ist durch Nutzeraufnahmen bestätigt. Benutzeranlage ohne Mail ist inzwischen vom Nutzer bestätigt, dabei Version 0.2.2 benannt. Veröffentlichung und laufende Version 0.2.3 sind inzwischen mit gleicher Revision belegt, die Rollenauswahl vom Nutzer bestätigt. Die Rechtematrix 0.2.4 ist lokal geprüft; ihr Serverupdate und ihre Nutzerabnahme stehen aus; reale SMTP-Zustellung, Wiederherstellung und mehrere echte Web-Worker sind weiter gemäß [Konten-Prüfplan](Konten-und-Anmeldung.md#prüfplan-und-tatsächlicher-stand) abzunehmen. Ressourcenvorschläge anhand gemessener CPU-/RAM-Nutzung, Latenzen und Datenbank-Wartezeiten anpassen.
 
-Für Chat-Infomails zusätzlich kurze und lange Ungelesen-Fristen, Versand an Teilnehmende und an Mitarbeitende/Admins, Lesen vor SMTP-Versand, Wiederanlauf nach Ausfall und Bündelung unter mehreren Web-Workern prüfen. Die bestehende Service-Struktur kann dafür weiterverwendet werden; die im Runtime-Vertrag beschriebene Chat-Planung ist noch zu implementieren.
+Für Chat-Infomails zusätzlich kurze und lange Ungelesen-Fristen, Versand an Teilnehmende und an Mitarbeitende/Admins, Lesen vor SMTP-Versand, Wiederanlauf nach Ausfall und Bündelung unter mehreren Web-Workern prüfen. Die bestehende Service-Struktur wird dafür verwendet; die Chat-Planung ist ab 0.5.1 implementiert und lokal mit Ersatzversand geprüft. Reale Mailtests bleiben verschoben.
 
 Die Debian-Zielversion wird in der [offiziellen Debian-13-Dokumentation](https://www.debian.org/releases/trixie/) beschrieben. Die Ressourcenwerte und Betriebsaufteilung oben sind projektspezifische Vorschläge.

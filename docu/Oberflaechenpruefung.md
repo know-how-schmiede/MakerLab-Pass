@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.0 · **Stand:** 4. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.1 · **Stand:** 4. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.5.1: Chat mit getrennten Konten
+
+Chrome bei 1440/390 px mit temporärer SQLite-Datenbank und zwei isolierten Browserkontexten: System-Admin-Kontaktauswahl mit 60 Minuten und Mail aus, Postfach, Empfängerauswahl, Textformular, Gespräch und Antwort. Keine fehlenden Labels, defekten Bilder oder horizontaler Überlauf. Acht synthetische Bilder stehen bei der [Bedienung](Chat-und-Nachrichten.md); Gespräch mobil und Einstellungen am Desktop visuell kontrolliert.
+
+Ein zusätzlicher leerer Tab im Teilnehmerkontext nimmt dem geöffneten Gespräch tatsächlich den Fokus. Eine in diesem Zustand eingehende Nachricht wird durch Polling angezeigt, bleibt aber ungelesen. Nach Fokus auf das Gespräch folgt die explizite Bestätigung; die separate Absendersitzung erhält Read. Offlineversand lässt Text und Wiederholungskennung erhalten; erneutes Senden nach Verbindung speichert genau die Nachricht. Die Browserprüfung ergänzt die serverseitigen CSRF-/Ticket-/Rechteprüfungen, beweist keine menschliche Wahrnehmung.
+
+`tools/preview_chat.py` erzeugt nur temporäre Testdaten, `tools/capture-chat.mjs` steuert isolierte Chrome-Sitzungen. Keine echte SMTP-Verbindung, keine Produktivkonten und keine LXC-Änderung. Das Update auf 0.5.0 ist vom Nutzer bestätigt; 0.5.1 muss nach Veröffentlichung noch im LXC geprüft werden.
 
 ## Lokale Prüfung 0.5.0: Terminal, Karten und Besuche
 

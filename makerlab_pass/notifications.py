@@ -207,23 +207,29 @@ def send_outbox(engine, config, limit=20):
                 break
             payload = decrypt(config, item.payload_ciphertext)
             account = db.get(UserAccount, item.recipient_account_id) if item.recipient_account_id else None
+            chat_first, chat_due = None, None
             stale = (not account or account.status != "active" or not account.email_verified_at
                      or account.email_normalized != payload["recipient"])
             if item.template_key == "test":
                 stale = stale or not saved or saved["revision"] != payload["revision"] or account.role != "system_admin"
                 settings = effective_mail(db, config, for_test=True)
                 state = "send"
+            elif item.template_key == "chat":
+                from .chat import chat_delivery_state
+                settings = normal_settings
+                state, chat_first, chat_due = ("cancel", None, None) if stale else chat_delivery_state(db, account, payload, timestamp)
             else:
                 settings = normal_settings
                 state = "cancel" if stale else reminder_state(db, account, payload)
             if stale or state == "cancel":
                 item.status = "cancelled"
                 item.lease_token, item.lease_until = None, 0
-                db.add(AuditEvent(action="notification.cancelled", target_account_id=account.id if account else None))
+                db.add(AuditEvent(action="chat_notification.cancelled" if item.template_key == "chat" else "notification.cancelled",
+                                  target_account_id=account.id if account else None))
                 db.commit()
                 continue
             if state == "defer":
-                item.status, item.next_attempt_at = "queued", timestamp + 1800
+                item.status, item.next_attempt_at = "queued", chat_due if item.template_key == "chat" else timestamp + 1800
                 item.lease_token, item.lease_until = None, 0
                 db.commit()
                 continue
@@ -237,6 +243,10 @@ def send_outbox(engine, config, limit=20):
             if item.template_key == "test":
                 message["Subject"] = "MakerLab Pass: SMTP test"
                 message.set_content("This is a test of your saved MakerLab Pass SMTP configuration.\n")
+            elif item.template_key == "chat":
+                message["Subject"] = "MakerLab Pass: unread messages"
+                message.set_content("You have unread messages in MakerLab Pass. Sign in to view the conversation.\n\n"
+                    + config["public_url"] + f"/messages/{payload['conversation_id']}?focus={chat_first}#message-{chat_first}\n")
             else:
                 course = db.scalar(select(TrainingVersion).where(TrainingVersion.training_id == payload["training_id"])
                                    .order_by(TrainingVersion.version_number.desc()))
@@ -267,6 +277,9 @@ def send_outbox(engine, config, limit=20):
                 item.next_attempt_at = int(time.time()) + (60, 300, 1800, 7200)[min(item.attempt_count - 1, 3)]
             else:
                 item.status, item.sent_at = "sent", utc_now()
+                if template == "chat":
+                    from .chat import mark_chat_notified
+                    mark_chat_notified(db, item.id, int(time.time()))
                 count += 1
             if template == "test":
                 saved = read_setting(db, SMTP_KEY)

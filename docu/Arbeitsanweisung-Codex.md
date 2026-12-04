@@ -2,9 +2,21 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.0 · **Stand:** 4. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.1 · **Stand:** 4. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
+
+## Aktueller Auftrag 0.5.1: interner Chat
+
+Nutzer bestätigt am 4. Dezember 2026 das erfolgreiche Update auf **0.5.0** und beauftragt 0.5.1. Genaue Revision und Schemaausgabe sind nicht neu übermittelt; diese Bestätigung ersetzt keine Hardware-/Proxyabnahme. Kontakte im Backend auswählbar und **60 Minuten** als änderbarer Startwert sind ausdrücklich bestätigt. Chat-Infomails bleiben zunächst aus, echte E-Mail-Tests weiterhin auf später verschoben.
+
+Umgesetzt: genau zwei Mitglieder je Gespräch, Teilnehmende und freigegebene Ansprechperson, Betreff und optional erlaubter Einweisungs-/eigener Zertifikatskontext, Textnachrichten, Zähler und Lesestatus. Keine allgemeine Einsicht fremder Chats durch Admin-/System-Admin-Rolle. Zentraler Rechtekatalog, konfigurierbare Erweiterungen in gespeicherten Matrizen zunächst aus. Kontaktliste steuert neue Gespräche; Sperren, Rollen-, Rechte- und Kontextänderungen greifen auch bei vorhandenen Gesprächen. Keine Chat-Routen im Terminal.
+
+Lesebestätigungen nur durch expliziten Request aus fokussierter sichtbarer Ansicht für tatsächlich sichtbare eingehende Blasen; signierte sitzungsgebundene Tickets, CSRF und vollständige Batchvalidierung vor Änderung. GET, Listen, Mail-Link und Polling markieren nichts gelesen; Hintergrundabrufe verlängern keine Sitzung. Die Browsermeldung belegt keine menschliche Wahrnehmung oder fachliche Anerkennung. Doppelte Formular-/Sendewiederholungen bleiben unschädlich, Audit speichert nur IDs/Metadaten.
+
+Migration 0009 ergänzt fünf Tabellen; Settings liegen revisioniert in `system_settings.chat_settings`, Outbox-Constraint erlaubt `chat`. Mailplanung im vorhandenen kurzen Versandlauf; ein Hinweis pro Mitglied/ungelesener Phase, älteste noch ungelesene Nachricht bestimmt die Frist. Vor jedem Versuch Konto, Adresse, Rechte, Kontext und Lesestand prüfen. Inhalt und Betreff bleiben aus Mails und Audit heraus. Aufbewahrung/Archivierung/Löschung vor Pilot klären; keine automatische Löschung. Einfache Kontolöschung bei Chat-Historie blockieren.
+
+22 neue Chatprüfungen sowie vollständige Regression und Betriebsprüfungen; Chrome mit zwei isolierten Konten bei 1440/390 px einschließlich echtem Hintergrund-Tab und Offline-Wiederholung. Acht synthetische Bedienungsbilder stehen in [Chat und Nachrichten](Chat-und-Nachrichten.md). Roadmap-Versionsübersicht mit ihren vier Spalten erhalten. Nächster Meilenstein 0.6.0. In diesem Auftrag keine echte Installation oder Mailkonfiguration geändert.
 
 ## Aktueller Auftrag 0.5.0: NFC, Stationen und Anwesenheit
 
@@ -18,7 +30,7 @@ Schema 0008 ergänzt sieben Tabellen und Stationsbezug im Audit, erhält alte Da
 
 Tests: 161 Pythonprüfungen einschließlich echter lokaler TLS-Handshakes, Sitzungs-/Netz-/Matrixgrenzen, fachlicher Buchungen, Konkurrenz und Migration; 27 Betriebs-/Kiosktests; Browser bei 1440/390 px mit Scan, Buchung, Passwort, Suche, PDF-Prüfung, Praxis, Anerkennung, Offlinebereinigung und echtem Inaktivitätsablauf. 20 synthetische Bedienungsbilder stehen in [NFC und Anwesenheit](NFC-und-Anwesenheit.md); Desktop-Scan und mobile Nachweisprüfung visuell kontrolliert. NGINX-Vorlage und echte Hardware sind dadurch nicht produktiv abgenommen.
 
-Vor realem Terminalbetrieb tatsächliche HTTPS-Hostnamen, CA-/Zertifikatsdateien, getrennte Backendports und alle Terminal-IPv4-/IPv6-Netze festlegen. Produktivkonfiguration niemals aus synthetischen Testadressen übernehmen. Bei Terminalaktivierung nur Loopback-Backends und Proxy-/Netztrennung verwenden; ein eigener Terminal-Hostname allein genügt nicht. Das neue Service-Skript stoppt die alten Listener vor der Umstellung. Bekannter neu installierter Nutzerstand bleibt 0.3.4; keine LXC-Installation geändert. Echte Mailtests bleiben ausdrücklich auf später verschoben. Die Roadmap-Versionsübersicht mit ihren vier Spalten erhalten.
+Vor realem Terminalbetrieb tatsächliche HTTPS-Hostnamen, CA-/Zertifikatsdateien, getrennte Backendports und alle Terminal-IPv4-/IPv6-Netze festlegen. Produktivkonfiguration niemals aus synthetischen Testadressen übernehmen. Bei Terminalaktivierung nur Loopback-Backends und Proxy-/Netztrennung verwenden; ein eigener Terminal-Hostname allein genügt nicht. Das neue Service-Skript stoppt die alten Listener vor der Umstellung. Damals bekannter Neuinstallationsstand war 0.3.4; inzwischen hat der Nutzer das erfolgreiche Update auf 0.5.0 bestätigt. Codex hat keine LXC-Installation geändert. Echte Mailtests bleiben ausdrücklich auf später verschoben. Die Roadmap-Versionsübersicht mit ihren vier Spalten erhalten.
 
 ## Aktueller Auftrag 0.4.0: Neuinstallation, SMTP und vollständiger Meilenstein
 

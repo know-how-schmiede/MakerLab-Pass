@@ -2,7 +2,17 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.5.0 · **Stand:** 4. Dezember 2026 · **Status:** Kontenmodell mit Migration 0002 implementiert; übrige Fachmodule im Entwurf
+**Version:** 0.5.1 · **Stand:** 4. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche und Chat bis Schema 0009 implementiert; spätere Erweiterungen im Entwurf
+
+## Implementierter Stand 0.5.1, Schema 0009
+
+Migration 0009 ergänzt `conversations`, `conversation_members`, `chat_messages`, `chat_message_receipts` und `chat_notification_jobs`. Die bestehende Outbox wird mit erweitertem Template-Check `test`/`expiry`/`chat` unter Erhalt ihrer IDs und Fremdschlüsselreferenzen neu aufgebaut. Der normale Migrationslauf hält eine atomare Schreibtransaktion, prüft Fremdschlüssel vor Commit und aktiviert deren Erzwingung wieder; der befüllte Übergang von 0008 ist getestet.
+
+Gespräche halten explizite Teilnehmer-/Kontaktkonten, Ersteller mit eindeutiger `creation_key`, Betreff und höchstens eine echte FK auf Einweisung oder Zertifikat. Zwei Mitgliedschaften mit eindeutiger Rolle/Konto je Gespräch werden atomar angelegt. Nachrichtensequenzen sind je Gespräch eindeutig; Mitglied plus `client_message_id` verhindert doppelte Wiederholungen. Jeder Nachricht entspricht eine Quittung für das andere Mitglied. Lesen ändert `read_at` einmalig und nur nach erneuter Mitgliedschafts-/Rechteprüfung. Mitgliedschafts-, Empfänger- und Kontextregeln werden zusätzlich serverseitig bei jedem Zugriff geprüft.
+
+`conversation_members.episode_number` steigt erst mit einer neuen Nachricht nach vollständigem Lesen. Jobs sind eindeutig auf Mitglied/Phase, referenzieren erste noch ungelesene Nachricht und Outbox und halten Fälligkeit, Benachrichtigung und Phasenabschluss. Der Versandstatus liegt in der Outbox. Kein zusätzlicher `conversation_id` oder separater Phasenstatus nötig; das Mitglied bestimmt das Gespräch. Ausstehende Hinweise werden vor SMTP erneut geprüft. Auswahl, Aktivierung und Frist liegen unter `system_settings.chat_settings` mit Revision; es gibt keine zusätzliche Settings-Tabelle. Startwerte: keine ausgewählten Kontakte, Mail aus, 60 Minuten.
+
+Chattexte liegen im geschützten SQLite-Datenbestand. Audit enthält nur IDs/erlaubte Metadaten; Outbox-Nutzdaten sind verschlüsselt und enthalten keinen Gesprächsbetreff/-text. Lesetickets sind sitzungsgebunden signiert und werden nicht als zusätzliche Wahrheit gespeichert. Einfache Kontolöschung bei Mitgliedschaft wird blockiert; Aufbewahrungs-/Löschkonzept bleibt vor Pilot offen.
 
 ## Implementierter Stand 0.5.0, Schema 0008
 
@@ -239,12 +249,12 @@ Gespräche verbinden im ersten Umfang genau ein Teilnehmerkonto mit einer aktive
 
 | Tabelle | Wesentliche Felder | Regeln |
 |---|---|---|
-| `conversations` | `id`, `subject`, `created_by_account_id`, `context_type`, `context_id`, `created_at`, `last_message_at` | Stabile Gesprächs-ID für den direkten Link; optionaler fachlicher Kontext wird serverseitig typ- und berechtigungsgeprüft |
-| `conversation_members` | `id`, `conversation_id`, `account_id`, `member_kind`, `joined_at`, `left_at` | Konto je Gespräch eindeutig; genau eine teilnehmende Person und eine berechtigte Ansprechperson; ausgeschiedene oder gesperrte Konten dürfen nicht senden oder Inhalte abrufen |
+| `conversations` | `id`, `participant_account_id`, `contact_account_id`, `subject`, `created_by_account_id`, `creation_key`, `training_id`, `certificate_id`, `created_at`, `last_message_at` | Stabile Gesprächs-ID für den direkten Link; optionaler fachlicher Kontext wird serverseitig typ- und berechtigungsgeprüft |
+| `conversation_members` | `id`, `conversation_id`, `account_id`, `member_kind`, `episode_number` | Konto je Gespräch eindeutig; genau eine teilnehmende Person und eine berechtigte Ansprechperson; ausgeschiedene oder gesperrte Konten dürfen nicht senden oder Inhalte abrufen |
 | `chat_messages` | `id`, `conversation_id`, `sequence_number`, `sender_member_id`, `client_message_id`, `body_text`, `sent_at` | Nachrichtenfolge je Gespräch eindeutig und serverseitig vergeben; Absender gehört zum Gespräch; Kombination aus Absender-Mitgliedschaft und Client-ID eindeutig gegen doppelte Sendewiederholungen |
 | `chat_message_receipts` | `message_id`, `recipient_member_id`, `read_at` | Zusammengesetzter Primärschlüssel; Empfänger gehört zum selben Gespräch und ist nicht der Absender; `read_at = NULL` bedeutet ungelesen |
-| `chat_notification_settings` | `id`, `enabled`, `unread_delay_minutes`, `updated_at`, `updated_by_account_id` | Eine globale Konfiguration, Änderung durch System-Admin; Vorschlag 60 Minuten, zulässig 1–10080 Minuten; SMTP muss zusätzlich aktiviert sein |
-| `chat_notification_jobs` | `id`, `conversation_id`, `recipient_member_id`, `episode_number`, `first_unread_message_id`, `due_at`, `status`, `outbox_id`, `notified_at`, `episode_closed_at` | Eindeutig auf Gespräch, Empfänger und Phase; höchstens eine nicht abgeschlossene Phase je Gespräch/Empfänger über einen partiellen eindeutigen Index; Outbox-Verknüpfung optional und eindeutig |
+| `system_settings.chat_settings` | JSON: `revision`, `contact_ids`, `mail_enabled`, `unread_delay_minutes` | Globale Konfiguration durch System-Admin; initial keine Kontakte, Mail aus und 60 Minuten, zulässig 1–10080 Minuten; SMTP zusätzlich aktivieren |
+| `chat_notification_jobs` | `id`, `recipient_member_id`, `episode_number`, `first_unread_message_id`, `due_at`, `outbox_id`, `notified_at`, `episode_closed_at` | Eindeutig auf Mitglied/Phase; Gespräch durch Mitglied bestimmt, Outbox-Verknüpfung verpflichtend und eindeutig; Status in Outbox |
 
 Nachricht, Empfänger-Lesedatensatz, neue beziehungsweise aktualisierte ungelesene Phase und Audit-Ereignis werden in derselben Transaktion gespeichert. **Sent** bedeutet diese erfolgreiche Speicherung. Der Server setzt `read_at` ausschließlich über eine berechtigte Bestätigung des Empfängers. Diese sendet die Oberfläche erst, wenn die betreffende eingegangene Nachricht im geöffneten, sichtbaren und fokussierten Chat angezeigt wird. Abrufen der Gesprächsliste, Vorladen, Versand einer Antwort oder Abruf durch den Sender setzen keine Lesebestätigung. Bestätigungen sind idempotent, unveränderlich in Richtung gelesen und über alle Geräte geteilt. Die Ungelesen-Anzahl wird aus den Empfänger-Datensätzen berechnet.
 

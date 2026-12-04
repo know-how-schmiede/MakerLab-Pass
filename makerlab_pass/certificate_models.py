@@ -60,7 +60,7 @@ class MailOutbox(Base):
     created_at: Mapped[str] = mapped_column(String(40), default=utc_now)
     sent_at: Mapped[str | None] = mapped_column(String(40))
     last_error_code: Mapped[str | None] = mapped_column(String(40))
-    __table_args__ = (CheckConstraint("template_key IN ('test','expiry')"),
+    __table_args__ = (CheckConstraint("template_key IN ('test','expiry','chat')"),
         CheckConstraint("status IN ('queued','sending','sent','failed','cancelled')"),
         Index("ix_outbox_due", "status", "next_attempt_at"), Index("ix_outbox_lease", "status", "lease_until"))
 

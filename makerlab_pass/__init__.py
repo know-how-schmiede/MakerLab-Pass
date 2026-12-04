@@ -25,7 +25,7 @@ def create_app(config_file=None, *, terminal=False):
         app.config.update(SESSION_COOKIE_NAME="makerlab_terminal", SESSION_COOKIE_SECURE=True)
     else:
         from .accounts import bp
-        from . import training, certificate_routes, mail_routes, station_admin
+        from . import training, certificate_routes, mail_routes, station_admin, chat_routes
         from .station_security import deny_terminal_portal_access
         @app.before_request
         def restrict_workstation():

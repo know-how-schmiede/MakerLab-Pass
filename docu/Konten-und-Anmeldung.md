@@ -2,13 +2,17 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.0 · **Stand:** 4. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.5.1 · **Stand:** 4. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+
+## Nachrichten ab 0.5.1 und bestätigter Update-Stand
+
+Der Nutzer hat das erfolgreiche Update auf **0.5.0** bestätigt. Der nächste Stand 0.5.1 ergänzt **Messages** für eigene Gespräche und **Settings → Chat** für Kontaktauswahl und optionale Infomails. Chat-Kontakt und Gesprächsbeginn sind eigene Matrixrechte; in gespeicherten Matrizen zunächst aus. Keine allgemeine Einsicht fremder Chats durch Adminrollen. 60 Minuten als Startwert bestätigt, Mail bleibt aus. [Chat und Nachrichten](Chat-und-Nachrichten.md) enthält Bilder und Prüfplan. Konten mit Chat-Historie können über die einfache Kontolöschung nicht entfernt werden.
 
 ## NFC und Anwesenheit ab 0.5.0
 
 Unter **Manage NFC cards** am verwalteten Konto Karten zuordnen und sperren; UID wird nach Speicherung nicht angezeigt. **Attendance** zeigt eigene Besuche beziehungsweise mit Matrixrecht die geschützte Teamübersicht. Korrekturen brauchen zusätzliche Berechtigung und Begründung. Karten- und Besuchshistorie verhindert die einfache Kontolöschung; Kontosperren bleiben nutzbar.
 
-Mitarbeitende melden sich am getrennten Terminal nach eigener Karte mit dem vorhandenen Passwort an. Diese Sitzung ersetzt keine Arbeitsplatzsitzung und erlaubt ausschließlich Suche, Nachweisansicht und genehmigte Bestätigungen. Passwortwiderruf und Kontosperre wirken auch hier. Neue Matrixrechte, Bedienungsbilder und Abnahmeplan stehen in [NFC und Anwesenheit](NFC-und-Anwesenheit.md). Der reale LXC-Stand bleibt ohne neue Rückmeldung 0.3.4; echte E-Mail-Tests sind weiterhin verschoben.
+Mitarbeitende melden sich am getrennten Terminal nach eigener Karte mit dem vorhandenen Passwort an. Diese Sitzung ersetzt keine Arbeitsplatzsitzung und erlaubt ausschließlich Suche, Nachweisansicht und genehmigte Bestätigungen. Passwortwiderruf und Kontosperre wirken auch hier. Neue Matrixrechte, Bedienungsbilder und Abnahmeplan stehen in [NFC und Anwesenheit](NFC-und-Anwesenheit.md). Inzwischen bestätigt der Nutzer das Update auf 0.5.0; echte E-Mail-Tests sind weiterhin verschoben.
 
 ## SMTP und Zertifikate ab 0.4.0
 

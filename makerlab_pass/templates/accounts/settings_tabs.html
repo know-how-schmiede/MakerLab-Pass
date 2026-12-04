@@ -5,5 +5,6 @@
   {% if can('mail.configure') or can('mail.status') or can('notifications.global') or can('notifications.training') %}<a href="{{ url_for('accounts.mail_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.mail_settings' }}>Email</a>{% endif %}
   {% if can('certificates.configure') %}<a href="{{ url_for('accounts.certificate_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.certificate_settings' }}>Certificates</a>{% endif %}
   {% if can('activities.manage') %}<a href="{{ url_for('accounts.activity_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.activity_settings' }}>Activities</a>{% endif %}
+  {% if can('chat.settings') %}<a href="{{ url_for('accounts.chat_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.chat_settings' }}>Chat</a>{% endif %}
 </nav>
 {% if can('stations.manage') %}<nav class="settings-tabs" aria-label="Station settings"><a href="{{ url_for('accounts.station_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.station_settings' }}>Stations</a></nav>{% endif %}

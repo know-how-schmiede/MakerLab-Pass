@@ -2,9 +2,18 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.0
+**Aktuelle Version:** 0.5.1
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 4. Dezember 2026 — Version 0.5.1 — Chat und bestätigtes Update auf 0.5.0
+
+- Nutzer bestätigt das erfolgreiche Update auf 0.5.0 und beauftragt 0.5.1. Auswählbare Kontakte und 60 Minuten als änderbarer Startwert bestätigt; Chat-Infomails zunächst aus. Genaues Deployment-Commit/Schema nicht neu geliefert; Mailtests bleiben ausdrücklich auf später verschoben.
+- Privater Chat mit genau zwei Mitgliedern, Betreff, optionalem Einweisungs-/Zertifikatskontext, eigenen Postfächern und Textnachrichten in beiden Richtungen. Zentrale Matrix und Kontaktauswahl, sofortige Prüfung von Konto/Role/Rechten/Kontext; keine allgemeine Admin-Einsicht und keine Chat-Routen am Terminal.
+- Persistente Lesestatus mit signierten sitzungsgebundenen Anzeigetickets; explizite Bestätigung nur für sichtbare eingehende Blasen bei Fokus. Hintergrund-Polling setzt weder gelesen noch verlängert es die Sitzung. Idempotenter Versand, eindeutige Folgenummern unter Parallelzugriff und atomarer Audit-Rollback; keine Texte/Betreffe im Audit.
+- Schema 0009: fünf Chat-Tabellen, bestehende Mailoutbox um Template chat erweitert. Migration mit befüllter Outbox und vorhandener Erinnerungsreferenz, Wiederholung und Fremdschlüsseln geprüft. Einstellungen in bestehender SystemSetting-Struktur. Optionaler generischer Mailhinweis pro ungelesener Phase über bestehenden Versandtimer; erneute Prüfung vor jedem Versuch, partielle Lektüre und geänderte Frist berücksichtigt, überholte Hinweise verworfen. Login erhält den direkten internen Nachrichtenpfad.
+- 22 neue Chatprüfungen und vollständige Pythonregression erfolgreich; 27 Betriebs-/Kiosktests erfolgreich. Chrome mit zwei isolierten Konten bei 1440/390 px prüft Postfach, Auswahl, Antwort, tatsächlich ungelesene Ankunft im Hintergrund-Tab, Vordergrundbestätigung, Status beim Absender und Offline-Wiederholung. Acht synthetische Bedienungsbilder; Gespräch mobil und Einstellungen am Desktop visuell kontrolliert. Dokumentations- und diff-Prüfung ausgeführt.
+- Anleitung, Runtime-/Datenbankbeschreibung und Roadmap einschließlich vierteiliger Versionsübersicht aktualisiert. Nächster Meilenstein 0.6.0. Offen: reales Update auf 0.5.1, SMTP-Verbindung/Zustellung, Rücksicherung, Terminalhardware/-proxy sowie Aufbewahrungs-/Löschregeln vor Pilot. Keine echten Container, Konten oder E-Mail-Einstellungen geändert.
 
 ## 4. Dezember 2026 — Version 0.5.0 — NFC-Terminal, mTLS und Anwesenheit
 
