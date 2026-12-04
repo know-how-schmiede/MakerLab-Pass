@@ -7,10 +7,11 @@ import os
 from pathlib import Path
 import secrets
 import sys
+import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from werkzeug.security import generate_password_hash
@@ -84,11 +85,7 @@ def main(argv=None):
     if args.command == "init-config":
         init_config(args)
         return
-    if args.command == "prepare-reminders":
-        raise ValueError("Reminder module is not implemented; keep its timer disabled")
     config = load_config()
-    if args.command == "account-mail-enabled":
-        return 0 if config["account_mail"]["transport"] != "disabled" else 1
     engine = make_engine(config)
     try:
         if args.command == "migrate":
@@ -102,9 +99,31 @@ def main(argv=None):
             create_admin(engine)
         elif args.command == "send-mail":
             from makerlab_pass.account_mail import send_mail
+            from makerlab_pass.notifications import send_outbox
             check_database(engine)
-            count = send_mail(engine, config, args.limit)
-            print(f"Account mail accepted by transport: {count}. Transport: {config['account_mail']['transport']}.")
+            if not 1 <= args.limit <= 100:
+                raise ValueError("Mail limit must be between 1 and 100")
+            # Both queues get capacity even during a backlog in the other queue.
+            if args.limit == 1:
+                from makerlab_pass.certificate_models import MailOutbox
+                with Session(engine) as db:
+                    timestamp = int(time.time())
+                    outbox_waiting = db.scalar(select(MailOutbox.id).where(or_(
+                        (MailOutbox.status == "queued") & (MailOutbox.next_attempt_at <= timestamp),
+                        (MailOutbox.status == "sending") & (MailOutbox.lease_until <= timestamp))))
+                count = send_outbox(engine, config, 1) if outbox_waiting else send_mail(engine, config, 1)
+            else:
+                count = send_mail(engine, config, args.limit // 2)
+                count += send_outbox(engine, config, args.limit - max(1, args.limit // 2))
+            print(f"Mail accepted by transport: {count}. SMTP acceptance does not confirm delivery.")
+        elif args.command == "prepare-reminders":
+            from makerlab_pass.notifications import prepare_reminders
+            check_database(engine)
+            print(f"Expiry reminders queued: {prepare_reminders(engine, config)}.")
+        elif args.command == "account-mail-enabled":
+            from makerlab_pass.notifications import effective_mail
+            with Session(engine) as db:
+                return 0 if effective_mail(db, config, with_password=False)["transport"] != "disabled" else 1
         elif args.command == "maintenance-info":
             revision = check_database(engine)
             print(f"Version: {__version__} | Schema: {revision} | Mode: {config['mode']}")
@@ -120,5 +139,5 @@ if __name__ == "__main__":
         sys.exit(main())
     except (ValueError, KeyError, OSError, SQLAlchemyError):
         # Never expose credentials, paths from config, or SQL parameter values.
-        print("Runtime failed: verify arguments, configuration and database. Reminder module is not available.", file=sys.stderr)
+        print("Runtime failed: verify arguments, configuration and database.", file=sys.stderr)
         sys.exit(1)

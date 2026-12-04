@@ -11,6 +11,9 @@ class Training(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     code: Mapped[str] = mapped_column(String(60), unique=True)
     status: Mapped[str] = mapped_column(String(20), default="active")
+    external_certificates_allowed: Mapped[bool] = mapped_column(Boolean, default=False)
+    external_requires_practice: Mapped[bool] = mapped_column(Boolean, default=True)
+    settings_revision: Mapped[int] = mapped_column(default=1)
     __table_args__ = (CheckConstraint("status IN ('active','archived')"),)
 
 
@@ -146,6 +149,7 @@ class TrainingRecord(Base):
     training_id: Mapped[int] = mapped_column(ForeignKey("trainings.id"), index=True)
     training_version_id: Mapped[int] = mapped_column(ForeignKey("training_versions.id"))
     attempt_id: Mapped[int | None] = mapped_column(ForeignKey("training_attempts.id"), unique=True)
+    certificate_id: Mapped[int | None] = mapped_column(ForeignKey("certificates.id"), unique=True)
     completion_type: Mapped[str] = mapped_column(String(20))
     completed_on: Mapped[date] = mapped_column(Date)
     expires_on: Mapped[date] = mapped_column(Date)
@@ -155,6 +159,8 @@ class TrainingRecord(Base):
     revocation_reason: Mapped[str] = mapped_column(String(500), default="")
     confirmation_key: Mapped[str | None] = mapped_column(String(32), unique=True)
     __table_args__ = (
-        CheckConstraint("completion_type IN ('digital','in_person')"),
+        CheckConstraint("completion_type IN ('digital','in_person','external_certificate')"),
         CheckConstraint("expires_on >= completed_on"),
-        CheckConstraint("(completion_type = 'digital' AND attempt_id IS NOT NULL) OR (completion_type = 'in_person' AND attempt_id IS NULL)"),)
+        CheckConstraint("(completion_type = 'digital' AND attempt_id IS NOT NULL AND certificate_id IS NULL) OR "
+                        "(completion_type = 'in_person' AND attempt_id IS NULL AND certificate_id IS NULL) OR "
+                        "(completion_type = 'external_certificate' AND attempt_id IS NULL AND certificate_id IS NOT NULL)"),)

@@ -2,9 +2,25 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.4 · **Stand:** 3. Dezember 2026
+**Version:** 0.4.0 · **Stand:** 4. Dezember 2026
 
 Für die erste Arbeit mit Linux gibt es eine eigene [Installations- und Update-Anleitung für Einsteiger](Installation-und-Updates.md). Sie erklärt die Konsolenbedienung, die Setup-Rückfragen und die Diagnosebefehle Schritt für Schritt. Dieser Betriebsleitfaden enthält die ergänzenden technischen Hintergründe und den Wiederherstellungsplan.
+
+## Aktueller Betrieb ab 0.4.0
+
+Der Nutzer bestätigt am 4. Dezember eine weitere erfolgreiche Neuinstallation im neuen LXC, ohne genaue Revisionsausgabe. Adminanlage steht jetzt unmittelbar [nach der Installation](Installation-und-Updates.md#nach-der-installation-ersten-admin-einrichten). Der neue Stand 0.4.0 ist lokal vorbereitet; eine Installation dieses Stands wird dadurch nicht behauptet.
+
+Das normale Update installiert zusätzlich `cryptography` aus der Hash-Lockdatei und führt Migration **0007** aus. Diese erhält bestehende Trainingsnachweise und ergänzt Zertifikats-BLOBs, Tätigkeiten, Anforderungen, Mailoutbox und fachliche Erinnerungsplanung. Vollständige Sicherung vor der Migration verwenden; Rücknahme ausschließlich mit passender Konfiguration/Datenbank und vorherigem Release.
+
+Nach Webbereitschaft werden **beide** Timer aktiviert: `makerlab-pass-mail.timer` (nach 15 Sekunden, anschließend 30 Sekunden nach Ende des letzten Laufs) und `makerlab-pass-reminders.timer` (stündlich). Die Prozesse lesen die Backendkonfiguration bei jedem Lauf; deaktivierter Versand bleibt ein erfolgreicher Leerlauf. Testmails dürfen die gespeicherte, noch nicht aktivierte SMTP-Verbindung verwenden. Keine E-Mail wird durch Installation oder Migration automatisch eingeplant. Eine alte lokale Transportkonfiguration bleibt ohne Backendsettings wirksam. Sobald SMTP im Backend gespeichert wurde, entscheidet ausschließlich deren Aktivierung.
+
+`prepare-reminders` plant fällige Erinnerungen. `send-mail --limit 20` bearbeitet pro Lauf höchstens 20 Versuche, verteilt auf Kontomails und allgemeine Outbox. SMTP läuft außerhalb der Datenbanktransaktion. Atomare Reservierungen gelten fünf Minuten; pro automatischem Zyklus höchstens fünf Versuche mit 1, 5, 30 und 120 Minuten Abstand. Ein expliziter Retry startet einen neuen begrenzten Zyklus und prüft fachliche Gültigkeit erneut. Ein Absturz nach SMTP-Annahme kann Doppelzustellung verursachen; feste Message-IDs helfen bei der Zuordnung.
+
+SMTP-Passwörter und Outbox-Nutzdaten werden mit [Fernet](https://cryptography.io/en/latest/fernet/) authentifiziert verschlüsselt. Der Schlüssel wird per zweckgetrennter HMAC-Ableitung aus dem vorhandenen `secret_key` der geschützten Laufzeitkonfiguration gewonnen. Dieser bleibt außerhalb des Repositorys; Verlust oder Austausch ohne Datenmigration macht vorhandene Secrets und Queue-Nutzdaten unlesbar. Konfiguration und Datenbank zusammen sichern und zusammen wiederherstellen. Keine neuen Geheimnisse in systemd-Argumente, Logs oder Git schreiben. STARTTLS/TLS verwenden geprüfte Zertifikate über den [Python-SMTP-Client](https://docs.python.org/3/library/smtplib.html).
+
+Zertifikate bleiben private BLOBs in derselben SQLite-Sicherung. Ein Löschen sperrt den Zugriff und entfernt den aktiven BLOB mit dem Nachweiswiderruf atomar; historische Backups, WAL und freie Seiten sind keine garantierte forensische Vernichtung. Wiederherstellung, Aufbewahrung und sichere Bereinigung organisatorisch festlegen. Proxylimit für die authentifizierte Route `/certificates/upload` wie für Trainings-PDFs auf 20 MiB plus Formularrahmen setzen; übrige Formulare behalten 64 KiB. Der begrenzte PDF-Renderer gibt die SQLite-Schreibsperre frei; anschließend werden Konto, Sitzung und Richtlinie erneut geprüft.
+
+Bedienung, Bilder und konkreter LXC-/SMTP-Prüfplan: [E-Mail und Zertifikate](E-Mail-und-Zertifikate.md). Die nachfolgenden historischen Abschnitte bleiben als Entwicklungshintergrund erhalten; frühere Aussagen über deaktivierte Erinnerungstimer oder noch fehlende SMTP-Backendfunktionen gelten für die dort genannten alten Versionen.
 
 ## Persönliche Startseite in 0.3.4
 

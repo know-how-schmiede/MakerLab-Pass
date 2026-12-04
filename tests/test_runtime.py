@@ -73,7 +73,7 @@ class RuntimeTest(unittest.TestCase):
             session.add(Person(first_name="Test", last_name="Person", person_group="student"))
             session.commit()
         migrate(self.engine)
-        self.assertEqual(check_database(self.engine), "0006")
+        self.assertEqual(check_database(self.engine), "0007")
         with Session(self.engine) as session:
             self.assertEqual(session.scalar(select(Person.first_name)), "Test")
         with self.engine.connect() as connection:
@@ -158,7 +158,8 @@ class RuntimeTest(unittest.TestCase):
         for command in ("prepare-reminders",):
             result = subprocess.run([sys.executable, "tools/runtime.py", command],
                                     cwd=ROOT, env=env, capture_output=True, text=True)
-            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Expiry reminders queued: 0", result.stdout)
 
 
 if __name__ == "__main__":

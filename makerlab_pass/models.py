@@ -142,3 +142,4 @@ class AccountMail(Base):
 
 # Register domain tables on the same metadata used by Alembic.
 from . import training_models  # noqa: E402,F401
+from . import certificate_models  # noqa: E402,F401

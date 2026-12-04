@@ -2,9 +2,20 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.3.4
+**Aktuelle Version:** 0.4.0
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 4. Dezember 2026 — Version 0.4.0 — Zertifikate, SMTP-Backend und Ablaufmails
+
+- Nutzer bestätigt erfolgreiche Neuinstallation mit aktueller Version in einem neuen LXC. Genaue Version/Revision, Schema und Adresse wurden nicht neu mitgeteilt. Diese erfolgreiche Neuinstallation dokumentiert; keine Abnahme des danach entwickelten 0.4.0 behauptet.
+- Admin-Ersteinrichtung unmittelbar nach Installationsabschluss mit vollständigem create-admin-Befehl, verdeckter Passwortabfrage, Login und erster Backendkonfiguration aufgenommen; README und Konsolenabschluss verweisen darauf.
+- Auf ausdrückliche Nutzerentscheidung den gesamten Meilenstein 0.4.0 umgesetzt: private externe PDF-Zertifikate, modulweise Zulassung und Praxisvorgabe, Anerkennung/Ablehnung, getrennte Praxis, eindeutige externe Nachweise, Löschvorschau, BLOB-Entfernung und atomarer Widerruf, Tätigkeitsregeln mit allen nötigen Einweisungen und Ablaufübersichten mit Filtern.
+- SMTP-Reiter mit STARTTLS/TLS, immer aktiver Zertifikatsprüfung, verschlüsseltem Passwort, ausdrücklichem Entfernen, Testmail an eigene bestätigte System-Admin-Adresse und Aktivierung nach SMTP-Annahme. Backendkonfiguration hat Vorrang; alter lokaler Kontomailtransport bleibt ohne Backendkonfiguration kompatibel.
+- Globale und modulbezogene Erinnerungsregeln, Zeitzone/Uhrzeit, längster gültiger Nachweis, dringendste fällige Stufe, eindeutige Planung, verschlüsselte Outbox, atomare Lease, fünf Versuche, bereinigte Fehler und manueller Retry. Vor jedem Versand Überholung, Widerruf, Sperre und Adresse erneut geprüft; SMTP außerhalb der Schreibtransaktion. Beide Timer nach Webbereitschaft aktiv, Entscheidungen bei jedem Lauf aus dem Backend gelesen.
+- Neue Funktionen in der zentralen Matrix; neue konfigurierbare Rechte in gespeicherten Matrizen zunächst aus. Migration 0007 erhält vorhandene Nachweise; zusätzliche cryptography-Abhängigkeit mit Hashes gesperrt. Laufzeitsecret und Datenbank bilden die gemeinsame Sicherungseinheit.
+- Lokale Pythonprüfungen einschließlich befüllter Migration, Rechte/CSRF, Audit-Rollback, Renderer-Recheck, Ersatznachweis und Planungs-/Versandkonkurrenz sowie 24 Betriebs-/Kiosktests erfolgreich. Vollständiger Browserablauf bei 1440/390 px mit echtem Test-PDF und simuliertem SMTP; 24 Bedienungsbilder ergänzt, SMTP-Desktop und mobile Prüfung visuell kontrolliert. Dokumentationsprüfung und git diff --check ausgeführt.
+- Offen: Veröffentlichung/Update und Timerbetrieb von 0.4.0 im LXC, echte Hochschul-SMTP-Verbindung/Anmeldung/Posteingang, fachliche Zertifikats-/Tätigkeitsregeln sowie Rücksicherung. Keine echte Mail versendet, keine Serverinstallation verändert. NFC, Stationszugang, Anwesenheit und Chat bleiben spätere Meilensteine.
 
 ## 3. Dezember 2026 — Version 0.3.4 — Originalaufnahmen des Einweisungsablaufs dokumentiert
 

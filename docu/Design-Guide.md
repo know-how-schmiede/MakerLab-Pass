@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.4 · **Stand:** 3. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.4.0 · **Stand:** 4. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
 
 ## Bezug zur MakerLab-Homepage
 

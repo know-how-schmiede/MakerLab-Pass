@@ -2,9 +2,15 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.3.4 · **Stand** 3. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.4.0 · **Stand** 4. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Umgesetzter Meilenstein 0.4.0
+
+SMTP-Backend mit Testmail/Aktivierung, verschlüsselte Secrets und Outbox, globale und modulbezogene Ablaufmails, externe PDF-Zertifikate mit Prüfung und separater Praxis, Löschung/Widerruf, Tätigkeitsregeln und Ablaufübersichten sind lokal implementiert. Die [Bedienung mit Prüfplan](E-Mail-und-Zertifikate.md) trennt lokale Tests von noch offener LXC-/SMTP-Abnahme. Neue Rechte verwenden die zentrale Matrix; Schema 0007 erhält bestehende Trainingsdaten. NFC-/Stationszugang, Chat und Anwesenheit folgen weiterhin der Roadmap. Es werden keine fachlichen Inhalte oder Sicherheitsregeln ohne Entscheidung der Hochschule angelegt.
+
+Der Nutzer bestätigt am 4. Dezember eine erfolgreiche Neuinstallation mit der zu diesem Zeitpunkt aktuellen Version auf einem neuen LXC. Version/Revision und Adresse wurden nicht neu übermittelt. Die Adminanleitung wurde unmittelbar in den Bereich nach der Installation aufgenommen. Diese Rückmeldung ist kein Nachweis für das erst danach entwickelte 0.4.0.
 
 ## Ziel und Pilotumfang
 

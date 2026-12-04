@@ -2,9 +2,21 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.3.4 · **Stand:** 3. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.4.0 · **Stand:** 4. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
+
+## Aktueller Auftrag 0.4.0: Neuinstallation, SMTP und vollständiger Meilenstein
+
+Nutzer bestätigt am 4. Dezember 2026 eine erfolgreiche Neuinstallation mit aktueller Version auf einem neuen LXC. Adresse, genaue Version, Revision und Schema wurden nicht neu übermittelt. Diese Teilabnahme festhalten; nicht als Installation des erst danach entwickelten 0.4.0 auslegen. Adminanlage direkt nach dem Installationsabschluss mit vollständigem Konsolenbefehl und erster Backendanmeldung erklären. Auf ausdrückliche Rückfrage beauftragt der Nutzer den gesamten Meilenstein 0.4.0 einschließlich Zertifikaten und Ablaufmails.
+
+Umgesetzt: Settings-Reiter Email, Certificates und Activities; SMTP nur durch System-Admin, verschlüsselte Secrets und Outbox-Nutzdaten, leeres Passwort behalten/ausdrücklich entfernen, TLS-Prüfung, Testmail an eigene bestätigte Adresse und Aktivierung erst nach SMTP-Annahme. Verbindungsänderung deaktiviert den Versand bis zum neuen Test. Globale Erinnerungsregel geschützt, konfigurierbare Modulabweichungen, Vorwarnstufen und Zeitzone. Kurze systemd-Versandläufe und stündliche Planung starten nach Webbereitschaft auch bei deaktiviertem Versand; jeder Lauf liest den Backendstand neu. Kein Scheduler in Web-Workern und keine systemd-Rechte für das Webkonto.
+
+Externe Zertifikate je Modul zunächst aus, zusätzliche Praxis zunächst an. Upload hält die damalige Praxisanforderung fest; private PDFs bis 20 MiB/150 Seiten, Review mit Datum oder begründeter Ablehnung, keine Selbstanerkennung/-praxis. Anerkennung plus gegebenenfalls separate Praxis erzeugt genau einen externen TrainingRecord. Löschvorschau zeigt abhängige Tätigkeiten; BLOB-Entfernung und Nachweiswiderruf mit Audit atomar, andere gültige Nachweise erhalten Freigabe. Tätigkeiten benötigen mindestens eine Einweisung und erfüllen alle Regeln; keine fachlichen Beispielregeln automatisch anlegen. Tür-/Maschinensteuerung und NFC bleiben ausgeschlossen beziehungsweise spätere Meilensteine.
+
+Neue Rechte stehen im zentralen Katalog. Systemeinstellungen bleiben feste System-Admin-Grenzen; neue konfigurierbare Rechte beginnen in gespeicherten Matrizen aus. Schema 0007 erweitert vorhandene Nachweise, Zertifikate, Tätigkeiten und Mailoutbox. SMTP-/Regelkonfiguration verwendet bestehende SystemSetting-Zeilen statt zusätzlicher Konfigurationstabellen. Der Verschlüsselungsschlüssel wird zweckgetrennt aus dem bereits außerhalb von Git gespeicherten Laufzeitsecret abgeleitet; Konfiguration und Datenbank gemeinsam sichern. Alte lokale account_mail-Konfiguration bleibt ohne Backendkonfiguration kompatibel.
+
+Prüfungen: Python-Fach-/Rechte-/Migrations-/Audit-/Paralleltests, 24 Betriebs-/Kiosktests und vollständiger Desktop-/Mobilbrowserablauf mit synthetischen Konten und simuliertem SMTP. Aktuelle Bedienungsbilder stehen in [E-Mail und Zertifikate](E-Mail-und-Zertifikate.md), technische Grenzen im dortigen Prüfplan. Neue LXC-Installation/Update, echte SMTP-TLS-Verbindung und Zustellung, fachliche Regeln und Rücksicherung bleiben offen. Keine echte Mail oder Installation durch Codex verändert.
 
 ## Nutzeraufnahmen zum PDF-Abschluss in 0.3.4
 

@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.4 · **Stand:** 3. Dezember 2026 · **Status:** Akkus-Upload und Studenten-Leselauf vom Nutzer bestätigt; Nutzeraufnahmen zeigen persönliche Startseite und PDF-Abschluss in 0.3.4; weitere fachliche Abnahmen offen
+**Version:** 0.4.0 · **Stand:** 4. Dezember 2026 · **Status:** Akkus-Upload und Studenten-Leselauf vom Nutzer bestätigt; Nutzeraufnahmen zeigen persönliche Startseite und PDF-Abschluss in 0.4.0; weitere fachliche Abnahmen offen
+
+## Externe Nachweise und Ablaufmails ab 0.4.0
+
+Externe Zertifikate ergänzen vorhandene digitale und Präsenzabschlüsse. Einweisungstyp und konkrete Version bleiben am Nachweis erhalten. Admins erlauben Uploads und zusätzliche Praxis je Modul unter **Settings → Certificates**. Anerkennung allein erzeugt bei noch erforderlicher Praxis kein OK. Teilnehmer sehen gültige externe Nachweise unter **My Training**, eigene Tätigkeitsfreigaben unter **Certificates** und Fristen unter **Expiry**. Löschung oder Widerruf entfernt nur den betroffenen Nachweis; ein anderer gültiger Abschluss kann die Freigabe erhalten. Wiederholung und erforderliche Praxis bleiben unabhängig von der Erinnerungsmail.
+
+Vollständige Bedienung mit neuen Bildern, SMTP-/Vorwarnkonfiguration und Abnahmestand: [E-Mail und Zertifikate](E-Mail-und-Zertifikate.md).
 
 ## Bedienungsablauf mit Nutzeraufnahmen (0.3.4)
 

@@ -12,12 +12,14 @@ from sqlalchemy.orm import Session
 
 from .accounts import bearer
 from .models import AccountMail, AccountToken, AuditEvent, UserAccount
+from .notifications import effective_mail, message_headers
 
 
 def send_mail(engine, config, limit=20):
     if not 1 <= limit <= 100:
         raise ValueError("Mail limit must be between 1 and 100")
-    settings = config["account_mail"]
+    with Session(engine) as db:
+        settings = effective_mail(db, config)
     if settings["transport"] == "disabled":
         return 0
     count = 0
@@ -53,7 +55,7 @@ def send_mail(engine, config, limit=20):
             recipient = token.pending_email or account.email_normalized
             link = config["public_url"] + "/account/token/" + bearer(config, token.nonce)
             message = EmailMessage()
-            message["From"] = settings.get("from_address", "makerlab@localhost.invalid")
+            message_headers(message, {"from_address": "makerlab@localhost.invalid", **settings})
             message["To"] = recipient
             message["Subject"] = "MakerLab Pass: " + {
                 "reset": "reset your password", "verify": "confirm your email address",

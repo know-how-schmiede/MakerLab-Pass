@@ -29,6 +29,7 @@ GENERIC_MAIL = "If the address is eligible, an email with the next step will be 
 DUMMY_HASH = generate_password_hash("unusable-" + secrets.token_urlsafe(32))
 UPLOAD_FIELD_LIMIT = 64 * 1024
 UPLOAD_BODY_LIMITS = {"accounts.training_document_upload": 20 * 1024 * 1024 + UPLOAD_FIELD_LIMIT,
+                      "accounts.certificate_upload": 20 * 1024 * 1024 + UPLOAD_FIELD_LIMIT,
                       "accounts.training_asset_upload": 8 * 1024 * 1024 + UPLOAD_FIELD_LIMIT}
 
 
@@ -105,7 +106,8 @@ def account_setup_complete(account):
 
 
 def mail_available():
-    return current_app.config["MAKERLAB_CONFIG"]["account_mail"]["transport"] != "disabled"
+    from .notifications import effective_mail
+    return effective_mail(g.db, current_app.config["MAKERLAB_CONFIG"], with_password=False)["transport"] != "disabled"
 
 
 def issue_token(account, purpose, pending_email=None):
@@ -187,13 +189,16 @@ def require_permission(permission):
     return decorate
 
 
+def account_scope_permission(target):
+    return ("accounts.protected" if target.role == "system_admin" else
+            "accounts.read_participants" if target.role == "participant" else "accounts.read_team")
+
+
 def target_account(account_id):
     target = g.db.get(UserAccount, account_id)
     if not target:
         abort(404)
-    permission = ("accounts.protected" if target.role == "system_admin" else
-                  "accounts.read_participants" if target.role == "participant" else "accounts.read_team")
-    if not can(permission):
+    if not can(account_scope_permission(target)):
         audit("access.denied", result="denied")
         abort(403)
     return target
@@ -754,10 +759,15 @@ def manage_account(account_id):
                 if request.form.get("confirm") != "DELETE":
                     abort(400)
                 from .training_models import TrainingAssignment, TrainingRecord
-                if (g.db.scalar(select(TrainingAssignment.id).where(TrainingAssignment.person_id == person.id))
+                from .certificate_models import Certificate, MailOutbox
+                if (g.db.scalar(select(Certificate.id).where(Certificate.person_id == person.id))
+                        or g.db.scalar(select(TrainingAssignment.id).where(TrainingAssignment.person_id == person.id))
                         or g.db.scalar(select(TrainingRecord.id).where(TrainingRecord.person_id == person.id))):
                     abort(409, "This account has training history. Use blocking to retain its records.")
                 revoke(target.id)
+                for item in g.db.scalars(select(MailOutbox).where(MailOutbox.recipient_account_id == target.id,
+                        MailOutbox.status.in_(["queued", "sending", "failed"]))):
+                    item.status, item.lease_token, item.lease_until = "cancelled", None, 0
                 audit("account.deleted", target.id, changes={"deleted_account_id": target.id})
                 g.db.flush()
                 g.db.delete(target)
@@ -784,8 +794,12 @@ def protect_last_admin(target, role=None, blocking=False):
 @require()
 def settings():
     if not (can("settings.domains") or can("mail.status") or can("settings.system")):
-        if request.method == "GET" and can("training.defaults"):
-            return redirect(url_for("accounts.training_defaults"))
+        if request.method == "GET":
+            for permission, endpoint in (("training.defaults", "training_defaults"), ("mail.configure", "mail_settings"),
+                    ("notifications.training", "mail_settings"), ("certificates.configure", "certificate_settings"),
+                    ("activities.manage", "activity_settings"), ("permissions.manage", "permission_settings")):
+                if can(permission):
+                    return redirect(url_for("accounts." + endpoint))
         audit("access.denied", result="denied")
         abort(403)
     if request.method == "POST":

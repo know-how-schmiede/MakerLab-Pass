@@ -13,9 +13,10 @@ const accountFilters = process.argv.includes('--account-filters');
 const roleAccess = process.argv.includes('--role-access');
 const permissionsMatrix = process.argv.includes('--permissions');
 const uploadRegression = process.argv.includes('--upload-regression');
+const evidenceWorkflow = process.argv.includes('--evidence');
 const trainingStatus = process.argv.includes('--training-status');
 const portalTraining = process.argv.includes('--portal-training');
-const trainingWorkflow = process.argv.includes('--training') || uploadRegression || trainingStatus || portalTraining;
+const trainingWorkflow = process.argv.includes('--training') || uploadRegression || trainingStatus || portalTraining || evidenceWorkflow;
 const focusedAccounts = manualAccounts || accountFilters || roleAccess || permissionsMatrix || trainingWorkflow;
 assert.ok([manualAccounts, accountFilters, roleAccess, permissionsMatrix, trainingWorkflow].filter(Boolean).length <= 1, 'Choose one focused account check');
 if (trainingWorkflow) {
@@ -137,7 +138,7 @@ try {
       const metrics = await command('Page.getLayoutMetrics');
       const shot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true,
         clip: { x: 0, y: 0, width, height: Math.ceil(metrics.cssContentSize.height), scale: 1 } });
-      await writeFile(path.join(output, `${portalTraining ? 'startseite-trainings' : trainingStatus ? 'einweisung-status' : trainingWorkflow ? 'einweisung-pdf' : 'konten'}-${name}-${mobile ? 'mobil' : 'desktop'}.png`), Buffer.from(shot.data, 'base64'));
+      await writeFile(path.join(output, `${evidenceWorkflow ? 'zertifikate-mail' : portalTraining ? 'startseite-trainings' : trainingStatus ? 'einweisung-status' : trainingWorkflow ? 'einweisung-pdf' : 'konten'}-${name}-${mobile ? 'mobil' : 'desktop'}.png`), Buffer.from(shot.data, 'base64'));
       console.log(`${pathname}: version, labels and layout verified (${width}px)`);
     };
     for (const [pathname, name] of (focusedAccounts ? [] : [['/login', 'anmeldung'], ['/register', 'registrierung']])) {
@@ -174,7 +175,56 @@ try {
       const captureBoth = async (path,name) => {
         for(const [width,mobile] of [[1440,false],[390,true]]) await captureAccount(path,name,width,mobile);
       };
-      if (portalTraining) {
+      if (evidenceWorkflow) {
+        await captureBoth('/admin/settings/email','smtp-vorher');
+        await submit('form:has(input[name=action][value=smtp])',{host:'smtp.synthetic.invalid',port:'587',transport:'starttls',username:'synthetic',password:'synthetic-mail-secret',from_name:'MakerLab Pass',from_address:'makerlab@example.edu'});
+        await waitFor('/admin/settings/email','SMTP settings saved');
+        await evaluate(`document.querySelector('button[value=test]').click()`);
+        await waitFor('/admin/settings/email','Test queued');
+        await delay(1200);
+        await visit('/admin/settings/email');
+        assert.ok(await evaluate(`document.body.innerText.includes('Last test: accepted')`),'Synthetic mail worker did not accept the test');
+        assert.equal(await evaluate(`document.querySelector('[name=password]').value`),'','Stored SMTP password was rendered');
+        await evaluate(`document.querySelector('button[value=enable]').click()`);
+        await waitFor('/admin/settings/email','Email delivery enabled');
+        await submit('form:has(input[name=training_id][value="0"])',{enabled:true,thresholds:'30, 7, 1',send_after:'00:00',timezone:'Europe/Berlin'});
+        await waitFor('/admin/settings/email','Reminder rule saved');
+        await captureBoth('/admin/settings/email','smtp');
+        await captureBoth('/admin/settings/certificates','richtlinien');
+        await captureBoth('/admin/settings/activities','taetigkeiten');
+        await captureBoth('/expiry?scope=team','ablauf-verwaltung');
+        await signIn(process.env.PREVIEW_TRAINING_PARTICIPANT_EMAIL);
+        await captureBoth('/certificates','upload');
+        const document = await command('DOM.getDocument');
+        const fileInput = await command('DOM.querySelector',{nodeId:document.root.nodeId,selector:'input[type=file]'});
+        await command('DOM.setFileInputFiles',{nodeId:fileInput.nodeId,files:[path.join(root,'tests/fixtures/training-reading-two-pages.pdf')]});
+        await submit('form:has(input[type=file])');
+        await waitFor('/certificates','Pending review');
+        const certificateId = await evaluate(`document.querySelector('a[href$="/delete"]').getAttribute('href').split('/')[2]`);
+        await signIn(process.env.PREVIEW_ACCOUNT_EMAIL);
+        await captureBoth('/admin/certificates','pruefliste');
+        const review = '/admin/certificates/'+certificateId;
+        await captureBoth(review,'pruefung');
+        const dates = await evaluate(`({completed_on:new Date().toISOString().slice(0,10),expires_on:new Date(Date.now()+30*86400000).toISOString().slice(0,10)})`);
+        await submit('form:has(input[name=action][value=accept])',dates);
+        await waitFor(review,'Personal instruction');
+        assert.ok(await evaluate(`document.body.innerText.includes('Confirm personal instruction')`),'Required instruction was skipped');
+        await submit('form:has(input[name=action][value=practice])',{confirmed:true});
+        await waitFor(review,'Personal instruction confirmed');
+        await signIn(process.env.PREVIEW_TRAINING_PARTICIPANT_EMAIL);
+        await captureBoth('/certificates','anerkannt');
+        assert.ok(await evaluate(`document.body.innerText.includes('Supervised use')`),'Activity did not become eligible');
+        await captureBoth('/training','nachweis');
+        assert.ok(await evaluate(`document.body.innerText.includes('External certificate')`),'Recognised record not listed');
+        await captureBoth('/expiry','ablauf-eigen');
+        const deletion='/certificates/'+certificateId+'/delete';
+        await captureBoth(deletion,'loeschfolgen');
+        assert.ok(await evaluate(`document.body.innerText.includes('Synthetic equipment use')`),'Deletion consequences omitted dependent activity');
+        await submit('main form',{confirmed:true});
+        await waitFor('/certificates','Certificate file deleted');
+        assert.ok(await evaluate(`document.body.innerText.includes('Requirements not met')`),'Deleted evidence still grants activity eligibility');
+        console.log('Evidence workflow passed: SMTP save/test/activation, rule save, real PDF upload, review, separate practice, recognised credit, expiry and deletion consequences; 1440/390 px. SMTP was simulated on the isolated preview server.');
+      } else if (portalTraining) {
         await signIn(process.env.PREVIEW_TRAINING_PARTICIPANT_EMAIL);
         await command('Page.navigate',{url:url+'/'});
         await waitFor('/portal','Available training');

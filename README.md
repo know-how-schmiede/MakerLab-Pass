@@ -4,9 +4,13 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.3.4** · **Status: User screenshots show version 0.3.4, signed-in identity, training homepage and completed PDF reading**
+**Version: 0.4.0** · **Status: Certificates, SMTP backend and expiry reminders implemented and locally tested; LXC acceptance pending**
 
-MakerLab Pass is being built as a participant portal and NFC status station for a university makerspace. Version 0.2.0 adds sign-in, registration with email confirmation and staff approval, password recovery, profiles, roles, organisation lists and account administration. Admins can edit allowed registration domains as a comma-separated list; `hs-pforzheim.de` is the user-confirmed initial domain. Version 0.2.1 adds admin-created accounts without mail delivery: an initial password, mandatory replacement at first sign-in and optional immediate activation. Email remains the sign-in name; mail ownership verification is recorded separately. Version 0.2.2 adds combined account-list filters for person group, student study programme, faculty/organisation and account status, including blocked accounts. Selected filters stay in the URL on reload and can be reset. Version 0.2.3 adds a separate role filter and a Hiwi (student assistant) role whose default rights are participant search/viewing. Version 0.2.4 adds Settings → Permissions: a system-admin matrix with roles in columns and permissions in rows. Saved grants and revocations apply on the next request, including existing sessions. Account approval is separate from account creation, including immediate activation. Training permissions were prepared in 0.2.4 and are active with the training module from 0.3.0 onward. Person group and study programme stay unchanged when a system administrator saves a role change. Account email delivery must be configured before self-registration becomes available. The [account guide](docu/Konten-und-Anmeldung.md) covers setup, rights and acceptance checks. The user confirms successful administrator creation and sign-in, rejection of an unknown account, backend access and account creation without email; role selection is now confirmed by the user. User screenshots now confirm web version 0.2.0, successful administrator password change and subsequent sign-in. Read-only HTTP checks confirm deployed version 0.3.2 at commit a22c530. The user confirms the battery-PDF upload and completion of the reading as student Max Musterman. Version 0.3.3 adds a green check and OK for currently valid training records, separate pending/expired/revoked states, and the central version in the homepage footer; Version 0.3.4 adds signed-in identity on portal pages and a personal training list below the three account tiles, including start/resume/repeat actions and valid-record expiry; User screenshots now show version 0.3.4, the signed-in identity, training rows and a complete drone-PDF reading with a valid record and expiry. The exact deployed revision and the full update procedure remain unverified. The current schema and detailed update procedure remain unverified; the separate kiosk setup remains at 0.1.1. Further account and mail acceptance checks remain open. Version 0.3.0 introduced training workflows. Version 0.3.1 replaces the text-page editor with PDF uploads rendered page by page on the website, zoom, explicit full-name and checkbox acknowledgement, retained optional quizzes, and a separate pending personal-instruction status. Settings provides defaults for new drafts; all team actions use the permissions matrix. Certificates, chat and attendance remain planned.
+MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
+
+Version 0.4.0 adds external PDF certificate submission and review, separate practice confirmation, deletion with linked credit revocation, configurable activity requirements, participant expiry views, encrypted SMTP settings, a test-email activation gate and automatic expiry reminders with a durable outbox. The [email and certificate guide](docu/E-Mail-und-Zertifikate.md) explains the workflow with synthetic desktop/mobile screenshots.
+
+The user confirmed another successful fresh installation in a new LXC on 4 December 2026, before this release was developed. Its exact revision was not supplied; this does not confirm deployment of 0.4.0. Earlier account workflows and the 0.3.4 training homepage/PDF completion are confirmed by the user. Real SMTP delivery, the 0.4.0 LXC update, backup restoration and hardware acceptance remain open. NFC, attendance and chat follow later roadmap milestones.
 
 ## First installation in a homeoffice LXC
 
@@ -24,12 +28,22 @@ bash script/setupMakerLabPass --apply --homeoffice --public-url http://CONTAINER
 
 Replace `CONTAINER-IP` with the container's private IPv4 address. Accept or change the prompts, then enter `JA` to install. The installer creates a dedicated service account, installs locked dependencies, migrates the database, starts the web service and checks the homepage. Open the printed address in a browser on your PC; the Proxmox console itself does not display a graphical webpage. Automatic application updates default to off in homeoffice mode. This mode serves the initial status page over private HTTP; production mode requires an HTTPS reverse proxy. See [installation and operations](docu/Betrieb.md) for checks and diagnostics.
 
+## Immediately after installation: create the first administrator
+
+The installer does not create a web administrator. In the container console, run:
+
+```bash
+runuser -u makerlab-pass -- env MAKERLAB_PASS_CONFIG=/etc/makerlab-pass/config.toml /opt/makerlab-pass/current/.venv/bin/python /opt/makerlab-pass/current/tools/runtime.py create-admin
+```
+
+Enter your name, email and a password of at least 12 characters. Password entry is hidden. Open the installed server address with `/login`, sign in, then review **Settings → General** and **Settings → Permissions**. Configure SMTP through **Settings → Email**; save, send a test to your verified account address, check your inbox, then enable delivery. See the [complete post-installation instructions](docu/Installation-und-Updates.md#nach-der-installation-ersten-admin-einrichten).
+
 ## Implemented account functions
 
 - Sign-in and server-side sessions with configurable idle and absolute limits, CSRF protection and shared request limits.
 - Self-registration, one-time email confirmation and password reset, separate staff approval, profile and email/password changes.
 - Staff account search and approval; admin account creation with an initial password even without mail delivery, account management and comma-separated registration domains; system-admin roles, protected accounts and organisation/study-programme lists.
-- Atomic account audit events and a persistent account-mail queue with TLS SMTP or a homeoffice-only file transport for synthetic tests. SMTP settings remain in protected local configuration; the full SMTP backend and general outbox follow later.
+- Atomic account audit events and a persistent account-mail queue with TLS SMTP or a homeoffice-only file transport for synthetic tests. SMTP settings and encrypted credentials are editable in the protected backend; earlier local configuration remains a fallback until backend settings are saved.
 
 ## Implemented training functions (0.3.4)
 
@@ -42,16 +56,20 @@ Replace `CONTAINER-IP` with the container's private IPv4 address. Accept or chan
 
 The [training user guide](docu/Einweisungen.md) explains the workflow with five original user screenshots from version 0.3.4 and separate synthetic desktop/mobile examples. No real course content is installed automatically.
 
-## Planned features
+## Implemented certificates and email (0.4.0)
 
-- PDF certificate upload, review, recognition and deletion with dependent permission updates.
-- Personal and administrative views of expiring training records.
-- Automatic expiry reminder emails with configurable lead times, renewal links, a persistent outbox and bounded retries. SMTP and reminder rules will be configurable in the backend.
+- Private PDF certificates, team review, optional separate practice, recognised records and deletion with linked revocation and a consequence preview.
+- Activity requirements, supervised or independent use, and current status calculated from all required training types.
+- Personal and administrative expiry views with training, organisation and study programme filters.
+- Encrypted SMTP settings, mandatory TLS verification, test-email activation gate, delivery status and bounded retries.
+- Global/per-training reminder thresholds, local send time and timezone, durable encrypted outbox and cancellation of obsolete reminders.
+
+## Planned features
 - Internal chat between participants and staff/admins, with conversation history, unread counts and explicit read receipts. Messages left unread beyond a backend-configured delay will trigger a bundled email with a direct conversation link, in either direction. Suggested delay: 60 minutes.
 - NFC tags linked to participants and a terminal at the door: MakerLab Pass logo while idle, certificate/training status after a scan, and optional staff login for user search, certificate viewing and certificate confirmation only. Full administration uses a separate link from a workplace PC.
 - Terminal device authentication is specified to require a dedicated client certificate per station using mTLS. A fixed IP is optional for additional network rules and cannot replace the certificate.
 - Student attendance check-in and check-out with arrival/departure times per visit, occupancy and usage reports, and restricted attendance records for a possible insurance case. Missing check-outs and authorised corrections must remain traceable; access and retention rules are to be agreed with the university.
-- Audit logging of system actions, including user creation and deletion, password resets, role changes, training management and certificate uploads and deletions.
+- A protected audit-log browsing interface; transactional logging of account, training, certificate and email changes is already implemented.
 - English as the default interface language, with German planned as the first additional language.
 
 An optional later extension is a student-only dashboard with voluntary presence display, a monthly attendance challenge and cumulative attendance levels such as Rookie through Senior Maker. Staff hours are excluded. Public visibility would use separate profile opt-ins and a first name or alias. Rank names, thresholds and a target release remain undecided; attendance levels grant no training or equipment permissions. See the [roadmap](docu/Roadmap.md) for the proposal.
@@ -72,6 +90,7 @@ The detailed project documents are maintained in German.
 | [Installation and operations](docu/Betrieb.md) | Debian 13 LXC, suggested resources and defaults, workers, install/update scripts and recovery |
 | [Installation and updates for beginners](docu/Installation-und-Updates.md) | German walkthrough for the Proxmox console, first setup, manual updates, Debian maintenance and troubleshooting |
 | [Training user guide](docu/Einweisungen.md) | Creating modules, settings defaults, uploads, self-start, quizzes, team confirmation and records |
+| [Email and certificates](docu/E-Mail-und-Zertifikate.md) | SMTP, external evidence, activity requirements, expiry reminders and acceptance checks |
 | [Accounts and sign-in](docu/Konten-und-Anmeldung.md) | Initial admin, configurable domains, account roles, transactional mail, local checks and pending live acceptance |
 | [Kiosk test terminal](docu/Kiosk-Testterminal.md) | Separate Debian LXC with Chromium, Openbox, an always-on virtual screen and Windows Remote Desktop; setup and acceptance checks |
 | [Design guide and templates](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop design templates and a mobile example |

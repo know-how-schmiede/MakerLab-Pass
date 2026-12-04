@@ -48,7 +48,8 @@ summary() {
   printf '  bash %s/current/script/upDateMakerLabPassService\n' "$APP_DIR"
   printf '  journalctl -u %s -n 80 --no-pager\n' "$SERVICE"
   printf ' Details/Wiederherstellung: docu/Betrieb.md\n'
-  printf ' Kontomails: lokal konfigurieren; Mail-Timer nach Einrichtung aktivieren (docu/Konten-und-Anmeldung.md).\n'
+  printf ' Ersten Admin einrichten: docu/Installation-und-Updates.md (Nach der Installation).\n'
+  printf ' SMTP und Erinnerungen: im Backend unter Settings > Email einrichten.\n'
   printf ' Erinnerungen: noch nicht verfuegbar; Timer bleibt deaktiviert.\n'
   printf '============================================================\n'
   exit "$status"
@@ -153,12 +154,9 @@ stop_runtime() {
 start_runtime() {
   systemctl start "$SERVICE"
   wait_ready
-  systemctl disable --now makerlab-pass-reminders.timer
-  if runtime_at "$APP_DIR/current" account-mail-enabled; then
-    systemctl enable --now makerlab-pass-mail.timer
-  else
-    systemctl disable --now makerlab-pass-mail.timer
-  fi
+  # Workers check current database settings on every run. This also processes
+  # test messages while delivery is disabled; the web app needs no systemd rights.
+  systemctl enable --now makerlab-pass-reminders.timer makerlab-pass-mail.timer
 }
 write_units() {
   local units=/etc/systemd/system unit

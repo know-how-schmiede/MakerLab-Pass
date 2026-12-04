@@ -2,7 +2,15 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.4 · **Stand:** 3. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.4.0 · **Stand:** 4. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+
+## SMTP und Zertifikate ab 0.4.0
+
+Die [Admin-Ersteinrichtung](Installation-und-Updates.md#nach-der-installation-ersten-admin-einrichten) steht direkt hinter dem Installationsabschluss. Der Nutzer hat am 4. Dezember eine erfolgreiche Neuinstallation im neuen LXC bestätigt; genaue Revision und die spätere Version 0.4.0 sind dadurch nicht separat abgenommen.
+
+**Settings → Email** ersetzt für neue Einrichtungen das manuelle Bearbeiten des lokalen Kontomailblocks. System-Admin: speichern, Testmail an die eigene bestätigte Adresse, Teststatus/Posteingang prüfen und Versand aktivieren. Vorhandene lokale Mailsettings bleiben als Fallback erhalten, solange keine Backendkonfiguration gespeichert wurde. Die zentrale Rechtematrix enthält neue Zertifikats-, Tätigkeits-, Erinnerungs- und Retryrechte; bei schon gespeicherter Matrix konfigurierbare Rechte ausdrücklich erteilen. Anleitung mit neuen Bedienungsbildern und Prüfplan: [E-Mail und Zertifikate](E-Mail-und-Zertifikate.md).
+
+Die bisherigen Benutzeranlage-, Login- und Passwortabnahmen bleiben erhalten. Echte SMTP-Verbindung und Zustellung in 0.4.0 sind noch offen; lokale Prüfungen verwenden simulierten SMTP. Die nachfolgenden lokalen TOML-Beispiele dokumentieren den kompatiblen früheren Einrichtungsweg.
 
 ## Angemeldetes Konto und persönliche Startseite (0.3.4)
 

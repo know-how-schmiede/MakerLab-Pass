@@ -2,7 +2,21 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.3.4 · **Stand:** 3. Dezember 2026 · **Status:** Kontenmodell mit Migration 0002 implementiert; übrige Fachmodule im Entwurf
+**Version:** 0.4.0 · **Stand:** 4. Dezember 2026 · **Status:** Kontenmodell mit Migration 0002 implementiert; übrige Fachmodule im Entwurf
+
+## Implementierter Stand 0.4.0, Schema 0007
+
+Migration 0007 ergänzt `certificates`, `activities`, `activity_requirements`, `mail_outbox` und `notification_jobs`. `trainings` erhält externe Zertifikatsfreigabe, Praxisvorgabe und Settingsrevision. `training_records` behält seine bestehenden Daten und erhält einen eindeutigen optionalen `certificate_id` sowie die Abschlussart `external_certificate`. Quellenbedingungen unterscheiden digitale Teilnahme, Präsenz und externes Zertifikat. Die externe Quelle hält die konkrete veröffentlichte Trainingsversion fest; das Versionsfeld bleibt im tatsächlichen Modell Pflicht.
+
+`certificates` hält privaten, verzögert geladenen PDF-BLOB, Hash, Person, Version, Prüfstatus, Prüfperson/-zeit, Ablehnungsgrund, Daten, Praxisanforderung/-bestätigung und Löschzeit. Erst Anerkennung plus erforderliche Praxis erzeugt einen Nachweis. Beim Löschen werden BLOB, Zugänglichkeit, Widerruf und Audit gemeinsam geändert. Metadaten bleiben erhalten; einfache Kontolöschung bei Zertifikatshistorie wird abgewiesen. Vorherige Sicherungen/WAL können weiterhin Dateien enthalten.
+
+`activities` speichert Name, optionales Gerät/Gerätegruppe als Text, Nutzungsmodus, Aktivstatus und Revision. `activity_requirements` verbindet die Tätigkeit mit allen nötigen Einweisungstypen. Eine eigene Geräteinventartabelle ist in diesem Meilenstein nicht nötig. Freigabestatus wird aus aktuellem Kontostatus und gültigen Nachweisen berechnet, nicht als veraltbare Freigabekopie gespeichert.
+
+SMTP und Regeln stehen in bestehenden `system_settings` unter `smtp_settings` und `notification_rules`. SMTP enthält Revision, Verbindungs-/Absenderwerte, verschlüsseltes Passwort, Aktivierung und letzten Teststatus. Regeln enthalten Revision, globale Werte sowie Abweichungen je Modul. Der spätere Zielentwurf separater `mail_settings`-/`notification_rules`-Tabellen weiter unten ist damit eine mögliche Normalisierung, kein zusätzlich bereits vorhandenes Schema.
+
+`mail_outbox` hält Kontoreferenz, Template `test`/`expiry`, verschlüsselte Empfänger-/Fachdaten, stabile eindeutige Message-ID, Status, Versuche, Fälligkeit, Lease, Zeiten und bereinigten Fehlercode. Indizes decken Empfänger, Status/Fälligkeit und Lease ab. `notification_jobs` ist eindeutig auf Person, Einweisung, maßgebliches Ablaufdatum und Vorwarnstufe; dessen aktueller Versandstatus liegt in der referenzierten Outbox. Ein abgebrochener relevanter Auftrag kann eine neue Outbox referenzieren, ohne den fachlichen Schlüssel zu duplizieren. Gesendete Stufen werden nicht neu geplant. Kontomails behalten ihre bestehende tokenreferenzierte `account_mail`-Queue und verwenden denselben effektiven SMTP-Zugang.
+
+Verschlüsselung verwendet einen getrennt abgeleiteten Schlüssel aus dem lokalen Anwendungsschlüssel außerhalb von Git. Datenbank und Laufzeitkonfiguration bilden zusammen die Wiederherstellungseinheit. Atomare Planung/Lease, erneute Relevanzprüfung vor Versand und unabhängige SMTP-Aufrufe werden mit Konkurrenztests geprüft. Der folgende ursprüngliche Tabellenkatalog beschreibt auch noch nicht implementierte Zielmodelle für NFC und Chat; tatsächlicher aktueller Stand steht in diesem Abschnitt.
 
 ## Grundlagen
 

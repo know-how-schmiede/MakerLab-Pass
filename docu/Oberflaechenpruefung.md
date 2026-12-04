@@ -2,9 +2,15 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.4 · **Stand:** 3. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.4.0 · **Stand:** 4. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.4.0: E-Mail und Zertifikate
+
+Vollständiger Browserablauf mit isolierter SQLite-Datenbank, synthetischem System-Admin/Teilnehmer und simuliertem SMTP: Verbindung speichern, eigene Testmail einreihen, erfolgreiche Annahme abwarten, aktivieren, globale Regel speichern, PDF per echter Dateiauswahl hochladen, Anerkennung mit Datum, separate Praxis, externer TrainingRecord, Tätigkeitsfreigabe, Ablaufübersichten und Löschvorschau mit anschließendem Entzug. Alle zwölf aufgenommenen Zustände bei 1440 und 390 px ohne horizontalen Seitenüberlauf; Eingaben besitzen Labels, zentrale Version ist sichtbar. SMTP-Passwort bleibt nach dem Speichern leer. Desktop-SMTP und mobile Prüfseite visuell kontrolliert.
+
+Die 24 Bilder `zertifikate-mail-…-desktop.png` / `-mobil.png` stehen bei den [zugehörigen Bedienungsschritten](E-Mail-und-Zertifikate.md). `tools/preview-evidence.py` erzeugt ausschließlich temporäre Testdaten und ersetzt SMTP; `tools/capture-runtime.mjs --evidence` prüft den Ablauf. Kein echter Mailversand und keine Verbindung zu Produktivkonten. Reale LXC-Abnahme, Mailzustellung und fachliche Regeln bleiben offen.
 
 ## Nutzeraufnahmen des PDF-Ablaufs in 0.3.4
 

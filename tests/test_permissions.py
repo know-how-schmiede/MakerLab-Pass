@@ -88,7 +88,7 @@ class PermissionsTest(unittest.TestCase):
         self.login(admin, other)
         self.login()
         changes = [("admin", permission, False) for permission in (
-            "accounts.create", "accounts.edit", "accounts.block", "accounts.delete", "accounts.resend", "settings.domains", "mail.status", "training.defaults")]
+            "accounts.create", "accounts.edit", "accounts.block", "accounts.delete", "accounts.resend", "settings.domains", "mail.status", "mail.retry", "notifications.training", "certificates.configure", "activities.manage", "training.defaults")]
         self.assertEqual(self.save(*changes).status_code, 302)
         self.assertEqual(other.get("/admin").status_code, 200)
         self.assertEqual(other.get("/admin/accounts/new").status_code, 403)

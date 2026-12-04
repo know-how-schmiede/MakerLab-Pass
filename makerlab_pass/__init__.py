@@ -22,6 +22,7 @@ def create_app(config_file=None):
     app.extensions["makerlab_engine"] = engine
     from .accounts import bp
     from . import training  # Register domain routes with the shared portal security hooks.
+    from . import certificate_routes, mail_routes
     app.register_blueprint(bp)
 
     def ready():

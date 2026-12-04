@@ -2,41 +2,11 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.3.4 · **Stand:** 3. Dezember 2026
+**Version:** 0.4.0 · **Stand:** 4. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
-Seit Version 0.1.0 gibt es eine erste Statusseite mit Versionsanzeige und Datenbankprüfung. Der Nutzer hat die erfolgreiche Serverinstallation und anschließend das echte Update auf 0.1.2 bestätigt. Webversion 0.2.0 und wesentliche Kontenfunktionen sind inzwischen vom Nutzer bestätigt. Die Benutzeranlage ohne Mailversand ist inzwischen vom Nutzer als funktionierend bestätigt; er nennt Version 0.2.2. Die neu ergänzten Accounts-Filter dieser Version sind lokal geprüft und noch nicht vom Nutzer abgenommen. Einweisungen und NFC-Anwesenheit folgen später. Die [Kontenanleitung](Konten-und-Anmeldung.md) erklärt ersten Admin, Domainliste, Mailkonfiguration und Abnahme. Das separate Kiosk-Erstsetup aus Version 0.1.1 hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
-
-## Persönliche Startseite in 0.3.4
-
-Nach dem Update und der Anmeldung steht oben neben **Sign out**, welches Konto angemeldet ist. Unter den drei Kontokacheln erscheint **Available training**: Einweisung starten, fortsetzen oder wiederholen; gültige Abschlüsse zeigen **✓ OK** und Ablaufdatum. Der MakerLab-Pass-Link führt zurück zu dieser Übersicht. Ohne Anmeldung bleibt die öffentliche Homepage bestehen. Die Ergänzung benötigt keine neue Datenbankmigration.
-
-## Abschlussanzeige und Homepage-Footer in 0.3.3
-
-Der Akkus-Upload und ein Studenten-Leselauf sind inzwischen vom Nutzer bestätigt; die Serverversion 0.3.2 ist lesend geprüft. Nach dem normalen Update auf 0.3.3 steht die Version auch unten auf der Homepage. Unter **My Training** erhält eine bereits vollständig erledigte, noch gültige Einweisung ein grünes **✓ OK**. Wenn eine persönliche Einweisung noch aussteht, bleibt die Anzeige auf **Online part completed**. Abgelaufene und widerrufene Nachweise erhalten kein grünes OK. Für diese Ergänzung ist keine zusätzliche Datenbankmigration nötig.
-
-## Uploadkorrektur in 0.3.2
-
-Wenn ein PDF-Upload in 0.3.1 trotz kleinerer Datei mit „Verbindung zurückgesetzt“ abbricht, kann die korrigierte Multipart-Grenze aus 0.3.2 benötigt werden. Die Akkus-PDF wurde damit lokal erfolgreich hochgeladen und in 33 Seiten umgewandelt. Es ist keine neue Datenbankmigration und keine Änderung der erlaubten PDF-Größe notwendig. Zuvor angelegte Entwürfe können weiterverwendet werden. Inzwischen ist Serverversion 0.3.2 lesend bestätigt; der Nutzer bestätigt den erfolgreichen Akkus-Upload.
-
-## PDF-Leseablauf in 0.3.1
-
-Der neue Stand ist lokal vorbereitet. Nach Veröffentlichung führt der normale Updateweg Migration **0006** aus und installiert die PDF-Renderer-Abhängigkeit aus der Hash-Lockdatei. Bisherige Veröffentlichungen und Nachweise bleiben erhalten. Neue Einweisungen werden per PDF angelegt; am Schluss bestätigen Teilnehmende mit Namen und Haken. Persönliche Einweisung und Quiz bleiben optional je Version. Die [Bedienung mit Bildern](Einweisungen.md) erklärt den vereinfachten Ablauf.
-
-Falls ein vorgeschalteter Proxy Uploads begrenzt, für die geschützte PDF-Route 20 MiB zuzüglich Formularrahmen zulassen. PDF und erzeugte Seiten sind in der normalen Datenbanksicherung enthalten. Nach dem Update ein eigenes PDF zunächst als Entwurf hochladen, Vorschau/Zoom prüfen und mit einem Testkonto die Bestätigung sowie gegebenenfalls offene Praxis testen. Keine erneute Rollenfreigabe erforderlich, sofern das bestehende Modulverwaltungs-/Praxisrecht bereits erteilt ist.
-
-## Einweisungen in 0.3.0
-
-Version 0.3.0 ist lokal vorbereitet; die folgenden Funktionen stehen nach Veröffentlichung und dem unten beschriebenen Serverupdate bereit. Das Update installiert die Hash-Lockabhängigkeiten und führt Migration **0005** aus. Die Datenbanksicherung enthält auch die neu gespeicherten PDF-/Bild-Unterlagen. Es werden keine fachlichen Module automatisch angelegt.
-
-Nach dem Update als System-Admin **Settings → Permissions** prüfen: Neue konfigurierbare Rechte bleiben in einer schon gespeicherten Matrix zunächst aus, etwa **Change defaults for new training versions** oder zusätzliche Team-Bestätigungen. Die bisher vorbereiteten Modul-/Zuweisungs-/Praxisrechte sind jetzt wirksam. Anschließend unter **Settings → Training defaults** Startwerte setzen und unter **My Training → Manage modules** eigene Entwürfe erstellen. Teilnehmende dürfen veröffentlichte Module selbst starten. Die [Einweisungsanleitung](Einweisungen.md) erklärt Upload, Veröffentlichung und Abschluss. Vor fachlicher Nutzung die Inhalte und Bedingungen prüfen und mit Testkonten abnehmen.
-
-## Neue Rechtematrix in 0.2.4
-
-Die Rollenauswahl in 0.2.3 ist inzwischen vom Nutzer bestätigt. Version 0.2.4 ist lokal vorbereitet und noch nicht auf den Server eingespielt. Nach Veröffentlichung und dem unten beschriebenen Update als System-Admin **Settings → Permissions** öffnen. Rollen stehen in Spalten, Rechte in Zeilen. Checkbox ändern und **Save permissions** wählen; gespeicherte Änderungen wirken ab dem nächsten Seitenaufruf. Geschützte Zellen sind fest. Einweisungsrechte sind vorbereitet, das Einweisungsmodul folgt später.
-
-Das Datenbankschema bleibt 0004. Die gespeicherte Matrix liegt in der normalen Anwendungsdatenbank und muss mit dieser gesichert werden. Für die spätere Abnahme Speichern/Neuladen sowie Erteilen und Entziehen eines Rechts mit einem Testkonto gemäß [Konten-Prüfplan](Konten-und-Anmeldung.md#prüfplan-und-tatsächlicher-stand) prüfen.
+Die aktuelle Anwendung enthält Konten, PDF-Einweisungen und ab 0.4.0 externe Zertifikate, Tätigkeitsregeln sowie SMTP und Ablaufmails. Der Nutzer bestätigt am 4. Dezember 2026 eine erfolgreiche Neuinstallation mit der damals aktuellen Version in einem neuen LXC. Eine genaue Versions-/Revisionsausgabe wurde nicht mitgeteilt; die nachfolgend entwickelte Version 0.4.0 ist damit noch nicht auf diesem Container abgenommen. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
 
 ## Welchen Abschnitt brauchst du
 
@@ -195,6 +165,29 @@ printf 'http://%s:8080\n' "$MAKERLAB_TEST_IP"
 
 Wenn du Port `8080` geändert hast, muss derselbe Port in der Testadresse und in den folgenden Diagnosebefehlen stehen. Der Homeoffice-Modus verwendet HTTP innerhalb des privaten Netzes. Der spätere Produktionsbetrieb mit HTTPS-Reverse-Proxy wird im [Betriebsleitfaden](Betrieb.md) beschrieben.
 
+## Nach der Installation: ersten Admin einrichten
+
+**Die erfolgreiche Installation legt noch kein Web-Administratorkonto an. Dieser Schritt gehört zur Ersteinrichtung, bevor du das Backend verwendest.** Ein bereits vorhandener System-Admin bleibt bei normalen Updates erhalten; dann kein zweites Bootstrap-Konto anlegen.
+
+Bleibe in der Proxmox-Konsole des Servercontainers als `root` und führe aus:
+
+```bash
+runuser -u makerlab-pass -- env MAKERLAB_PASS_CONFIG=/etc/makerlab-pass/config.toml /opt/makerlab-pass/current/.venv/bin/python /opt/makerlab-pass/current/tools/runtime.py create-admin
+```
+
+Der Befehl startet die interaktive Adminanlage unter dem Anwendungsbenutzer. Gib Vorname, Nachname, E-Mail und ein mindestens zwölf Zeichen langes Passwort ein. Das Passwort wird zweimal verdeckt abgefragt; beim Tippen erscheinen keine Zeichen. Es gibt kein mitgeliefertes Standardpasswort. Nutze eine tatsächlich erreichbare eigene E-Mail-Adresse, damit später die SMTP-Testmail ankommt.
+
+Nach der Erfolgsmeldung im Browser deines PCs die installierte Serveradresse mit `/login` öffnen, zum Beispiel `http://DEINE-CONTAINER-IP:8080/login`. **DEINE-CONTAINER-IP** durch die wirkliche Adresse ersetzen. Mit der gerade eingegebenen E-Mail und dem Passwort anmelden. Die Proxmox-/Linux-Zugangsdaten sind davon unabhängig.
+
+Anschließend diese Ersteinrichtung im Backend durchführen:
+
+1. **Settings → General:** erlaubte Registrierungsdomains sowie Organisationen und Studiengänge prüfen. Die anfängliche erlaubte Domain ist `hs-pforzheim.de`.
+2. **Settings → Permissions:** Rollenrechte prüfen. Bei einem Update bleiben neue konfigurierbare Rechte in einer bereits gespeicherten Matrix zunächst aus; der System-Admin erteilt sie ausdrücklich.
+3. **Settings → Email:** SMTP-Host, Port, Transport, erlaubten Absender und gegebenenfalls Zugangsdaten speichern. **Send test email** sendet an deine bestätigte Adminadresse. Nach dem nächsten Versandlauf die Seite neu laden, Teststatus und Posteingang prüfen, dann **Enable delivery** wählen. Zugangsdaten nur hier im eigenen Backend eingeben.
+4. Bei Bedarf Erinnerungsregeln aktivieren sowie **Settings → Certificates** und **Activities** fachlich einrichten. Die [Bedienungsanleitung für E-Mail und Zertifikate](E-Mail-und-Zertifikate.md) beschreibt die Schritte und die noch offenen LXC-Prüfungen.
+
+Konten lassen sich auch mit **Create without email** anlegen, solange SMTP noch nicht eingerichtet ist. Selbstregistrierung und Kontomails benötigen dagegen einen aktivierten Mailtransport. Die [Kontenanleitung](Konten-und-Anmeldung.md) erläutert die getrennte Freischaltung und den verpflichtenden Wechsel eines administrativen Startpassworts.
+
 ### Dokumentierter Teststand im Homeoffice
 
 Die folgende frühere Nutzeraufnahme vom 2. Dezember 2026 zeigt die im Browser erreichbare Startseite in Version 0.1.0. Sie meldet **„Setup needs attention“**. Danach hat der Nutzer die erfolgreiche Installation bestätigt. Die Aufnahme bleibt als damaliger Zwischenstand erhalten; neue Diagnoseausgaben wurden nicht übermittelt.
@@ -348,3 +341,37 @@ Die Wiederherstellung muss Daten, Konfiguration und Programmstand gemeinsam ber�
 | `/var/backups/makerlab-pass` | Lokale Sicherungen des Updateskripts |
 
 Für Unterstützung die Abschlussübersicht und die betreffenden Fehlermeldungen bereitstellen. Konfigurationsdateien und Sicherungen können Geheimnisse oder später personenbezogene Daten enthalten und sollten nicht öffentlich geteilt werden.
+
+## Hinweise zu früheren Funktionsständen
+
+Die folgenden Abschnitte dokumentieren frühere Versionsschritte; für 0.4.0 gelten zusätzlich die neue SMTP-/Zertifikatsanleitung und Migration 0007.
+
+## Persönliche Startseite in 0.3.4
+
+Nach dem Update und der Anmeldung steht oben neben **Sign out**, welches Konto angemeldet ist. Unter den drei Kontokacheln erscheint **Available training**: Einweisung starten, fortsetzen oder wiederholen; gültige Abschlüsse zeigen **✓ OK** und Ablaufdatum. Der MakerLab-Pass-Link führt zurück zu dieser Übersicht. Ohne Anmeldung bleibt die öffentliche Homepage bestehen. Die Ergänzung benötigt keine neue Datenbankmigration.
+
+## Abschlussanzeige und Homepage-Footer in 0.3.3
+
+Der Akkus-Upload und ein Studenten-Leselauf sind inzwischen vom Nutzer bestätigt; die Serverversion 0.3.2 ist lesend geprüft. Nach dem normalen Update auf 0.3.3 steht die Version auch unten auf der Homepage. Unter **My Training** erhält eine bereits vollständig erledigte, noch gültige Einweisung ein grünes **✓ OK**. Wenn eine persönliche Einweisung noch aussteht, bleibt die Anzeige auf **Online part completed**. Abgelaufene und widerrufene Nachweise erhalten kein grünes OK. Für diese Ergänzung ist keine zusätzliche Datenbankmigration nötig.
+
+## Uploadkorrektur in 0.3.2
+
+Wenn ein PDF-Upload in 0.3.1 trotz kleinerer Datei mit „Verbindung zurückgesetzt“ abbricht, kann die korrigierte Multipart-Grenze aus 0.3.2 benötigt werden. Die Akkus-PDF wurde damit lokal erfolgreich hochgeladen und in 33 Seiten umgewandelt. Es ist keine neue Datenbankmigration und keine Änderung der erlaubten PDF-Größe notwendig. Zuvor angelegte Entwürfe können weiterverwendet werden. Inzwischen ist Serverversion 0.3.2 lesend bestätigt; der Nutzer bestätigt den erfolgreichen Akkus-Upload.
+
+## PDF-Leseablauf in 0.3.1
+
+Der neue Stand ist lokal vorbereitet. Nach Veröffentlichung führt der normale Updateweg Migration **0006** aus und installiert die PDF-Renderer-Abhängigkeit aus der Hash-Lockdatei. Bisherige Veröffentlichungen und Nachweise bleiben erhalten. Neue Einweisungen werden per PDF angelegt; am Schluss bestätigen Teilnehmende mit Namen und Haken. Persönliche Einweisung und Quiz bleiben optional je Version. Die [Bedienung mit Bildern](Einweisungen.md) erklärt den vereinfachten Ablauf.
+
+Falls ein vorgeschalteter Proxy Uploads begrenzt, für die geschützte PDF-Route 20 MiB zuzüglich Formularrahmen zulassen. PDF und erzeugte Seiten sind in der normalen Datenbanksicherung enthalten. Nach dem Update ein eigenes PDF zunächst als Entwurf hochladen, Vorschau/Zoom prüfen und mit einem Testkonto die Bestätigung sowie gegebenenfalls offene Praxis testen. Keine erneute Rollenfreigabe erforderlich, sofern das bestehende Modulverwaltungs-/Praxisrecht bereits erteilt ist.
+
+## Einweisungen in 0.3.0
+
+Version 0.3.0 ist lokal vorbereitet; die folgenden Funktionen stehen nach Veröffentlichung und dem unten beschriebenen Serverupdate bereit. Das Update installiert die Hash-Lockabhängigkeiten und führt Migration **0005** aus. Die Datenbanksicherung enthält auch die neu gespeicherten PDF-/Bild-Unterlagen. Es werden keine fachlichen Module automatisch angelegt.
+
+Nach dem Update als System-Admin **Settings → Permissions** prüfen: Neue konfigurierbare Rechte bleiben in einer schon gespeicherten Matrix zunächst aus, etwa **Change defaults for new training versions** oder zusätzliche Team-Bestätigungen. Die bisher vorbereiteten Modul-/Zuweisungs-/Praxisrechte sind jetzt wirksam. Anschließend unter **Settings → Training defaults** Startwerte setzen und unter **My Training → Manage modules** eigene Entwürfe erstellen. Teilnehmende dürfen veröffentlichte Module selbst starten. Die [Einweisungsanleitung](Einweisungen.md) erklärt Upload, Veröffentlichung und Abschluss. Vor fachlicher Nutzung die Inhalte und Bedingungen prüfen und mit Testkonten abnehmen.
+
+## Neue Rechtematrix in 0.2.4
+
+Die Rollenauswahl in 0.2.3 ist inzwischen vom Nutzer bestätigt. Version 0.2.4 ist lokal vorbereitet und noch nicht auf den Server eingespielt. Nach Veröffentlichung und dem unten beschriebenen Update als System-Admin **Settings → Permissions** öffnen. Rollen stehen in Spalten, Rechte in Zeilen. Checkbox ändern und **Save permissions** wählen; gespeicherte Änderungen wirken ab dem nächsten Seitenaufruf. Geschützte Zellen sind fest. Einweisungsrechte sind vorbereitet, das Einweisungsmodul folgt später.
+
+Das Datenbankschema bleibt 0004. Die gespeicherte Matrix liegt in der normalen Anwendungsdatenbank und muss mit dieser gesichert werden. Für die spätere Abnahme Speichern/Neuladen sowie Erteilen und Entziehen eines Rechts mit einem Testkonto gemäß [Konten-Prüfplan](Konten-und-Anmeldung.md#prüfplan-und-tatsächlicher-stand) prüfen.

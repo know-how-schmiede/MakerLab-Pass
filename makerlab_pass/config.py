@@ -39,7 +39,7 @@ def load_config(filename: str | Path | None = None) -> dict:
     if not isinstance(config.get("secret_key"), str) or len(config["secret_key"]) < 40:
         raise ValueError("Missing or invalid application secret")
     if config.get("smtp_enabled") is not False:
-        raise ValueError("Use account_mail for transactional mail; reminder SMTP is not available yet")
+        raise ValueError("Keep legacy smtp_enabled false; configure delivery in Settings > Email or account_mail")
     mail = config.setdefault("account_mail", {"transport": "disabled"})
     transport = mail.get("transport", "disabled")
     if transport not in {"disabled", "file", "starttls", "tls"}:
