@@ -50,6 +50,7 @@ def bearer(config, nonce):
 
 def audit(action, target=None, result="success", changes=None):
     g.db.add(AuditEvent(actor_account_id=g.account.id if g.account else None,
+                        actor_station_id=getattr(g, "station_id", None),
                         target_account_id=target, action=action, result=result,
                         request_id=g.request_id,
                         changes_json=json.dumps(changes) if changes else None))
@@ -128,6 +129,8 @@ def issue_token(account, purpose, pending_email=None):
 
 def revoke(account_id):
     g.db.execute(delete(AccountSession).where(AccountSession.account_id == account_id))
+    from .station_models import TerminalSession
+    g.db.execute(delete(TerminalSession).where(TerminalSession.account_id == account_id))
     for token in g.db.scalars(select(AccountToken).where(AccountToken.account_id == account_id,
             AccountToken.used_at.is_(None), AccountToken.revoked_at.is_(None))):
         token.revoked_at = now()
@@ -292,6 +295,8 @@ def begin_request():
 
 @bp.after_request
 def finish_request(response):
+    if not hasattr(g, "db"):
+        return response
     try:
         if response.status_code < 500:
             g.db.commit()
@@ -760,10 +765,13 @@ def manage_account(account_id):
                     abort(400)
                 from .training_models import TrainingAssignment, TrainingRecord
                 from .certificate_models import Certificate, MailOutbox
-                if (g.db.scalar(select(Certificate.id).where(Certificate.person_id == person.id))
+                from .station_models import NfcTag, Visit
+                if (g.db.scalar(select(NfcTag.id).where(NfcTag.person_id == person.id))
+                        or g.db.scalar(select(Visit.id).where(Visit.person_id == person.id))
+                        or g.db.scalar(select(Certificate.id).where(Certificate.person_id == person.id))
                         or g.db.scalar(select(TrainingAssignment.id).where(TrainingAssignment.person_id == person.id))
                         or g.db.scalar(select(TrainingRecord.id).where(TrainingRecord.person_id == person.id))):
-                    abort(409, "This account has training history. Use blocking to retain its records.")
+                    abort(409, "This account has training, card or attendance history. Use blocking to retain its records.")
                 revoke(target.id)
                 for item in g.db.scalars(select(MailOutbox).where(MailOutbox.recipient_account_id == target.id,
                         MailOutbox.status.in_(["queued", "sending", "failed"]))):
@@ -796,6 +804,7 @@ def settings():
     if not (can("settings.domains") or can("mail.status") or can("settings.system")):
         if request.method == "GET":
             for permission, endpoint in (("training.defaults", "training_defaults"), ("mail.configure", "mail_settings"),
+                    ("stations.manage", "station_settings"),
                     ("notifications.training", "mail_settings"), ("certificates.configure", "certificate_settings"),
                     ("activities.manage", "activity_settings"), ("permissions.manage", "permission_settings")):
                 if can(permission):

@@ -50,7 +50,7 @@ summary() {
   printf ' Details/Wiederherstellung: docu/Betrieb.md\n'
   printf ' Ersten Admin einrichten: docu/Installation-und-Updates.md (Nach der Installation).\n'
   printf ' SMTP und Erinnerungen: im Backend unter Settings > Email einrichten.\n'
-  printf ' Erinnerungen: noch nicht verfuegbar; Timer bleibt deaktiviert.\n'
+  printf ' Terminal: getrennten HTTPS-/mTLS-Zugang gemaess docu/NFC-und-Anwesenheit.md einrichten.\n'
   printf '============================================================\n'
   exit "$status"
 }
@@ -148,6 +148,9 @@ wait_ready() {
   die 'Bereitschaftspruefung fehlgeschlagen; Journal und Sicherung pruefen.'
 }
 stop_runtime() {
+  if systemctl list-unit-files makerlab-pass-terminal.service --no-legend | grep -q '^makerlab-pass-terminal.service'; then
+    systemctl stop makerlab-pass-terminal.service
+  fi
   systemctl stop makerlab-pass-reminders.timer makerlab-pass-mail.timer
   systemctl stop makerlab-pass-reminders.service makerlab-pass-mail.service "$SERVICE"
 }
@@ -157,9 +160,20 @@ start_runtime() {
   # Workers check current database settings on every run. This also processes
   # test messages while delivery is disabled; the web app needs no systemd rights.
   systemctl enable --now makerlab-pass-reminders.timer makerlab-pass-mail.timer
+  if runtime_at "$APP_DIR/current" terminal-enabled; then
+    systemctl enable --now makerlab-pass-terminal.service
+    systemctl is-active --quiet makerlab-pass-terminal.service || die 'Terminaldienst nicht aktiv.'
+  elif [[ -f /etc/systemd/system/makerlab-pass-terminal.service ]]; then
+    systemctl disable --now makerlab-pass-terminal.service
+  fi
 }
 write_units() {
-  local units=/etc/systemd/system unit
+  local units=/etc/systemd/system unit portal_bind="0.0.0.0:$PORT" terminal_bind=''
+  if runtime_at "$APP_DIR/current" terminal-enabled; then
+    portal_bind="127.0.0.1:$PORT"
+    terminal_bind=$(runtime_at "$APP_DIR/current" terminal-bind)
+    [[ $terminal_bind == 127.0.0.1:* && ${terminal_bind##*:} != "$PORT" ]] || die 'Terminalport kollidiert mit Webport.'
+  fi
   cat > "$units/$SERVICE" <<EOF
 [Unit]
 Description=MakerLab Pass web
@@ -171,7 +185,7 @@ Group=$APP_USER
 WorkingDirectory=$APP_DIR/current
 Environment=MAKERLAB_PASS_CONFIG=$CONFIG_FILE
 Environment=PYTHONDONTWRITEBYTECODE=1
-ExecStart=$APP_DIR/current/.venv/bin/gunicorn --bind 0.0.0.0:$PORT --workers $WORKERS --worker-class sync --timeout 60 --access-logfile - --access-logformat '%%(m)s %%(s)s %%(L)s' --error-logfile - wsgi:app
+ExecStart=$APP_DIR/current/.venv/bin/gunicorn --bind $portal_bind --workers $WORKERS --worker-class sync --timeout 60 --access-logfile - --access-logformat '%%(m)s %%(s)s %%(L)s' --error-logfile - wsgi:app
 Restart=on-failure
 RestartSec=5
 TimeoutStopSec=90
@@ -185,6 +199,13 @@ ReadWritePaths=$DATA_DIR
 [Install]
 WantedBy=multi-user.target
 EOF
+  if [[ -n $terminal_bind ]]; then
+    # Same sandbox and secrets as the portal, but a separate app and cookie.
+    sed "s/--bind $portal_bind/--bind $terminal_bind/; s/wsgi:app/wsgi_terminal:app/; s/Description=MakerLab Pass web/Description=MakerLab Pass restricted terminal/" \
+      "$units/$SERVICE" > "$units/makerlab-pass-terminal.service"
+    chmod 0644 "$units/makerlab-pass-terminal.service"
+    systemd-analyze verify "$units/makerlab-pass-terminal.service"
+  fi
   for unit in reminders mail; do
     local command='prepare-reminders'
     [[ $unit != mail ]] || command='send-mail --limit 20'

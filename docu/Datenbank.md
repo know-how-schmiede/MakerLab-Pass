@@ -2,7 +2,19 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.4.0 · **Stand:** 4. Dezember 2026 · **Status:** Kontenmodell mit Migration 0002 implementiert; übrige Fachmodule im Entwurf
+**Version:** 0.5.0 · **Stand:** 4. Dezember 2026 · **Status:** Kontenmodell mit Migration 0002 implementiert; übrige Fachmodule im Entwurf
+
+## Implementierter Stand 0.5.0, Schema 0008
+
+Migration 0008 ergänzt `nfc_tags`, `stations`, `station_certificates`, `terminal_sessions`, `terminal_scans`, `visits` und `visit_corrections`. `audit_events.actor_station_id` hält den Stationsbezug neben der ausführenden Person; alte Ereignisse erhalten NULL. Bestehende Konten-, Nachweis-, Datei- und Queuedaten bleiben erhalten.
+
+NFC-Karten halten Person, HMAC der normalisierten UID, Bezeichnung, Aktivstatus und Revision. Der HMAC-Schlüssel ist zweckgetrennt vom vorhandenen lokalen Laufzeitsecret abgeleitet. Stationen enthalten Code, Name, Aktivstatus, Revision und Anzeige-/Sitzungsfristen. Client-Zertifikate speichern SHA-256-Fingerabdruck, Gültigkeit und Widerruf; keine privaten Schlüssel. Mitarbeitersitzungen sind an Konto, Station, Zertifikat, Karte und Scan gebunden und von den bestehenden Portal-Sitzungen getrennt. Passwortwiderruf entfernt auch Terminalsitzungen.
+
+`terminal_scans` hält ausschließlich den aktuellen kurzlebigen Scan je Station mit zufälliger Bindung, Request-Digest, Karte, Ablauf und verarbeitetem Richtungs-/Besuchsbezug. Es ist keine vollständige NFC-Scanhistorie. Eine Aktion ist nur nach aktuellem Scan derselben Station möglich. Wiederholungen derselben Scan-/Buchungsanfrage verlängern keinen Scan und ändern die Richtung nicht.
+
+`visits` hält Person, Ankunfts-/Ausgangsstation, UTC-Epochsekunden, damalige Personengruppe und Revision. Ein partieller eindeutiger Index erzwingt höchstens einen offenen Besuch je Person; ein Check verhindert Gehen vor Kommen. Mehrere geschlossene Besuche pro Tag sind erlaubt. `visit_corrections` speichert Besuch, Akteur, ursprüngliche/neue Werte, Begründung und Zeitpunkt; Änderung und Audit laufen in derselben Transaktion. Serverprüfungen verhindern überlappende Korrekturen und Zukunftszeiten. Korrekturmetadaten und Zuordnungen bleiben erhalten; einfache Kontolöschung bei Karten-/Besuchshistorie wird abgewiesen.
+
+Auslastung und Stunden werden aus Intervallen abgeleitet, nicht als zweite Summenwahrheit gespeichert. Offene Intervalle bleiben separat; die Tagesaufteilung berücksichtigt Europe/Berlin und echte UTC-Dauern bei Sommerzeitwechsel. Öffentliche Dashboardfreigaben, Monats-Challenge und Rangmodelle im folgenden Zielentwurf sind weiterhin nicht implementiert.
 
 ## Implementierter Stand 0.4.0, Schema 0007
 

@@ -59,4 +59,24 @@ def load_config(filename: str | Path | None = None) -> dict:
         mail["from_address"] = email(sender)
         if mail.get("username") and not mail.get("password"):
             raise ValueError("SMTP credentials incomplete")
+    terminal = config.setdefault("terminal", {"enabled": False})
+    if type(terminal.get("enabled")) is not bool:
+        raise ValueError("Terminal enabled must be true or false")
+    if terminal["enabled"]:
+        if config["mode"] != "production":
+            raise ValueError("The terminal requires production HTTPS and an isolated reverse proxy")
+        public = urlsplit(terminal.get("public_url", ""))
+        validate_url(terminal.get("public_url", ""), "production")
+        if public.hostname == urlsplit(config["public_url"]).hostname:
+            raise ValueError("Terminal and workstation need separate hostnames")
+        if not terminal.get("trusted_proxy_ips") or not terminal.get("client_networks"):
+            raise ValueError("Configure the trusted proxy and all terminal client networks")
+        for value in terminal["trusted_proxy_ips"]:
+            if not ipaddress.ip_address(value).is_loopback:
+                raise ValueError("Terminal proxy must run on the backend host loopback interface")
+        for value in terminal["client_networks"]:
+            ipaddress.ip_network(value)
+        port = terminal.setdefault("backend_port", 8081)
+        if type(port) is not int or not 1024 <= port <= 65535 or port == (urlsplit(config["public_url"]).port or 443):
+            raise ValueError("Invalid terminal backend port")
     return config

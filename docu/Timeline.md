@@ -2,13 +2,43 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.4.0
+**Aktuelle Version:** 0.5.0
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
 
+## 4. Dezember 2026 — Version 0.5.0 — NFC-Terminal, mTLS und Anwesenheit
+
+- Nutzer beauftragt 0.5.0 und legt ausdrücklich fest: Kommen/Gehen nach Kartenscan bewusst wählen, zunächst große Web-Schaltflächen und Schnittstelle für physische Taster; vorhandenes Mitarbeiterpasswort; persönliche Einweisung/Praxis und externe PDF-Zertifikate am berechtigten Terminal bestätigen. Kein automatisches Flipflop.
+- HMAC-Kartenzuordnung, Sperre und kontrollierter Transfer; Stations-/Client-Zertifikatsregistry mit SHA-256, Rotation und Widerruf. Separate Terminalanwendung und Cookie/Sitzungen, Bindung an Station/Zertifikat/Karte, begrenzte Routen selbst für System-Admins. Verifizierte Client-Identität nur vom konfigurierten lokalen Proxy; Arbeitsplatzbereich für Terminalnetze auch ohne Zertifikat gesperrt.
+- Anwesenheitsdaten mit expliziter Richtung, kurzlebiger Scanbindung, unschädlichen Wiederholungen und maximal einem offenen Besuch. Gehen ohne offene Ankunft erzeugt keine erfundene Buchung; Browser-/Sitzungsende erfindet keine Gehen-Zeit. Begründete, revisionsgeschützte Korrekturen/Nachträge mit alter/neuer Zeit und atomarem Audit; private Tages-/Auslastungsübersichten inklusive Sommerzeit.
+- Mitarbeiterpasswort, Suche, Nachweise, gerenderte private PDF-Seiten und getrennte Praxis-/PDF-Anerkennung umgesetzt. Keine Selbstbestätigung oder übrige Administration am Terminal. Inaktivität, Abmeldung und neue Scans beenden die alte Interaktion; Polling verlängert keine Sitzung. Offlinezustand entfernt Personendaten.
+- Migration 0008 mit sieben Tabellen und Stationsbezug im Audit; bestehende Daten erhalten. Neue Rechte in zentraler Matrix, konfigurierbare Erweiterungen in gespeicherten Matrizen zunächst aus. Separater Terminaldienst und Loopback-Bindung bei Aktivierung; Service-Neueinrichtung stoppt alte Listener vor dem Wechsel. NGINX-Vorlage, Reader-/Taster-JSON-Adapter und Kiosk-curl mit Client-Zertifikat vorbereitet; keine Hardwaretreiber ungefragt ausgewählt.
+- 161 Pythonprüfungen erfolgreich, darunter echte TLS-Handshakes mit fehlendem/registriertem/widerrufenem Client-Zertifikat, Header-/Netz-/Sitzungsgrenzen, Buchungskonkurrenz, Korrekturen und Migration. 27 Betriebs-/Kiosktests prüfen auch sicheren Bindeadresswechsel. Vollständiger Browserablauf bei 1440/390 px, tatsächliche Formularbuchungen, Bestätigungen, Offline-/Wiederverbindung und echtes Inaktivitätslimit. Origin:null bei no-referrer im Browser gefunden; Terminal auf strict-origin umgestellt, Herkunfts-/CSRF-Prüfungen erhalten. 20 synthetische Bedienungsbilder, Scan-Desktop und Nachweis-Mobil visuell kontrolliert.
+- Roadmap-Versionsübersicht erhalten und fortgeschrieben; neue Bedienungs-/Betriebs-/Datenbankanleitung mit Prüfplan. Dokumentationsprüfung und diff-Prüfung ausgeführt.
+- Offen: reale HTTPS-Hostnamen/Netze/CA, NGINX-/LXC-Abnahme und Rücksicherung, Reader/Taster/Browserzertifikatsauswahl und fachliche/organisatorische Pilotregeln. Der bestätigte neu installierte Nutzerstand bleibt 0.3.4. E-Mail-Test weiterhin auf später verschoben. Keine echten Container, Karten, Zertifizierungsstellen oder Mailkonfigurationen geändert.
+
+## 4. Dezember 2026 — Version 0.4.0 — Versionsübersicht der Roadmap wiederhergestellt
+
+- Auf Nutzerwunsch die Übersicht mit Zielversion, Status, Umfang und Abschlusskriterium wieder direkt an den Anfang der Roadmap gesetzt. Alle 20 bisherigen Versionsstufen von 0.0.0 bis 1.0.0 aus dem früheren Stand übernommen.
+- Statusangaben an vorhandene Nutzerabnahmen angeglichen: Neuinstallation 0.3.4 bestätigt; 0.4.0 lokal umgesetzt und geprüft, LXC-Abnahme offen und echter E-Mail-Test ausdrücklich auf später verschoben. Zukünftige Meilensteine bleiben als geplant gekennzeichnet.
+- Dokumentationsprüfung und diff-Prüfung erfolgreich. Keine Laufzeitänderung; zentrale Projektversion bleibt 0.4.0.
+
+## 4. Dezember 2026 — Version 0.4.0 — Neuinstallationsstand 0.3.4 bestätigt
+
+- Nutzer präzisiert: Die erfolgreiche Neuinstallation auf dem neuen LXC war **0.3.4**. Installierten Nutzerstand entsprechend in README, Arbeitsanweisung, Betrieb, Installation, Konten, Projektdokumentation, Roadmap und Prüfplan abgeglichen. Genaue Revision, Schema und neue Containeradresse bleiben ohne zusätzliche Ausgabe offen.
+- Der Wechsel auf 0.4.0 bleibt ein separates Update mit dem bereits beschriebenen einmaligen Serviceschritt. Der echte Mailtest bleibt auf Nutzerwunsch auf später verschoben. Keine Installation oder Konfiguration geändert; zentrale Projektversion bleibt 0.4.0.
+- Dokumentationsprüfung und diff-Prüfung erfolgreich; keine Laufzeitänderung.
+
+## 4. Dezember 2026 — Version 0.4.0 — Mailtest verschoben und LXC-Übergang erklärt
+
+- Nutzer stellt klar, dass die echten E-Mail-Funktionen erst später geprüft werden können. Versand und Erinnerungsregeln vorerst deaktiviert lassen; SMTP-Abnahme ausdrücklich offen beziehungsweise verschoben dokumentiert.
+- Beim Codeabgleich festgestellt: Ein älterer Updater lädt seine bisherigen Servicefunktionen vor dem Releasewechsel. Beim ersten Update auf 0.4.0 deshalb anschließend einmal das neu installierte setupMakerLabPassService ausführen, damit beide Timer tatsächlich aktiviert werden. Frisches 0.4.0-Setup erledigt dies bereits selbst.
+- Veraltete Abschlussmeldung des Service-Skripts korrigiert und die aktuelle Updateanleitung auf Schema 0007 sowie den einmaligen Serviceschritt abgeglichen. Zusätzliche Proxmox-Sonderrechte oder ein eigener Mailserver sind nicht erforderlich; DNS und ausgehenden SMTP-Zugriff erst für den späteren Mailtest bereitstellen.
+- Dokumentationsprüfung, diff-Prüfung und lokale Betriebs-/Kiosktests ausgeführt. Keine LXC-Konfiguration geändert und keine echte E-Mail versendet. Projektversion bleibt 0.4.0.
+
 ## 4. Dezember 2026 — Version 0.4.0 — Zertifikate, SMTP-Backend und Ablaufmails
 
-- Nutzer bestätigt erfolgreiche Neuinstallation mit aktueller Version in einem neuen LXC. Genaue Version/Revision, Schema und Adresse wurden nicht neu mitgeteilt. Diese erfolgreiche Neuinstallation dokumentiert; keine Abnahme des danach entwickelten 0.4.0 behauptet.
+- Nutzer bestätigt erfolgreiche Neuinstallation in einem neuen LXC und präzisiert anschließend die Version als **0.3.4**. Genaue Revision, Schema und Adresse wurden nicht neu mitgeteilt. Diese erfolgreiche Neuinstallation dokumentiert; keine Abnahme des danach entwickelten 0.4.0 behauptet.
 - Admin-Ersteinrichtung unmittelbar nach Installationsabschluss mit vollständigem create-admin-Befehl, verdeckter Passwortabfrage, Login und erster Backendkonfiguration aufgenommen; README und Konsolenabschluss verweisen darauf.
 - Auf ausdrückliche Nutzerentscheidung den gesamten Meilenstein 0.4.0 umgesetzt: private externe PDF-Zertifikate, modulweise Zulassung und Praxisvorgabe, Anerkennung/Ablehnung, getrennte Praxis, eindeutige externe Nachweise, Löschvorschau, BLOB-Entfernung und atomarer Widerruf, Tätigkeitsregeln mit allen nötigen Einweisungen und Ablaufübersichten mit Filtern.
 - SMTP-Reiter mit STARTTLS/TLS, immer aktiver Zertifikatsprüfung, verschlüsseltem Passwort, ausdrücklichem Entfernen, Testmail an eigene bestätigte System-Admin-Adresse und Aktivierung nach SMTP-Annahme. Backendkonfiguration hat Vorrang; alter lokaler Kontomailtransport bleibt ohne Backendkonfiguration kompatibel.

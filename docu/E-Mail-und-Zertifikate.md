@@ -2,9 +2,23 @@
 
 [README](../README.md) · [Installation](Installation-und-Updates.md) · [Konten](Konten-und-Anmeldung.md) · [Einweisungen](Einweisungen.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.4.0 · **Stand:** 4. Dezember 2026
+**Version:** 0.5.0 · **Stand:** 4. Dezember 2026
 
 Version 0.4.0 ergänzt SMTP im Backend, externe PDF-Zertifikate, Tätigkeitsregeln und automatische Ablaufmails. Die folgenden Bilder stammen aus einem isolierten lokalen Test mit synthetischen Konten und simuliertem Mailserver. Sie belegen keine echte E-Mail-Zustellung oder Installation von 0.4.0 im LXC. Die englische Anwendungssprache bleibt bestehen.
+
+## LXC-Vorbereitung und verschobener Mailtest
+
+Nutzerentscheidung vom 4. Dezember 2026: Die echten E-Mail-Funktionen können erst später geprüft werden. Diesen Test nicht als abgenommen behandeln und jetzt nicht voraussetzen. SMTP-Versand und Erinnerungen vorerst deaktiviert lassen; die übrigen Funktionen bleiben nutzbar.
+
+Für die Anwendung sind keine zusätzlichen Proxmox-Sonderrechte, kein privilegierter Container und kein eigener Mailserver im LXC erforderlich. Das normale Anwendungsupdate installiert Abhängigkeiten und Migration 0007. Beim erstmaligen Wechsel von einer älteren Version auf 0.4.0 anschließend die Dienste mit dem **neu installierten** Skript einrichten:
+
+```bash
+bash /opt/makerlab-pass/current/script/setupMakerLabPassService
+```
+
+Der ältere Updater hat seine bisherigen Servicefunktionen bereits vor dem Versionswechsel geladen. Deshalb kann er die Mail-/Erinnerungstimer beim ersten Wechsel noch deaktiviert lassen. Der obige Schritt lädt die Funktionen des neuen Stands, schreibt die Units neu und aktiviert die Timer nach erfolgreicher Webbereitschaft. Bei einer frischen Installation mit 0.4.0 übernimmt das Setup dies bereits. Aktive Timer bedeuten keinen aktivierten Mailversand: Ohne aktivierten Transport beziehungsweise Erinnerungsregel bleiben die normalen Versand-/Planungsläufe ohne Versand.
+
+Vor dem späteren Mailtest muss der Container den gewählten SMTP-Host per DNS auflösen und ausgehend auf dessen vorgegebenen Port zugreifen können, beispielsweise 587 für STARTTLS oder 465 für direktes TLS. Bestehende Proxmox-, Container- oder Netz-Firewalls gegebenenfalls dafür anpassen; ein zusätzlicher eingehender SMTP-Port ist nicht nötig. SMTP-Host, Zugangsdaten, Absender und Erinnerungsregeln werden im Backend gepflegt. Bei Uploadbegrenzung durch einen vorgeschalteten Webproxy gilt weiterhin das dokumentierte Limit von 20 MiB plus Formularrahmen für PDF-Routen.
 
 ## SMTP im Backend einrichten
 
@@ -90,9 +104,9 @@ Mit **View participants** und dem Matrixrecht **View participant expiry overview
 
 | Prüfung | Lokaler Stand 0.4.0 | LXC / echter Mailserver |
 |---|---|---|
-| Neuinstallation vor dieser Änderung | Nutzer bestätigt am 4. Dezember erfolgreiche aktuelle Neuinstallation in neuem LXC | Bestätigt; genaue Version/Revision und Containeradresse nicht neu übermittelt; daraus keine 0.4.0-Abnahme ableiten |
+| Neuinstallation vor dieser Änderung | Nutzer bestätigt am 4. Dezember erfolgreiche Neuinstallation von **0.3.4** in neuem LXC | Version 0.3.4 bestätigt; genaue Revision und Containeradresse nicht neu übermittelt; daraus keine 0.4.0-Abnahme ableiten |
 | SMTP-Eingaben, Geheimnis behalten/ersetzen/entfernen, veraltete Formulare, CSRF, Audit-Rollback | Automatisiert; keine Geheimnisse in HTML oder Audit | Zugangsdaten und erlaubten Absender noch lokal einrichten |
-| Testmail vor Aktivierung, STARTTLS/TLS und Zertifikatsprüfung | Simulierter SMTP-Transport; Browser speichert, testet und aktiviert | Echte TLS-Verbindung, Anmeldung, Annahme und Posteingang offen |
+| Testmail vor Aktivierung, STARTTLS/TLS und Zertifikatsprüfung | Simulierter SMTP-Transport; Browser speichert, testet und aktiviert | Auf Nutzerwunsch auf später verschoben; echte TLS-Verbindung, Anmeldung, Annahme und Posteingang offen |
 | PDF-Upload, private Zugriffe, Anerkennung/Ablehnung und separate Praxis | Automatisiert und Desktop-/Mobilbrowser; Renderer gibt Schreibsperre frei und prüft Policy erneut | Fachliche Prüfung eigener Zertifikate offen |
 | Selbstprüfung und unberechtigte Direktaufrufe | Serverseitig abgewiesen; neue konfigurierbare Rechte in vorhandenen Matrizen zunächst aus | Rollenfreigaben und Nutzerabnahme offen |
 | Tätigkeiten, Löschvorschau, Widerruf und Ersatznachweis | Automatisiert; Browser zeigt Freigabe nach Praxis und Entzug nach Löschung | Echte Regeln und fachliche Abnahme offen |

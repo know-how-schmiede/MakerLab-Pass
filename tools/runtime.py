@@ -77,7 +77,7 @@ def main(argv=None):
     init.add_argument("--data-dir", required=True)
     init.add_argument("--public-url", required=True)
     init.add_argument("--mode", choices=["production", "homeoffice"], default="production")
-    for name in ("migrate", "check", "create-admin", "maintenance-info", "prepare-reminders", "account-mail-enabled"):
+    for name in ("migrate", "check", "create-admin", "maintenance-info", "prepare-reminders", "account-mail-enabled", "terminal-enabled", "terminal-bind"):
         commands.add_parser(name)
     mail = commands.add_parser("send-mail")
     mail.add_argument("--limit", type=int, default=20)
@@ -86,6 +86,13 @@ def main(argv=None):
         init_config(args)
         return
     config = load_config()
+    if args.command == "terminal-enabled":
+        return 0 if config["terminal"]["enabled"] else 1
+    if args.command == "terminal-bind":
+        if not config["terminal"]["enabled"]:
+            raise ValueError("Terminal disabled")
+        print(f"127.0.0.1:{config['terminal']['backend_port']}")
+        return 0
     engine = make_engine(config)
     try:
         if args.command == "migrate":

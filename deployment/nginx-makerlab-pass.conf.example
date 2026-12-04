@@ -1,0 +1,47 @@
+# Template only: replace EVERY __PLACEHOLDER__ before enabling this configuration.
+# Match terminal networks exactly to config.toml [terminal].client_networks.
+geo $makerlab_terminal_network {
+    default 0;
+    __TERMINAL_NETWORK_CIDR__ 1;
+}
+server {
+    listen 443 ssl;
+    server_name __PORTAL_HOST__;
+    ssl_certificate __SERVER_CERT_PEM__;
+    ssl_certificate_key __SERVER_KEY_PEM__;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    if ($makerlab_terminal_network) { return 403; }
+    # Avoid logging account bearer links and personal search terms.
+    access_log off;
+    client_max_body_size 21m;
+    location / {
+        proxy_pass http://127.0.0.1:__PORTAL_PORT__;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-MakerLab-Client-Verify "";
+        proxy_set_header X-MakerLab-Client-Cert "";
+    }
+}
+server {
+    listen 443 ssl;
+    server_name __TERMINAL_HOST__;
+    ssl_certificate __SERVER_CERT_PEM__;
+    ssl_certificate_key __SERVER_KEY_PEM__;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_client_certificate __CLIENT_CA_PEM__;
+    ssl_verify_client on;
+    ssl_verify_depth 2;
+    access_log off;
+    client_max_body_size 64k;
+    location / {
+        proxy_pass http://127.0.0.1:__TERMINAL_PORT__;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-MakerLab-Client-Verify $ssl_client_verify;
+        # Send the verified leaf certificate; the app computes SHA-256 itself.
+        # nginx's $ssl_client_fingerprint uses SHA-1 and is not the registry key.
+        proxy_set_header X-MakerLab-Client-Cert $ssl_client_escaped_cert;
+    }
+}

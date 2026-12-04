@@ -2,11 +2,17 @@
 
 [README](../README.md) · [Betrieb](Betrieb.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.4.0 · **Stand:** 4. Dezember 2026 · **Status:** Kiosk-Setup 0.1.1, RDP-Anzeige und Browser-Wiederanlauf bestätigt; einzelne Nachtests offen
+**Version:** 0.5.0 · **Stand:** 4. Dezember 2026 · **Status:** Kiosk-Setup 0.1.1, RDP-Anzeige und Browser-Wiederanlauf bestätigt; einzelne Nachtests offen
 
 Der Nutzer hat Chromium, Openbox und Windows-Remotedesktop (xrdp) ausgewählt. Der separate Debian-13-LXC bekommt einen virtuellen Bildschirm mit TigerVNC. Ein systemd-Dienst startet Bildschirm, Openbox und Chromium bereits beim Containerstart. xrdp verbindet Windows mit dieser laufenden Sitzung. Das Schließen der Remotedesktop-Verbindung beendet den Browser nicht. Sichtbar startet nur Chromium; ein Desktop-Panel oder Dateimanager wird nicht gestartet.
 
 Version 0.1.1 öffnet die vorhandene Statusseite des separaten MakerLab-Pass-Servers. Das ist die Vorbereitung des Testterminals. Stationsregistrierung, mTLS, NFC, Mitarbeiteranmeldung und die eigentliche Terminaloberfläche folgen später. Es werden noch keine geschützten Terminalfunktionen freigeschaltet. Die ausgewählte RDP-Fernanzeige ersetzt die verbindliche spätere mTLS-Stationsidentität nicht.
+
+## Terminalanwendung ab 0.5.0
+
+Der bisher bestätigte Kiosk-Setupstand bleibt 0.1.1. Die neue Terminalanwendung ist lokal vorbereitet und hat keine echte Kioskinstallation geändert. Sie benötigt den getrennten HTTPS-/mTLS-Zugang, ein registriertes Stationszertifikat und Browservertrauen in die gewählte CA. Im Ruhezustand nur Logo; nach Scan ausdrückliche Kommen-/Gehen-Schaltflächen; Mitarbeiterkarte plus Kontopasswort für den begrenzten Bereich. Neue Scans beenden eine vorherige Mitarbeiterinteraktion. Timeout oder Abmeldung schließen keine Besuche.
+
+Das Browserskript kann für seine HTTPS-Erreichbarkeitsprüfung Client-Zertifikat, Schlüssel und CA-Datei über die geschützten Kioskvariablen `KIOSK_CLIENT_CERT`, `KIOSK_CLIENT_KEY` und `KIOSK_CA_BUNDLE` verwenden. Der Browserimport und die automatische Zertifikatsauswahl sind davon getrennt einzurichten. UID-/Tasterereignisse nimmt der vorbereitete mTLS-Readeradapter entgegen; echte PC/SC-/USB-/GPIO-Treiber und Gerätefreigaben folgen nach Hardwareauswahl. Vorbereiten und prüfen gemäß [NFC und Anwesenheit](NFC-und-Anwesenheit.md); keine synthetischen Adressen oder Schlüssel produktiv übernehmen.
 
 ## Container vorbereiten
 

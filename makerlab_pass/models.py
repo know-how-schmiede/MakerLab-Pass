@@ -56,6 +56,7 @@ class AuditEvent(Base):
     result: Mapped[str] = mapped_column(String(20), default="success")
     changes_json: Mapped[str | None] = mapped_column(Text)
     request_id: Mapped[str | None] = mapped_column(String(40), index=True)
+    actor_station_id: Mapped[int | None] = mapped_column(ForeignKey("stations.id"))
 
 
 class OrganizationUnit(Base):
@@ -143,3 +144,4 @@ class AccountMail(Base):
 # Register domain tables on the same metadata used by Alembic.
 from . import training_models  # noqa: E402,F401
 from . import certificate_models  # noqa: E402,F401
+from . import station_models  # noqa: E402,F401

@@ -11,7 +11,13 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 0' TERM INT
-reachable() { curl --silent --output /dev/null --max-time 3 "$KIOSK_URL"; }
+reachable() {
+  local options=(--silent --fail --output /dev/null --max-time 3)
+  if [[ -n ${KIOSK_CLIENT_CERT:-} && -n ${KIOSK_CLIENT_KEY:-} && -n ${KIOSK_CA_BUNDLE:-} ]]; then
+    options+=(--cert "$KIOSK_CLIENT_CERT" --key "$KIOSK_CLIENT_KEY" --cacert "$KIOSK_CA_BUNDLE")
+  fi
+  curl "${options[@]}" "$KIOSK_URL"
+}
 while true; do
   previous=down
   if reachable; then previous=up; fi

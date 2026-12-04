@@ -2,11 +2,17 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.4.0 · **Stand:** 4. Dezember 2026
+**Version:** 0.5.0 · **Stand:** 4. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
-Die aktuelle Anwendung enthält Konten, PDF-Einweisungen und ab 0.4.0 externe Zertifikate, Tätigkeitsregeln sowie SMTP und Ablaufmails. Der Nutzer bestätigt am 4. Dezember 2026 eine erfolgreiche Neuinstallation mit der damals aktuellen Version in einem neuen LXC. Eine genaue Versions-/Revisionsausgabe wurde nicht mitgeteilt; die nachfolgend entwickelte Version 0.4.0 ist damit noch nicht auf diesem Container abgenommen. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+Die aktuelle Anwendung enthält Konten, PDF-Einweisungen und ab 0.4.0 externe Zertifikate, Tätigkeitsregeln sowie SMTP und Ablaufmails. Der Nutzer bestätigt am 4. Dezember 2026 eine erfolgreiche Neuinstallation von **0.3.4** in einem neuen LXC. Eine genaue Revision wurde nicht mitgeteilt; die nachfolgend entwickelte Version 0.4.0 ist damit noch nicht auf diesem Container abgenommen. Für den Wechsel von 0.3.4 auf 0.4.0 gilt der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update). Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Neu in 0.5.0: Terminal und Anwesenheit
+
+Für die neue Version führt das normale Update Migration **0008** aus. Ohne Terminalaktivierung bleibt der vorhandene Portalzugang nutzbar; Stationen, Karten und Besuchsverwaltung liegen im Backend unter **Settings → Stations**, beim Konto unter **Manage NFC cards** und unter **Attendance**. Neue konfigurierbare Matrixrechte bei Bedarf ausdrücklich erteilen. Der bekannte neu installierte Nutzerstand ist 0.3.4; echte Mailtests bleiben verschoben.
+
+Ein echtes Terminal verlangt einen getrennten HTTPS-/mTLS-Zugang und einen lokal vorgeschalteten Proxy. Dafür die tatsächlichen Hostnamen, CA-/Zertifikatsdateien, Ports und Terminalnetze festlegen. Nicht einfach den laufenden HTTP-Test auf Produktion umschalten. Erst nach vollständiger Konfiguration das neue Service-Skript ausführen: Es stoppt und startet die Dienste jetzt bewusst neu, damit die Loopback-Bindung tatsächlich gilt. Die [NFC-Anleitung](NFC-und-Anwesenheit.md) enthält den vollständigen Ablauf samt Beispielen und offenen Hardware-/LXC-Prüfungen.
 
 ## Welchen Abschnitt brauchst du
 
@@ -234,7 +240,15 @@ Wenn kein neuer Stand vorhanden ist, meldet es `Bereits aktuell und bereit`; der
 
 ### Nach dem Update
 
-Ab Version 0.2.3 ist für die neue Rolle **Hiwi** die Migration auf Schema **0004** erforderlich. Der normale Updater stoppt die Anwendung, sichert Daten/Konfiguration und führt diese Migration mit dem neuen Runtime-Code aus. Nicht nur einzelne Python-Dateien austauschen. Nach dem Update muss die Runtime-Prüfung Schema 0004 melden. Den Rollenwechsel führt ausschließlich der System-Admin unter **Open account → Account role → Save role** aus. Ein Student kann die Rolle Hiwi erhalten, ohne seine Personengruppe oder seinen Studiengang zu ändern. Hiwi darf Teilnehmerkonten suchen/ansehen, aber nicht freischalten oder bearbeiten. Das Update und diese Rechte sind bislang lokal geprüft; ein entsprechender Nachweis aus dem Nutzer-LXC steht noch aus.
+Für Version **0.5.0** muss die Runtime-Prüfung Schema **0008** melden. Der normale Updater übernimmt die Abhängigkeiten und Migrationen; nicht nur einzelne Python-Dateien austauschen. Beim ersten Wechsel aus einer älteren Version anschließend einmal die Dienstkonfiguration mit dem neu installierten Skript übernehmen:
+
+```bash
+bash /opt/makerlab-pass/current/script/setupMakerLabPassService
+```
+
+Dieser Schritt ist nötig, weil der ältere Updater seine bisherigen Startfunktionen vor dem Versionswechsel geladen hat und die Hintergrundtimer noch deaktiviert lassen kann. Das neue Service-Skript schreibt die Units und aktiviert Mail-/Erinnerungstimer nach Webbereitschaft. Bei einer frischen Installation mit 0.4.0 geschieht das bereits im Setup. Es werden keine neuen Proxmox-Sonderrechte benötigt.
+
+Der Nutzer verschiebt den echten Mailtest ausdrücklich auf später. SMTP-Versand und Erinnerungsregeln bis dahin deaktiviert lassen; die übrigen Funktionen können unabhängig davon genutzt werden. Voraussetzungen für den späteren Mailtest stehen unter [LXC-Vorbereitung](E-Mail-und-Zertifikate.md#lxc-vorbereitung-und-verschobener-mailtest).
 
 ```bash
 bash /opt/makerlab-pass/current/script/statusMakerLabPass
@@ -255,7 +269,7 @@ systemctl list-timers --all makerlab-pass-update.timer --no-pager
 
 `disabled` bedeutet, dass der Timer nicht für den automatischen Start eingerichtet ist; bei dieser Abfrage ist ein von null abweichender Rückgabewert dann erwartbar. Der Timer ist ein Zeitplan für den Aufruf des Updateskripts. [Debian-Dokumentation zu systemctl](https://manpages.debian.org/trixie/systemd/systemctl.1.en.html)
 
-Lass automatische Updates für die ersten Tests ausgeschaltet. Wenn sie später gewünscht sind, den gespeicherten Wert `AUTO_UPDATE` und die Dienste gemeinsam nach dem [Betriebsleitfaden](Betrieb.md#dateiaufbau-und-dienste) konfigurieren. Ein bloßes manuelles Einschalten des Timers ändert die gespeicherte Setup-Einstellung nicht. Der Erinnerungstimer bleibt deaktiviert. Ab 0.2.0 aktiviert der Startablauf den Kontomailtimer nur bei konfiguriertem Mailtransport; ohne Konfiguration bleibt auch dieser deaktiviert.
+Lass automatische Updates für die ersten Tests ausgeschaltet. Wenn sie später gewünscht sind, den gespeicherten Wert `AUTO_UPDATE` und die Dienste gemeinsam nach dem [Betriebsleitfaden](Betrieb.md#dateiaufbau-und-dienste) konfigurieren. Ein bloßes manuelles Einschalten des Timers ändert die gespeicherte Setup-Einstellung nicht. Davon unabhängig aktiviert die Servicekonfiguration ab 0.4.0 beide Mail-/Erinnerungstimer; ob tatsächlich versendet oder geplant wird, entscheidet die jeweilige Backendkonfiguration.
 
 ## Debian getrennt aktualisieren
 

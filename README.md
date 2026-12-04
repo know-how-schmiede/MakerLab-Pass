@@ -4,13 +4,15 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.4.0** · **Status: Certificates, SMTP backend and expiry reminders implemented and locally tested; LXC acceptance pending**
+**Version: 0.5.0** · **Status: NFC terminal, mTLS station registry and attendance implemented and locally tested; LXC/hardware acceptance pending**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
 
 Version 0.4.0 adds external PDF certificate submission and review, separate practice confirmation, deletion with linked credit revocation, configurable activity requirements, participant expiry views, encrypted SMTP settings, a test-email activation gate and automatic expiry reminders with a durable outbox. The [email and certificate guide](docu/E-Mail-und-Zertifikate.md) explains the workflow with synthetic desktop/mobile screenshots.
 
-The user confirmed another successful fresh installation in a new LXC on 4 December 2026, before this release was developed. Its exact revision was not supplied; this does not confirm deployment of 0.4.0. Earlier account workflows and the 0.3.4 training homepage/PDF completion are confirmed by the user. Real SMTP delivery, the 0.4.0 LXC update, backup restoration and hardware acceptance remain open. NFC, attendance and chat follow later roadmap milestones.
+The user confirmed a successful fresh installation of **0.3.4** in a new LXC on 4 December 2026. Its exact revision was not supplied; this does not confirm deployment of 0.4.0. Earlier account workflows and the 0.3.4 training homepage/PDF completion are confirmed by the user. Real SMTP delivery, the 0.4.0 LXC update, backup restoration and hardware acceptance remain open. NFC and attendance are implemented locally in 0.5.0; deployment and actual reader/button hardware remain unverified. Chat follows in 0.5.1. The user has deferred real email testing.
+
+Version 0.5.0 adds a separate restricted terminal app, registered mTLS station certificates, hashed NFC card assignment/blocking, explicit check-in/check-out, staff password sign-in, protected certificate images and permitted confirmations. Private attendance records include corrections with reasons and daily completed-interval summaries. The [NFC and attendance guide](docu/NFC-und-Anwesenheit.md) covers the workflow and deployment prerequisites. No real LXC, reader or email configuration was changed.
 
 ## First installation in a homeoffice LXC
 
@@ -64,11 +66,17 @@ The [training user guide](docu/Einweisungen.md) explains the workflow with five 
 - Encrypted SMTP settings, mandatory TLS verification, test-email activation gate, delivery status and bounded retries.
 - Global/per-training reminder thresholds, local send time and timezone, durable encrypted outbox and cancellation of obsolete reminders.
 
+## Implemented NFC and attendance (0.5.0)
+
+- Explicit Kommen/Gehen buttons following a fresh card scan; duplicate requests never toggle a visit.
+- Station-bound mTLS identities and a separate terminal app with no workstation administration routes.
+- Staff card plus existing password, scoped search/record viewing, practice and external-certificate confirmation.
+- Card assignment, blocking and controlled transfer; station/certificate revocation applies to existing sessions.
+- Private attendance, reasoned corrections and daily completed hours/occupancy, including midnight and DST handling.
+- HTTPS reader/button event adapter; actual USB/PC/SC/GPIO integration follows the selected hardware.
+
 ## Planned features
 - Internal chat between participants and staff/admins, with conversation history, unread counts and explicit read receipts. Messages left unread beyond a backend-configured delay will trigger a bundled email with a direct conversation link, in either direction. Suggested delay: 60 minutes.
-- NFC tags linked to participants and a terminal at the door: MakerLab Pass logo while idle, certificate/training status after a scan, and optional staff login for user search, certificate viewing and certificate confirmation only. Full administration uses a separate link from a workplace PC.
-- Terminal device authentication is specified to require a dedicated client certificate per station using mTLS. A fixed IP is optional for additional network rules and cannot replace the certificate.
-- Student attendance check-in and check-out with arrival/departure times per visit, occupancy and usage reports, and restricted attendance records for a possible insurance case. Missing check-outs and authorised corrections must remain traceable; access and retention rules are to be agreed with the university.
 - A protected audit-log browsing interface; transactional logging of account, training, certificate and email changes is already implemented.
 - English as the default interface language, with German planned as the first additional language.
 
@@ -90,6 +98,7 @@ The detailed project documents are maintained in German.
 | [Installation and operations](docu/Betrieb.md) | Debian 13 LXC, suggested resources and defaults, workers, install/update scripts and recovery |
 | [Installation and updates for beginners](docu/Installation-und-Updates.md) | German walkthrough for the Proxmox console, first setup, manual updates, Debian maintenance and troubleshooting |
 | [Training user guide](docu/Einweisungen.md) | Creating modules, settings defaults, uploads, self-start, quizzes, team confirmation and records |
+| [NFC and attendance](docu/NFC-und-Anwesenheit.md) | Station certificates, explicit attendance, restricted staff terminal and deployment checks |
 | [Email and certificates](docu/E-Mail-und-Zertifikate.md) | SMTP, external evidence, activity requirements, expiry reminders and acceptance checks |
 | [Accounts and sign-in](docu/Konten-und-Anmeldung.md) | Initial admin, configurable domains, account roles, transactional mail, local checks and pending live acceptance |
 | [Kiosk test terminal](docu/Kiosk-Testterminal.md) | Separate Debian LXC with Chromium, Openbox, an always-on virtual screen and Windows Remote Desktop; setup and acceptance checks |

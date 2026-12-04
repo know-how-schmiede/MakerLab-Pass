@@ -774,7 +774,9 @@ class UpgradeTest(unittest.TestCase):
                 role="participant", status="active", admin_provisioned_at=utc_now(), must_change_password=True)
             db.add(user)
             db.flush()
-            db.add(AuditEvent(actor_account_id=user.id, target_account_id=user.id, action="account.created"))
+            # Use the actual historical columns, not today's expanded ORM model.
+            db.execute(text("INSERT INTO audit_events(actor_account_id,target_account_id,action,created_at,result) VALUES(:id,:id,'account.created',:time,'success')"),
+                       {"id": user.id, "time": utc_now()})
             db.add(AccountSession(account_id=user.id, session_digest="synthetic-session-digest", context="portal", created_at=1, last_seen_at=1, expires_at=9999999999))
             token = AccountToken(account_id=user.id, purpose="verify", nonce="synthetic-token-nonce", token_digest="synthetic-token-digest", expires_at=9999999999)
             db.add(token)
@@ -787,13 +789,14 @@ class UpgradeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             engine = self.populated_0003(directory)
             tables = ("people", "user_accounts", "audit_events", "sessions", "account_tokens", "account_mail")
+            columns = {"audit_events": "id,actor_account_id,action,target_account_id,created_at,result,changes_json,request_id"}
             try:
                 with engine.connect() as conn:
-                    before = {name: conn.execute(text(f"SELECT * FROM {name} ORDER BY id")).all() for name in tables}
+                    before = {name: conn.execute(text(f"SELECT {columns.get(name, '*')} FROM {name} ORDER BY id")).all() for name in tables}
                 migrate(engine)
                 migrate(engine)
                 with engine.connect() as conn:
-                    after = {name: conn.execute(text(f"SELECT * FROM {name} ORDER BY id")).all() for name in tables}
+                    after = {name: conn.execute(text(f"SELECT {columns.get(name, '*')} FROM {name} ORDER BY id")).all() for name in tables}
                     self.assertEqual(after, before)
                     self.assertEqual(conn.exec_driver_sql("PRAGMA foreign_keys").scalar(), 1)
                     self.assertEqual(conn.exec_driver_sql("PRAGMA foreign_key_check").all(), [])

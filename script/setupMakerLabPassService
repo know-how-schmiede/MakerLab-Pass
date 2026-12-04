@@ -10,8 +10,11 @@ main() {
   require_install
   runtime_at "$APP_DIR/current" check
   EXPECTED_REVISION=$(cat "$APP_DIR/current/REVISION")
+  # Apply a changed bind address as well as unit files. Starting an already
+  # running service would keep an old public listener when enabling mTLS.
+  stop_runtime
   write_units
   start_runtime
-  RESULT='Webdienst bereit; Mail-/Erinnerungstimer bleiben bis zur Implementierung deaktiviert'
+  RESULT='Webdienst bereit; Mail-/Erinnerungstimer aktiv; Versand nach Backendkonfiguration'
 }
 main "$@"

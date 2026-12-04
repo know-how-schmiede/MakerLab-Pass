@@ -2,15 +2,21 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.4.0 · **Stand** 4. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.5.0 · **Stand** 4. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Umgesetzter Meilenstein 0.5.0
+
+Nutzer bestätigt den Ablauf: Nach Scan ausdrücklich Kommen oder Gehen wählen, zunächst Web-Schaltflächen und vorbereitete Tasteranbindung. Mitarbeiterkarte plus vorhandenes Passwort; erlaubte Praxis- und PDF-Zertifikatsbestätigungen am beschränkten Terminal. Karte allein öffnet keine Verwaltung. Logo im Ruhezustand, keine öffentliche Personenliste, keine Tür-/Maschinensteuerung.
+
+Lokal umgesetzt sind Kartenverwaltung, Stations-/Client-Zertifikatsregistry, separate Terminalanwendung mit mTLS-Vertrauensgrenze und eigener Sitzung, Schutz des Arbeitsplatzbereichs auch bei fehlendem Terminalzertifikat, eindeutige Anwesenheitsbuchungen, private Besuchs-/Auslastungsansicht und begründete Korrekturen. Schema 0008 erhält vorherige Daten. [NFC und Anwesenheit](NFC-und-Anwesenheit.md) dokumentiert Bedienung, synthetische Bilder, echte lokale TLS-Tests und die noch offene LXC-/NGINX-/Readerabnahme. Konkrete Hardware, tatsächliche HTTPS-/Netzparameter und organisatorische Regeln bleiben vor echtem Pilotbetrieb festzulegen. E-Mail-Abnahme weiterhin auf später verschoben.
 
 ## Umgesetzter Meilenstein 0.4.0
 
 SMTP-Backend mit Testmail/Aktivierung, verschlüsselte Secrets und Outbox, globale und modulbezogene Ablaufmails, externe PDF-Zertifikate mit Prüfung und separater Praxis, Löschung/Widerruf, Tätigkeitsregeln und Ablaufübersichten sind lokal implementiert. Die [Bedienung mit Prüfplan](E-Mail-und-Zertifikate.md) trennt lokale Tests von noch offener LXC-/SMTP-Abnahme. Neue Rechte verwenden die zentrale Matrix; Schema 0007 erhält bestehende Trainingsdaten. NFC-/Stationszugang, Chat und Anwesenheit folgen weiterhin der Roadmap. Es werden keine fachlichen Inhalte oder Sicherheitsregeln ohne Entscheidung der Hochschule angelegt.
 
-Der Nutzer bestätigt am 4. Dezember eine erfolgreiche Neuinstallation mit der zu diesem Zeitpunkt aktuellen Version auf einem neuen LXC. Version/Revision und Adresse wurden nicht neu übermittelt. Die Adminanleitung wurde unmittelbar in den Bereich nach der Installation aufgenommen. Diese Rückmeldung ist kein Nachweis für das erst danach entwickelte 0.4.0.
+Der Nutzer bestätigt am 4. Dezember eine erfolgreiche Neuinstallation von **0.3.4** auf einem neuen LXC. Genaue Revision und Adresse wurden nicht neu übermittelt. Die Adminanleitung wurde unmittelbar in den Bereich nach der Installation aufgenommen. Diese Rückmeldung ist kein Nachweis für das erst danach entwickelte 0.4.0.
 
 ## Ziel und Pilotumfang
 

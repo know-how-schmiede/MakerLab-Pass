@@ -145,6 +145,62 @@ start_runtime
   assert.match(result.stdout, /enable --now makerlab-pass-reminders.timer makerlab-pass-mail.timer/);
 });
 
+test('configured terminal starts only after portal readiness', () => {
+  const result = run(`${common}
+systemctl() { printf 'SYSTEMCTL %s\\n' "$*"; }
+wait_ready() { printf 'READY_CHECKED\\n'; }
+runtime_at() { [[ $2 == terminal-enabled ]]; }
+start_runtime
+`);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /enable --now makerlab-pass-terminal.service/);
+  assert.ok(result.stdout.indexOf('READY_CHECKED') < result.stdout.indexOf('enable --now makerlab-pass-terminal.service'));
+});
+
+test('terminal units bind both backends to loopback in an isolated output directory', () => {
+  const dir = temp();
+  mkdirSync(`${dir}/units`);
+  const source = readFileSync(path.join(root, 'script/common.sh'), 'utf8');
+  const declaration = 'local units=/etc/systemd/system unit portal_bind="0.0.0.0:$PORT" terminal_bind=\'\'';
+  assert.ok(source.includes(declaration));
+  const isolated = source.replace(declaration, 'local units="$TEST_DIR/units" unit portal_bind="0.0.0.0:$PORT" terminal_bind=\'\'');
+  const result = run(`${isolated}
+runtime_at() { case "$2" in terminal-enabled) return 0;; terminal-bind) printf '127.0.0.1:8081';; *) return 1;; esac; }
+systemctl() { :; }
+systemd-analyze() { :; }
+AUTO_UPDATE=no
+write_units
+`, { TEST_DIR: dir });
+  assert.equal(result.status, 0, result.stderr);
+  const portal = readFileSync(`${dir}/units/makerlab-pass.service`, 'utf8');
+  const terminal = readFileSync(`${dir}/units/makerlab-pass-terminal.service`, 'utf8');
+  assert.match(portal, /--bind 127\.0\.0\.1:8080/);
+  assert.match(terminal, /--bind 127\.0\.0\.1:8081/);
+  assert.match(terminal, /wsgi_terminal:app/);
+  assert.doesNotMatch(terminal, /0\.0\.0\.0/);
+});
+
+test('service reconfiguration stops the old listener before replacing units', () => {
+  const source = readFileSync(path.join(root, 'script/setupMakerLabPassService'), 'utf8');
+  const definition = source.slice(source.indexOf('start_summary Dienste'), source.lastIndexOf('main "$@"'));
+  const dir = temp();
+  mkdirSync(`${dir}/current`);writeFileSync(`${dir}/current/REVISION`, 'synthetic');
+  const result = run(`${common}${definition}
+APP_DIR="$TEST_DIR"
+require_host() { :; }
+load_settings() { :; }
+require_install() { :; }
+runtime_at() { :; }
+stop_runtime() { printf 'STOP_OLD\\n'; }
+write_units() { printf 'WRITE_UNITS\\n'; }
+start_runtime() { printf 'START_NEW\\n'; }
+main
+`, { TEST_DIR: dir });
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(result.stdout.indexOf('STOP_OLD') < result.stdout.indexOf('WRITE_UNITS'));
+  assert.ok(result.stdout.indexOf('WRITE_UNITS') < result.stdout.indexOf('START_NEW'));
+});
+
 test('service access logs omit request URLs containing bearer links', () => {
   const source = readFileSync(path.join(root, 'script/common.sh'), 'utf8');
   assert.match(source, /--access-logformat '%%\(m\)s %%\(s\)s %%\(L\)s'/);

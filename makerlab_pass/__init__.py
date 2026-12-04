@@ -10,7 +10,7 @@ from .config import load_config
 from .database import ROOT, check_database, make_engine
 
 
-def create_app(config_file=None):
+def create_app(config_file=None, *, terminal=False):
     config = load_config(config_file)
     app = Flask(__name__)
     app.config.update(SECRET_KEY=config["secret_key"], DEBUG=False,
@@ -20,9 +20,16 @@ def create_app(config_file=None):
                       SESSION_COOKIE_SECURE=config["mode"] == "production")
     engine = make_engine(config)
     app.extensions["makerlab_engine"] = engine
-    from .accounts import bp
-    from . import training  # Register domain routes with the shared portal security hooks.
-    from . import certificate_routes, mail_routes
+    if terminal:
+        from .terminal import bp
+        app.config.update(SESSION_COOKIE_NAME="makerlab_terminal", SESSION_COOKIE_SECURE=True)
+    else:
+        from .accounts import bp
+        from . import training, certificate_routes, mail_routes, station_admin
+        from .station_security import deny_terminal_portal_access
+        @app.before_request
+        def restrict_workstation():
+            deny_terminal_portal_access(config)
     app.register_blueprint(bp)
 
     def ready():
@@ -36,7 +43,6 @@ def create_app(config_file=None):
         except (OSError, ValueError, SQLAlchemyError):
             return False, "not ready"
 
-    @app.get("/")
     def index():
         # The portal validates the server-side session, including expiry/blocking.
         if session.get("account_session"):
@@ -44,6 +50,8 @@ def create_app(config_file=None):
         healthy, _revision = ready()
         return render_template("index.html", version=__version__, healthy=healthy,
                                mode=config["mode"]), 200 if healthy else 503
+    if not terminal:
+        app.add_url_rule("/", "index", index)
 
     @app.get("/health/ready")
     def health():
@@ -58,9 +66,12 @@ def create_app(config_file=None):
     def response_headers(response):
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Referrer-Policy"] = "no-referrer"
+        # Chrome sends Origin:null on form navigations with no-referrer. Keep
+        # origin information for the terminal's strict same-origin POST checks,
+        # while still excluding paths and account identifiers from referrers.
+        response.headers["Referrer-Policy"] = "strict-origin" if terminal else "no-referrer"
         response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; style-src 'self'; img-src 'self'; "
+            "default-src 'self'; style-src 'self'; img-src 'self'" + (" data:" if terminal else "") + "; "
             "object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
         return response
 

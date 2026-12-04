@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.4.0 · **Stand:** 4. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.0 · **Stand:** 4. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.5.0: Terminal, Karten und Besuche
+
+Chrome bei 1440/390 px mit isolierter SQLite-Datenbank und synthetischer Gatewayidentität: Stations-/Kartenverwaltung, Anwesenheit, reine Logoanzeige, Scan, tatsächliche Kommen-/Gehen-Formularbuchung, Mitarbeiterpasswort, Suche, geschützte seitenweise PDF-Bilder, Praxis-/PDF-Anerkennung sowie separate Zertifikatspraxis. Offlinezustand entfernt sichtbare Personendaten, Wiederverbindung stellt den erlaubten Inhalt wieder her; nach echtem 30-Sekunden-Testlimit kehrt die Mitarbeitersitzung zum Logo zurück. Polling hält die Sitzung nicht aktiv.
+
+Beim echten Browserformular fiel auf, dass `no-referrer` in Chrome Origin:null erzeugt. Die Terminalantwort verwendet daher `strict-origin`; die strenge Origin- und CSRF-Prüfung bleibt bestehen, Pfade werden nicht als Referrer übertragen. Die Portalantwort bleibt bei no-referrer. Alle 20 Bilder `nfc-…-desktop.png` / `-mobil.png` sind ohne horizontalen Seitenüberlauf, ohne fehlende Labels oder defekte Bilder geprüft; Desktop-Scan und mobile Nachweisansicht visuell kontrolliert. Bilder bei den [Bedienungsschritten](NFC-und-Anwesenheit.md), keine neuen Designvorlagen.
+
+`tools/preview_stations.py` ist ausdrücklich nur ein synthetischer TLS-Gateway für die Browserprüfung. Der separate Test `tests/test_terminal_tls.py` prüft echte TLS-Client-Zertifikate mit Test-CA und nachfolgender Sperre. Beides ersetzt keine reale NGINX-/LXC-/Readerabnahme. Keine Produktivkonten, echten Karten oder E-Mail-Zugangsdaten verwendet.
 
 ## Lokale Prüfung 0.4.0: E-Mail und Zertifikate
 

@@ -2,13 +2,25 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.4.0 · **Stand:** 4. Dezember 2026
+**Version:** 0.5.0 · **Stand:** 4. Dezember 2026
 
 Für die erste Arbeit mit Linux gibt es eine eigene [Installations- und Update-Anleitung für Einsteiger](Installation-und-Updates.md). Sie erklärt die Konsolenbedienung, die Setup-Rückfragen und die Diagnosebefehle Schritt für Schritt. Dieser Betriebsleitfaden enthält die ergänzenden technischen Hintergründe und den Wiederherstellungsplan.
 
+## Aktueller Betrieb ab 0.5.0
+
+Das normale Update führt Migration **0008** aus. Konten, Nachweise, Zertifikate und Mailqueues bleiben erhalten; neue NFC-/Anwesenheitsrechte in gespeicherten Matrizen ausdrücklich erteilen. Der vorhandene HTTP-Portaltest bleibt bei deaktiviertem Terminal unverändert möglich. Der bestätigte neu installierte LXC-Stand ist weiterhin 0.3.4, echte Mailtests bleiben auf später verschoben.
+
+Ein aktiviertes echtes Terminal verlangt Produktions-HTTPS, getrennte Hostnamen, einen lokalen vertrauenswürdigen Proxy und ausdrücklich konfigurierte Terminalnetze. Die Anwendung trennt `wsgi.py` und `wsgi_terminal.py`; die Dienste binden dann beide nur an Loopback. `makerlab-pass-terminal.service` nutzt dieselbe Prozesssandbox und Datenbank, aber ausschließlich Terminalrouten und ein eigenes Cookie. `tools/runtime.py terminal-enabled` und `terminal-bind` liefern den Konfigurationsstatus beziehungsweise die sichere lokale Bindeadresse für das Service-Skript.
+
+Das Service-Skript stoppt jetzt den bisherigen Betrieb vor Neuschreiben und Starten der Units. So wird auch eine geänderte Bindeadresse tatsächlich übernommen. Beim ersten Update aus einem älteren Stand einmal das neue `setupMakerLabPassService` verwenden, da der ältere Updater seine bisherigen Servicefunktionen schon geladen hat. Der Terminaldienst wird bei späteren Updates mit angehalten und nur bei aktivierter Konfiguration neu gestartet. Keine zusätzliche Gerätefreiheit im Server-LXC; echter USB-/GPIO-Zugriff betrifft das ausgewählte Readergerät und wird separat eingerichtet.
+
+Vollständige Konfiguration, NGINX-Vorlage, Client-Zertifikatsrotation, Browser-/Readeranbindung und tatsächlicher Prüfplan: [NFC und Anwesenheit](NFC-und-Anwesenheit.md). Die Browserprüfung nutzt einen synthetischen Gatewayadapter; ein separater TLS-Test prüft echte Client-Zertifikate und Sperren. Ein realer NGINX-/LXC-/Reader-Nachweis steht aus. Private Schlüssel und Laufzeitsecret bleiben außerhalb von Git und werden zusammen mit dem Datenbestand gesichert. Eine Änderung des Laufzeitsecrets ohne Datenmigration macht auch bestehende NFC-HMAC-Zuordnungen unbrauchbar.
+
 ## Aktueller Betrieb ab 0.4.0
 
-Der Nutzer bestätigt am 4. Dezember eine weitere erfolgreiche Neuinstallation im neuen LXC, ohne genaue Revisionsausgabe. Adminanlage steht jetzt unmittelbar [nach der Installation](Installation-und-Updates.md#nach-der-installation-ersten-admin-einrichten). Der neue Stand 0.4.0 ist lokal vorbereitet; eine Installation dieses Stands wird dadurch nicht behauptet.
+Der Nutzer verschiebt die echten E-Mail-Prüfungen auf einen späteren Zeitpunkt. SMTP und Erinnerungsregeln bis dahin deaktiviert lassen. Beim erstmaligen Update aus einem älteren Stand einmal `bash /opt/makerlab-pass/current/script/setupMakerLabPassService` ausführen: Der alte Updater hat seine bisherigen Servicefunktionen schon vor dem Releasewechsel geladen und kann die Timer noch deaktiviert lassen. Das neu installierte Service-Skript übernimmt die 0.4.0-Units und Timer. Bei frischem 0.4.0-Setup geschieht dies automatisch. Weitere LXC-Voraussetzungen und spätere DNS-/SMTP-Erreichbarkeit stehen unter [LXC-Vorbereitung](E-Mail-und-Zertifikate.md#lxc-vorbereitung-und-verschobener-mailtest).
+
+Der Nutzer bestätigt am 4. Dezember eine erfolgreiche Neuinstallation von **0.3.4** im neuen LXC, ohne genaue Revisionsausgabe. Adminanlage steht jetzt unmittelbar [nach der Installation](Installation-und-Updates.md#nach-der-installation-ersten-admin-einrichten). Der neue Stand 0.4.0 ist lokal vorbereitet; eine Installation dieses Stands wird dadurch nicht behauptet.
 
 Das normale Update installiert zusätzlich `cryptography` aus der Hash-Lockdatei und führt Migration **0007** aus. Diese erhält bestehende Trainingsnachweise und ergänzt Zertifikats-BLOBs, Tätigkeiten, Anforderungen, Mailoutbox und fachliche Erinnerungsplanung. Vollständige Sicherung vor der Migration verwenden; Rücknahme ausschließlich mit passender Konfiguration/Datenbank und vorherigem Release.
 
