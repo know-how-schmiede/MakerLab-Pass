@@ -63,3 +63,16 @@ footer .footer-content{align-items:center;flex-wrap:wrap;gap:20px}
 .footer-links a{color:#fff;text-underline-offset:4px;overflow-wrap:anywhere;min-height:44px;display:inline-flex;align-items:center}
 .footer-links a:hover{color:var(--accent)}
 @media(max-width:640px){.account-nav .menu-item{flex:1 1 auto;min-width:155px;max-width:100%}.account-nav .menu-item>span:first-of-type{hyphens:auto}footer .footer-content{align-items:flex-start}.footer-links{gap:4px 20px}}
+
+/* Account pictures share one initials fallback across profile and chat. */
+.avatar{position:relative;display:inline-grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;background:#272726;color:#fff;font-size:.875rem;font-weight:750;line-height:1}
+.avatar img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;background:#272726}
+.avatar img[hidden]{display:none}
+.avatar-large{width:88px;height:88px;font-size:1.75rem}
+.avatar-small{width:26px;height:26px;font-size:.65rem}
+.profile-picture-row{display:flex;align-items:center;gap:20px;margin:18px 0;overflow-wrap:anywhere}
+.profile-picture-row>div{min-width:0}.profile-picture-row p{margin:4px 0}
+.profile-picture-row>[data-avatar-preview]{flex:none}
+.avatar-delete-form{margin-top:16px}.postal-address{font-style:normal;overflow-wrap:anywhere}
+.chat-author{display:flex;align-items:center;gap:8px}
+@media(max-width:420px){.profile-picture-row{align-items:flex-start;gap:14px}.avatar-large{width:72px;height:72px}}

@@ -18,6 +18,9 @@ CLIENT_MESSAGES = (
     "Reload the chat and try again.",
     "This send reference was already used. Reload before sending different text.",
     "Connection failed. Please try again.",
+    "Choose a non-empty profile picture up to 4 MiB.",
+    "Preview only. Save to apply the new picture.",
+    "The profile picture could not be read. Use a valid PNG, JPEG or WebP image.",
 )
 
 

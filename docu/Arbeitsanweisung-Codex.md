@@ -2,11 +2,19 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.8 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.9 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
-## Aktueller Auftrag 0.5.8: Profillink, Footer und Hauptmenü
+## Aktuelle Erweiterung 0.5.9: Avatar und Postanschrift
+
+Nach der Planung beauftragt der Nutzer ein optionales Avatar-Bild einschließlich Ersatz bei fehlendem Bild und zusätzlich eine Postanschrift im eigenen Profil. Der Nutzer ordnet diese Erweiterung ausdrücklich Version 0.5.9 zu. Status-/Onlinefunktionen nicht Teil dieses Auftrags. Bild im eigenen Profil auswählen, lokal voransehen, speichern, ersetzen und entfernen. Initialen aus Vor- und Nachname als einheitlichen Ersatz in Chatliste, Gesprächskopf und Nutzerauswahl verwenden; einzelne Autoren im Verlauf erkennbar. Gemeinsamen MakerLab-Gesprächspartner mit ML erhalten. Nur eigene Bilder/Anschrift ändern, bestehende Konto-/Chatrechte beim Bildabruf prüfen; keine öffentlichen Nutzerbilder.
+
+PNG/JPEG/WebP bis 4 MiB und 16 Megapixel, keine Animationen. Quellbild tatsächlich dekodieren, EXIF-Orientierung berücksichtigen, mittig quadratisch auf 256×256 reduzieren und ohne Metadaten neu als PNG speichern. Originaldatei/-name nicht aufbewahren. CSRF, enges Uploadlimit und atomarer Audit ohne Bild-/Adressinhalte. Lokale Vorschau über Blob-URL nur als Bildquelle erlauben. Fehlerhafte Bildabrufe auf Initialen zurückfallen lassen; Bildabrufe verlängern die Sitzung nicht.
+
+Optionale Anschrift als eigenes Formular mit Straße/Hausnummer, Zusatz, Text-Postleitzahl, Ort und Land. Leere Felder speichern entfernt die Anschrift. Keine Änderung durch andere Profilformulare, keine Anzeige im Chat. Vorhandene Kontoleserechte erlauben schreibgeschützte Teamansicht. Migration 0013 legt nur zwei optionale Tabellen mit Kaskadenlöschung an; bestehende Daten erhalten. Zwölf neue Fachprüfungen, insgesamt 230 Pythonprüfungen und Desktop-/Mobilbrowser mit synthetischen Konten erfolgreich. Zwölf neue Bilder in [Konten und Anmeldung](Konten-und-Anmeldung.md). Keine echte Installation verändert; reale Übernahme/Abnahme offen.
+
+## Früherer Auftrag 0.5.8: Profillink, Footer und Hauptmenü
 
 Nutzer beauftragt Version 0.5.8: Beschriftung „Angemeldet als“ entfernen und „Mein Profil“ auf den eigenen Anmeldenamen in der Titelzeile legen. Sitzungsperson auch bei fremder Kontoverwaltung verwenden; E-Mail und Abmelden erhalten. Hauptmenü mit passenden Icons, sichtbaren Beschriftungen, aktuellem Bereich und mobilen Umbrüchen. Zusätzlichen Chat-Ungelesenhinweis erhalten. SVG/HTML/CSS verwenden, keine neuen Rasterbilder nötig.
 

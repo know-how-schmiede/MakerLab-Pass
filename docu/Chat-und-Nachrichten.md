@@ -2,9 +2,15 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Konten](Konten-und-Anmeldung.md) · [E-Mail](E-Mail-und-Zertifikate.md) · [Betrieb](Betrieb.md)
 
-**Version:** 0.5.8 · **Stand:** 5. Dezember 2026
+**Version:** 0.5.9 · **Stand:** 5. Dezember 2026
 
 Jedes Nutzerkonto hat einen bis zur ausdrücklichen Löschung gespeicherten Chat mit **MakerLab**. Auf der Systemseite arbeiten berechtigte Admins, Mitarbeitende und gegebenenfalls Hiwis gemeinsam im Team-Postfach. Nutzer wählen keinen einzelnen Ansprechpartner und benötigen keinen Betreff. Diese Umsetzung ersetzt auf Nutzerwunsch das persönliche Zwei-Personen-Modell aus 0.5.1. Die Aufnahmen zeigen ausschließlich synthetische Konten einer lokalen Testumgebung.
+
+## Profilbilder und Initialen (Erweiterung 0.5.9)
+
+Im eigenen Profil gespeicherte Bilder ersetzen die bisherigen Buchstabenkreise. Ohne Bild werden die Initialen aus Vor- und Nachname angezeigt, beispielsweise **AE**. Team-Chatliste, Gesprächskopf und Nutzerauswahl verwenden die jeweilige Person; Nachrichten zeigen das Bild oder die Initialen ihres tatsächlichen Autors. Für Nutzer bleibt der gemeinsame Gesprächspartner **MakerLab mit ML**. Avataränderungen anderer bereits geöffneter Ansichten beim Neuladen übernehmen.
+
+Bildabrufe prüfen die aktuelle Sitzung und die bestehenden Kontoleserechte oder einen tatsächlich zugänglichen Verlauf mit diesem Nachrichtenautor. Bilder sind nicht öffentlich und ändern keine Chatberechtigungen oder Lesebestätigungen. Die neue Postanschrift bleibt außerhalb des Chats. [Profilbild, Anschrift und lokale Bilder](Konten-und-Anmeldung.md). Schema 0013, keine neue Chat-Migration oder Mailfreigabe.
 
 ## Direkt aus der Kontenliste schreiben
 

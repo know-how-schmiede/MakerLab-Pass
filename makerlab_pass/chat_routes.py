@@ -13,6 +13,7 @@ from .chat import (SETTINGS_KEY, settings, ready, contact_available, conversatio
 from .chat_models import Conversation, ConversationMember, ChatMessage, ChatReceipt
 from .certificate_models import MailOutbox
 from .models import UserAccount, Person
+from .profile_media import avatar_view
 from .permissions import allowed
 
 
@@ -50,6 +51,7 @@ def message_rows(conversation, member, messages):
         person = g.db.get(Person, actor.person_id)
         legacy = g.db.get(Conversation, message.legacy_conversation_id) if message.legacy_conversation_id else None
         rows.append(dict(message=message, own=own, system=message.sender_member_id == system_member.id,
+            avatar=avatar_view(actor, person),
             author=person.first_name + " " + person.last_name, read_at=receipt.read_at, ticket=ticket,
             legacy_subject=legacy.subject if legacy else ""))
     return rows
@@ -84,7 +86,8 @@ def sidebar(team, selected=None):
         if search and search.casefold() not in name.casefold():
             continue
         member = member_for(g.db, conversation.id, g.account.id, team=team)
-        entries.append(dict(conversation=conversation, name=name, unread=len(unread_messages(g.db, member.id)),
+        entries.append(dict(conversation=conversation, name=name, avatar=avatar_view(owner, person) if team else avatar_view(None),
+            unread=len(unread_messages(g.db, member.id)),
             selected=conversation.id == selected, url=url_for("accounts.chat_conversation", conversation_id=conversation.id,
                 **({"team": "1"} if team else {}))))
     return entries
@@ -93,15 +96,17 @@ def sidebar(team, selected=None):
 def workspace(conversation=None, member=None, recipient=None, messages=(), **extra):
     team = member.member_kind == "contact" if member else team_mode()
     title = "MakerLab"
+    heading_avatar = avatar_view(None)
     if team and (recipient or conversation):
         owner = recipient or g.db.get(UserAccount, conversation.participant_account_id)
         person = g.db.get(Person, owner.person_id)
         title = person.first_name + " " + person.last_name
+        heading_avatar = avatar_view(owner, person)
     return render_template("chat/workspace.html", conversation=conversation, member=member, recipient=recipient,
         history_revision=(g.db.get(UserAccount, conversation.participant_account_id) if conversation else recipient).chat_revision
                          if conversation or recipient else None,
         can_delete_chat=bool(conversation and (member.member_kind == "participant" or can("chat.delete_team"))),
-        team=team, team_available=contact_available(g.account, g.permission_policy), chat_title=title,
+        team=team, team_available=contact_available(g.account, g.permission_policy), chat_title=title, heading_avatar=heading_avatar,
         entries=sidebar(team, conversation.id if conversation else None), rows=message_rows(conversation, member, messages) if member else [],
         client_message_id=str(uuid4()), chat_time=chat_time, first_sequence=messages[0].sequence_number if messages else 0,
         last_sequence=messages[-1].sequence_number if messages else 0, **extra)

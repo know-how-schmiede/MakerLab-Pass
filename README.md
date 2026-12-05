@@ -4,11 +4,13 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.5.8** · **Status: shared team chat implemented and locally tested; user confirmed the update to 0.5.0; real email tests deferred**
+**Version: 0.5.9** · **Status: shared team chat implemented and locally tested; user confirmed the update to 0.5.0; real email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
 
-Version 0.5.8 makes the signed-in name a link to the user's own profile and removes the extra “Signed in as” label and profile menu item. The main menu uses labelled controls with icons and a current-section highlight. System administrators configure the MakerLab homepage, legal notice and privacy-policy URLs under **Settings → Webpage**; saved links appear in the public and authenticated footer, while empty fields hide individual links. No database migration is needed beyond schema 0012. See the [account and website guide](docu/Konten-und-Anmeldung.md).
+Version 0.5.8 makes the signed-in name a link to the user's own profile and removes the extra “Signed in as” label and profile menu item. The main menu uses labelled controls with icons and a current-section highlight. System administrators configure the MakerLab homepage, legal notice and privacy-policy URLs under **Settings → Webpage**; saved links appear in the public and authenticated footer, while empty fields hide individual links. See the [account and website guide](docu/Konten-und-Anmeldung.md).
+
+The profile extension in version 0.5.9 adds optional uploaded avatars with a local preview, replacement and removal. First/last initials appear when no picture is stored; the shared MakerLab conversation keeps **ML**, while individual message authors show their own picture or initials. PNG, JPEG and WebP inputs up to 4 MiB/16 megapixels are re-encoded as 256×256 PNG without source metadata. An optional postal address is saved separately and shown only in the user's own profile and authorized account management. **Migration 0013** adds the two optional tables and preserves existing records. No availability status is introduced. See the [profile guide](docu/Konten-und-Anmeldung.md).
 
 Version 0.4.0 adds external PDF certificate submission and review, separate practice confirmation, deletion with linked credit revocation, configurable activity requirements, participant expiry views, encrypted SMTP settings, a test-email activation gate and automatic expiry reminders with a durable outbox. The [email and certificate guide](docu/E-Mail-und-Zertifikate.md) explains the workflow with synthetic desktop/mobile screenshots.
 
@@ -124,7 +126,7 @@ The detailed project documents are maintained in German.
 | [Kiosk test terminal](docu/Kiosk-Testterminal.md) | Separate Debian LXC with Chromium, Openbox, an always-on virtual screen and Windows Remote Desktop; setup and acceptance checks |
 | [Design guide and templates](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop design templates and a mobile example |
 | [Interface checks and earlier test states](docu/Oberflaechenpruefung.md) | Local browser checks, synthetic screenshots and historical runtime observations |
-| [Project version](version.py) | Central version source, currently `0.5.8` |
+| [Project version](version.py) | Central version source, currently `0.5.9` |
 | [License](LICENSE) | MIT license |
 
 ## Proposed technology

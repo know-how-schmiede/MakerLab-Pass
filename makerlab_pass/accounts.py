@@ -30,6 +30,7 @@ GENERIC_MAIL = "If the address is eligible, an email with the next step will be 
 DUMMY_HASH = generate_password_hash("unusable-" + secrets.token_urlsafe(32))
 UPLOAD_FIELD_LIMIT = 64 * 1024
 UPLOAD_BODY_LIMITS = {"accounts.training_document_upload": 20 * 1024 * 1024 + UPLOAD_FIELD_LIMIT,
+                      "accounts.avatar_upload": 4 * 1024 * 1024 + UPLOAD_FIELD_LIMIT,
                       "accounts.certificate_upload": 20 * 1024 * 1024 + UPLOAD_FIELD_LIMIT,
                       "accounts.training_asset_upload": 8 * 1024 * 1024 + UPLOAD_FIELD_LIMIT}
 
@@ -285,7 +286,7 @@ def begin_request():
                 cookie.pop("account_session", None)
             else:
                 g.account, g.auth_session = account, row
-                if request.endpoint not in {"accounts.chat_updates", "accounts.chat_unread"}:
+                if request.endpoint not in {"accounts.chat_updates", "accounts.chat_unread", "accounts.avatar_image"}:
                     row.last_seen_at = now()
     if request.method == "POST":
         form = request.form
@@ -337,6 +338,9 @@ def conflict(_error):
 @bp.errorhandler(RequestEntityTooLarge)
 def request_too_large(_error):
     audit("request.too_large", result="denied")
+    if request.endpoint == "accounts.avatar_upload":
+        return render_template("accounts/message.html", title="Request exceeds the limits",
+            message="Profile pictures may be up to 4 MiB. Keep additional form fields small and try again."), 413
     return render_template("accounts/message.html", title="Request exceeds the limits",
         message="PDF uploads may be up to 20 MiB and other attachments up to 8 MiB. "
                 "Keep additional form fields small and try again."), 413
@@ -351,11 +355,13 @@ def database_failure(_error):
 
 @bp.context_processor
 def template_context():
+    from .profile_media import avatar_view, address_values
     from .chat_routes import unread_count
     from .chat import can_start_team_chat, team_chat_unavailable_reason
     return dict(account=g.account, csrf=cookie.get("csrf"), version=__version__, roles=ROLES,
                 chat_unread=unread_count(g.db, g.account, g.permission_policy),
                 signed_in_person=g.db.get(Person, g.account.person_id) if g.account else None,
+                avatar_view=avatar_view, address_values=address_values,
                 role_labels=ROLE_LABELS, account_setup_complete=account_setup_complete,
                 mail_enabled=mail_available(), can=can,
                 admin_password_reset_ticket=admin_password_reset_ticket,

@@ -318,7 +318,7 @@ class ChatTest(unittest.TestCase):
                 conn.execute(text("INSERT INTO mail_outbox(id,recipient_account_id,template_key,payload_ciphertext,message_id,status,attempt_count,next_attempt_at,lease_until,created_at) VALUES(42,3,'chat','synthetic','<legacy@example.edu>','queued',2,123,0,'synthetic')"))
                 conn.execute(text("INSERT INTO chat_notification_jobs(id,recipient_member_id,episode_number,first_unread_message_id,due_at,outbox_id) VALUES(1,4,1,3,123,42)"))
                 conn.execute(text("INSERT INTO system_settings(key,value_json) VALUES('chat_settings',:value)"),dict(value=json.dumps(dict(revision=1,contact_ids=[2],mail_enabled=True,unread_delay_minutes=60))))
-            migrate(engine);migrate(engine);self.assertEqual(check_database(engine),"0012")
+            migrate(engine);migrate(engine);self.assertEqual(check_database(engine),"0013")
             with Session(engine) as db:
                 self.assertEqual(db.get(Conversation,2).merged_into_id,1)
                 messages=db.scalars(select(ChatMessage).order_by(ChatMessage.sequence_number)).all()

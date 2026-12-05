@@ -27,7 +27,7 @@ def create_app(config_file=None, *, terminal=False):
         app.config.update(SESSION_COOKIE_NAME="makerlab_terminal", SESSION_COOKIE_SECURE=True)
     else:
         from .accounts import bp
-        from . import training, certificate_routes, mail_routes, station_admin, chat_routes, webpage
+        from . import training, certificate_routes, mail_routes, station_admin, chat_routes, webpage, profile_media
         app.context_processor(webpage.footer_context)
         from .station_security import deny_terminal_portal_access
         @app.before_request
@@ -76,7 +76,7 @@ def create_app(config_file=None, *, terminal=False):
         # while still excluding paths and account identifiers from referrers.
         response.headers["Referrer-Policy"] = "strict-origin" if terminal else "no-referrer"
         response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; style-src 'self'; img-src 'self'" + (" data:" if terminal else "") + "; "
+            "default-src 'self'; style-src 'self'; img-src 'self'" + (" data:" if terminal else " blob:") + "; "
             "object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
         return response
 

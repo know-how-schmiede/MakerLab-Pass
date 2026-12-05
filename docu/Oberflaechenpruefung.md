@@ -2,9 +2,19 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.8 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.9 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.5.9: Avatar und Anschrift
+
+230 Pythonprüfungen erfolgreich, darunter zwölf neue Prüfungen in tests/test_profile_media.py. PNG/JPEG/WebP, Neuformatierung ohne EXIF, Initialen einschließlich Unicode, neuer MakerLab-Standard ML, persistente Bilder/Anschriften über neue Appinstanz und isolierte Konten geprüft. Ungültige Inhalte, beschädigte Bilder, Animationen, Größen-/Pixelgrenzen, CSRF, Pflichtpasswortwechsel und ausstehende Konten abweisen. Fremde Schreibziele wirkungslos, private Bildabrufe nur mit eigenem, passendem Konto- oder tatsächlichem Chatverlaufszugriff. Rechteentzug und gelöschter Verlauf nehmen den Bildzugriff zurück; Bildabruf verlängert Sitzung nicht.
+
+Adresse optional, führende Nullen erhalten, Steuerzeichen/Überlängen abweisen, Ausgabe escapen, unabhängig von anderen Profilformularen und aus dem Chat heraushalten. Vollständiges Leeren entfernt sie. Auditfehler bei Bildaustausch, Bildentfernung und Adressänderung rollen Daten vollständig zurück. Kontolöschung entfernt beide optionalen Datensätze. Upgrade 0012 → 0013 erhält alle vorhandenen Tabelleninhalte; erneute Migration unschädlich. Große temporäre Multipart-Eingabeströme im Test ausdrücklich geschlossen; alle zwölf Profilprüfungen danach nochmals ohne Ressourcenwarnungen erfolgreich.
+
+tools/preview_avatar.py und tools/capture-avatar.mjs mit drei isolierten synthetischen Browserkonten, deaktiviertem Versand und 1440/390 px: Initialen, lokales Blob-Vorschaubild vor dem Speichern, Speichern, unerlaubter Bildabruf durch fremden Nutzer, Postanschrift, tatsächliche Autorenbilder in beiden Chatansichten, ML-Teamkennung, Fehler-Fallback, Bild-/Adressentfernung und berechtigte schreibgeschützte Teamansicht. Keine fehlenden Formularlabels, defekten sichtbaren Bilder oder horizontaler Überlauf. Bei der Sichtprüfung mobile Überdeckung von Bild und Nachbartext korrigiert; Browser prüft deren Abstände nun zusätzlich. Profil mobil und Nutzerchat Desktop visuell kontrolliert. Zwölf neue Bilder in [Konten und Anmeldung](Konten-und-Anmeldung.md).
+
+Schema jetzt 0013, Projektversion gemäß ausdrücklicher Nutzervorgabe 0.5.9. Keine echte Installation oder Nutzerdaten geändert. Reale Übernahme und Benutzerabnahme offen.
 
 ## Lokale Prüfung 0.5.8: Navigation und Footer
 

@@ -2,11 +2,17 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.8 · **Stand:** 5. Dezember 2026
+**Version:** 0.5.9 · **Stand:** 5. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Erweiterung 0.5.9: Profilbild und Anschrift, Schema 0013
+
+Der bestehende Updateweg führt vor dem Start der neuen Anwendung Migration **0013** aus. Sie ergänzt die optionalen Tabellen für Profilbilder und Postanschriften; alte Konten, Chats, Sitzungen und übrige Fachdaten bleiben erhalten. Nach dem Update beginnen vorhandene Konten ohne Bild und Anschrift. Keine neue Bibliothek, kein externer Bilddienst, kein zusätzlicher Dateispeicher und keine neue Mailkonfiguration erforderlich; vorhandenes Pillow wird verwendet. Bilder und Anschriften liegen in der bestehenden SQLite-Datenbank und werden mit ihr gesichert.
+
+Nach Übernahme mit vorgesehenen Testkonten eigenes Profil öffnen, Bild auswählen/Vorschau/speichern, im Chat prüfen und Bild wieder entfernen. Ohne Bild müssen Vor-/Nachnamensinitialen erscheinen, der gemeinsame MakerLab-Chat behält ML. Optionale Anschrift speichern, nach erneuter Anmeldung und in berechtigter Kontoverwaltung prüfen; im Chat darf sie nicht erscheinen. Leere Adressfelder speichern entfernt die Anschrift. [Bedienung und lokale Bilder](Konten-und-Anmeldung.md). Die Projektversion ist gemäß Nutzervorgabe 0.5.9; tatsächliches Update und Benutzerabnahme bleiben offen.
 
 ## Ergänzung 0.5.7: Admin-Passwortreset
 

@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.8 · **Stand:** 5. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.5.9 · **Stand:** 5. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Optionale Avatare und Postanschrift ab 0.5.9
+
+Ein gemeinsamer runder Avatar-Baustein für Profil und Chat: 40 px im Chatkopf/Listen, 26 px bei Nachrichtenautoren und größer im Profil. Ohne Bild zwei Initialen aus Vor- und Nachname, für den gemeinsamen MakerLab-Gesprächspartner ML. Namen daneben sichtbar lassen; Bilder und Initialen sind dekorativ, keine Ersatzbeschriftung. Fehlgeschlagene Bilder ausblenden und Initialen sichtbar machen. Vorschau im eigenen Profil lokal, mittig quadratisch und mit Hinweis auf erforderliches Speichern. Mobile Bildvorschau darf den Nachbartext nicht überdecken.
+
+Optionale Postanschrift als eigener Formularabschnitt mit separatem Speichern und international nutzbarer Text-Postleitzahl. Keine Anschrift im Chat. Es werden keine neuen Standardbilder oder fremden Logos vorgegeben. Aktuelle synthetische Laufzeitbilder stehen in [Konten und Anmeldung](Konten-und-Anmeldung.md), keine neuen Designvorlagen.
 
 ## Hauptmenü und Profillink ab 0.5.8
 

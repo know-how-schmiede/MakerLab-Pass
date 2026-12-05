@@ -2,9 +2,18 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.8
+**Aktuelle Version:** 0.5.9
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 5. Dezember 2026 — Version 0.5.9 — Avatar, Initialen und Postanschrift
+
+- Nutzer beauftragt nach der Planung das optionale Avatar-Bild samt Ersatz bei fehlendem Bild und eine Postanschrift im eigenen Profil. Auf ausdrückliche Zuordnung durch den Nutzer als Version 0.5.9 führen; Navigation und Footer bleiben Version 0.5.8. Erreichbarkeits-/Onlinestatus bleibt ein möglicher späterer Schritt.
+- Eigenes Bild mit lokaler Vorschau auswählen, speichern, ersetzen und entfernen. PNG/JPEG/WebP bis 4 MiB/16 Megapixel, keine Animationen; mittig quadratisch, EXIF-Orientierung berücksichtigen, als 256×256-PNG ohne Quellmetadaten speichern. Bestehendes Pillow verwenden, kein externer Dienst. Fehlerhafte Bildabrufe zeigen Initialen.
+- Chatliste/-kopf und Nutzerauswahl zeigen Bild oder Vor-/Nachnamensinitialen; tatsächliche Autoren im Verlauf ebenfalls. Gemeinsamer MakerLab-Gesprächspartner bleibt ML. Bildabrufe nur mit aktueller Sitzung und eigenen bzw. bestehenden Konto-/Chatverlaufsrechten; Sitzung dabei nicht verlängern.
+- Optionale Anschrift separat speichern/entfernen; Straße/Hausnummer, Zusatz, Text-Postleitzahl, Ort und Land. Teamansicht nur mit vorhandenen Kontoleserechten und schreibgeschützt. Keine Anschrift im Chat. CSRF und atomarer Audit ohne Bild-/Adressinhalte.
+- Migration 0013 ergänzt zwei Tabellen mit Kaskadenlöschung, bestehende Datensätze unverändert erhalten. Zwölf neue Fachprüfungen zu Formaten/Metadaten, Limits, Zugriffs-/CSRF-Grenzen, Rechteentzug, Audit-Rollback, Persistenz, Löschung und Migration. Insgesamt 230 Pythonprüfungen erfolgreich; große temporäre Multipart-Testdateien anschließend ausdrücklich schließen, zwölf Profilprüfungen nochmals ohne Ressourcenwarnungen erfolgreich.
+- Browser bei 1440/390 px mit drei isolierten synthetischen Sitzungen: Initialen, Blob-Vorschau, Upload, verbotener Fremdzugriff, unabhängige Anschrift, beide Chatansichten, Bildfehler, Bild-/Adressentfernung und berechtigte Teamansicht. Zwölf neue Bilder in [Konten und Anmeldung](Konten-und-Anmeldung.md). Mobile Überdeckung von Avatar und Nachbartext bei Sichtprüfung korrigiert und erneut geprüft. Keine echte Installation oder Mailkonfiguration verändert; reale Übernahme/Abnahme offen.
 
 ## 5. Dezember 2026 — Version 0.5.8 — Profillink, Hauptmenü und Footer
 

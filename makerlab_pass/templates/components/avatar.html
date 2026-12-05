@@ -1,0 +1,3 @@
+{% macro avatar(view, extra='') -%}
+<span class="avatar {{ extra }}" aria-hidden="true"><span>{{ view.initials }}</span>{% if view.url %}<img src="{{ view.url }}" alt="" width="256" height="256" loading="lazy" decoding="async">{% endif %}</span>
+{%- endmacro %}

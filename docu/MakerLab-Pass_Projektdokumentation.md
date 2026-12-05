@@ -2,9 +2,15 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.5.8 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.5.9 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Erweiterung 0.5.9: optionale Avatare und Postanschrift
+
+Nutzer beauftragt nach der Planung das optionale Profilbild einschließlich Initialen-Ersatz sowie eine Postanschrift im eigenen Profil und ordnet die Erweiterung ausdrücklich Version 0.5.9 zu. Upload mit lokaler Vorschau, Austausch und Löschen; PNG/JPEG/WebP bis 4 MiB/16 Megapixel, keine Animationen. Normalisiertes 256×256-PNG ohne Quellmetadaten in privater Datenbanktabelle. Bilddarstellung in Profil, Chatliste/-kopf, Nutzerauswahl und bei tatsächlichen Nachrichtenautoren. Ohne Bild Initialen aus Vor- und Nachname; gemeinsamer MakerLab-Gesprächspartner bleibt ML. Eigene oder bestehende Konto-/Chatverlaufsrechte bei jedem Bildabruf prüfen; keine öffentlich abrufbaren Nutzerbilder.
+
+Optionale Anschrift mit Straße/Hausnummer, Zusatz, Text-Postleitzahl, Ort und Land unabhängig speichern/entfernen. Eigener Schreibzugriff, vorhandene Team-Kontoleserechte zur schreibgeschützten Ansicht; keine Anschrift im Chat. Migration 0013 ergänzt zwei Tabellen ohne Veränderung bestehender Datensätze. Audit ohne Bilder/Adressinhalte, transaktionaler Rollback und reguläres Mitlöschen bei erlaubter Kontolöschung. Erreichbarkeitsstatus bleibt ein möglicher späterer Schritt. [Bedienung und Nachweise](Konten-und-Anmeldung.md).
 
 ## Ergänzung 0.5.8: Navigation und Website-Links
 

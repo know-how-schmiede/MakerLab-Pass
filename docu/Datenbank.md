@@ -2,7 +2,15 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.5.8 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl und Chatlöschung bis Schema 0012 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.5.9 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0013 implementiert; spätere Erweiterungen im Entwurf
+
+## Erweiterung 0.5.9: Avatar und Postanschrift, Schema 0013
+
+Migration 0013 legt ausschließlich zwei optionale Tabellen an; bestehende Tabellen und Datensätze bleiben unverändert. account_avatars verwendet account_id als Primär-/Fremdschlüssel mit ON DELETE CASCADE auf user_accounts, content_hash (SHA-256) für die Bild-URL und einen verzögert geladenen PNG-BLOB. Nur ein normalisiertes 256×256-Bild speichern, keine Originaldatei, keinen ursprünglichen Dateinamen und keine EXIF-/GPS-Metadaten. Größenlimit 4 MiB/16 Megapixel vor Verarbeitung, Animationen und andere Formate ablehnen. Tatsächlicher PNG-Bildabruf nur nach aktueller Anmeldung und eigenem, passendem Konto- oder zulässigem Chatverlaufszugriff. Bildabrufe verlängern die Sitzung nicht.
+
+postal_addresses verwendet person_id als Primär-/Fremdschlüssel mit ON DELETE CASCADE auf people. Felder street_address und address_extra je 150 Zeichen, postal_code 20, city und country je 100 Zeichen; alle nicht-null mit leerem Standard. Postleitzahlen bleiben Text. Keine Pflichtanschrift und keine Änderung bestehender Personfelder. Ausschließlich eigenes Formular schreibt die Anschrift; bestehende Kontoleserechte erlauben schreibgeschützte Teamansicht. Alle leeren Felder entfernen den Datensatz.
+
+Audit account.avatar_changed, account.avatar_deleted und account.address_changed nur mit Akteur/Ziel, ohne Bilddaten, Bildhash, Originaldateinamen oder Adressinhalte. Datenänderung und Audit atomar zurückrollen. Bildentfernung löscht den BLOB, reguläre Kontolöschung entfernt beide optionalen Datensätze über die Fremdschlüssel. Datensicherung umfasst die zusätzlichen Tabellen; nach Rücksicherung wieder vorhandene Daten wie übrige Profildaten behandeln. Bereits geöffnete Browseransichten können ein zuvor geladenes Bild bis zum Neuladen anzeigen.
 
 ## Ergänzung 0.5.8: öffentliche Footer-Links
 

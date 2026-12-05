@@ -2,7 +2,7 @@
 
 from datetime import date, datetime, timezone
 
-from sqlalchemy import Boolean, CheckConstraint, Date, ForeignKey, Index, String, Text
+from sqlalchemy import Boolean, CheckConstraint, Date, ForeignKey, Index, LargeBinary, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -46,6 +46,23 @@ class UserAccount(Base):
         CheckConstraint("ui_language IN ('en','de')", name="ck_user_accounts_ui_language"),
         CheckConstraint("chat_revision >= 0", name="ck_user_accounts_chat_revision"),
     )
+
+
+class AccountAvatar(Base):
+    __tablename__ = "account_avatars"
+    account_id: Mapped[int] = mapped_column(ForeignKey("user_accounts.id", ondelete="CASCADE"), primary_key=True)
+    content_hash: Mapped[str] = mapped_column(String(64))
+    data: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+
+
+class PostalAddress(Base):
+    __tablename__ = "postal_addresses"
+    person_id: Mapped[int] = mapped_column(ForeignKey("people.id", ondelete="CASCADE"), primary_key=True)
+    street_address: Mapped[str] = mapped_column(String(150), default="", server_default="")
+    address_extra: Mapped[str] = mapped_column(String(150), default="", server_default="")
+    postal_code: Mapped[str] = mapped_column(String(20), default="", server_default="")
+    city: Mapped[str] = mapped_column(String(100), default="", server_default="")
+    country: Mapped[str] = mapped_column(String(100), default="", server_default="")
 
 
 class AuditEvent(Base):

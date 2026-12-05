@@ -2,7 +2,25 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.8 · **Stand:** 5. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.5.9 · **Stand:** 5. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+
+## Profilbild und Postanschrift (Erweiterung 0.5.9)
+
+Über den eigenen Namen in der Titelzeile **Mein Profil** öffnen. Unter **Profilbild** ein PNG-, JPEG- oder WebP-Bild auswählen. Die lokale Vorschau zeigt den mittigen quadratischen Ausschnitt; erst **Profilbild speichern** übernimmt ihn dauerhaft. Zulässig sind unbewegte Bilder bis **4 MiB und 16 Megapixel**. Die Anwendung speichert ein 256×256-PNG ohne ursprüngliche Metadaten wie GPS-Position, Kameraangaben oder Dateinamen. Es wird kein externes Bildkonto verwendet.
+
+Ein anderes Bild auswählen und speichern ersetzt das bisherige. **Profilbild entfernen** löscht die gespeicherten Bilddaten; danach erscheinen die Initialen aus Vor- und Nachname, etwa **AE** für Alex Example. Das gilt auch für Konten, die noch nie ein Bild hatten. Bei einem fehlgeschlagenen Bildabruf blendet die Oberfläche das Bild aus und zeigt ebenfalls die Initialen. Ein anderer bereits geöffneter Chat übernimmt Änderungen beim Neuladen.
+
+Im Team-Postfach erscheinen Nutzerbilder in der Chatliste, im Gesprächskopf und bei der Auswahl eines Nutzers. Einzelne Nachrichten zeigen das Bild oder die Initialen des tatsächlichen Autors. Der gemeinsame Gesprächspartner bleibt für Nutzer **MakerLab mit ML**. Bilder sind nur nach Anmeldung und mit eigenem, passendem Kontolese- oder tatsächlichem Chatverlaufszugriff abrufbar. Ein Fremdkonto kann das eigene Bildformular nicht zum Ändern fremder Bilder verwenden. Ein Erreichbarkeits-/Onlinestatus ist nicht Teil dieser Erweiterung.
+
+Unter **Postanschrift (optional)** lassen sich **Straße und Hausnummer, Adresszusatz, Postleitzahl, Ort und Land** speichern. Führende Nullen und internationale Postleitzahlen bleiben als Text erhalten. **Postanschrift speichern** ist unabhängig von Profil-, Sprach- und Bildänderungen. Zum Entfernen sämtliche Adressfelder leeren und speichern. Die Adresse ist nur im eigenen Profil und für Teammitglieder mit den bestehenden Kontoleserechten unter **Konto öffnen** sichtbar; dort wird sie schreibgeschützt angezeigt. Sie erscheint weder im Chat noch auf öffentlichen Seiten.
+
+![Profilbild auswählen und vor dem Speichern lokal ansehen, synthetischer Desktoptest](screenshots/avatar-vorschau-desktop.png)
+
+![Gemeinsamer MakerLab-Chat mit persönlichen Autorenbildern, synthetischer Desktoptest](screenshots/avatar-chat-user-desktop.png)
+
+Weitere lokale Bilder: [Initialen Desktop](screenshots/avatar-initialen-desktop.png), [Initialen mobil](screenshots/avatar-initialen-mobil.png), [Vorschau mobil](screenshots/avatar-vorschau-mobil.png), [Profil mit Anschrift Desktop](screenshots/avatar-profil-desktop.png), [Profil mit Anschrift mobil](screenshots/avatar-profil-mobil.png), [Team-Chat Desktop](screenshots/avatar-chat-team-desktop.png), [Team-Chat mobil](screenshots/avatar-chat-team-mobil.png), [Nutzer-Chat mobil](screenshots/avatar-chat-user-mobil.png), [Bild entfernt Desktop](screenshots/avatar-entfernt-desktop.png), [Bild entfernt mobil](screenshots/avatar-entfernt-mobil.png).
+
+Schema jetzt **0013**, Projektversion **0.5.9** gemäß Nutzervorgabe. Bestehende Konten beginnen beim ersten Upgrade ohne Avatar und ohne Anschrift. Reale Übernahme und Benutzerabnahme offen; die Bilder zeigen ausschließlich synthetische Testkonten.
 
 ## Profil, Hauptmenü und Footer (0.5.8)
 
