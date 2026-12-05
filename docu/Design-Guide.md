@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.3 · **Stand:** 5. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.5.4 · **Stand:** 5. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Sprachen ab 0.5.4
+
+Englisch bleibt Standard, Deutsch ist im eigenen Profil dauerhaft wählbar. Längere deutsche Beschriftungen müssen bei 390 px ohne Seitenüberlauf umbrechen; zugängliche Beschriftungen und dynamische JavaScript-Texte mit übersetzen. Gespeicherte Namen und Inhalte nicht übersetzen. Sprachwahl separat von Profildaten und Einweisungsinhalten darstellen. Aktuelle Laufzeitbilder stehen in [Sprachen](Sprachen.md); historische englische Designvorlagen bleiben erhalten.
 
 ## Titelzeile ab 0.5.3
 

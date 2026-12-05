@@ -38,9 +38,11 @@ class UserAccount(Base):
     email_verified_at: Mapped[str | None] = mapped_column(String(40))
     admin_provisioned_at: Mapped[str | None] = mapped_column(String(40))
     must_change_password: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
+    ui_language: Mapped[str] = mapped_column(String(2), default="en", server_default="en")
     __table_args__ = (
         CheckConstraint("role IN ('system_admin','admin','staff','hiwi','participant')", name="ck_user_accounts_role"),
         CheckConstraint("status IN ('active','pending','blocked')", name="ck_user_accounts_status"),
+        CheckConstraint("ui_language IN ('en','de')", name="ck_user_accounts_ui_language"),
     )
 
 

@@ -1,5 +1,6 @@
 // Read receipts are explicit: foreground + focus + a visible incoming bubble.
 (() => {
+  const t=window.makerlabTranslate;
   const badge=document.querySelector('[data-chat-unread]');
   const panel=document.querySelector('[data-chat-conversation]');
   document.querySelector('#chat-user-search')?.addEventListener('input',event=>{
@@ -12,19 +13,21 @@
     const indicator=document.querySelector('[data-chat-indicator]');
     if(indicator){
       indicator.hidden=!value;
-      indicator.querySelector('[data-chat-unread-label]').textContent=`${value} unread messages`;
+      indicator.querySelector('[data-chat-unread-label]').textContent=t(value===1?'%(count)s unread message':'%(count)s unread messages',{count:value});
     }
   };
   const json=async(url,options={})=>{
-    const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(8000),...options});
-    if(response.redirected||response.status===403){const error=Error('Conversation unavailable. Sign in again or contact the team.');error.denied=true;throw error;}
-    const data=await response.json();if(!response.ok)throw Error(data.error||'Your change could not be saved.');return data;
+    let response;
+    try{response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(8000),...options});}
+    catch{throw Error(t('Connection failed. Please try again.'));}
+    if(response.redirected||response.status===403){const error=Error(t('Conversation unavailable. Sign in again or contact the team.'));error.denied=true;throw error;}
+    const data=await response.json();if(!response.ok)throw Error(t(data.error||'Your change could not be saved.'));return data;
   };
   if(!panel){if(badge)setInterval(()=>json('/messages/unread').then(data=>updateBadge(data.unread)).catch(()=>{}),15000);return;}
   const id=panel.dataset.chatConversation,feed=panel.querySelector('.chat-feed'),form=panel.querySelector('form'),status=panel.querySelector('#chat-status');
   const side=panel.dataset.team==='1'?'team=1&':'';
   const updateThread=data=>{const pill=document.querySelector('[aria-current=page] [data-thread-unread]');if(pill){pill.textContent=data.conversation_unread;pill.hidden=!data.conversation_unread;}};
-  const markRead=element=>{element.removeAttribute('data-read-ticket');element.querySelector('[data-delivery]').textContent=element.dataset.system==='true'?'Read':'Read by team';};
+  const markRead=element=>{element.removeAttribute('data-read-ticket');element.querySelector('[data-delivery]').textContent=t(element.dataset.system==='true'?'Read':'Read by team');};
   let after=Number(panel.dataset.lastSequence),polling=false,reading=false,sending=false,lastActivity=0,stopped=false;
   const fail=error=>{status.textContent=error.message;if(error.denied){stopped=true;feed.replaceChildren();form.hidden=true;document.querySelector('.chat-sidebar')?.replaceChildren();document.querySelector('.chat-room-heading')?.replaceChildren();}};
   const unreadElements=()=>[...feed.querySelectorAll('[data-read-ticket]')];

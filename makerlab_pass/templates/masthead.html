@@ -6,11 +6,11 @@
     </a>
     {% if account %}
     <div class="session-controls">
-      <div class="signed-in-user"><span>Signed in as</span><strong>{{ signed_in_person.first_name }} {{ signed_in_person.last_name }}</strong><span>{{ account.email_normalized }}</span></div>
-      <form method="post" action="{{ url_for('accounts.logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="quiet">Sign out</button></form>
+      <div class="signed-in-user"><span>{{ _("Signed in as") }}</span><strong>{{ signed_in_person.first_name }} {{ signed_in_person.last_name }}</strong><span>{{ account.email_normalized }}</span></div>
+      <form method="post" action="{{ url_for('accounts.logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="quiet">{{ _("Sign out") }}</button></form>
     </div>
     {% else %}
-    <a class="button header-login" href="{{ url_for('accounts.login') }}">Log in</a>
+    <a class="button header-login" href="{{ url_for('accounts.login') }}">{{ _("Log in") }}</a>
     {% endif %}
   </div>
 </header>

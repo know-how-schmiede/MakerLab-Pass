@@ -2,11 +2,21 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.3 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.4 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
-## Aktueller Auftrag 0.5.3: Titelzeile und Nachrichtenhinweis
+## Aktueller Auftrag 0.5.4: deutsche Oberfläche und persistente Sprachwahl
+
+Nutzer akzeptiert am 5. Dezember die bisherige Gestaltung von 0.5.3 („passt soweit“) und beauftragt Version 0.5.4: Deutsch als weitere Oberflächensprache, dauerhaft auswählbar in den eigenen Profileinstellungen. Dies ist keine gesonderte Bestätigung einer realen Installation von 0.5.3.
+
+Englisch als Standard erhalten, Deutsch über separates Profilformular speichern. Auswahl ausschließlich am angemeldeten Konto; andere Sitzungen und Geräte übernehmen sie bei der nächsten Anfrage nach Anmeldung. Fremde Kontoverwaltung verwendet die eigene Sprache. Sprachwahl unabhängig von Profildaten und Einweisungs-/PDF-Sprache; Inhalte, Namen und Chattexte unverändert lassen. Öffentliche Anmeldung bleibt Englisch. Keine ungefragte automatische Browser-Sprachauswahl.
+
+Migration 0011 mit geprüftem Standard `en` und erlaubten Werten `en`/`de`; bestehende Konten und Referenzen erhalten. Änderung mit CSRF, aktiver Sitzung und atomarem Audit; ungültige Werte ablehnen. Portal-/Verwaltungstemplates, Status-/Formularmeldungen und dynamische JavaScript-Meldungen über expliziten Katalog übersetzen. Fehlende Schlüssel auf Englisch zurückfallen lassen. Terminal, ausgehende E-Mails und Betriebsausgaben bleiben ein eigenes Arbeitspaket.
+
+Neun neue Persistenz-, Isolations-, Migrations-, Audit- und Katalogprüfungen sowie Desktop-/Mobilbrowser. Ablauf, synthetische Bilder, Grenzen und offene reale Nachtests in [Sprachen](Sprachen.md), [Oberflächenprüfung](Oberflaechenpruefung.md) und Timeline dokumentieren. Keine echte Installation oder Mailkonfiguration ändern.
+
+## Früherer Auftrag 0.5.3: Titelzeile und Nachrichtenhinweis
 
 Nutzer beauftragt Version 0.5.3: Login rechts in der Homepage-Titelzeile; angemeldet an derselben Stelle eigener Name, E-Mail und Abmelden statt der bisherigen Anzeige im Hauptmenü. Gemeinsame Titelzeile für öffentliche Homepage und Kontoseiten; Identität weiterhin ausschließlich aus der angemeldeten Sitzung, auch bei Verwaltung fremder Konten. Bestehende englische Oberflächensprache erhalten.
 

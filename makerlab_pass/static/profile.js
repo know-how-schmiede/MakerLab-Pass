@@ -1,4 +1,5 @@
 // Filter programme choices by faculty and clear a selection on organisation changes.
+const translateUI=window.makerlabTranslate;
 for (const viewer of document.querySelectorAll('[data-pdf-viewer]')) {
   const scales = [100, 150, 200, 300];
   let index = 0;
@@ -17,7 +18,7 @@ for (const viewer of document.querySelectorAll('[data-pdf-viewer]')) {
 }
 for (const checkbox of document.querySelectorAll('.permission-check input:not(:disabled)')) {
   checkbox.addEventListener('change', () => {
-    checkbox.nextElementSibling.textContent = checkbox.checked ? 'Allowed' : 'Not allowed';
+    checkbox.nextElementSibling.textContent = translateUI(checkbox.checked ? 'Allowed' : 'Not allowed');
   });
 }
 for (const form of document.forms) {
@@ -74,7 +75,7 @@ for (const form of document.forms) {
     manual.disabled = !direct;
     for (const field of manual.querySelectorAll('input[type=password]')) field.required = direct;
     invitation.hidden = direct;
-    form.querySelector('button').textContent = direct ? 'Create user' : 'Send invitation';
+    form.querySelector('button').textContent = translateUI(direct ? 'Create user' : 'Send invitation');
   }
   method.addEventListener('change', updateCreationMethod);
   updateCreationMethod();

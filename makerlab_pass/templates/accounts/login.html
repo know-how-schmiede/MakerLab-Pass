@@ -1,11 +1,11 @@
 {% extends 'accounts/base.html' %}
-{% block title %}Sign in{% endblock %}
+{% block title %}{{ _("Sign in") }}{% endblock %}
 {% block content %}
-<div class="account-heading"><p class="eyebrow">Your MakerLab account</p><h1>Welcome back.</h1><p>Sign in to see your account status and manage your profile.</p></div>
-<section class="form-card narrow"><h2>Sign in</h2>
+<div class="account-heading"><p class="eyebrow">{{ _("Your MakerLab account") }}</p><h1>{{ _("Welcome back.") }}</h1><p>{{ _("Sign in to see your account status and manage your profile.") }}</p></div>
+<section class="form-card narrow"><h2>{{ _("Sign in") }}</h2>
 <form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
-<label>Email address<input name="email" type="email" autocomplete="username" maxlength="254" required></label>
-<label>Password<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
-<button class="button">Sign in</button></form>
-<p><a href="{{ url_for('accounts.forgot') }}">Forgot your password?</a></p><p>New here? <a href="{{ url_for('accounts.register') }}">Create an account</a></p></section>
+<label>{{ _("Email address") }}<input name="email" type="email" autocomplete="username" maxlength="254" required></label>
+<label>{{ _("Password") }}<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
+<button class="button">{{ _("Sign in") }}</button></form>
+<p><a href="{{ url_for('accounts.forgot') }}">{{ _("Forgot your password?") }}</a></p><p>{{ _("New here?") }} <a href="{{ url_for('accounts.register') }}">{{ _("Create an account") }}</a></p></section>
 {% endblock %}

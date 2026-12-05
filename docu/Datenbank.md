@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.5.3 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche und Chat bis Schema 0010 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.5.4 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat und Sprachwahl bis Schema 0011 implementiert; spätere Erweiterungen im Entwurf
+
+## Ergänzung 0.5.4: persistente Oberflächensprache
+
+Migration 0011 ergänzt `user_accounts.ui_language VARCHAR(2) NOT NULL DEFAULT 'en'` mit Check auf `en`/`de`, ohne Neuaufbau der referenzierten Kontotabelle. Bestehende Konten starten auf Englisch. Die Sprache gehört zum Konto, nicht zu Personengruppe, Sitzung, Einweisungsfassung oder Systemeinstellung. `account.language_changed` dokumentiert vorherige und neue Auswahl gemeinsam mit der Änderung in derselben Transaktion. Befüllte Konten, Passwort-Hashes, Sitzungen, Chatverläufe und Quittungen bleiben erhalten. Einzelheiten und Nachweise in [Sprachen](Sprachen.md).
 
 ## Implementierter Stand 0.5.2, Schema 0010
 

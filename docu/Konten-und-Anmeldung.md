@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.3 · **Stand:** 5. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.5.4 · **Stand:** 5. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+
+## Spracheinstellung ab 0.5.4
+
+Unter **My profile → Interface language** Deutsch oder English wählen und speichern. Die Kontoeinstellung bleibt über Abmeldung und Appneustart erhalten. Auf Deutsch heißt der Weg **Mein Profil → Oberflächensprache → Sprache speichern**. Andere Profileinstellungen ändern die Sprache nicht. Inhaltssprache von Einweisungen und eigene Texte bleiben getrennt. Siehe [Sprachen mit Bedienungsbildern](Sprachen.md).
 
 ## Titelzeile ab 0.5.3
 

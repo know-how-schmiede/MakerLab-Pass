@@ -770,15 +770,14 @@ class UpgradeTest(unittest.TestCase):
             person = Person(first_name="Synthetic", last_name="Migration", person_group="student")
             db.add(person)
             db.flush()
-            user = UserAccount(person_id=person.id, email_normalized="synthetic@example.invalid", password_hash=HASH,
-                role="participant", status="active", admin_provisioned_at=utc_now(), must_change_password=True)
-            db.add(user)
-            db.flush()
             # Use the actual historical columns, not today's expanded ORM model.
+            db.execute(text("INSERT INTO user_accounts(person_id,email_normalized,password_hash,role,status,admin_provisioned_at,must_change_password) VALUES(:person,'synthetic@example.invalid',:hash,'participant','active',:time,1)"),
+                       {"person": person.id, "hash": HASH, "time": utc_now()})
+            user_id = db.scalar(text("SELECT id FROM user_accounts WHERE person_id=:person"), {"person":person.id})
             db.execute(text("INSERT INTO audit_events(actor_account_id,target_account_id,action,created_at,result) VALUES(:id,:id,'account.created',:time,'success')"),
-                       {"id": user.id, "time": utc_now()})
-            db.add(AccountSession(account_id=user.id, session_digest="synthetic-session-digest", context="portal", created_at=1, last_seen_at=1, expires_at=9999999999))
-            token = AccountToken(account_id=user.id, purpose="verify", nonce="synthetic-token-nonce", token_digest="synthetic-token-digest", expires_at=9999999999)
+                       {"id": user_id, "time": utc_now()})
+            db.add(AccountSession(account_id=user_id, session_digest="synthetic-session-digest", context="portal", created_at=1, last_seen_at=1, expires_at=9999999999))
+            token = AccountToken(account_id=user_id, purpose="verify", nonce="synthetic-token-nonce", token_digest="synthetic-token-digest", expires_at=9999999999)
             db.add(token)
             db.flush()
             db.add(AccountMail(token_id=token.id))
@@ -789,7 +788,8 @@ class UpgradeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             engine = self.populated_0003(directory)
             tables = ("people", "user_accounts", "audit_events", "sessions", "account_tokens", "account_mail")
-            columns = {"audit_events": "id,actor_account_id,action,target_account_id,created_at,result,changes_json,request_id"}
+            columns = {"audit_events": "id,actor_account_id,action,target_account_id,created_at,result,changes_json,request_id",
+                       "user_accounts": "id,person_id,email_normalized,password_hash,role,status,email_verified_at,admin_provisioned_at,must_change_password"}
             try:
                 with engine.connect() as conn:
                     before = {name: conn.execute(text(f"SELECT {columns.get(name, '*')} FROM {name} ORDER BY id")).all() for name in tables}

@@ -431,7 +431,8 @@ class TrainingTest(unittest.TestCase):
         migrate(engine)
         migrate(engine)
         with engine.connect() as conn:
-            self.assertEqual(conn.exec_driver_sql('SELECT * FROM user_accounts').all(),before)
+            self.assertEqual(conn.exec_driver_sql('SELECT id,person_id,email_normalized,password_hash,role,status,email_verified_at,admin_provisioned_at,must_change_password FROM user_accounts').all(),before)
+            self.assertEqual(conn.exec_driver_sql('SELECT ui_language FROM user_accounts').scalar(), 'en')
             self.assertEqual(conn.exec_driver_sql("SELECT value_json FROM system_settings WHERE key='role_permissions'").scalar(),policy)
             self.assertEqual(conn.exec_driver_sql("SELECT count(*) FROM training_records").scalar(),0)
             self.assertIsNone(conn.exec_driver_sql('PRAGMA foreign_key_check').first())

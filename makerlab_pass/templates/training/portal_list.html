@@ -1,18 +1,18 @@
 <section class="form-card portal-trainings" aria-labelledby="portal-training-title">
-  <div class="section-heading"><h2 id="portal-training-title">Available training</h2><a href="{{ url_for('accounts.training_list') }}">My Training and records</a></div>
+  <div class="section-heading"><h2 id="portal-training-title">{{ _("Available training") }}</h2><a href="{{ url_for('accounts.training_list') }}">{{ _("My Training and records") }}</a></div>
   <ul class="portal-training-list">
   {% for module, versions, assignment in trainings.catalog %}
     {% set badge = trainings.module_badges[module.id] %}
     <li class="portal-training-row" data-training-id="{{ module.id }}">
-      <div class="portal-training-name"><h3>{{ versions[0].title }}</h3>{% if assignment and not assignment.is_active %}<p class="hint">Access paused by the team. Contact the team to continue.</p>{% elif versions|length > 1 %}<p class="hint">Choose a language before starting.</p>{% endif %}</div>
+      <div class="portal-training-name"><h3>{{ versions[0].title }}</h3>{% if assignment and not assignment.is_active %}<p class="hint">{{ _("Access paused by the team. Contact the team to continue.") }}</p>{% elif versions|length > 1 %}<p class="hint">{{ _("Choose a language before starting.") }}</p>{% endif %}</div>
       <div class="portal-training-actions">
         {% if badge.state != 'not_started' %}<div>{% include 'training/status_badge.html' %}</div>{% endif %}
-        {% if assignment and not assignment.is_active %}<button class="quiet" disabled>Access paused</button>
-        {% elif module.id in trainings.resumable %}<a class="button" href="{{ url_for('accounts.training_attempt', attempt_id=trainings.resumable[module.id].id) }}" aria-label="Continue training: {{ versions[0].title }}">Continue training</a>
-        {% elif versions|length == 1 %}<form method="post" action="{{ url_for('accounts.training_start', version_id=versions[0].id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button" aria-label="{{ 'Repeat' if badge.state == 'valid' else 'Start' }} training: {{ versions[0].title }}">{{ 'Repeat training' if badge.state == 'valid' else 'Start training' }}</button></form>
-        {% else %}<a class="button" href="{{ url_for('accounts.training_list') }}#training-{{ module.id }}" aria-label="Choose training language: {{ versions[0].title }}">Start training</a>{% endif %}
+        {% if assignment and not assignment.is_active %}<button class="quiet" disabled>{{ _("Access paused") }}</button>
+        {% elif module.id in trainings.resumable %}<a class="button" href="{{ url_for('accounts.training_attempt', attempt_id=trainings.resumable[module.id].id) }}" aria-label="{{ _('Continue training') }}: {{ versions[0].title }}">{{ _("Continue training") }}</a>
+        {% elif versions|length == 1 %}<form method="post" action="{{ url_for('accounts.training_start', version_id=versions[0].id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button" aria-label="{{ _('Repeat training') if badge.state == 'valid' else _('Start training') }}: {{ versions[0].title }}">{{ _("Repeat training") if badge.state == 'valid' else _("Start training") }}</button></form>
+        {% else %}<a class="button" href="{{ url_for('accounts.training_list') }}#training-{{ module.id }}" aria-label="{{ _('Choose a language') }}: {{ versions[0].title }}">{{ _("Start training") }}</a>{% endif %}
       </div>
     </li>
-  {% else %}<li>No published training is available yet.</li>{% endfor %}
+  {% else %}<li>{{ _("No published training is available yet.") }}</li>{% endfor %}
   </ul>
 </section>

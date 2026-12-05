@@ -4,7 +4,7 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.5.3** · **Status: shared team chat implemented and locally tested; user confirmed the update to 0.5.0; real email tests deferred**
+**Version: 0.5.4** · **Status: shared team chat implemented and locally tested; user confirmed the update to 0.5.0; real email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
 
@@ -15,6 +15,8 @@ The user confirmed the successful update to **0.5.0** on 4 December 2026, follow
 Version 0.5.0 adds a separate restricted terminal app, registered mTLS station certificates, hashed NFC card assignment/blocking, explicit check-in/check-out, staff password sign-in, protected certificate images and permitted confirmations. Private attendance records include corrections with reasons and daily completed-interval summaries. The [NFC and attendance guide](docu/NFC-und-Anwesenheit.md) covers the workflow and deployment prerequisites. No real LXC, reader or email configuration was changed.
 
 Version 0.5.3 adds a **Log in** button at the right of the title bar. Once signed in, the same position shows the current user's name, email and **Sign out**. “Safety. Skills. Making.” sits below the wordmark as text. Unread chat messages add a small message icon beside **Messages**, updated by the existing polling and read receipts. See the [local interface checks](docu/Oberflaechenpruefung.md).
+
+Version 0.5.4 adds German as an interface language. In **My profile > Interface language**, choose **Deutsch** or **English** and save. The account preference persists across sign-outs, devices and existing sessions. Navigation, account/training/certificate/attendance/chat screens and administration use the selected language. Training PDFs and user-authored text keep their own language. Schema 0011 preserves existing accounts with English as the default. See the [language guide](docu/Sprachen.md).
 
 ## First installation in a homeoffice LXC
 
@@ -86,7 +88,7 @@ Migration 0010 merges earlier private-contact conversations without losing messa
 ## Planned features
 
 - A protected audit-log browsing interface; transactional logging of account, training, certificate and email changes is already implemented.
-- English as the default interface language, with German planned as the first additional language.
+- Further interface languages beyond English and German.
 
 An optional later extension is a student-only dashboard with voluntary presence display, a monthly attendance challenge and cumulative attendance levels such as Rookie through Senior Maker. Staff hours are excluded. Public visibility would use separate profile opt-ins and a first name or alias. Rank names, thresholds and a target release remain undecided; attendance levels grant no training or equipment permissions. See the [roadmap](docu/Roadmap.md) for the proposal.
 
@@ -110,10 +112,11 @@ The detailed project documents are maintained in German.
 | [Email and certificates](docu/E-Mail-und-Zertifikate.md) | SMTP, external evidence, activity requirements, expiry reminders and acceptance checks |
 | [Chat and messages](docu/Chat-und-Nachrichten.md) | Shared MakerLab inbox, persistent user threads, team read receipts and optional mail hints |
 | [Accounts and sign-in](docu/Konten-und-Anmeldung.md) | Initial admin, configurable domains, account roles, transactional mail, local checks and pending live acceptance |
+| [Interface languages](docu/Sprachen.md) | Persistent English/German preference, translated portal screens, content boundaries, screenshots and acceptance checks |
 | [Kiosk test terminal](docu/Kiosk-Testterminal.md) | Separate Debian LXC with Chromium, Openbox, an always-on virtual screen and Windows Remote Desktop; setup and acceptance checks |
 | [Design guide and templates](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop design templates and a mobile example |
 | [Interface checks and earlier test states](docu/Oberflaechenpruefung.md) | Local browser checks, synthetic screenshots and historical runtime observations |
-| [Project version](version.py) | Central version source, currently `0.5.3` |
+| [Project version](version.py) | Central version source, currently `0.5.4` |
 | [License](LICENSE) | MIT license |
 
 ## Proposed technology

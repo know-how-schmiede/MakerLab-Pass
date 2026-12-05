@@ -2,9 +2,18 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.3
+**Aktuelle Version:** 0.5.4
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 5. Dezember 2026 — Version 0.5.4 — Deutsch und persistente Oberflächensprache
+
+- Nutzer akzeptiert die bisherige Gestaltung von 0.5.3 („passt soweit“) und beauftragt Deutsch als zusätzliche Sprache mit dauerhafter Auswahl im eigenen Profil, Version 0.5.4. Keine neue reale Installationsbestätigung daraus abgeleitet.
+- Separate Profileinstellung English/Deutsch; Auswahl am Konto, unabhängig von persönlichen Angaben, Rollen und Einweisungsfassungen. Bleibt nach Abmeldung/Appneustart erhalten, gilt in anderen Sitzungen ab der nächsten Anfrage. Englischer Standard; anonyme Anmeldung bleibt Englisch. Fremde Kontoverwaltung verwendet die eigene Sprache.
+- Expliziter deutscher Übersetzungskatalog für Portal und Verwaltung, Konto-/Trainings-/Zertifikats-/Anwesenheits-/Chatansichten, Formular- und Statusmeldungen sowie dynamische JavaScript-Texte. HTML-lang und Content-Language setzen Kontosprache. Nutzerdaten, Inhalte, PDFs und Chatnachrichten bleiben unverändert; englischer Fallback für neue oder einzelne technische Meldungen. Kein zusätzlicher Bibliotheks- oder externer Übersetzungsdienst.
+- Migration 0011 ergänzt gültigkeitsgeprüfte Kontospalte mit Standard en ohne Tabellenneuaufbau. Sitzungs-/CSRF-Prüfung, nur eigenes Konto und atomarer Audit account.language_changed. Keine neuen Matrixrechte. Befüllte alte Konten, Passwort-Hashes, Sitzungen, Chat und Quittungen bleiben erhalten.
+- 194 Pythonprüfungen erfolgreich, darunter neun neue Sprach-, Migrations-, Audit- und Katalogprüfungen. Ältere Migrationstests auf eingefrorene historische Kontospalten angepasst. Chrome bei 1440/390 px mit zwei Konten und zweiter Nutzersitzung: Speichern, erneute Anmeldung, Rückwechsel, PDF-Bedienung, deutschem Chat-Lesestatus/Polling, Offlineentwurf und Matrix-Checkboxtext erfolgreich. Zwölf Bilder in [Sprachen](Sprachen.md); Profil/PDF mobil und Startseite Desktop visuell kontrolliert.
+- Anleitungen, Datenmodell, Designregeln und vierteilige Roadmapübersicht aktualisiert. Keine echte Installation oder E-Mail-Konfiguration geändert. Reales Update auf 0.5.4/Schema 0011 und Nutzerabnahme bleiben offen. NFC-Terminal, ausgehende E-Mails und Betriebsausgaben in diesem Schritt nicht lokalisiert; nächster Funktionsmeilenstein bleibt 0.6.0.
 
 ## 5. Dezember 2026 — Version 0.5.3 — Login, Kontodaten und Nachrichtenhinweis
 

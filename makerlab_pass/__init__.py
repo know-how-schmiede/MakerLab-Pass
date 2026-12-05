@@ -13,6 +13,8 @@ from .database import ROOT, check_database, make_engine
 def create_app(config_file=None, *, terminal=False):
     config = load_config(config_file)
     app = Flask(__name__)
+    from .i18n import init_app as init_translations
+    init_translations(app)
     app.config.update(SECRET_KEY=config["secret_key"], DEBUG=False,
                       MAKERLAB_CONFIG=config, MAX_CONTENT_LENGTH=64 * 1024,
                       SESSION_COOKIE_HTTPONLY=True,
@@ -64,6 +66,8 @@ def create_app(config_file=None, *, terminal=False):
 
     @app.after_request
     def response_headers(response):
+        from .i18n import language
+        response.headers["Content-Language"] = language()
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         # Chrome sends Origin:null on form navigations with no-referrer. Keep

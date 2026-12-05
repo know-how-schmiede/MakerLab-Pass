@@ -21,6 +21,7 @@ from .models import (AccountMail, AccountSession, AccountToken, AllowedEmailDoma
                      AuditEvent, AuthLimit, OrganizationUnit, Person, StudyProgram,
                      SystemSetting, UserAccount, utc_now)
 from version import __version__
+from .i18n import gettext as _
 from .permissions import (PERMISSIONS, POLICY_KEY, ROLE_LABELS, ROLES, allowed as permission_allowed,
                           load_policy, locked, parse_matrix)
 
@@ -463,6 +464,23 @@ def profile():
     return render_profile("accounts/profile.html", person=person)
 
 
+@bp.post("/profile/language")
+@require()
+def profile_language():
+    from .i18n import LANGUAGES
+    selected = request.form.get("ui_language", "")
+    if selected not in LANGUAGES:
+        flash("Select a supported interface language.", "error")
+        return render_profile("accounts/profile.html", person=g.db.get(Person, g.account.person_id)), 400
+    previous = g.account.ui_language
+    g.account.ui_language = selected
+    if previous != selected:
+        audit("account.language_changed", g.account.id,
+              changes={"previous": previous, "language": selected})
+    flash("Interface language saved.")
+    return redirect(url_for("accounts.profile"))
+
+
 @bp.route("/password/forgot", methods=["GET", "POST"])
 def forgot():
     if request.method == "POST":
@@ -751,7 +769,7 @@ def manage_account(account_id):
                     target.role = role
                     revoke(target.id)
                     audit("account.role_changed", target.id, changes={"old_role": previous, "new_role": role})
-                flash(f"Role saved: {ROLE_LABELS[role]}. Person group and study programme are unchanged.")
+                flash(_("Role saved: %(role)s. Person group and study programme are unchanged.", role=_(ROLE_LABELS[role])))
                 return redirect(url_for("accounts.manage_account", account_id=account_id))
             elif action in {"block", "unblock"}:
                 protect_last_admin(target, blocking=True)

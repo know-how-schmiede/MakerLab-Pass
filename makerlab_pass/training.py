@@ -389,7 +389,8 @@ def training_document_upload(version_id):
     version.edit_revision += 1
     event("training.pdf_uploaded", version, document_id=document.id, pages=document.page_count,
           sha256=document.sha256, edit_revision=version.edit_revision)
-    flash(f"PDF uploaded: {document.page_count} pages are ready to read online.")
+    from .i18n import gettext as _
+    flash(_("PDF uploaded: %(count)s pages are ready to read online.", count=document.page_count))
     return redirect(url_for("accounts.training_editor", version_id=version.id))
 
 
@@ -552,17 +553,19 @@ def attempt_status(attempt, version):
 
 
 def record_badge(record):
+    from .i18n import gettext as _
     status = record_status(record)
     return {"state": status.lower(), "tone": "success" if status == "Valid" else "danger" if status == "Revoked" else "warning",
             "symbol": "✓" if status == "Valid" else "!", "label": "OK" if status == "Valid" else status,
-            "detail": f"Valid through {record.expires_on}" if status == "Valid" else f"{status} · {record.expires_on}"}
+            "detail": _("Valid through %(date)s", date=record.expires_on) if status == "Valid" else f"{_(status)} · {record.expires_on}"}
 
 
 def progress_badge(attempt, version):
+    from .i18n import gettext as _
     online = online_ready(attempt, version)
     return {"state": "online" if online else "pending", "tone": "online" if online else "neutral",
             "symbol": "✓" if online else "○", "label": "Online part completed" if online else "In progress",
-            "detail": attempt_status(attempt, version)}
+            "detail": _(attempt_status(attempt, version))}
 
 
 def list_badges(catalog, attempts, records):
@@ -758,7 +761,9 @@ def training_quiz(attempt_id):
         if passed:
             attempt.quiz_passed_at = utc_now()
             complete(attempt, version)
-        flash(f"Quiz {'passed' if passed else 'not passed'}: {score} of {len(questions)} correct.")
+        from .i18n import gettext as _
+        flash(_("Quiz passed: %(score)s of %(total)s correct." if passed else "Quiz not passed: %(score)s of %(total)s correct.",
+                score=score, total=len(questions)))
         return redirect(url_for("accounts.training_attempt", attempt_id=attempt.id))
     # Do not expose correctness flags, even as HTML attributes or hidden fields.
     visible = [{"id": q.id, "text": q.question_text,

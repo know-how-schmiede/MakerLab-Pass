@@ -1,10 +1,10 @@
-<nav class="settings-tabs" aria-label="Settings">
-  {% if can('settings.domains') or can('mail.status') or can('settings.system') %}<a href="{{ url_for('accounts.settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.settings' }}>General</a>{% endif %}
-  {% if can('permissions.manage') %}<a href="{{ url_for('accounts.permission_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.permission_settings' }}>Permissions</a>{% endif %}
-  {% if can('training.defaults') %}<a href="{{ url_for('accounts.training_defaults') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.training_defaults' }}>Training defaults</a>{% endif %}
-  {% if can('mail.configure') or can('mail.status') or can('notifications.global') or can('notifications.training') %}<a href="{{ url_for('accounts.mail_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.mail_settings' }}>Email</a>{% endif %}
-  {% if can('certificates.configure') %}<a href="{{ url_for('accounts.certificate_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.certificate_settings' }}>Certificates</a>{% endif %}
-  {% if can('activities.manage') %}<a href="{{ url_for('accounts.activity_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.activity_settings' }}>Activities</a>{% endif %}
-  {% if can('chat.settings') %}<a href="{{ url_for('accounts.chat_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.chat_settings' }}>Chat</a>{% endif %}
+<nav class="settings-tabs" aria-label="{{ _("Settings") }}">
+  {% if can('settings.domains') or can('mail.status') or can('settings.system') %}<a href="{{ url_for('accounts.settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.settings' }}>{{ _("General") }}</a>{% endif %}
+  {% if can('permissions.manage') %}<a href="{{ url_for('accounts.permission_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.permission_settings' }}>{{ _("Permissions") }}</a>{% endif %}
+  {% if can('training.defaults') %}<a href="{{ url_for('accounts.training_defaults') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.training_defaults' }}>{{ _("Training defaults") }}</a>{% endif %}
+  {% if can('mail.configure') or can('mail.status') or can('notifications.global') or can('notifications.training') %}<a href="{{ url_for('accounts.mail_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.mail_settings' }}>{{ _("Email") }}</a>{% endif %}
+  {% if can('certificates.configure') %}<a href="{{ url_for('accounts.certificate_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.certificate_settings' }}>{{ _("Certificates") }}</a>{% endif %}
+  {% if can('activities.manage') %}<a href="{{ url_for('accounts.activity_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.activity_settings' }}>{{ _("Activities") }}</a>{% endif %}
+  {% if can('chat.settings') %}<a href="{{ url_for('accounts.chat_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.chat_settings' }}>{{ _("Chat") }}</a>{% endif %}
 </nav>
-{% if can('stations.manage') %}<nav class="settings-tabs" aria-label="Station settings"><a href="{{ url_for('accounts.station_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.station_settings' }}>Stations</a></nav>{% endif %}
+{% if can('stations.manage') %}<nav class="settings-tabs" aria-label="{{ _("Station settings") }}"><a href="{{ url_for('accounts.station_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.station_settings' }}>{{ _("Stations") }}</a></nav>{% endif %}

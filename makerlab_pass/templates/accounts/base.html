@@ -1,29 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ ui_language() }}">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MakerLab Pass – Version {{ version }} · {% block title %}Your account{% endblock %}</title>
+  <title>{{ _("MakerLab Pass – Version") }} {{ version }} · {% block title %}{{ _("Your account") }}{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+  <script id="ui-translations" type="application/json">{{ ui_messages|tojson }}</script>
+  <script src="{{ url_for('static', filename='i18n.js') }}" defer></script>
   <script src="{{ url_for('static', filename='profile.js') }}" defer></script>
   {% if account and account.status == 'active' and not account.must_change_password and can('chat.use') %}<script src="{{ url_for('static', filename='chat.js') }}" defer></script>{% endif %}
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main">{{ _("Skip to content") }}</a>
   {% include 'masthead.html' %}
-  <nav class="wrap account-nav" aria-label="Main">
+  <nav class="wrap account-nav" aria-label="{{ _("Main") }}">
     {% if account %}
-    {% if account.must_change_password %}<a href="{{ url_for('accounts.first_password') }}">Change password</a>{% else %}<a href="{{ url_for('accounts.portal') }}">Overview</a>{% endif %}
-    {% if account.status == 'active' and account_setup_complete(account) and not account.must_change_password %}<a href="{{ url_for('accounts.profile') }}">My profile</a>
-    {% if can('training.own') %}<a href="{{ url_for('accounts.training_list') }}">My Training</a>{% endif %}
-    {% if can('accounts.read_participants') or can('accounts.read_team') or can('accounts.protected') %}<a href="{{ url_for('accounts.administration') }}">Accounts</a>{% endif %}
-    {% if can('settings.domains') or can('mail.status') or can('settings.system') or can('permissions.manage') or can('training.defaults') or can('mail.configure') or can('notifications.training') or can('certificates.configure') or can('activities.manage') or can('stations.manage') or can('chat.settings') %}<a href="{{ url_for('accounts.settings') }}">Settings</a>{% endif %}{% endif %}
-    {% if account.status == 'active' and account_setup_complete(account) and not account.must_change_password %}{% if can('certificates.own') %}<a href="{{ url_for('accounts.certificates') }}">Certificates</a>{% endif %}{% if can('certificates.review') %}<a href="{{ url_for('accounts.certificate_review_list') }}">Certificate review</a>{% endif %}<a href="{{ url_for('accounts.expiry_overview') }}">Expiry</a>{% if can('attendance.own') %}<a href="{{ url_for('accounts.attendance_overview') }}">Attendance</a>{% endif %}{% endif %}{% if account.status == 'active' and account_setup_complete(account) and not account.must_change_password and can('chat.use') %}<a class="chat-nav-link" href="{{ url_for('accounts.chat_inbox') }}">Messages<span class="chat-nav-indicator" data-chat-indicator{% if not chat_unread %} hidden{% endif %}><svg class="chat-nav-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4V4Z"/></svg><span class="sr-only" data-chat-unread-label>{{ chat_unread }} unread messages</span></span><span data-chat-unread data-count="{{ chat_unread }}" aria-hidden="true">{{ ' (' ~ chat_unread ~ ')' if chat_unread else '' }}</span></a>{% endif %}
-    {% else %}<a href="{{ url_for('accounts.login') }}">Sign in</a><a href="{{ url_for('accounts.register') }}">Create account</a>{% endif %}
+    {% if account.must_change_password %}<a href="{{ url_for('accounts.first_password') }}">{{ _("Change password") }}</a>{% else %}<a href="{{ url_for('accounts.portal') }}">{{ _("Overview") }}</a>{% endif %}
+    {% if account.status == 'active' and account_setup_complete(account) and not account.must_change_password %}<a href="{{ url_for('accounts.profile') }}">{{ _("My profile") }}</a>
+    {% if can('training.own') %}<a href="{{ url_for('accounts.training_list') }}">{{ _("My Training") }}</a>{% endif %}
+    {% if can('accounts.read_participants') or can('accounts.read_team') or can('accounts.protected') %}<a href="{{ url_for('accounts.administration') }}">{{ _("Accounts") }}</a>{% endif %}
+    {% if can('settings.domains') or can('mail.status') or can('settings.system') or can('permissions.manage') or can('training.defaults') or can('mail.configure') or can('notifications.training') or can('certificates.configure') or can('activities.manage') or can('stations.manage') or can('chat.settings') %}<a href="{{ url_for('accounts.settings') }}">{{ _("Settings") }}</a>{% endif %}{% endif %}
+    {% if account.status == 'active' and account_setup_complete(account) and not account.must_change_password %}{% if can('certificates.own') %}<a href="{{ url_for('accounts.certificates') }}">{{ _("Certificates") }}</a>{% endif %}{% if can('certificates.review') %}<a href="{{ url_for('accounts.certificate_review_list') }}">{{ _("Certificate review") }}</a>{% endif %}<a href="{{ url_for('accounts.expiry_overview') }}">{{ _("Expiry") }}</a>{% if can('attendance.own') %}<a href="{{ url_for('accounts.attendance_overview') }}">{{ _("Attendance") }}</a>{% endif %}{% endif %}{% if account.status == 'active' and account_setup_complete(account) and not account.must_change_password and can('chat.use') %}<a class="chat-nav-link" href="{{ url_for('accounts.chat_inbox') }}">{{ _("Messages") }}<span class="chat-nav-indicator" data-chat-indicator{% if not chat_unread %} hidden{% endif %}><svg class="chat-nav-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4V4Z"/></svg><span class="sr-only" data-chat-unread-label>{{ _("%(count)s unread message" if chat_unread == 1 else "%(count)s unread messages", count=chat_unread) }}</span></span><span data-chat-unread data-count="{{ chat_unread }}" aria-hidden="true">{{ ' (' ~ chat_unread ~ ')' if chat_unread else '' }}</span></a>{% endif %}
+    {% else %}<a href="{{ url_for('accounts.login') }}">{{ _("Sign in") }}</a><a href="{{ url_for('accounts.register') }}">{{ _("Create account") }}</a>{% endif %}
   </nav>
   <main id="main" class="wrap account-main">
-    {% for category, message in get_flashed_messages(with_categories=true) %}<div class="notice {{ 'error' if category == 'error' else '' }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>{% endfor %}
+    {% for category, message in get_flashed_messages(with_categories=true) %}<div class="notice {{ 'error' if category == 'error' else '' }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ _(message) }}</div>{% endfor %}
     {% block content %}{% endblock %}
   </main>
-  <footer><div class="wrap">MakerLab Pass · Version {{ version }}<span>Safety training, certificates and NFC check-in.</span></div></footer>
+  <footer><div class="wrap">{{ _("MakerLab Pass · Version") }} {{ version }}<span>{{ _("Safety training, certificates and NFC check-in.") }}</span></div></footer>
 </body>
 </html>

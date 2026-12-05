@@ -4,38 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="MakerLab Pass installation status and next steps.">
-  <title>MakerLab Pass – Version {{ version }}</title>
+  <title>{{ _("MakerLab Pass – Version") }} {{ version }}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main">{{ _("Skip to content") }}</a>
   {% include 'masthead.html' %}
   <main id="main" class="wrap">
-    <div class="eyebrow">{{ 'Homeoffice test environment' if mode == 'homeoffice' else 'Initial deployment' }}</div>
+    <div class="eyebrow">{{ _("Homeoffice test environment") if mode == 'homeoffice' else _("Initial deployment") }}</div>
     <section class="intro" aria-labelledby="page-title">
       <div>
-        <h1 id="page-title">Your MakerLab.<br><span>Ready to grow.</span></h1>
-        <p class="lead">The foundation is running. This is the first step towards training, certificates and NFC check-in for your MakerLab.</p>
-        <p class="version">MakerLab Pass · Version {{ version }}</p>
+        <h1 id="page-title">{{ _("Your MakerLab.") }}<br><span>{{ _("Ready to grow.") }}</span></h1>
+        <p class="lead">{{ _("The foundation is running. This is the first step towards training, certificates and NFC check-in for your MakerLab.") }}</p>
+        <p class="version">{{ _("MakerLab Pass · Version") }} {{ version }}</p>
       </div>
       <div class="pass-card">
         <img src="{{ url_for('logo') }}" alt="MakerLab Pass" width="180" height="180">
-        <div class="card-label">Installation status</div>
-        <h2>{{ 'Application ready' if healthy else 'Setup needs attention' }}</h2>
-        <p>{{ 'Web application and database are responding.' if healthy else 'The database or release configuration is not ready. Check the service journal.' }}</p>
-        <a class="button" href="{{ url_for('health') }}">Check service readiness</a>
+        <div class="card-label">{{ _("Installation status") }}</div>
+        <h2>{{ _("Application ready") if healthy else _("Setup needs attention") }}</h2>
+        <p>{{ _("Web application and database are responding.") if healthy else _("The database or release configuration is not ready. Check the service journal.") }}</p>
+        <a class="button" href="{{ url_for('health') }}">{{ _("Check service readiness") }}</a>
       </div>
     </section>
     <section class="next" aria-labelledby="next-title">
-      <div class="section-heading"><h2 id="next-title">What comes next</h2><p>The portal is being built step by step.</p></div>
+      <div class="section-heading"><h2 id="next-title">{{ _("What comes next") }}</h2><p>{{ _("The portal is being built step by step.") }}</p></div>
       <div class="grid">
-        <article><span class="tag">Setup: 0.1.1</span><h3>Kiosk test terminal</h3><p>Setup for a separate container with Chromium and Windows Remote Desktop is available. Live kiosk acceptance and NFC reader tests follow.</p></article>
-        <article><span class="tag">Available: 0.2.0</span><h3>Accounts &amp; access</h3><p>Sign-in and role-based account management. Self-registration requires configured email delivery.</p><a class="button" href="{{ url_for('accounts.login') }}">Sign in</a></article>
-        <article><span class="tag">Planned: 0.5.0</span><h3>Attendance &amp; insights</h3><p>Arrival and departure records, followed by an optional student challenge and attendance levels.</p></article>
+        <article><span class="tag">{{ _("Setup: 0.1.1") }}</span><h3>{{ _("Kiosk test terminal") }}</h3><p>{{ _("Setup for a separate container with Chromium and Windows Remote Desktop is available. Live kiosk acceptance and NFC reader tests follow.") }}</p></article>
+        <article><span class="tag">{{ _("Available: 0.2.0") }}</span><h3>{{ _("Accounts & access") }}</h3><p>{{ _("Sign-in and role-based account management. Self-registration requires configured email delivery.") }}</p><a class="button" href="{{ url_for('accounts.login') }}">{{ _("Sign in") }}</a></article>
+        <article><span class="tag">{{ _("Planned: 0.5.0") }}</span><h3>{{ _("Attendance & insights") }}</h3><p>{{ _("Arrival and departure records, followed by an optional student challenge and attendance levels.") }}</p></article>
       </div>
     </section>
-    <aside class="notice"><strong>Accounts and training are available.</strong> Read PDF instructions online, confirm completion and view your training records. Certificates and attendance follow in later releases.</aside>
+    <aside class="notice"><strong>{{ _("Accounts and training are available.") }}</strong> {{ _("Read PDF instructions online, confirm completion and view your training records. Certificates and attendance follow in later releases.") }}</aside>
   </main>
-  <footer><div class="wrap">MakerLab Pass · Version {{ version }} <span>Safety training, certificates and NFC check-in.</span></div></footer>
+  <footer><div class="wrap">{{ _("MakerLab Pass · Version") }} {{ version }} <span>{{ _("Safety training, certificates and NFC check-in.") }}</span></div></footer>
 </body>
 </html>

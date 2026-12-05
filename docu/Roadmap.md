@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.3 · **Stand:** 5. Dezember 2026
+**Aktuelle Version:** 0.5.4 · **Stand:** 5. Dezember 2026
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der echte SMTP-Test bleibt auf Nutzerwunsch auf später verschoben. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
 
@@ -28,21 +28,24 @@ Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.
 | 0.5.0 | Update vom Nutzer als erfolgreich bestätigt; Proxy-/Hardwareabnahme offen | NFC-Zuordnung/Sperre/Transfer, mTLS-Stationsregistry, getrenntes Terminal mit Mitarbeiterpasswort, ausdrückliche Kommen-/Gehen-API und vorbereitete Tasteranbindung, Besuche/Korrekturen/Auslastung, Logo-Ruhezustand und begrenzte Bestätigungen; Migration 0008 | 161 Pythonprüfungen einschließlich echter lokaler TLS-Handshakes und Sperren, 27 Betriebs-/Kiosktests und vollständiger Desktop-/Mobilbrowser erfolgreich. Tatsächliche HTTPS-/Netz-/CA-Konfiguration, Reader/Taster, Rücksicherung und organisatorische Abnahme offen; Update auf 0.5.0 bestätigt, genaue Revision/Schemaausgabe nicht neu übermittelt |
 | 0.5.1 | Erstes Chatmodell lokal geprüft; auf Nutzerwunsch durch 0.5.2 ersetzt | Privater Textchat zwischen Teilnehmenden und ausgewählten Kontakten; Betreff und optionaler Einweisungs-/Zertifikatskontext, Ungelesen-Zähler, aktive Lesebestätigungen; optionale gebündelte Infomails, Startwert 60 Minuten, zunächst aus; Migration 0009 | 22 Chatprüfungen, vollständige Pythonregression, 27 Betriebs-/Kiosktests und Desktop-/Mobilbrowser mit zwei Konten erfolgreich; Rechte, geräteübergreifender Lesestatus, Login-Ziel und veraltete Mailhinweise geprüft. Reales Update auf 0.5.1, Mailzustellung und Aufbewahrungsregeln offen |
 | 0.5.2 | Korrigierter Team-Chat lokal umgesetzt und geprüft; LXC-Abnahme offen | Ein persistenter Verlauf je Nutzer mit gemeinsamem MakerLab-Postfach, Nutzerliste und Chatbereich, Team links/blau und Nutzer rechts/grün, tatsächlichen Autoren und gemeinsamem Team-Lesestatus. Kein Betreff/Einzelkontakt; Migration 0010 übernimmt alte Verläufe und Links. Hiwis über Matrix; optionale Mailhinweise bleiben aus | Teamübernahme mit mehreren Rollen, Nutzerisolation, Persistenz, Lesestatus, Parallelversand und befüllte Migration in 24 Chatprüfungen erfolgreich; vollständige Regression sowie Desktop-/Mobilbrowser geprüft. Reales Update auf 0.5.2 und spätere Mailzustellung offen |
-| 0.5.3 | Oberfläche lokal umgesetzt und geprüft; reale Abnahme offen | Login und angemeldete Identität rechts in der Titelzeile, Slogan unter der Wortmarke, zusätzliches Nachrichtensymbol bei ungelesenen Chats; Schema unverändert 0010 | Desktop-/Mobilansicht, An-/Abmeldung und Nachrichtenhinweis bei Eingang und Lesen lokal erfolgreich; reale Abnahme offen |
+| 0.5.3 | Gestaltung vom Nutzer akzeptiert; reale Installationsabnahme offen | Login und angemeldete Identität rechts in der Titelzeile, Slogan unter der Wortmarke, zusätzliches Nachrichtensymbol bei ungelesenen Chats; Schema unverändert 0010 | Desktop-/Mobilansicht, An-/Abmeldung und Nachrichtenhinweis bei Eingang und Lesen lokal erfolgreich; Nutzer sagt „passt soweit“, keine neue Deploymentbestätigung |
+| 0.5.4 | Deutsch und Sprachwahl lokal umgesetzt und geprüft; reale Abnahme offen | English/Deutsch im eigenen Profil, kontoweit persistent, Portal und Verwaltungsoberflächen übersetzt; Inhalte und Einweisungssprache getrennt; Migration 0011 | Neun neue Sprachprüfungen, insgesamt 194 Pythonprüfungen; Browser mit zwei Konten und zweiter Nutzersitzung bei 1440/390 px erfolgreich. Reales Update und Bedienungsabnahme offen |
 | 0.6.0 | Geplant | Audit-Ansicht mit Filtern; vertiefte Betriebsabnahme auf Basis der frühen Installations-/Updatetests: Skripte, Konsolenübersichten, mehrere Web-Worker und Sicherung/Wiederherstellung | Protokollzugriff geschützt; GitHub-Update ohne Benutzereingriff einschließlich Migration und Bereitschaft geprüft; Fehlerfälle und Wiederherstellung im LXC erprobt |
 | 0.9.0 | Geplant | Pilot mit Grundunterweisung, FDM und CO₂-Laser, einer Station und kleiner Testgruppe | Abnahmekriterien der Projektdokumentation sind geprüft; offene Punkte sind festgehalten |
 | 1.0.0 | Geplant | Für den vereinbarten Betrieb freigegebener Umfang und Betriebsdokumentation | Hochschule hat Inhalte, Zuständigkeiten und Betrieb abgestimmt; Pilotmängel sind behoben |
 
 Die Statusangaben unterscheiden lokale Prüfungen, bestätigten Nutzerbetrieb und noch offene Abnahmen. Die [Arbeitsanweisung für Codex](Arbeitsanweisung-Codex.md) enthält die ergänzenden Anforderungen und Prüfkriterien.
 
-## Aktueller Stand 0.5.3
+## Aktueller Stand 0.5.4
+
+Deutsch ist als zusätzliche Oberflächensprache lokal verfügbar. Auswahl unter My profile / Mein Profil am eigenen Konto gespeichert; Englisch bleibt Standard. Portal-/Verwaltungsansichten, dynamische Meldungen und Statusanzeigen folgen der Auswahl. Inhalte und Einweisungsfassungen bleiben unabhängig. Schema 0011, Details und zwölf synthetische Bilder in [Sprachen](Sprachen.md). Die Gestaltung von 0.5.3 ist vom Nutzer akzeptiert, eine reale Deploymentbestätigung für die neuen Stände liegt nicht vor. Nächster Funktionsmeilenstein bleibt 0.6.0.
 
 Version 0.5.3 ergänzt Login beziehungsweise eigene Kontodaten/Abmelden rechts in der Titelzeile, den Slogan unter der Textwortmarke und ein zusätzliches Symbol bei ungelesenen Chatnachrichten. Schema bleibt 0010. Lokale Prüfungen siehe [Oberflächenprüfung](Oberflaechenpruefung.md); reale Abnahme offen.
 
 
 Der Nutzer präzisiert den Chat als WhatsApp-ähnlichen Verlauf zwischen Nutzer und System. Ein gemeinsames MakerLab-Postfach ersetzt Einzelkontakte und Betreff-Vorgänge: Nutzer können das Team anschreiben, berechtigte Admins/Mitarbeitende und optional Hiwis Nutzer anschreiben oder gemeinsam antworten. Team links/blau, Nutzer rechts/grün, in beiden Ansichten gleich. Der persistente Verlauf und tatsächliche Absender bleiben erhalten; alte Einzelgespräche werden mit Migration 0010 je Nutzer zusammengeführt. [Chat und Nachrichten](Chat-und-Nachrichten.md) enthält Bedienung, aktuelle Bilder und Prüfplan.
 
-60 Minuten bleiben der änderbare Startwert, Infomails aus und echte Mailtests verschoben. Die bisherige Kontaktauswahl steuert jetzt ausschließlich Team-Mailhinweise; Chat-Zugriff über die Rechtematrix. Bestätigter LXC-Stand bleibt das erfolgreiche Update auf 0.5.0, ohne neue Commit-/Schemaausgabe. Nach dem Oberflächenupdate 0.5.3 folgt 0.6.0 mit Audit-Ansicht und Betriebsabnahme. Die Versionsübersicht mit Zielversion, Status, Umfang und Abschlusskriterium bleibt erhalten.
+60 Minuten bleiben der änderbare Startwert, Infomails aus und echte Mailtests verschoben. Die bisherige Kontaktauswahl steuert jetzt ausschließlich Team-Mailhinweise; Chat-Zugriff über die Rechtematrix. Bestätigter LXC-Stand bleibt das erfolgreiche Update auf 0.5.0, ohne neue Commit-/Schemaausgabe. Nach dem Oberflächenupdate 0.5.4 folgt 0.6.0 mit Audit-Ansicht und Betriebsabnahme. Die Versionsübersicht mit Zielversion, Status, Umfang und Abschlusskriterium bleibt erhalten.
 
 ## Frühere Neuinstallation und Meilensteine
 
@@ -82,7 +85,7 @@ Die erfolgreiche Neuinstallation von **0.3.4** auf einem neuen LXC wurde am 4. D
 ## Mögliche spätere Erweiterungen
 
 - Freiwilliges Studierenden-Dashboard mit aktueller Anwesenheit, Monats-Challenge und Erfahrungsrängen gemäß dem folgenden Entwurf. Aufbauend auf den Besuchsdaten aus 0.5.0; noch ohne zugesagte Zielversion.
-- Deutsche Oberfläche und weitere Sprachfassungen der Einweisungen.
+- Weitere Oberflächensprachen sowie zusätzliche Sprachfassungen der Einweisungen; Deutsch im Portal ist ab 0.5.4 umgesetzt.
 - Technische Freischaltung der Maschinennutzung auf Grundlage gültiger Nachweise. Umfang, Authentifizierung, maschinenspezifische Anbindung, Aufsicht und Fehlerverhalten sind vorab mit der Hochschule zu vereinbaren.
 
 ### Entwurf: Studierenden-Dashboard, Challenge und Erfahrungsränge

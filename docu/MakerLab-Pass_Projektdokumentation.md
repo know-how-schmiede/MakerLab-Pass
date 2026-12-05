@@ -2,9 +2,13 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.5.3 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.5.4 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Ergänzung 0.5.4: Oberflächensprache
+
+Englisch als Standard und Deutsch als zusätzliche Oberflächensprache. Ein aktives Konto kann seine Auswahl in den eigenen Profileinstellungen dauerhaft speichern; sie gilt über Abmeldung, Appneustart und weitere Sitzungen hinweg. Keine serverweite Sprachänderung oder automatische Browserauswahl. Konto-, Einweisungs-, Zertifikats-, Anwesenheits-, Chat- und Verwaltungsoberflächen einschließlich dynamischer Meldungen werden explizit übersetzt. Namen, Nutzereingaben, PDFs und die getrennte Inhaltssprachwahl der Einweisungen bleiben unverändert. Terminal, E-Mails und Betriebs-/Konsolenausgaben folgen getrennt. Schema 0011, atomare Änderung mit CSRF und Audit; siehe [Sprachen und Prüfplan](Sprachen.md).
 
 ## Ergänzung 0.5.3: Titelzeile und Nachrichtenhinweis
 

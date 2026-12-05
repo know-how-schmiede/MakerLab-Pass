@@ -73,7 +73,7 @@ class RuntimeTest(unittest.TestCase):
             session.add(Person(first_name="Test", last_name="Person", person_group="student"))
             session.commit()
         migrate(self.engine)
-        self.assertEqual(check_database(self.engine), "0010")
+        self.assertEqual(check_database(self.engine), "0011")
         with Session(self.engine) as session:
             self.assertEqual(session.scalar(select(Person.first_name)), "Test")
         with self.engine.connect() as connection:

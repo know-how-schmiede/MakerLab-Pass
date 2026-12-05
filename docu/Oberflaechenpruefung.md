@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.3 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.4 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.5.4: Deutsch und persistente Sprachwahl
+
+194 Pythonprüfungen erfolgreich, darunter neun neue Sprachprüfungen für Persistenz über Anmeldung/neue Appinstanz, zweite Sitzung, Kontotrennung, Standard Englisch, CSRF, ungültige Sprachen, Audit-Rollback, befüllte Migration 0010 → 0011 und Übersetzungskatalog. Ältere Migrationstests verwenden nun ihre tatsächlichen historischen Kontospalten statt des erweiterten aktuellen ORM-Modells; befüllte Referenzen und Passwort-Hashes werden weiterhin verglichen.
+
+`tools/preview_i18n.py` und `tools/capture-i18n.mjs` verwenden zwei synthetische Konten und eine zweite Nutzersitzung bei 1440/390 px. Deutsch speichern, deutsche Profileinstellungen und Startseite, englische PDF mit deutscher Bedienung, deutscher Chat sowie Berechtigungsmatrix und Rückwechsel zu Englisch erfolgreich. Abmelden/Anmelden erhält die Auswahl; andere Konten sind unabhängig. Deutsche dynamische Lesebestätigung, ungelesener Hinweis nach Portal-Polling und Offlinefehler mit unverändertem Entwurf geprüft. In der Matrix behalten Checkbox-Texte nach Änderung die gewählte Sprache.
+
+Zwölf aktuelle Bilder stehen in [Sprachen](Sprachen.md). Deutsche Mobilansicht von Profil und PDF sowie Desktop-Startseite visuell kontrolliert. Keine fehlenden Labels, defekten Bilder oder horizontaler Überlauf. Keine echten Konten, E-Mails oder LXC-Änderungen. Reales Update auf 0.5.4 mit Schema 0011, Persistenz über echten Dienstneustart und Bedienungsabnahme offen. Terminal, ausgehende E-Mails und technische Betriebsausgaben bleiben von dieser UI-Sprachwahl getrennt.
 
 ## Lokale Prüfung 0.5.3: Titelzeile und Nachrichtenhinweis
 

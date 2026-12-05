@@ -1,6 +1,6 @@
 {% extends 'accounts/base.html' %}
-{% block title %}Training quiz{% endblock %}
+{% block title %}{{ _("Training quiz") }}{% endblock %}
 {% block content %}
-<div class="account-heading"><p class="eyebrow">{{ course.title }} · {{ course.language_code }} · v{{ course.version_number }}</p><h1>Check your understanding.</h1><p>Select one answer per question. Required score: {{ course.pass_percent }}%.</p><a href="{{ url_for('accounts.training_attempt', attempt_id=attempt.id) }}">Back to progress</a></div>
-<section class="form-card"><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">{% for question in questions %}<fieldset class="quiz-question"><legend>{{ loop.index }} · {{ question.text }}</legend>{% for option in question.options %}<label class="check"><input type="radio" name="question_{{ question.id }}" value="{{ option.id }}" required> {{ option.text }}</label>{% endfor %}</fieldset>{% endfor %}<button class="button">Submit answers</button></form></section>
+<div class="account-heading"><p class="eyebrow">{{ course.title }} · {{ course.language_code }} {{ _("· v") }}{{ course.version_number }}</p><h1>{{ _("Check your understanding.") }}</h1><p>{{ _("Select one answer per question. Required score:") }} {{ course.pass_percent }}%.</p><a href="{{ url_for('accounts.training_attempt', attempt_id=attempt.id) }}">{{ _("Back to progress") }}</a></div>
+<section class="form-card"><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">{% for question in questions %}<fieldset class="quiz-question"><legend>{{ loop.index }} · {{ question.text }}</legend>{% for option in question.options %}<label class="check"><input type="radio" name="question_{{ question.id }}" value="{{ option.id }}" required> {{ option.text }}</label>{% endfor %}</fieldset>{% endfor %}<button class="button">{{ _("Submit answers") }}</button></form></section>
 {% endblock %}
