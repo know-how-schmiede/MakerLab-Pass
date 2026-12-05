@@ -2,9 +2,42 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Konten](Konten-und-Anmeldung.md) · [E-Mail](E-Mail-und-Zertifikate.md) · [Betrieb](Betrieb.md)
 
-**Version:** 0.5.4 · **Stand:** 5. Dezember 2026
+**Version:** 0.5.5 · **Stand:** 5. Dezember 2026
 
-Jedes Nutzerkonto hat einen dauerhaften Chat mit **MakerLab**. Auf der Systemseite arbeiten berechtigte Admins, Mitarbeitende und gegebenenfalls Hiwis gemeinsam im Team-Postfach. Nutzer wählen keinen einzelnen Ansprechpartner und benötigen keinen Betreff. Diese Umsetzung ersetzt auf Nutzerwunsch das persönliche Zwei-Personen-Modell aus 0.5.1. Die Aufnahmen zeigen ausschließlich synthetische Konten einer lokalen Testumgebung.
+Jedes Nutzerkonto hat einen bis zur ausdrücklichen Löschung gespeicherten Chat mit **MakerLab**. Auf der Systemseite arbeiten berechtigte Admins, Mitarbeitende und gegebenenfalls Hiwis gemeinsam im Team-Postfach. Nutzer wählen keinen einzelnen Ansprechpartner und benötigen keinen Betreff. Diese Umsetzung ersetzt auf Nutzerwunsch das persönliche Zwei-Personen-Modell aus 0.5.1. Die Aufnahmen zeigen ausschließlich synthetische Konten einer lokalen Testumgebung.
+
+## Direkt aus der Kontenliste schreiben
+
+Unter **Teambereich → Konten** enthält die Spalte **Aktion** zusätzlich **Chat öffnen**. Ein vorhandener Verlauf wird direkt geöffnet. Ohne bisherigen Verlauf erscheint das vorbereitete Nachrichtenformular für genau diese Person; erst die erste gesendete Nachricht legt den Chat an. Konto-Lesescope, aktive und vollständig eingerichtete Konten sowie die bestehenden Rechte für Teamzugriff und Gesprächsbeginn begrenzen den Button und den direkten Serverzugriff gleichermaßen. Für das eigene Konto steht weiterhin Mein Chat mit dem MakerLab zur Verfügung.
+
+![Chat direkt aus den Kontoaktionen öffnen](screenshots/chat-management-konten-desktop.png)
+
+[Mobile Kontenansicht](screenshots/chat-management-konten-mobil.png): Die breite Tabelle lässt sich innerhalb ihres Bereichs seitlich verschieben; die Seite selbst läuft nicht über.
+
+## Einen Verlauf dauerhaft für beide Seiten löschen
+
+Nutzerentscheidung: **Dauerhaft für Nutzer und gesamtes Team löschen, nach einer Bestätigung**. Die Umsetzung blendet den Verlauf nicht nur für eine Seite aus.
+
+1. Eigenen Chat beziehungsweise zugänglichen Teamverlauf öffnen und **Chatverlauf löschen** wählen.
+2. Die Bestätigungsseite nennt das betroffene Konto mit Name/E-Mail, die Wirkung für beide Seiten und die Zahl der zu löschenden Nachrichten. Mit **Abbrechen** zum Verlauf zurückkehren.
+3. Den ausdrücklichen Bestätigungshaken setzen und **Verlauf dauerhaft löschen** drücken.
+
+Gelöscht werden sämtliche Nachrichten, Lesebestätigungen, frühere zusammengeführte Gesprächsbetreffe/-kontexte und zugehörige Chat-Mailaufträge samt verschlüsselter Outbox. Konten, Profile, Einweisungen und Nachweise bleiben erhalten. Ein minimaler Auditnachweis enthält Akteur, Zeitpunkt, technische Gesprächs-ID und Anzahl; keine Nachrichten oder Betreffe. Es gibt keinen Papierkorb und keine Rückgängig-Funktion im Portal. Anschließend kann jede Seite einen neuen Chat beginnen.
+
+Der Nutzer kann seinen eigenen zugänglichen Verlauf löschen. Für fremde Verläufe benötigt das Team zusätzlich das neue Recht **Gemeinsame Chatverläufe dauerhaft löschen** (`chat.delete_team`) sowie den bestehenden Team- und Konto-Lesezugriff. Ohne gespeicherte Matrix ist das Löschrecht für Admins und System-Admins vorgesehen. Bei bereits gespeicherter Matrix bleibt ein fehlendes neues Recht für andere Rollen aus: Als System-Admin unter **Einstellungen → Berechtigungen** ausdrücklich freischalten. Mitarbeitende/Hiwis erhalten es nur bei entsprechender Freigabe. Leserechte allein erlauben keine Teamlöschung.
+
+Trifft während der Bestätigung eine neue Nachricht ein, bricht der Server mit einem Hinweis ab und verlangt eine erneute bewusste Entscheidung. Alte Formularwiederholungen, Gesprächs-URLs und Lesequittungen können keinen gelöschten Verlauf wiederherstellen oder einen neuen Verlauf unter derselben ID ansprechen. Andere geöffnete Ansichten leeren gelöschte Nachrichten beim nächsten erfolgreichen Abgleich; offline gespeicherte Ansichten oder Screenshots können nicht aus der Ferne entfernt werden.
+
+| Lokale Testansicht | Desktop | Mobil |
+|---|---|---|
+| Nutzer bestätigt Löschung für beide Seiten | [Aufnahme](screenshots/chat-management-loeschen-nutzer-desktop.png) | [Aufnahme](screenshots/chat-management-loeschen-nutzer-mobil.png) |
+| Neues Gespräch nach Löschung | [Aufnahme](screenshots/chat-management-neuer-chat-desktop.png) | [Aufnahme](screenshots/chat-management-neuer-chat-mobil.png) |
+| Team bestätigt Löschung | [Aufnahme](screenshots/chat-management-loeschen-team-desktop.png) | [Aufnahme](screenshots/chat-management-loeschen-team-mobil.png) |
+| Neue Nachricht während Bestätigung | [Aufnahme](screenshots/chat-management-konflikt-desktop.png) | [Aufnahme](screenshots/chat-management-konflikt-mobil.png) |
+
+Die Löschung betrifft den aktiven Anwendungsdatenbestand. Bereits versandte oder an den Versand übergebene allgemeine Hinweis-Mails werden nicht zurückgerufen. Bestehende Sicherungen und Kopien auf Geräten bleiben getrennt zu behandeln. Aufbewahrungsfristen für Backups, Auditmetadaten und das Verfahren nach einer Rücksicherung vor dem Pilotbetrieb organisatorisch festlegen; diese Funktion ersetzt keine Datenträgerbereinigung oder vollständige Datenschutzabnahme.
+
+Migration **0012** ergänzt `user_accounts.chat_revision` zum Abweisen alter Erstnachrichtenformulare und einen nicht personenbezogenen Gesprächs-ID-Zähler `chat_id_sequence`. Bestehende Chats bleiben beim Update erhalten. Keine Löschung während Migration oder Start. Beim bewussten Löschen werden die eigentlichen Datensätze in einer gemeinsamen Transaktion entfernt; ein Fehler rollt alle Änderungen zurück.
 
 ## Nachrichtenhinweis im Hauptmenü ab 0.5.3
 
@@ -78,6 +111,7 @@ Diese Verläufe sind anschließend für das berechtigte Team gemeinsam zugängli
 | Migration 0009 → 0010 | Mit zwei befüllten Einzelgesprächen, verschiedenen Absendern, Lesequittungen, Mailauftrag und alten Links/FKs lokal geprüft; wiederholter Migrationslauf erfolgreich |
 | LXC-Update auf 0.5.2 | Offen; regulär aktualisieren und gemeinsamen Verlauf mit zwei Team-Testkonten und einem Nutzer prüfen |
 | Echte Mailzustellung | Ausdrücklich auf später verschoben; lokale Tests verwenden ausschließlich Ersatzversand |
-| Aufbewahrung/Löschung | Vor Pilot organisatorisch festlegen; keine automatische Löschung. Einfache Kontolöschung bei Chat-/Autoren-/Leserhistorie blockiert |
+| Direkte Kontoaktion und bewusste Verlaufslöschung | Zehn neue Backendprüfungen und Browser bei 1440/390 px erfolgreich; insgesamt 204 Pythonprüfungen. Beide Seiten, Teamrecht, CSRF, Parallelzugriff, Altformulare/Altlinks, Aliasse, Mailaufträge und Audit-Rollback geprüft |
+| Aufbewahrung/Löschung | Manuelle Löschung für beide Seiten implementiert; keine automatische Löschfrist. Backup-/Auditfristen und Rücksicherungsverfahren vor Pilot festlegen. Andere verbleibende Fachhistorie kann eine Kontolöschung weiterhin blockieren |
 
 Datenbank und lokale Konfiguration gemeinsam sichern. Chattexte liegen im geschützten Anwendungsdatenbestand. Audit und Infomails enthalten keine Gesprächsinhalte.

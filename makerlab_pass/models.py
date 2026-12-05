@@ -39,10 +39,12 @@ class UserAccount(Base):
     admin_provisioned_at: Mapped[str | None] = mapped_column(String(40))
     must_change_password: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
     ui_language: Mapped[str] = mapped_column(String(2), default="en", server_default="en")
+    chat_revision: Mapped[int] = mapped_column(default=0, server_default="0")
     __table_args__ = (
         CheckConstraint("role IN ('system_admin','admin','staff','hiwi','participant')", name="ck_user_accounts_role"),
         CheckConstraint("status IN ('active','pending','blocked')", name="ck_user_accounts_status"),
         CheckConstraint("ui_language IN ('en','de')", name="ck_user_accounts_ui_language"),
+        CheckConstraint("chat_revision >= 0", name="ck_user_accounts_chat_revision"),
     )
 
 

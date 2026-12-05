@@ -8,7 +8,8 @@ from sqlalchemy import func, select
 
 from .accounts import bp, audit, can, require_permission, now, set_setting, limit, account_scope_permission
 from .chat import (SETTINGS_KEY, settings, ready, contact_available, conversation_allowed,
-                   member_for, message_body, uuid_value, send_message, unread_messages, close_read_episode)
+                   member_for, message_body, uuid_value, send_message, unread_messages, close_read_episode,
+                   can_start_team_chat, next_conversation_id, erase_history)
 from .chat_models import Conversation, ConversationMember, ChatMessage, ChatReceipt
 from .certificate_models import MailOutbox
 from .models import UserAccount, Person
@@ -35,7 +36,7 @@ def access(identifier):
 
 
 def display_signer():
-    return URLSafeSerializer(current_app.config["SECRET_KEY"], salt="chat-display-v2")
+    return URLSafeSerializer(current_app.config["SECRET_KEY"], salt="chat-display-v3")
 
 
 def message_rows(conversation, member, messages):
@@ -44,7 +45,7 @@ def message_rows(conversation, member, messages):
     for message in messages:
         receipt = g.db.scalar(select(ChatReceipt).where(ChatReceipt.message_id == message.id))
         own = message.sender_member_id == member.id
-        ticket = display_signer().dumps([g.auth_session.id, member.id, message.id]) if not own and receipt.read_at is None else ""
+        ticket = display_signer().dumps([g.auth_session.id, conversation.id, member.id, message.id]) if not own and receipt.read_at is None else ""
         actor = g.db.get(UserAccount, message.sender_account_id)
         person = g.db.get(Person, actor.person_id)
         legacy = g.db.get(Conversation, message.legacy_conversation_id) if message.legacy_conversation_id else None
@@ -97,6 +98,9 @@ def workspace(conversation=None, member=None, recipient=None, messages=(), **ext
         person = g.db.get(Person, owner.person_id)
         title = person.first_name + " " + person.last_name
     return render_template("chat/workspace.html", conversation=conversation, member=member, recipient=recipient,
+        history_revision=(g.db.get(UserAccount, conversation.participant_account_id) if conversation else recipient).chat_revision
+                         if conversation or recipient else None,
+        can_delete_chat=bool(conversation and (member.member_kind == "participant" or can("chat.delete_team"))),
         team=team, team_available=contact_available(g.account, g.permission_policy), chat_title=title,
         entries=sidebar(team, conversation.id if conversation else None), rows=message_rows(conversation, member, messages) if member else [],
         client_message_id=str(uuid4()), chat_time=chat_time, first_sequence=messages[0].sequence_number if messages else 0,
@@ -124,14 +128,16 @@ def chat_new():
     if team:
         if not can("chat.start_participant"):
             abort(403)
-        candidates = [a for a in g.db.scalars(select(UserAccount)) if ready(a)
-            and a.id != g.account.id and can(account_scope_permission(a))]
+        candidates = [a for a in g.db.scalars(select(UserAccount))
+                      if can_start_team_chat(g.account, a, g.permission_policy)]
         recipient = next((a for a in candidates if str(a.id) == request.values.get("recipient")), None)
     elif request.values.get("recipient") and request.values["recipient"] != str(g.account.id):
         abort(403)
     if request.method == "POST":
         if not recipient:
             abort(403)
+        if request.form.get("history_revision") != str(recipient.chat_revision):
+            return render_template("chat/stale.html"), 409
         limit("chat_new", str(g.account.id), 15)
         try:
             key = uuid_value(request.form.get("client_message_id"))
@@ -140,7 +146,7 @@ def chat_new():
                                                                 Conversation.merged_into_id.is_(None)))
             if not conversation:
                 timestamp = now()
-                conversation = Conversation(participant_account_id=recipient.id, created_by_account_id=g.account.id,
+                conversation = Conversation(id=next_conversation_id(g.db), participant_account_id=recipient.id, created_by_account_id=g.account.id,
                     creation_key=key, subject="MakerLab", created_at=timestamp, last_message_at=timestamp)
                 g.db.add(conversation); g.db.flush()
                 g.db.add_all([ConversationMember(conversation_id=conversation.id, account_id=recipient.id, member_kind="participant"),
@@ -203,6 +209,38 @@ def chat_conversation(conversation_id):
     return workspace(conversation,member,messages=messages)
 
 
+@bp.route("/messages/<int:conversation_id>/delete", methods=["GET", "POST"])
+@require_permission("chat.use")
+def chat_delete(conversation_id):
+    conversation, member = access(conversation_id)
+    team = member.member_kind == "contact"
+    if team and not can("chat.delete_team"):
+        audit("chat.deletion_denied", result="denied", changes={"conversation_id":conversation.id})
+        abort(403)
+    last_sequence = g.db.scalar(select(func.max(ChatMessage.sequence_number)).where(
+        ChatMessage.conversation_id == conversation.id)) or 0
+    count = g.db.scalar(select(func.count()).select_from(ChatMessage).where(ChatMessage.conversation_id == conversation.id))
+    owner = g.db.get(UserAccount, conversation.participant_account_id)
+    if request.method == "POST":
+        if request.form.get("confirm") != "yes":
+            abort(400)
+        if (request.form.get("history_revision") != str(owner.chat_revision)
+                or request.form.get("last_sequence") != str(last_sequence)):
+            flash("New messages arrived. Review the current history before deleting it.", "error")
+            return render_template("chat/delete.html", conversation=conversation, team=team, count=count,
+                                   history_owner=g.db.get(Person, owner.person_id), history_email=owner.email_normalized,
+                                   history_revision=owner.chat_revision, last_sequence=last_sequence), 409
+        identifier, owner_id = conversation.id, owner.id
+        removed = erase_history(g.db, conversation)
+        audit("chat.history_deleted", owner_id,
+              changes={"conversation_id":identifier, "message_count":removed, "side":"team" if team else "user"})
+        flash("Chat history permanently deleted for the user and the MakerLab team.")
+        return redirect(url_for("accounts.chat_inbox", **({} if team else {"scope":"own"})))
+    return render_template("chat/delete.html", conversation=conversation, team=team, count=count,
+                           history_owner=g.db.get(Person, owner.person_id), history_email=owner.email_normalized,
+                           history_revision=owner.chat_revision, last_sequence=last_sequence)
+
+
 @bp.get("/messages/<int:conversation_id>/updates")
 @require_permission("chat.use")
 def chat_updates(conversation_id):
@@ -234,7 +272,7 @@ def chat_read(conversation_id):
         try:
             if not isinstance(item,dict) or type(item.get("id")) is not int or not isinstance(item.get("ticket"),str): abort(400)
             identifier = item["id"]
-            if display_signer().loads(item["ticket"]) != [g.auth_session.id,member.id,identifier]: abort(403)
+            if display_signer().loads(item["ticket"]) != [g.auth_session.id,conversation.id,member.id,identifier]: abort(403)
         except BadSignature:
             abort(403)
         message = g.db.get(ChatMessage,identifier)

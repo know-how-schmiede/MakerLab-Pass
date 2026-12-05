@@ -38,8 +38,10 @@ class ChatTest(unittest.TestCase):
         self.participant=getattr(self,"participant",None) or self.add_account()
         self.login(sender or self.participant)
         team=sender and sender != self.participant
+        with Session(self.engine) as db:
+            revision = db.get(UserAccount, recipient or self.participant).chat_revision
         response=self.post("/messages/new"+ ("" if team else "?scope=own"),
-            dict(recipient=str(recipient or self.participant),body=body,client_message_id=str(uuid4())))
+            dict(recipient=str(recipient or self.participant),body=body,client_message_id=str(uuid4()),history_revision=str(revision)))
         self.assertEqual(response.status_code,302,response.text)
         with Session(self.engine) as db:
             return db.scalar(select(Conversation.id).where(Conversation.participant_account_id==self.participant,
@@ -75,7 +77,7 @@ class ChatTest(unittest.TestCase):
         with Session(self.engine) as db:
             self.assertEqual(settings(db)["unread_delay_minutes"],60)
             self.assertFalse(settings(db)["mail_enabled"])
-        self.assertEqual(self.post("/messages/new",dict(body="Hello",client_message_id=str(uuid4()))).status_code,302)
+        self.assertEqual(self.post("/messages/new",dict(body="Hello",client_message_id=str(uuid4()),history_revision="0")).status_code,302)
 
     def test_every_authorized_team_member_can_read_and_reply_without_membership(self):
         conversation=self.conversation()
@@ -116,8 +118,8 @@ class ChatTest(unittest.TestCase):
         conversation=self.conversation(sender=self.admin_id)
         self.login(self.add_account("staff"))
         self.assertEqual(self.client.get(f"/messages/new?recipient={self.participant}").status_code,302)
-        self.assertEqual(self.post("/messages/new",dict(recipient=str(self.participant),body="Team two",client_message_id=str(uuid4()))).status_code,302)
-        self.login(self.participant);self.post("/messages/new",dict(body="User again",client_message_id=str(uuid4())))
+        self.assertEqual(self.post("/messages/new",dict(recipient=str(self.participant),body="Team two",client_message_id=str(uuid4()),history_revision="0")).status_code,302)
+        self.login(self.participant);self.post("/messages/new",dict(body="User again",client_message_id=str(uuid4()),history_revision="0"))
         with Session(self.engine) as db:
             self.assertEqual(db.scalar(select(func.count()).select_from(Conversation)),1)
             self.assertEqual(db.scalar(select(func.count()).select_from(ChatMessage)),3)
@@ -202,7 +204,7 @@ class ChatTest(unittest.TestCase):
             self.assertEqual(list(pool.map(lambda client:self.send(conversation,key=key,client=client).status_code,clients)),[302,302])
         with ThreadPoolExecutor(max_workers=2) as pool:
             self.assertEqual(list(pool.map(lambda client:self.send(conversation,client=client).status_code,clients)),[302,302])
-        form=dict(body="First retry",client_message_id=str(uuid4()))
+        form=dict(body="First retry",client_message_id=str(uuid4()),history_revision="0")
         for _ in range(2): self.post("/messages/new",form)
         with Session(self.engine) as db:
             self.assertEqual(list(db.scalars(select(ChatMessage.sequence_number).order_by(ChatMessage.sequence_number))),[1,2,3,4,5])
@@ -316,7 +318,7 @@ class ChatTest(unittest.TestCase):
                 conn.execute(text("INSERT INTO mail_outbox(id,recipient_account_id,template_key,payload_ciphertext,message_id,status,attempt_count,next_attempt_at,lease_until,created_at) VALUES(42,3,'chat','synthetic','<legacy@example.edu>','queued',2,123,0,'synthetic')"))
                 conn.execute(text("INSERT INTO chat_notification_jobs(id,recipient_member_id,episode_number,first_unread_message_id,due_at,outbox_id) VALUES(1,4,1,3,123,42)"))
                 conn.execute(text("INSERT INTO system_settings(key,value_json) VALUES('chat_settings',:value)"),dict(value=json.dumps(dict(revision=1,contact_ids=[2],mail_enabled=True,unread_delay_minutes=60))))
-            migrate(engine);migrate(engine);self.assertEqual(check_database(engine),"0011")
+            migrate(engine);migrate(engine);self.assertEqual(check_database(engine),"0012")
             with Session(engine) as db:
                 self.assertEqual(db.get(Conversation,2).merged_into_id,1)
                 messages=db.scalars(select(ChatMessage).order_by(ChatMessage.sequence_number)).all()

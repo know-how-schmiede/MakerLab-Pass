@@ -2,9 +2,13 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.5.4 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.5.5 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Ergänzung 0.5.5: Kontoaktion und Chatlöschung
+
+Kontoaktionen bieten Chat öffnen mit vorhandenen Team-/Initiierungsrechten und Kontolesescope; ohne bisherigen Verlauf nur Formular vorbereiten. Nutzer bestätigt ausdrücklich die Löschung des gesamten Chatverlaufs für beide Seiten nach Bestätigung. Eigene zugängliche Chats durch Nutzer löschbar, fremde Teamverläufe mit zusätzlichem Matrixrecht chat.delete_team. Nachrichten, Quittungen, frühere Gesprächsbetreffe/-kontexte und zugehörige Chat-Mailaufträge/Outbox tatsächlich entfernen; Metadaten-Audit ohne Texte erhalten. Bei neuem Nachrichteneingang nach Vorschau erneut entscheiden. Schema 0012 schützt über Kontorevision, neue Gesprächs-ID-Vergabe und gebundene Lesetickets vor Wiederherstellung durch alte Formulare/Links. Geöffnete Ansichten beim nächsten erfolgreichen Abgleich leeren, neue Chats erlauben. Vorhandene Backups/Offlinekopien und bereits abgegebene Mailhinweise bleiben eine gesonderte betriebliche Aufgabe; keine allgemeine Datenschutzfreigabe daraus ableiten. [Bedienung und Nachweise](Chat-und-Nachrichten.md).
 
 ## Ergänzung 0.5.4: Oberflächensprache
 

@@ -2,9 +2,26 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.4
+**Aktuelle Version:** 0.5.5
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 5. Dezember 2026 — Version 0.5.5 — direkter Chat aus Konten und Löschung für beide Seiten
+
+- Nutzer beauftragt Chat-Button in den Kontoaktionen sowie Löschmöglichkeit für Nutzer/Admin-Team. Auf Rückfrage ausdrücklich ausgewählt: dauerhaft für Nutzer und gesamtes Team löschen, nach Bestätigung. Bestehende Versionsvorgabe 0.5.5 erhalten.
+- Chat öffnen neben Konto öffnen führt zum vorhandenen Verlauf oder bereitet einen neuen Chat mit genau der gewählten Person vor. GET erstellt keine Daten. Konto-Lesescope, Kontobereitschaft und bestehende Team-/Initiierungsrechte gelten für Button und Server identisch.
+- Chatverlauf löschen mit eigener Bestätigungsseite, Anzahl und erforderlichem Haken. Nutzer löschen ihren eigenen zugänglichen Verlauf; Teammitglieder benötigen zusätzlich chat.delete_team. Standard Admins/System-Admins, fehlendes neues Recht in gespeicherten Matrizen für andere Rollen aus; unter Einstellungen/Berechtigungen freischaltbar. Neue Nachrichten nach Vorschau erzwingen erneute Entscheidung.
+- Nachrichten, Lesequittungen, frühere zusammengeführte Betreffe/Kontexte und zugehörige Mailjobs/verschlüsselte Outbox werden aus dem aktiven Bestand entfernt. Metadaten-Audit ohne Chattexte. Vollständiger Rollback bei Fehlern. Keine Wiederherstellungsfunktion im Portal; neue Chats bleiben möglich. Backups, Offlinekopien und bereits an den Mailversand übergebene Hinweise separat behandeln.
+- Migration 0012 ergänzt Chatrevision am Konto und einen nicht personenbezogenen Gesprächs-ID-Zähler. Alte Erstnachrichtenformulare werden abgewiesen, gelöschte URLs nicht wiederverwendet, Lesetickets zusätzlich an die Gesprächs-ID gebunden. Andere geöffnete Ansichten werden beim nächsten erfolgreichen Poll geleert. Befüllte Chats beim Update erhalten, keine automatische Löschung.
+- Zehn neue Backendprüfungen, insgesamt 204 Pythonprüfungen erfolgreich. Drei isolierte Chrome-Konten bei 1440/390 px: Kontoaktion, Nutzer-/Teamlöschung, fehlendes Mitarbeiterrecht, neue Historie, Offline-Wiederverbindung und Nachricht während Löschbestätigung erfolgreich. Zehn aktuelle Bedienungsbilder; Desktop-Konten, mobile Bestätigung und neuer mobiler Chat visuell kontrolliert.
+- Arbeitsanweisung, Datenmodell, Bedienung, Betrieb und Roadmap fortgeschrieben. Keine echte Installation, Chatdaten oder Mailkonfiguration verändert. Reale Übernahme von Schema 0012 und Bedienungsabnahme offen; Backup-/Auditfristen und Rücksicherungsverfahren weiterhin vor Pilot festlegen.
+
+## 5. Dezember 2026 — Version 0.5.5 — Prüfstatus im Zertifikatsfilter übersetzt
+
+- Nutzer bestätigt „Sprachumstellung funktioniert“ und meldet anschließend die fehlende Übersetzung des Prüfstatus bei Zertifikate prüfen. Damit ist der Sprachwechsel im Nutzerbetrieb bestätigt; daraus keine gesonderte Abnahme von Neustartpersistenz, weiteren Geräten oder exakter Deploymentrevision ableiten.
+- Ursache: Das Auswahlfeld zeigte `choice|capitalize` direkt an. Der Übersetzungsaufruf fehlte dort; Liste und Detailansicht übersetzten ihren Prüfstatus bereits. Auswahlbeschriftungen jetzt ebenfalls über den vorhandenen Katalog: Ausstehend, Anerkannt, Abgelehnt, Gelöscht und Alle.
+- Nutzer legt für diese Korrektur ausdrücklich Version 0.5.5 fest. Zentrale Version aus `version.py` und Dokumentationsstände entsprechend aktualisiert. Technische Statuscodes `pending`, `accepted`, `rejected`, `deleted` sowie Filterwert `all` bleiben unverändert. Keine Datenbankmigration und kein Überschreiben gespeicherter Statuswerte; Schema bleibt 0011.
+- Alle fünf Filter jeweils auf Deutsch und Englisch mit gerenderten Antworten geprüft, einschließlich unveränderter Optionswerte und richtiger ausgewählter Option. Lokale Korrektur; Übernahme und Nachprüfung im realen Nutzerbetrieb offen.
 
 ## 5. Dezember 2026 — Version 0.5.4 — Deutsch und persistente Oberflächensprache
 

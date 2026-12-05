@@ -2,7 +2,15 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.5.4 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat und Sprachwahl bis Schema 0011 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.5.5 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl und Chatlöschung bis Schema 0012 implementiert; spätere Erweiterungen im Entwurf
+
+## Ergänzung 0.5.5: Chatlöschung und Schutz alter Ansichten
+
+Migration 0012 ergänzt `user_accounts.chat_revision INTEGER NOT NULL DEFAULT 0` mit nichtnegativem Check sowie `chat_id_sequence` mit genau einer vorgesehenen Zeile (`id=1`, positiver `next_conversation_id`). Der Startwert liegt über allen bisherigen Gesprächs-IDs einschließlich Linkaliassen. Bestehende Konten, Nachrichten und Referenzen bleiben unverändert. Neue Gesprächs-IDs werden unter bestehender SQLite-IMMEDIATE-Transaktion vergeben und nach Löschung nicht wiederverwendet.
+
+Erstnachrichtenformulare tragen die Kontorevision; nach einer Löschung steigt diese. Veraltete Formulare werden abgewiesen, bevor neue Inhalte angelegt werden. Lesequittungen binden Sitzung, Gesprächs-ID, logische Seite und Nachrichten-ID zusammen. Löschbestätigungen halten zusätzlich die letzte Nachrichtenfolge fest; bei zwischenzeitlichem Eingang wird nicht gelöscht.
+
+Die eigentliche Löschung entfernt abhängige Chat-Mailjobs und deren Chat-Outbox, Quittungen, Nachrichten, Mitglieder und den Verlauf einschließlich zusammengeführter Aliasse in FK-konformer Reihenfolge. Metadaten-Audit und Revisions-/Zähleränderung liegen in derselben Transaktion. Kein Papierkorb und keine Tabelle mit gelöschten Nachrichtentexten. Der ID-Zähler enthält keine Kontozuordnung. SQLite-Dateireste, vorhandene Backups und bereits abgegebene Mailhinweise werden dadurch nicht aus allen Speicherorten entfernt; betriebliche Aufbewahrung/Rücksicherung separat festlegen. [Bedienung und Prüfplan](Chat-und-Nachrichten.md).
 
 ## Ergänzung 0.5.4: persistente Oberflächensprache
 

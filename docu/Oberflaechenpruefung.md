@@ -2,9 +2,23 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.4 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.5 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Erweiterung 0.5.5: Kontoaktion und Chatlöschung
+
+204 Pythonprüfungen erfolgreich, darunter zehn neue Prüfungen für Kontoaktionen, Rechte und Löschabläufe. Geprüft: vorhandenen Verlauf öffnen oder neuen vorbereiten ohne GET-Schreibzugriff; Kontolesescope, bereite Konten und Initiierungsrecht; Nutzer-/Teamlöschung, fehlendes/entzogenes Teamrecht, CSRF und Bestätigung; konkurrierende Nachricht, alte Formulare/URLs/Quittungen, zusammengeführte Historien, Mailjobs/verschlüsselte Outbox, Fremdnutzerisolation und vollständiger Audit-Rollback. Historische Migrationstests auf Schema 0012 erweitert, befüllte Altdaten erhalten.
+
+Chrome mit drei isolierten synthetischen Konten bei 1440/390 px: deutscher Chat-Button unter Kontoaktionen, richtiger ausgewählter Nutzer, Nutzerbestätigung, fehlendes Löschrecht beim Mitarbeiter, leere andere Teamansicht nach Löschung, zunächst offline gehaltene Mitarbeiteransicht nach Wiederverbindung bereinigt, neuer Verlauf mit neuer ID und Teambestätigung. Nachricht während Bestätigung führt zum Konflikthinweis; nach erneuter Prüfung lässt sich der Verlauf löschen. Kein Seitenüberlauf, fehlendes Formularlabel oder defektes Bild. Zehn Bedienungsbilder in [Chat und Nachrichten](Chat-und-Nachrichten.md); Desktop-Konten sowie Nutzerbestätigung und neuer Chat mobil visuell kontrolliert.
+
+Nur temporäre Datenbank und synthetische Konten mit `tools/preview_chat.py` und `tools/capture-chat-management.mjs`. Keine echte Installation oder produktive Chats gelöscht. Schema 0012, reale Übernahme und Abnahme offen. Backups, bereits abgegebene Mails und Offlinekopien werden nicht aus der Ferne entfernt.
+
+## Lokale Korrektur 0.5.5: Prüfstatus im Zertifikatsfilter
+
+Nach gemeldeter Nutzerbestätigung des Sprachwechsels: Fehlender Übersetzungsaufruf beim Prüfstatus-Auswahlfeld unter Zertifikate prüfen ergänzt. Alle fünf Filter (`pending`, `accepted`, `rejected`, `deleted`, `all`) jeweils auf Englisch und Deutsch per gerenderter Antwort kontrolliert. Optionswerte und Auswahl bleiben technisch unverändert; die deutschen Beschriftungen lauten Ausstehend, Anerkannt, Abgelehnt, Gelöscht und Alle. Neue lokale Korrektur noch nicht im Nutzerbetrieb abgenommen.
+
+Versionszuordnung auf ausdrückliche Nutzerangabe 0.5.5 geändert. Schema bleibt 0011. Zentrale Version wird weiterhin über die gemeinsamen Templates angezeigt; keine eigene Versionskonstante in der Oberfläche.
 
 ## Lokale Prüfung 0.5.4: Deutsch und persistente Sprachwahl
 

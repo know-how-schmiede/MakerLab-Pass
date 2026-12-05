@@ -1,0 +1,5 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ _('Chat history changed') }}{% endblock %}
+{% block content %}
+<div class="account-heading"><h1>{{ _('Chat history changed') }}</h1><p>{{ _('This form predates a deleted chat history. Open Messages again before sending a new message.') }}</p><a class="button" href="{{ url_for('accounts.chat_inbox') }}">{{ _('Messages') }}</a></div>
+{% endblock %}

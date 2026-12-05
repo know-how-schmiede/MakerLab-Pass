@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.4 · **Stand:** 5. Dezember 2026
+**Version:** 0.5.5 · **Stand:** 5. Dezember 2026
+
+## Ergänzung: bewusste Chatlöschung, Schema 0012
+
+Das Portal bietet bestätigte dauerhafte Verlaufslöschung für beide Seiten. Der aktive Datenbestand verliert Nachrichten, Quittungen, alte Gesprächsaliase/-betreffe und zugehörige Chat-Mailjobs/Outbox atomar. Neue Aufträge für entfernte Verläufe werden nicht geplant; bereits an einen laufenden Transport übergebene allgemeine Hinweis-Mails lassen sich nicht zuverlässig zurückrufen. Zurückkommende Mail-Worker legen entfernte Aufträge nicht neu an. Im Audit bleiben nur Löschmetadaten, keine Gesprächsinhalte.
+
+SQLite-Dateiseiten/WAL, Backups, Wiederherstellungen und Kopien auf Geräten haben eigene Lebenszyklen. Die Portalaktion ist keine physische Bereinigung sämtlicher Speichermedien. Backupfristen, Audit-Aufbewahrung und ein Verfahren festlegen, das gelöschte Chatdaten nach Wiederherstellung älterer Sicherungen erneut entfernt. Diese organisatorischen und betrieblichen Punkte bleiben vor dem Pilotbetrieb offen. Details zu Zugriff, Bestätigung und lokalen Nachweisen in [Chat und Nachrichten](Chat-und-Nachrichten.md).
 
 Für die erste Arbeit mit Linux gibt es eine eigene [Installations- und Update-Anleitung für Einsteiger](Installation-und-Updates.md). Sie erklärt die Konsolenbedienung, die Setup-Rückfragen und die Diagnosebefehle Schritt für Schritt. Dieser Betriebsleitfaden enthält die ergänzenden technischen Hintergründe und den Wiederherstellungsplan.
 

@@ -56,6 +56,7 @@ PERMISSIONS = (
     Permission("chat.use", "Use own conversations and read receipts", fixed="all"),
     Permission("chat.contact", "Read and reply in the shared MakerLab team inbox", STAFF, requires=("accounts.read_participants",)),
     Permission("chat.start_participant", "Start team chats with users", STAFF, requires=("chat.contact",)),
+    Permission("chat.delete_team", "Permanently delete shared chat histories", ADMINS, requires=("chat.contact",)),
     Permission("chat.settings", "Manage chat email notifications", fixed="system"),
     Permission("roles.assign", "Assign account roles", fixed="system"),
     Permission("accounts.protected", "Manage protected system-admin accounts", fixed="system"),

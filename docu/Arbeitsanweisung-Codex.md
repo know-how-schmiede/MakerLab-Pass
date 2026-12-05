@@ -2,11 +2,27 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.4 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.5 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
-## Aktueller Auftrag 0.5.4: deutsche Oberfläche und persistente Sprachwahl
+## Aktueller Auftrag 0.5.5: Kontoaktion und bewusste Chatlöschung
+
+Nutzer beauftragt Chat-Button in der Kontenliste und Löschmöglichkeit für Nutzer/Admin-Team. Auf ausdrückliche Rückfrage ausgewählt: dauerhaft für Nutzer und gesamtes Team löschen, nach Bestätigung. Bestehende Versionsvorgabe 0.5.5 weitergeführt; keine neue Version genannt.
+
+Chat öffnen neben Konto öffnen: vorhandenen Verlauf direkt öffnen, sonst leeres Nachrichtenformular für das gewählte Konto; keine Datenerstellung durch GET. Vorhandene Team-/Initiierungsrechte, Kontolesescope und Kontobereitschaft auf Server und Button identisch prüfen.
+
+Eigenen zugänglichen Verlauf darf der Nutzer löschen. Fremde Teamverläufe zusätzlich mit neuem Matrixrecht chat.delete_team; Standard Admins/System-Admins, in gespeicherten Matrizen fehlendes Recht geschlossen, für Mitarbeitende/Hiwis nur ausdrückliche Freigabe. Bestätigungsseite mit Anzahl, Wirkung für beide Seiten und erforderlichem Haken. Neue Nachrichten nach Vorschau erzwingen erneute Entscheidung. Nachrichten, Quittungen, historische Aliasse/Betreffe/Kontexte und zugehörige Mailjobs/Outbox tatsächlich entfernen; kein bloßes Ausblenden. Audit nur Metadaten ohne Chatinhalt, atomarer Rollback.
+
+Migration 0012: chat_revision am Konto gegen veraltete Erstnachrichtenformulare und monotoner Gesprächs-ID-Zähler ohne personenbezogenes Löscharchiv. Keine Wiederverwendung gelöschter URLs; Lesetickets zusätzlich an Gesprächs-ID binden. Alte Tabs beim nächsten erfolgreichen Poll leeren, neues Gespräch danach möglich. Bestehende Chats beim Update erhalten. Backups, bereits übergebene Mails, Offlinekopien und Auditfristen getrennt behandeln und vor Pilot festlegen.
+
+Zehn neue Backendprüfungen und vollständige Regression mit 204 erfolgreichen Pythonprüfungen. Drei synthetische Browsersitzungen bei 1440/390 px mit Kontoaktion, Nutzer-/Teamlöschung, Rechteprüfung, neuer Historie, Offline-Wiederverbindung und Konflikt nach neuer Nachricht. Bedienungsbilder und Grenzen in [Chat und Nachrichten](Chat-und-Nachrichten.md). Keine echte Installation, Chatdaten oder Mailkonfiguration verändert; reale Übernahme/Abnahme offen.
+
+## Frühere Korrektur 0.5.5: Prüfstatus im Zertifikatsfilter
+
+Nutzer bestätigt „Sprachumstellung funktioniert“ und legt für die folgende Korrektur ausdrücklich Version 0.5.5 fest. Fehlenden deutschen Prüfstatus im Zertifikatsfilter lokal korrigiert: Auch die Optionsbeschriftungen übersetzen, technische Codes und Filterwerte unverändert lassen. Alle fünf Filter in beiden Sprachen geprüft; reale Übernahme dieser Korrektur offen. Keine neue Migration, Schema 0011; Bestätigung des Sprachwechsels nicht als Nachweis aller Persistenz-/Geräteprüfungen auslegen.
+
+## Früherer Auftrag 0.5.4: deutsche Oberfläche und persistente Sprachwahl
 
 Nutzer akzeptiert am 5. Dezember die bisherige Gestaltung von 0.5.3 („passt soweit“) und beauftragt Version 0.5.4: Deutsch als weitere Oberflächensprache, dauerhaft auswählbar in den eigenen Profileinstellungen. Dies ist keine gesonderte Bestätigung einer realen Installation von 0.5.3.
 

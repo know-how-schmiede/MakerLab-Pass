@@ -6,13 +6,13 @@ from unittest.mock import patch
 
 from alembic import command
 from jinja2 import nodes
-from sqlalchemy import select, text
+from sqlalchemy import MetaData, Table, select, text
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
 import test_chat as fixtures
 from makerlab_pass import create_app
-from makerlab_pass.database import check_database, migrate, migration_config
+from makerlab_pass.database import check_database, make_engine, migrate, migration_config
 from makerlab_pass.i18n import CLIENT_MESSAGES, GERMAN
 from makerlab_pass.models import AuditEvent, UserAccount
 from makerlab_pass.permissions import PERMISSIONS, ROLE_LABELS
@@ -136,21 +136,33 @@ class InterfaceLanguageTest(unittest.TestCase):
     def test_upgrade_0010_preserves_accounts_sessions_chat_and_defaults_to_english(self):
         self.conversation(body='Migration content stays unchanged')
         tables = ('people','sessions','conversations','chat_messages','chat_message_receipts','audit_events')
-        with self.engine.begin() as conn:
+        original = self.engine
+        legacy_dir = self.directory / 'legacy-language'
+        legacy_dir.mkdir()
+        self.engine = make_engine({'data_dir':legacy_dir})
+        self.addCleanup(self.engine.dispose)
+        with self.engine.begin() as conn, original.connect() as source:
             config = migration_config()
             config.attributes['connection'] = conn
-            command.downgrade(config, '0010')
+            command.upgrade(config, '0010')
+            for name in ('study_programs','people','user_accounts','sessions','conversations','conversation_members','chat_messages','chat_message_receipts','audit_events'):
+                rows = [dict(row) for row in source.execute(text(f'SELECT * FROM {name}')).mappings()]
+                if name == 'user_accounts':
+                    for row in rows:
+                        row.pop('ui_language'); row.pop('chat_revision')
+                if rows:
+                    conn.execute(Table(name, MetaData(), autoload_with=conn).insert(), rows)
             before = {name: conn.execute(text(f'SELECT * FROM {name} ORDER BY 1')).all() for name in tables}
             accounts = conn.execute(text('SELECT * FROM user_accounts ORDER BY id')).all()
         migrate(self.engine)
         migrate(self.engine)
-        self.assertEqual(check_database(self.engine), '0011')
+        self.assertEqual(check_database(self.engine), '0012')
         with self.engine.connect() as conn:
             for name in tables:
                 self.assertEqual(conn.execute(text(f'SELECT * FROM {name} ORDER BY 1')).all(), before[name])
             after = conn.execute(text('SELECT * FROM user_accounts ORDER BY id')).all()
-            self.assertEqual([tuple(row[:-1]) for row in after], [tuple(row) for row in accounts])
-            self.assertTrue(all(row[-1] == 'en' for row in after))
+            self.assertEqual([tuple(row[:-2]) for row in after], [tuple(row) for row in accounts])
+            self.assertTrue(all(tuple(row[-2:]) == ('en', 0) for row in after))
             self.assertFalse(conn.execute(text('PRAGMA foreign_key_check')).first())
         with self.engine.begin() as conn:
             with self.assertRaises(IntegrityError):

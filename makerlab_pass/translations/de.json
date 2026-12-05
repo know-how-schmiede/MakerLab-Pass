@@ -935,5 +935,22 @@
   "Role saved: %(role)s. Person group and study programme are unchanged.": "Rolle gespeichert: %(role)s. Personengruppe und Studiengang bleiben unverändert.",
   "PDF uploaded: %(count)s pages are ready to read online.": "PDF hochgeladen: %(count)s Seiten stehen zum Online-Lesen bereit.",
   "Quiz passed: %(score)s of %(total)s correct.": "Wissenstest bestanden: %(score)s von %(total)s richtig.",
-  "Quiz not passed: %(score)s of %(total)s correct.": "Wissenstest nicht bestanden: %(score)s von %(total)s richtig."
+  "Quiz not passed: %(score)s of %(total)s correct.": "Wissenstest nicht bestanden: %(score)s von %(total)s richtig.",
+  "Open chat": "Chat öffnen",
+  "Chat with %(name)s": "Chat mit %(name)s",
+  "Permanently delete shared chat histories": "Gemeinsame Chatverläufe dauerhaft löschen",
+  "Delete chat history": "Chatverlauf löschen",
+  "Delete chat history?": "Chatverlauf löschen?",
+  "This permanently removes the entire conversation for the user and every MakerLab team member. It cannot be undone.": "Dies entfernt den gesamten Verlauf dauerhaft für den Nutzer und alle MakerLab-Teammitglieder. Das lässt sich nicht rückgängig machen.",
+  "Messages, read receipts, earlier conversation subjects and related email notification jobs will be removed.": "Nachrichten, Lesebestätigungen, frühere Gesprächsbetreffe und zugehörige E-Mail-Hinweisaufträge werden entfernt.",
+  "Messages to delete: %(count)s": "Zu löschende Nachrichten: %(count)s",
+  "Already delivered emails, copies on other devices and existing backups cannot be recalled here. New conversations remain possible.": "Bereits zugestellte E-Mails, Kopien auf anderen Geräten und vorhandene Sicherungen können hier nicht zurückgerufen werden. Neue Chats bleiben möglich.",
+  "I want to permanently delete this history for both sides.": "Ich möchte diesen Verlauf für beide Seiten dauerhaft löschen.",
+  "Permanently delete history": "Verlauf dauerhaft löschen",
+  "Chat history permanently deleted for you and the MakerLab team.": "Chatverlauf für dich und das MakerLab-Team dauerhaft gelöscht.",
+  "New messages arrived. Review the current history before deleting it.": "Neue Nachrichten sind eingetroffen. Prüfe den aktuellen Verlauf, bevor du ihn löschst.",
+  "Chat history changed": "Chatverlauf geändert",
+  "This form predates a deleted chat history. Open Messages again before sending a new message.": "Dieses Formular stammt aus der Zeit vor dem Löschen eines Chatverlaufs. Öffne Nachrichten erneut, bevor du eine neue Nachricht sendest.",
+  "Chat account": "Chatkonto",
+  "Chat history permanently deleted for the user and the MakerLab team.": "Chatverlauf für den Nutzer und das MakerLab-Team dauerhaft gelöscht."
 }

@@ -4,6 +4,14 @@ from sqlalchemy.orm import Mapped, mapped_column
 from .models import Base
 
 
+class ChatIdSequence(Base):
+    """One counter prevents deleted conversation URLs from identifying future chats."""
+    __tablename__ = "chat_id_sequence"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    next_conversation_id: Mapped[int]
+    __table_args__ = (CheckConstraint("id = 1"), CheckConstraint("next_conversation_id > 0"))
+
+
 class Conversation(Base):
     __tablename__ = "conversations"
     id: Mapped[int] = mapped_column(primary_key=True)

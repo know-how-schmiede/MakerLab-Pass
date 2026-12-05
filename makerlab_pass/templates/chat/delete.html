@@ -1,0 +1,19 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ _('Delete chat history') }}{% endblock %}
+{% block content %}
+<div class="account-heading"><p class="eyebrow">{{ _('Messages') }}</p><h1>{{ _('Delete chat history?') }}</h1></div>
+<section class="form-card narrow">
+  <p>{{ _('Chat account') }}: <strong>{{ history_owner.first_name }} {{ history_owner.last_name }}</strong><br>{{ history_email }}</p>
+  <p>{{ _('This permanently removes the entire conversation for the user and every MakerLab team member. It cannot be undone.') }}</p>
+  <p>{{ _('Messages, read receipts, earlier conversation subjects and related email notification jobs will be removed.') }}</p>
+  <p>{{ _('Messages to delete: %(count)s', count=count) }}</p>
+  <p class="hint">{{ _('Already delivered emails, copies on other devices and existing backups cannot be recalled here. New conversations remain possible.') }}</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="history_revision" value="{{ history_revision }}">
+    <input type="hidden" name="last_sequence" value="{{ last_sequence }}">
+    <label class="check"><input type="checkbox" name="confirm" value="yes" required>{{ _('I want to permanently delete this history for both sides.') }}</label>
+    <div class="action-row"><button class="button danger">{{ _('Permanently delete history') }}</button><a href="{{ url_for('accounts.chat_conversation', conversation_id=conversation.id, **({'team':'1'} if team else {})) }}">{{ _('Cancel') }}</a></div>
+  </form>
+</section>
+{% endblock %}

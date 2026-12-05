@@ -2,11 +2,11 @@
 import json
 import time
 from uuid import UUID
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from .accounts import account_setup_complete, account_scope_permission
-from .chat_models import Conversation, ConversationMember, ChatMessage, ChatReceipt, ChatNotificationJob
+from .chat_models import Conversation, ConversationMember, ChatMessage, ChatReceipt, ChatNotificationJob, ChatIdSequence
 from .certificate_models import MailOutbox
 from .models import AuditEvent, UserAccount
 from .notifications import effective_mail, queue, read_setting
@@ -26,6 +26,47 @@ def ready(account):
 
 def contact_available(account, policy):
     return ready(account) and account.role != "participant" and allowed(policy, account.role, "chat.contact")
+
+
+def can_start_team_chat(account, target, policy):
+    return bool(contact_available(account, policy) and ready(target) and target.id != account.id
+        and allowed(policy, account.role, "chat.use")
+        and allowed(policy, account.role, "chat.start_participant")
+        and allowed(policy, account.role, account_scope_permission(target))
+        and allowed(policy, target.role, "chat.use"))
+
+
+def next_conversation_id(db):
+    # Portal mutations already hold SQLite's immediate transaction lock.
+    counter = db.get(ChatIdSequence, 1)
+    value = max(counter.next_conversation_id, (db.scalar(select(func.max(Conversation.id))) or 0) + 1)
+    counter.next_conversation_id = value + 1
+    return value
+
+
+def erase_history(db, conversation):
+    """Remove a thread and its merged aliases, in dependency order, atomically."""
+    tree = select(Conversation.id).where(Conversation.id == conversation.id).cte(recursive=True)
+    tree = tree.union(select(Conversation.id).where(Conversation.merged_into_id == tree.c.id))
+    identifiers = list(db.scalars(select(tree.c.id)))
+    members = select(ConversationMember.id).where(ConversationMember.conversation_id.in_(identifiers))
+    messages = select(ChatMessage.id).where(ChatMessage.conversation_id.in_(identifiers))
+    jobs = or_(ChatNotificationJob.recipient_member_id.in_(members),
+               ChatNotificationJob.first_unread_message_id.in_(messages))
+    outbox_ids = list(db.scalars(select(ChatNotificationJob.outbox_id).where(jobs)))
+    count = db.scalar(select(func.count()).select_from(ChatMessage).where(ChatMessage.conversation_id.in_(identifiers)))
+    db.execute(delete(ChatNotificationJob).where(jobs))
+    if outbox_ids:
+        db.execute(delete(MailOutbox).where(MailOutbox.id.in_(outbox_ids), MailOutbox.template_key == "chat"))
+    db.execute(delete(ChatReceipt).where(ChatReceipt.message_id.in_(messages)))
+    db.execute(delete(ChatMessage).where(ChatMessage.conversation_id.in_(identifiers)))
+    db.execute(delete(ConversationMember).where(ConversationMember.conversation_id.in_(identifiers)))
+    db.get(UserAccount, conversation.participant_account_id).chat_revision += 1
+    # Reserve any imported aliases as well, even if they exceed the current counter.
+    counter = db.get(ChatIdSequence, 1)
+    counter.next_conversation_id = max(counter.next_conversation_id, max(identifiers) + 1)
+    db.execute(delete(Conversation).where(Conversation.id.in_(identifiers)))
+    return count
 
 
 def conversation_allowed(db, conversation, policy, account=None, team=False):
