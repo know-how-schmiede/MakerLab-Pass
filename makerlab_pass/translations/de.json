@@ -952,5 +952,14 @@
   "Chat history changed": "Chatverlauf geändert",
   "This form predates a deleted chat history. Open Messages again before sending a new message.": "Dieses Formular stammt aus der Zeit vor dem Löschen eines Chatverlaufs. Öffne Nachrichten erneut, bevor du eine neue Nachricht sendest.",
   "Chat account": "Chatkonto",
-  "Chat history permanently deleted for the user and the MakerLab team.": "Chatverlauf für den Nutzer und das MakerLab-Team dauerhaft gelöscht."
+  "Chat history permanently deleted for the user and the MakerLab team.": "Chatverlauf für den Nutzer und das MakerLab-Team dauerhaft gelöscht.",
+  "Chat unavailable.": "Chat nicht verfügbar.",
+  "Own account: use Messages for your personal chat.": "Eigenes Konto: Den persönlichen Chat unter Nachrichten öffnen.",
+  "No permission to start team chats.": "Keine Berechtigung, Team-Chats zu beginnen.",
+  "No permission to chat with this account.": "Keine Berechtigung für einen Chat mit diesem Konto.",
+  "Chat unavailable: account blocked.": "Chat nicht verfügbar: Konto gesperrt.",
+  "Chat unavailable: account approval pending.": "Chat nicht verfügbar: Kontofreigabe steht aus.",
+  "Chat unavailable: email confirmation pending.": "Chat nicht verfügbar: E-Mail-Bestätigung steht aus.",
+  "Chat unavailable: initial password must be changed first.": "Chat nicht verfügbar: Startpasswort muss zuerst geändert werden.",
+  "Chat is not enabled for this account.": "Chat ist für dieses Konto nicht freigeschaltet."
 }

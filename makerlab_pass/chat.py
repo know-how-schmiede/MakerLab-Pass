@@ -28,12 +28,32 @@ def contact_available(account, policy):
     return ready(account) and account.role != "participant" and allowed(policy, account.role, "chat.contact")
 
 
+def team_chat_unavailable_reason(account, target, policy):
+    """UI explanation and server eligibility share the same checks."""
+    if not account or not target:
+        return "Chat unavailable."
+    if target.id == account.id:
+        return "Own account: use Messages for your personal chat."
+    if (not contact_available(account, policy) or not allowed(policy, account.role, "chat.use")
+            or not allowed(policy, account.role, "chat.start_participant")):
+        return "No permission to start team chats."
+    if not allowed(policy, account.role, account_scope_permission(target)):
+        return "No permission to chat with this account."
+    if target.status == "blocked":
+        return "Chat unavailable: account blocked."
+    if target.status != "active":
+        return "Chat unavailable: account approval pending."
+    if not account_setup_complete(target):
+        return "Chat unavailable: email confirmation pending."
+    if target.must_change_password:
+        return "Chat unavailable: initial password must be changed first."
+    if not allowed(policy, target.role, "chat.use"):
+        return "Chat is not enabled for this account."
+    return None
+
+
 def can_start_team_chat(account, target, policy):
-    return bool(contact_available(account, policy) and ready(target) and target.id != account.id
-        and allowed(policy, account.role, "chat.use")
-        and allowed(policy, account.role, "chat.start_participant")
-        and allowed(policy, account.role, account_scope_permission(target))
-        and allowed(policy, target.role, "chat.use"))
+    return team_chat_unavailable_reason(account, target, policy) is None
 
 
 def next_conversation_id(db):

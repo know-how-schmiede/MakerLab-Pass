@@ -346,13 +346,14 @@ def database_failure(_error):
 @bp.context_processor
 def template_context():
     from .chat_routes import unread_count
-    from .chat import can_start_team_chat
+    from .chat import can_start_team_chat, team_chat_unavailable_reason
     return dict(account=g.account, csrf=cookie.get("csrf"), version=__version__, roles=ROLES,
                 chat_unread=unread_count(g.db, g.account, g.permission_policy),
                 signed_in_person=g.db.get(Person, g.account.person_id) if g.account else None,
                 role_labels=ROLE_LABELS, account_setup_complete=account_setup_complete,
                 mail_enabled=mail_available(), can=can,
-                chat_start_allowed=lambda target: can_start_team_chat(g.account, target, g.permission_policy))
+                chat_start_allowed=lambda target: can_start_team_chat(g.account, target, g.permission_policy),
+                chat_start_reason=lambda target: team_chat_unavailable_reason(g.account, target, g.permission_policy))
 
 
 def render_profile(template, **kwargs):

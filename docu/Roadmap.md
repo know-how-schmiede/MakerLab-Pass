@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.5 · **Stand:** 5. Dezember 2026
+**Aktuelle Version:** 0.5.6 · **Stand:** 5. Dezember 2026
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der echte SMTP-Test bleibt auf Nutzerwunsch auf später verschoben. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
 
@@ -31,13 +31,16 @@ Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.
 | 0.5.3 | Gestaltung vom Nutzer akzeptiert; reale Installationsabnahme offen | Login und angemeldete Identität rechts in der Titelzeile, Slogan unter der Wortmarke, zusätzliches Nachrichtensymbol bei ungelesenen Chats; Schema unverändert 0010 | Desktop-/Mobilansicht, An-/Abmeldung und Nachrichtenhinweis bei Eingang und Lesen lokal erfolgreich; Nutzer sagt „passt soweit“, keine neue Deploymentbestätigung |
 | 0.5.4 | Deutsch und Sprachwahl lokal umgesetzt und geprüft; reale Abnahme offen | English/Deutsch im eigenen Profil, kontoweit persistent, Portal und Verwaltungsoberflächen übersetzt; Inhalte und Einweisungssprache getrennt; Migration 0011 | Neun neue Sprachprüfungen, insgesamt 194 Pythonprüfungen; Browser mit zwei Konten und zweiter Nutzersitzung bei 1440/390 px erfolgreich. Reales Update und Bedienungsabnahme offen |
 | 0.5.5 | Lokal erweitert und geprüft; reale Übernahme offen | Übersetzter Prüfstatus, direkter Chat-Button in Konten, dauerhaftes Löschen des Verlaufs für beide Seiten nach Bestätigung, separates Team-Löschrecht; Migration 0012 schützt vor alten Formularen und ID-Wiederverwendung | Alle Filterbeschriftungen geprüft; zehn neue Chatverwaltungsprüfungen, insgesamt 204 Pythonprüfungen und Desktop-/Mobilbrowser mit drei Konten erfolgreich. Reale Übernahme und Löschabnahme offen |
+| 0.5.6 | Lokal umgesetzt und geprüft; reale Übernahme offen | Fehlende Chataktionen in der Kontenliste begründen; Startpasswortpflicht, eigenes Konto, Freigabe und Rechte unterscheidbar; Schema bleibt 0012 | Elf Chatverwaltungs- und neun Sprachprüfungen sowie Desktop-/Mobilbrowser mit tatsächlichem Erstpasswortwechsel erfolgreich |
 | 0.6.0 | Geplant | Audit-Ansicht mit Filtern; vertiefte Betriebsabnahme auf Basis der frühen Installations-/Updatetests: Skripte, Konsolenübersichten, mehrere Web-Worker und Sicherung/Wiederherstellung | Protokollzugriff geschützt; GitHub-Update ohne Benutzereingriff einschließlich Migration und Bereitschaft geprüft; Fehlerfälle und Wiederherstellung im LXC erprobt |
 | 0.9.0 | Geplant | Pilot mit Grundunterweisung, FDM und CO₂-Laser, einer Station und kleiner Testgruppe | Abnahmekriterien der Projektdokumentation sind geprüft; offene Punkte sind festgehalten |
 | 1.0.0 | Geplant | Für den vereinbarten Betrieb freigegebener Umfang und Betriebsdokumentation | Hochschule hat Inhalte, Zuständigkeiten und Betrieb abgestimmt; Pilotmängel sind behoben |
 
 Die Statusangaben unterscheiden lokale Prüfungen, bestätigten Nutzerbetrieb und noch offene Abnahmen. Die [Arbeitsanweisung für Codex](Arbeitsanweisung-Codex.md) enthält die ergänzenden Anforderungen und Prüfkriterien.
 
-## Aktueller Stand 0.5.5
+## Aktueller Stand 0.5.6
+
+Version 0.5.6 erklärt fehlende Chataktionen direkt in der Kontenliste. Aktivierung allein genügt bei offenem Erstpasswortwechsel nicht; manuell angelegte Konten benötigen dagegen keine zusätzliche Mailbestätigung für den Chat. Bedingungen auf Server und Anzeige bleiben gleich. Elf Chatverwaltungs-/neun Sprachprüfungen und Desktop-/Mobilbrowser mit tatsächlichem Passwortwechsel erfolgreich. Schema unverändert 0012, echte Installation nicht verändert.
 
 Zusätzlich zum Prüfstatus: Chat öffnen in den Kontoaktionen sowie dauerhafte Verlaufslöschung für Nutzer und Team mit ausdrücklicher Bestätigung. Schema jetzt 0012; alte Formulare/URLs/Quittungen können keinen gelöschten Verlauf wiederherstellen. Neues Teamrecht chat.delete_team in gespeicherten Matrizen bei Bedarf freischalten. [Chat und Nachrichten](Chat-und-Nachrichten.md) enthält Ablauf, zehn aktuelle Testbilder und Grenzen bezüglich Backups/Mailversand. 204 Pythonprüfungen und Browser erfolgreich, keine echte Installation geändert.
 

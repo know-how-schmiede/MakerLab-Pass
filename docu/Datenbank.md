@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.5.5 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl und Chatlöschung bis Schema 0012 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.5.6 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl und Chatlöschung bis Schema 0012 implementiert; spätere Erweiterungen im Entwurf
 
 ## Ergänzung 0.5.5: Chatlöschung und Schutz alter Ansichten
 

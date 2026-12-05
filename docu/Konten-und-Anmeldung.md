@@ -2,11 +2,13 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.5 · **Stand:** 5. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.5.6 · **Stand:** 5. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
 
 ## Chat direkt aus der Kontenliste
 
 Unter Teambereich/Konten steht bei zulässigen Zielkonten neben Konto öffnen der Button **Chat öffnen**. Er öffnet den vorhandenen Verlauf oder das vorbereitete Formular für die ausgewählte Person. Erfordert dieselben Rechte für Teamzugriff, Gesprächsbeginn und Kontoeinsicht wie die Nutzerauswahl im Chat. Gesperrte, nicht freigegebene oder noch nicht eingerichtete Konten sowie das eigene Konto erhalten diesen Team-Button nicht. Dauerhafte Löschung für beide Seiten und neues Teamrecht siehe [Chat und Nachrichten](Chat-und-Nachrichten.md).
+
+Ab 0.5.6 steht bei fehlender Chataktion der konkrete Grund dabei. Insbesondere kann ein manuell erstelltes Konto bereits aktiv sein und noch sein Startpasswort ändern müssen. Die Person meldet sich mit diesem Startpasswort an und setzt ein eigenes Passwort; anschließend ist der Chat bei sonst erfüllten Bedingungen verfügbar. Eine unbestätigte E-Mail allein blockiert ein vom Team angelegtes Konto nicht. Für das eigene Konto Nachrichten statt einer Teamnachricht an sich selbst verwenden.
 
 ## Spracheinstellung ab 0.5.4
 

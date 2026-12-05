@@ -2,11 +2,22 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Konten](Konten-und-Anmeldung.md) · [E-Mail](E-Mail-und-Zertifikate.md) · [Betrieb](Betrieb.md)
 
-**Version:** 0.5.5 · **Stand:** 5. Dezember 2026
+**Version:** 0.5.6 · **Stand:** 5. Dezember 2026
 
 Jedes Nutzerkonto hat einen bis zur ausdrücklichen Löschung gespeicherten Chat mit **MakerLab**. Auf der Systemseite arbeiten berechtigte Admins, Mitarbeitende und gegebenenfalls Hiwis gemeinsam im Team-Postfach. Nutzer wählen keinen einzelnen Ansprechpartner und benötigen keinen Betreff. Diese Umsetzung ersetzt auf Nutzerwunsch das persönliche Zwei-Personen-Modell aus 0.5.1. Die Aufnahmen zeigen ausschließlich synthetische Konten einer lokalen Testumgebung.
 
 ## Direkt aus der Kontenliste schreiben
+
+Ab **0.5.6** erklärt die Aktionsspalte, warum Chat öffnen gegebenenfalls fehlt. Ein Konto kann schon aktiv sein, während der verpflichtende Wechsel des Startpassworts noch aussteht. Diese Person muss sich zuerst mit ihrem Startpasswort anmelden und ein eigenes Passwort setzen. Danach erscheint Chat öffnen bei sonst erfüllten Bedingungen. Bei manuell vom Team angelegten Konten ist eine unbestätigte E-Mail allein kein Hindernis. Für das eigene Konto steht statt des Team-Buttons ein entsprechender Hinweis auf Nachrichten.
+
+Weitere Hinweise unterscheiden fehlende Chatrechte, Kontosperre, ausstehende Teamfreigabe und eine noch nötige E-Mail-Bestätigung bei nicht vom Team eingerichteten Konten. Die bestehenden Regeln werden dadurch erläutert und nicht gelockert. Die Useraufnahme zeigt die Startpasswortpflicht bisher nicht; der konkrete Zustand einzelner echter Konten wurde nicht abgefragt.
+
+| Synthetische Kontoansicht 0.5.6 | Desktop | Mobil |
+|---|---|---|
+| Aktive Konten mit und ohne offenen Startpasswortwechsel | [Aufnahme](screenshots/chat-eligibility-vorher-desktop.png) | [Aufnahme](screenshots/chat-eligibility-vorher-mobil.png) |
+| Chat nach tatsächlichem Erstpasswortwechsel verfügbar | [Aufnahme](screenshots/chat-eligibility-nachher-desktop.png) | [Aufnahme](screenshots/chat-eligibility-nachher-mobil.png) |
+
+Für diese Aufnahmen ist die breite Tabelle bis zur Aktionsspalte gescrollt. Konto-E-Mail und Inhalte bleiben Testdaten.
 
 Unter **Teambereich → Konten** enthält die Spalte **Aktion** zusätzlich **Chat öffnen**. Ein vorhandener Verlauf wird direkt geöffnet. Ohne bisherigen Verlauf erscheint das vorbereitete Nachrichtenformular für genau diese Person; erst die erste gesendete Nachricht legt den Chat an. Konto-Lesescope, aktive und vollständig eingerichtete Konten sowie die bestehenden Rechte für Teamzugriff und Gesprächsbeginn begrenzen den Button und den direkten Serverzugriff gleichermaßen. Für das eigene Konto steht weiterhin Mein Chat mit dem MakerLab zur Verfügung.
 

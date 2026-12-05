@@ -15,7 +15,7 @@ import test_chat as fixtures
 from makerlab_pass.chat import prepare_chat_notifications
 from makerlab_pass.chat_models import Conversation, ConversationMember, ChatMessage, ChatReceipt, ChatNotificationJob, ChatIdSequence
 from makerlab_pass.certificate_models import MailOutbox
-from makerlab_pass.models import AuditEvent, UserAccount
+from makerlab_pass.models import AuditEvent, UserAccount, utc_now
 from makerlab_pass.notifications import write_setting
 from makerlab_pass.permissions import POLICY_KEY, default_policy
 
@@ -87,6 +87,35 @@ class ChatManagementTest(unittest.TestCase):
             db.commit()
         self.assertNotIn('Open chat', self.client.get('/admin').text)
         self.assertEqual(self.client.get(f'/messages/new?recipient={active}').status_code, 403)
+
+    def test_initial_password_gate_is_explained_and_clears_after_first_password_change(self):
+        target = self.add_account(verified=False)
+        with Session(self.engine) as db:
+            account = db.get(UserAccount, target)
+            account.admin_provisioned_at = utc_now()
+            account.must_change_password = True
+            db.commit()
+        self.login()
+        self.assertIn('initial password must be changed first', self.client.get('/admin').text)
+        self.assertNotIn(f'href="/messages/new?recipient={target}"', self.client.get('/admin').text)
+        self.post('/profile/language', {'ui_language':'de'})
+        page = self.client.get('/admin').text
+        self.assertIn('Startpasswort muss zuerst geändert werden.', page)
+        self.assertIn('Eigenes Konto:', page)
+        response = self.client.get(f'/messages/new?recipient={target}')
+        self.assertNotIn(f'name="recipient" value="{target}"', response.text)
+        user = self.app.test_client()
+        self.login(target, client=user)
+        new_password = 'new-synthetic-password-123'
+        response = self.post('/password/first', {
+            'current_password':'synthetic-password-123', 'password':new_password,
+            'password_confirmation':new_password}, client=user)
+        self.assertEqual(response.status_code, 302)
+        with Session(self.engine) as db:
+            self.assertFalse(db.get(UserAccount, target).must_change_password)
+            self.assertIsNone(db.get(UserAccount, target).email_verified_at)
+        self.assertIn(f'href="/messages/new?recipient={target}"', self.client.get('/admin').text)
+        self.assertEqual(self.client.get(f'/messages/new?recipient={target}').status_code, 200)
 
     def test_owner_deletion_removes_both_sides_receipts_jobs_and_encrypted_outbox(self):
         conversation = self.conversation(body='Private content to erase')

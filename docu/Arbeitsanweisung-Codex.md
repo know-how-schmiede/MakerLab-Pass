@@ -2,11 +2,19 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.5 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.6 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
-## Aktueller Auftrag 0.5.5: Kontoaktion und bewusste Chatlöschung
+## Aktueller Auftrag 0.5.6: Chatbereitschaft erklären
+
+Nutzer nennt Version 0.5.6 und fragt anhand einer Kontenaufnahme nach teilweise fehlendem Chat-Button trotz Status aktiv. Zusatzprüfung im Code: must_change_password darf nicht gesetzt sein. Ein vom Team angelegtes Konto gilt über admin_provisioned_at als eingerichtet; fehlende E-Mail-Bestätigung allein blockiert es nicht. Eigenes Konto nicht als fremden Teamchat anbieten, für den persönlichen Chat Nachrichten verwenden.
+
+Ausschlussgrund in der Aktionsspalte auf Deutsch/Englisch anzeigen. Dieselbe zentrale Prüfung für Anzeige und Server verwenden, bisherige Rechte-/Einrichtungs-/Passwortregeln erhalten. Keine unbestätigte Änderung echter Konten und keine Freigabe von Chats vor dem erforderlichen Erstpasswortwechsel. Die konkreten Flags einzelner abgebildeter Personen sind durch die Aufnahme nicht sicher nachgewiesen; keine falsche Diagnose als Datenbanknachweis dokumentieren.
+
+Elf Chatverwaltungs- und neun Sprachprüfungen einschließlich tatsächlichem Erstpasswortwechsel erfolgreich; Browser bei 1440/390 px mit gemischten synthetischen Kontoarten und Wechsel von gesperrter zu verfügbarer Chataktion. Vier Bilder in [Chat und Nachrichten](Chat-und-Nachrichten.md). Schema bleibt 0012; reale Übernahme/Abnahme der Hinweise offen.
+
+## Früherer Auftrag 0.5.5: Kontoaktion und bewusste Chatlöschung
 
 Nutzer beauftragt Chat-Button in der Kontenliste und Löschmöglichkeit für Nutzer/Admin-Team. Auf ausdrückliche Rückfrage ausgewählt: dauerhaft für Nutzer und gesamtes Team löschen, nach Bestätigung. Bestehende Versionsvorgabe 0.5.5 weitergeführt; keine neue Version genannt.
 

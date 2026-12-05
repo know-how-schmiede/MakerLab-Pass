@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.5
+**Aktuelle Version:** 0.5.6
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 5. Dezember 2026 — Version 0.5.6 — Gründe für fehlende Chataktionen anzeigen
+
+- Nutzer legt Version 0.5.6 fest und fragt anhand der Kontenliste nach fehlenden Chat-Buttons bei einzelnen aktiven Konten. Codeprüfung: Neben Aktivierung und Kontoeinrichtung wird ein noch erforderlicher Startpasswortwechsel ausgeschlossen. „Aktiv“ allein reicht nicht. Vom Team angelegte Konten benötigen dafür keine zusätzliche E-Mail-Bestätigung; eigenes Konto und fehlende Rechte sind weitere Ausschlussgründe. Keine echten Kontoflags aus der Aufnahme ausgelesen oder geändert.
+- Kontenliste zeigt jetzt den konkreten Grund statt einer kommentarlos fehlenden Chataktion: eigenes Konto, fehlendes Initiierungs-/Zielrecht, Sperre, ausstehende Freigabe, fehlende Einrichtung/E-Mail-Bestätigung oder Startpasswortwechsel. Deutsche und englische Hinweise. Anzeige und Server verwenden dieselbe Entscheidungsfunktion; bestehende Zugriffsregeln bleiben erhalten.
+- Neuer Test mit aktivem, manuell angelegtem, nicht mailbestätigtem Konto: Chat zunächst wegen Startpasswortpflicht nicht möglich, Hinweis in beiden Sprachen; tatsächlicher Erstpasswortwechsel lässt Chat-Button und Serverzugang bei weiterhin unbestätigter E-Mail verfügbar werden. Elf Chatverwaltungs- und neun Sprachprüfungen erfolgreich.
+- Chrome mit synthetischen Konten bei 1440/390 px: alle sichtbaren Kontoausschlüsse, bereites manuelles Konto, Erstpasswortwechsel und anschließender direkter Chat erfolgreich. Vier neue Bedienungsbilder; Aktionsspalte für die Aufnahme seitlich sichtbar gescrollt. Kein horizontaler Seitenüberlauf; Umbruch der Hinweistexte begrenzt. Version im gerenderten Seitentitel geprüft.
+- Zentrale Version und Dokumentationsstände auf 0.5.6 aktualisiert; Schema bleibt 0012, keine neue Migration oder Kontofreigabe. Keine echte Installation verändert. Abnahme der neuen Hinweise im Nutzerbetrieb offen.
 
 ## 5. Dezember 2026 — Version 0.5.5 — direkter Chat aus Konten und Löschung für beide Seiten
 

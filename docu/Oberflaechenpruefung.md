@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.5 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.6 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.5.6: fehlende Chataktionen erklären
+
+Elf Chatverwaltungs- und neun Sprachprüfungen erfolgreich. Neuer Fall: manuell angelegtes aktives Konto, E-Mail unbestätigt, Startpasswortwechsel offen. Grund und fehlender Chat-Button auf Englisch/Deutsch geprüft; direkter Serverzugang bereitet keinen Chat für das unbereite Konto vor. Tatsächlicher Erstpasswortwechsel entfernt die Pflicht, E-Mail bleibt unbestätigt und der Admin kann anschließend einen Chat beginnen. Bestehende Kontolesescope-, Rollen- und Löschprüfungen bleiben erfolgreich.
+
+`tools/preview_chat_eligibility.py` und `tools/capture-chat-eligibility.mjs`: synthetische eigene, bereite manuelle, startpasswortpflichtige, ausstehende, gesperrte und nicht bestätigte Konten; Chrome bei 1440/390 px. Hinweise und Verfügbarkeit, deutscher Sprachwechsel, echter Erstpasswortwechsel und anschließender Direktchat erfolgreich. Aktionsspalte für die Aufnahme seitlich gescrollt, vier Bilder in [Chat und Nachrichten](Chat-und-Nachrichten.md). Version 0.5.6 im Seitentitel, keine defekten Bilder, fehlenden Formularlabels oder horizontaler Seitenüberlauf. Desktop-Hinweise visuell kontrolliert.
+
+Schema bleibt 0012. Keine echten Kontoflags oder Installation verändert. Aus der Nutzeraufnahme keine bestätigte Zuordnung des verborgenen Passwortflags zu einzelnen Personen ableiten. Reale Abnahme der Hinweise offen.
 
 ## Lokale Erweiterung 0.5.5: Kontoaktion und Chatlöschung
 
