@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.2 · **Stand:** 4. Dezember 2026
+**Version:** 0.5.3 · **Stand:** 5. Dezember 2026
 
 Für die erste Arbeit mit Linux gibt es eine eigene [Installations- und Update-Anleitung für Einsteiger](Installation-und-Updates.md). Sie erklärt die Konsolenbedienung, die Setup-Rückfragen und die Diagnosebefehle Schritt für Schritt. Dieser Betriebsleitfaden enthält die ergänzenden technischen Hintergründe und den Wiederherstellungsplan.
 

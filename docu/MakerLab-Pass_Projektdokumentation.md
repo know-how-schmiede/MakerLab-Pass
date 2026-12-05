@@ -2,9 +2,13 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.5.2 · **Stand** 4. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.5.3 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Ergänzung 0.5.3: Titelzeile und Nachrichtenhinweis
+
+Rechts in der gemeinsamen Titelzeile von öffentlicher Homepage und Kontoseiten steht Log in; nach Anmeldung stehen dort eigener Name, E-Mail und Sign out. Die Kontodaten entfallen im Hauptmenü. Der Slogan „Safety. Skills. Making.“ steht als Text unter MakerLab Pass, auch mobil. Ungelesene Chatnachrichten erhalten beim Menüpunkt Messages zusätzlich zum Zähler ein kleines Sprechblasensymbol mit zugänglicher Textbeschreibung; Polling und Lesebestätigung führen es nach. Bestehende Konto-, Sitzungs- und Chatrechte bleiben maßgeblich. Kein neues Bildasset und keine Migration; Schema 0010. Lokale Prüfungen dokumentiert, reale Abnahme offen.
 
 ## Korrektur 0.5.2: gemeinsamer System-Chat
 

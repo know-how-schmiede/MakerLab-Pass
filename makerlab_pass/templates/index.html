@@ -9,7 +9,7 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header><div class="wrap masthead"><a class="wordmark" href="{{ url_for('index') }}">MakerLab <strong>Pass</strong></a><span>Safety. Skills. Making.</span></div></header>
+  {% include 'masthead.html' %}
   <main id="main" class="wrap">
     <div class="eyebrow">{{ 'Homeoffice test environment' if mode == 'homeoffice' else 'Initial deployment' }}</div>
     <section class="intro" aria-labelledby="page-title">

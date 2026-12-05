@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.2 · **Stand:** 4. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.5.3 · **Stand:** 5. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Titelzeile ab 0.5.3
+
+Gemeinsame Textwortmarke mit „Safety. Skills. Making.“ darunter; rechts gelber Log-in-Button beziehungsweise angemeldeter Name, E-Mail und Sign out. Mobile Kontodaten umbrechen innerhalb der Titelzeile. Kein neues Bildasset. Im Hauptmenü erhält Messages bei ungelesenen Nachrichten zusätzlich ein gelbes Sprechblasensymbol mit Textbeschreibung für Screenreader. Aktuelle Laufzeitaufnahmen stehen in der [Oberflächenprüfung](Oberflaechenpruefung.md); die folgenden Designvorlagen bleiben historische Entwürfe.
 
 ## Bezug zur MakerLab-Homepage
 

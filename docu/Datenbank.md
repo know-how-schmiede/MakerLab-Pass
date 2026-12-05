@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.5.2 · **Stand:** 4. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche und Chat bis Schema 0010 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.5.3 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche und Chat bis Schema 0010 implementiert; spätere Erweiterungen im Entwurf
 
 ## Implementierter Stand 0.5.2, Schema 0010
 

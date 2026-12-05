@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 const origin='http://127.0.0.1:8766';
+const version=(await readFile('version.py','utf8')).match(/__version__ = "([^"]+)"/)[1];
 const profile=await mkdtemp(path.join(os.tmpdir(),'makerlab-chat-'));
 const chrome=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',[
   '--headless=new','--disable-gpu','--no-first-run','--disable-extensions',
@@ -37,7 +38,7 @@ try{
       for(const [width,mobile]of[[1440,false],[390,true]]){
         await command('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile});await delay(200);
         const state=await evaluate(`({width:innerWidth,scroll:document.documentElement.scrollWidth,broken:[...document.images].filter(i=>!i.complete||!i.naturalWidth).length,labels:[...document.querySelectorAll('input:not([type=hidden]),select,textarea')].every(e=>e.labels.length>0),title:document.title})`);
-        assert.ok(state.scroll<=state.width,`${name} overflow ${width}`);assert.equal(state.broken,0);assert.ok(state.labels);assert.ok(state.title.includes('0.5.2'));
+        assert.ok(state.scroll<=state.width,`${name} overflow ${width}`);assert.equal(state.broken,0);assert.ok(state.labels);assert.ok(state.title.includes(version));
         const metrics=await command('Page.getLayoutMetrics');const result=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width,height:Math.ceil(metrics.cssContentSize.height),scale:1}});
         await writeFile(`docu/screenshots/chat-team-${name}-${mobile?'mobil':'desktop'}.png`,Buffer.from(result.data,'base64'));
       }

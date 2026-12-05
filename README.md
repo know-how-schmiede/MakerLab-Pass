@@ -4,7 +4,7 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.5.2** · **Status: shared team chat implemented and locally tested; user confirmed the update to 0.5.0; real email tests deferred**
+**Version: 0.5.3** · **Status: shared team chat implemented and locally tested; user confirmed the update to 0.5.0; real email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
 
@@ -13,6 +13,8 @@ Version 0.4.0 adds external PDF certificate submission and review, separate prac
 The user confirmed the successful update to **0.5.0** on 4 December 2026, following the earlier fresh installation of 0.3.4. The exact deployed revision and schema output were not supplied. Earlier account workflows and the 0.3.4 training homepage/PDF completion are confirmed. Real SMTP delivery, backup restoration and actual terminal/reader hardware acceptance remain open. Real email testing has explicitly been deferred.
 
 Version 0.5.0 adds a separate restricted terminal app, registered mTLS station certificates, hashed NFC card assignment/blocking, explicit check-in/check-out, staff password sign-in, protected certificate images and permitted confirmations. Private attendance records include corrections with reasons and daily completed-interval summaries. The [NFC and attendance guide](docu/NFC-und-Anwesenheit.md) covers the workflow and deployment prerequisites. No real LXC, reader or email configuration was changed.
+
+Version 0.5.3 adds a **Log in** button at the right of the title bar. Once signed in, the same position shows the current user's name, email and **Sign out**. “Safety. Skills. Making.” sits below the wordmark as text. Unread chat messages add a small message icon beside **Messages**, updated by the existing polling and read receipts. See the [local interface checks](docu/Oberflaechenpruefung.md).
 
 ## First installation in a homeoffice LXC
 
@@ -111,7 +113,7 @@ The detailed project documents are maintained in German.
 | [Kiosk test terminal](docu/Kiosk-Testterminal.md) | Separate Debian LXC with Chromium, Openbox, an always-on virtual screen and Windows Remote Desktop; setup and acceptance checks |
 | [Design guide and templates](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop design templates and a mobile example |
 | [Interface checks and earlier test states](docu/Oberflaechenpruefung.md) | Local browser checks, synthetic screenshots and historical runtime observations |
-| [Project version](version.py) | Central version source, currently `0.5.2` |
+| [Project version](version.py) | Central version source, currently `0.5.3` |
 | [License](LICENSE) | MIT license |
 
 ## Proposed technology

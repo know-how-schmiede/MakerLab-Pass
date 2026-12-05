@@ -2,9 +2,13 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Konten](Konten-und-Anmeldung.md) · [E-Mail](E-Mail-und-Zertifikate.md) · [Betrieb](Betrieb.md)
 
-**Version:** 0.5.2 · **Stand:** 4. Dezember 2026
+**Version:** 0.5.3 · **Stand:** 5. Dezember 2026
 
 Jedes Nutzerkonto hat einen dauerhaften Chat mit **MakerLab**. Auf der Systemseite arbeiten berechtigte Admins, Mitarbeitende und gegebenenfalls Hiwis gemeinsam im Team-Postfach. Nutzer wählen keinen einzelnen Ansprechpartner und benötigen keinen Betreff. Diese Umsetzung ersetzt auf Nutzerwunsch das persönliche Zwei-Personen-Modell aus 0.5.1. Die Aufnahmen zeigen ausschließlich synthetische Konten einer lokalen Testumgebung.
+
+## Nachrichtenhinweis im Hauptmenü ab 0.5.3
+
+Bei ungelesenen Nachrichten zeigt **Messages** neben dem Zähler ein kleines gelbes Sprechblasensymbol. Eine Textbeschreibung nennt die ungelesene Anzahl für Screenreader. Das Symbol wird serverseitig beim Seitenaufruf gesetzt und über das vorhandene Polling aktualisiert: außerhalb des Chatverlaufs spätestens beim nächsten erfolgreichen 15-Sekunden-Abruf, im geöffneten Verlauf mit dem 4-Sekunden-Abruf beziehungsweise der Lesebestätigung. Ist alles gelesen, verschwindet es. Eine neue Nachricht oder ein Hintergrundabruf markiert weiterhin nichts gelesen. Bestehende Konto- und Matrixrechte begrenzen Anzeige und Anzahl.
 
 ## Als Nutzer an MakerLab schreiben
 

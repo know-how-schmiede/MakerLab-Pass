@@ -1,0 +1,16 @@
+<header>
+  <div class="wrap masthead">
+    <a class="wordmark" href="{{ url_for('accounts.portal') if account else url_for('index') }}">
+      <span>MakerLab <strong>Pass</strong></span>
+      <span class="brand-tagline">Safety. Skills. Making.</span>
+    </a>
+    {% if account %}
+    <div class="session-controls">
+      <div class="signed-in-user"><span>Signed in as</span><strong>{{ signed_in_person.first_name }} {{ signed_in_person.last_name }}</strong><span>{{ account.email_normalized }}</span></div>
+      <form method="post" action="{{ url_for('accounts.logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="quiet">Sign out</button></form>
+    </div>
+    {% else %}
+    <a class="button header-login" href="{{ url_for('accounts.login') }}">Log in</a>
+    {% endif %}
+  </div>
+</header>

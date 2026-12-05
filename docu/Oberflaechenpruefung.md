@@ -2,9 +2,23 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.2 · **Stand:** 4. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.3 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.5.3: Titelzeile und Nachrichtenhinweis
+
+`tools/preview_chat.py` stellt temporäre synthetische Konten ohne SMTP bereit. `node tools/capture-header.mjs` prüft in zwei isolierten Chrome-Sitzungen: Homepage-Login rechts, Slogan unter der Wortmarke, Anmeldung über diesen Button, eigene Identität samt E-Mail/Abmelden in der Titelzeile und keine Kontodaten mehr im Hauptmenü. Aufnahmen bei 1440/390 px, zusätzlicher Überlaufcheck bei 320 px. Keine defekten Bilder, fehlenden Formularlabels oder horizontaler Überlauf. Homepage am Desktop sowie angemeldete Desktop-/Mobilansicht visuell kontrolliert.
+
+Die Startansicht zeigt zwei ungelesene Nachrichten samt Symbol. Öffnen und sichtbare Vordergrundlektüre quittieren sie und blenden das Symbol aus. Danach neue Teamnachricht senden, während der Nutzer auf der Portalseite bleibt: Das vorhandene 15-Sekunden-Polling setzt Symbol und Zähler auf eins, ohne gelesen zu markieren. Nach Öffnen und Lesen verschwindet das Symbol erneut. Abmelden über die Titelzeile entfernt Identität und privaten Menüpunkt; Log in erscheint wieder. Alle Schritte erfolgreich.
+
+| Zustand | Desktop | Mobil |
+|---|---|---|
+| Öffentliche Homepage | [Aufnahme](screenshots/header-homepage-desktop.png) | [Aufnahme](screenshots/header-homepage-mobil.png) |
+| Angemeldet, neue Nachrichten | [Aufnahme](screenshots/header-account-unread-desktop.png) | [Aufnahme](screenshots/header-account-unread-mobil.png) |
+| Alle Nachrichten gelesen | [Aufnahme](screenshots/header-account-read-desktop.png) | [Aufnahme](screenshots/header-account-read-mobil.png) |
+
+Backendregression: 184 von 185 Prüfungen im vollständigen Lauf erfolgreich. Der lokale TLS-Test scheiterte zunächst an einem Verbindungsreset; isoliert außerhalb der eingeschränkten Ausführungsumgebung bestand er. JavaScript-Syntax und Dokumentations-/diff-Prüfung erfolgreich. Keine echte Installation geändert. Reale Abnahme von Titelzeile und Nachrichtenhinweis offen; Schema unverändert 0010.
 
 ## Lokale Prüfung 0.5.2: gemeinsames Team-Postfach
 

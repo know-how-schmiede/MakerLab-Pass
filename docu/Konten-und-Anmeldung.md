@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.2 · **Stand:** 4. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.5.3 · **Stand:** 5. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+
+## Titelzeile ab 0.5.3
+
+Auf der öffentlichen Homepage führt **Log in** rechts oben zur Anmeldung. Nach der Anmeldung stehen dort eigener Name, E-Mail und **Sign out**. Die Kontodaten wurden aus dem Hauptmenü in die Titelzeile verschoben und bleiben auch auf Profil-, Trainings- und Verwaltungsseiten sichtbar. Bei der Bearbeitung fremder Konten wird weiterhin das eigene angemeldete Konto angezeigt. Der Slogan steht als Text unter MakerLab Pass; mobile Ansichten behalten ihn bei.
 
 ## Nachrichten ab 0.5.2 und bestätigter Update-Stand
 

@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.2
+**Aktuelle Version:** 0.5.3
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 5. Dezember 2026 — Version 0.5.3 — Login, Kontodaten und Nachrichtenhinweis
+
+- Projektversion auf Nutzerwunsch 0.5.3. Gemeinsame Titelzeile für Homepage und Kontoseiten: rechts Log in beziehungsweise eigener Name, E-Mail und Sign out. Kontodaten aus dem Hauptmenü verschoben; serverseitige Identität und CSRF-Abmeldung erhalten.
+- Slogan „Safety. Skills. Making.“ als Text unter MakerLab Pass integriert, auch mobil sichtbar. Kein neues Bildmotiv verwendet. Messages erhält zusätzlich zum Zähler ein kleines Sprechblasensymbol mit Screenreaderbeschreibung. Vorhandenes Polling und explizite Lesebestätigung aktualisieren Symbol und Anzahl gemeinsam.
+- Chrome mit zwei isolierten synthetischen Konten: öffentliche Homepage, Login über Titelzeile, angemeldete Kontodaten, Abmeldung, serverseitig ungelesener Zustand, neuer Nachrichteneingang auf der Portalseite und Ausblenden nach tatsächlicher Vordergrundlektüre erfolgreich. Aufnahmen bei 1440/390 px; zusätzlicher Überlaufcheck bei 320 px. Desktop und Mobilansicht visuell kontrolliert, sechs Aufnahmen in der [Oberflächenprüfung](Oberflaechenpruefung.md).
+- Vollständiger Lauf: 184 von 185 Pythonprüfungen erfolgreich; lokaler TLS-Test zunächst mit Verbindungsreset. Isolierte Wiederholung dieses Tests außerhalb der eingeschränkten Ausführungsumgebung erfolgreich. JavaScript-Syntax, Dokumentationsprüfung und diff-Prüfung erfolgreich. Keine neue Migration; Schema bleibt 0010.
+- Arbeitsanweisung, Bedienung, Designregeln und Roadmap fortgeschrieben. Keine echte Installation oder E-Mail-Konfiguration geändert. Reale Abnahme der Titelzeile und des Nachrichtenhinweises bleibt offen; die Versionsvorgabe ist kein neuer Deploymentnachweis.
 
 ## 4. Dezember 2026 — Version 0.5.2 — gemeinsamer MakerLab-Chat statt Einzelkontakte
 

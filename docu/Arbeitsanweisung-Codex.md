@@ -2,11 +2,19 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.2 · **Stand:** 4. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.3 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
-## Aktueller Auftrag 0.5.2: gemeinsamer System-Chat
+## Aktueller Auftrag 0.5.3: Titelzeile und Nachrichtenhinweis
+
+Nutzer beauftragt Version 0.5.3: Login rechts in der Homepage-Titelzeile; angemeldet an derselben Stelle eigener Name, E-Mail und Abmelden statt der bisherigen Anzeige im Hauptmenü. Gemeinsame Titelzeile für öffentliche Homepage und Kontoseiten; Identität weiterhin ausschließlich aus der angemeldeten Sitzung, auch bei Verwaltung fremder Konten. Bestehende englische Oberflächensprache erhalten.
+
+„Safety. Skills. Making.“ als Text direkt unter „MakerLab Pass“ integriert, auch mobil sichtbar. Kein neues oder geändertes Bildmotiv; ein transparenter Bildentwurf ist deshalb nicht erforderlich. Bei ungelesenen Nachrichten kleines Sprechblasensymbol zusätzlich zu Messages/Zähler, mit zugänglicher Textbeschreibung; beim Lesen ausblenden und bei Nachrichteneingang über vorhandenes Polling nachführen. Rechte, Sitzungsablauf und explizite Lesebestätigung erhalten; kein Schemawechsel (0010).
+
+Desktop-/Mobilprüfung einschließlich An-/Abmeldung, Nachrichteneingang auf der Portalseite und Ausblenden nach Lesebestätigung erfolgreich. Ergebnisse in [Oberflächenprüfung](Oberflaechenpruefung.md) und Timeline dokumentiert. Neue Version lokal; keine reale Installation oder E-Mail-Konfiguration geändert. Reale Abnahme der Titelzeile und des Nachrichtenhinweises bleibt offen. Die Formulierung „Version ist 0.5.3“ legt die gewünschte Projektversion fest und gilt nicht als gesonderter Deploymentnachweis.
+
+## Früherer Auftrag 0.5.2: gemeinsamer System-Chat
 
 Nutzer lehnt das persönliche Kontakt-/Betreffmodell aus 0.5.1 ab und beschreibt einen WhatsApp-ähnlichen Chat: eingeloggter Nutzer schreibt an das System; Admins, Mitarbeitende und gegebenenfalls Hiwis bearbeiten diesen gemeinsam oder beginnen selbst einen Chat mit einem Nutzer. Verlauf persistent speichern. Teamnachrichten links, Nutzer rechts und zwei unterscheidbare Textfarben. Diese jüngere Anweisung ersetzt die frühere Einzelkontakt-/Mitgliedschaftsentscheidung, auch bezüglich berechtigtem Teamzugriff auf bisherige Chats.
 

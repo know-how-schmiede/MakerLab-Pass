@@ -6,7 +6,15 @@
     const query=event.target.value.trim().toLocaleLowerCase();
     for(const entry of document.querySelectorAll('[data-chat-user]'))entry.hidden=!entry.textContent.toLocaleLowerCase().includes(query);
   });
-  const updateBadge=value=>{if(badge){badge.textContent=value?` (${value})`:'';badge.dataset.count=value;}};
+  const updateBadge=value=>{
+    if(!badge)return;
+    badge.textContent=value?` (${value})`:'';badge.dataset.count=value;
+    const indicator=document.querySelector('[data-chat-indicator]');
+    if(indicator){
+      indicator.hidden=!value;
+      indicator.querySelector('[data-chat-unread-label]').textContent=`${value} unread messages`;
+    }
+  };
   const json=async(url,options={})=>{
     const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(8000),...options});
     if(response.redirected||response.status===403){const error=Error('Conversation unavailable. Sign in again or contact the team.');error.denied=true;throw error;}
