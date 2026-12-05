@@ -2,9 +2,15 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.5.9 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.5.10 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Erweiterung 0.5.10: Markdown-Rechtstexte und Footer-Konfiguration
+
+Impressum und Datenschutz über eigene Markdown-Felder pflegen, ungespeichert voransehen und als öffentliche interne Seiten anzeigen. Fünf zusätzliche Footer-Links mit frei eingegebenem Titel, URL und Öffnungswunsch gleiches Fenster/neuer Tab/neues Fenster. Tatsächliche Browserdarstellung kann abweichen; geschütztes neues Fenster anfordern und bei blockiertem Popup normalen neuen Link beibehalten. Eigene Titel/Inhalte nicht übersetzen. Bisherige URLs verlustfrei weiterverwenden, interne Markdown-Seite hat Vorrang vor altem externem Rechtstextlink.
+
+Änderungen ausschließlich mit festem System-Admin-Recht, CSRF, Revisionsprüfung und atomarem Audit ohne Volltexte. Private Vorschau ohne Speicherung, öffentliche Seiten auch bei Pflichtpasswortwechsel zugänglich. Markdown ohne ausgeführtes HTML, problematische Linkprotokolle abweisen. Limits, UTF-8, Rendering, Altformat, gleichzeitige Bearbeitung und Browser prüfen. Schema bleibt 0013, neue Hash-gesperrte Markdown-Abhängigkeiten; keine reale Installation oder Betriebsinhalte ändern. [Bedienung und Nachweise](Webpage-und-Rechtstexte.md).
 
 ## Erweiterung 0.5.9: optionale Avatare und Postanschrift
 

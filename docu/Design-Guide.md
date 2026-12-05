@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.9 · **Stand:** 5. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.5.10 · **Stand:** 5. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Markdown-Seiten und fünf Footer-Links ab 0.5.10
+
+Fünf klar nummerierte Linkgruppen mit eigenen Labels für Titel, Adresse und Öffnungsart. Desktop dreispaltig innerhalb jeder Gruppe, mobil untereinander. Zwei große Markdown-Textfelder in Monospace-Schrift und jeweils eine ausdrücklich ungespeicherte Vorschau. Speichern oben und unten im langen Formular; Tastatur-Standardaktion speichert und öffnet nicht unbeabsichtigt eine Vorschau.
+
+Öffentliche Rechtstextseiten übernehmen Wortmarke, Anmeldung beziehungsweise eigene Kontodaten und Footer. Ein H1 für den Seitentitel; Markdown-Überschriften darunter einordnen. Lange Links/Code umbrechen, Tabellen innerhalb ihres Inhaltsbereichs scrollbar. Neue Browseransichten mit Pfeil und zugänglicher Textbeschreibung kennzeichnen. Eigene Linktitel und Rechtstexte unverändert ausgeben. Aktuelle synthetische Laufzeitbilder stehen in [Webpage und Rechtstexte](Webpage-und-Rechtstexte.md).
 
 ## Optionale Avatare und Postanschrift ab 0.5.9
 

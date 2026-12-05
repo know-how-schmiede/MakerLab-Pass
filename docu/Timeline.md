@@ -2,9 +2,18 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.9
+**Aktuelle Version:** 0.5.10
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 5. Dezember 2026 — Version 0.5.10 — Markdown-Rechtstexte und fünf freie Footer-Links
+
+- Nutzer beauftragt Markdown-Felder für Impressum und Datenschutz, frei benannte Links samt Öffnungsart und mindestens fünf Footer-Links. Fünf eigene Links plus zwei automatische Rechtstextlinks umgesetzt. Eigene Titel/Inhalte unverändert ausgeben, feste UI-Beschriftungen deutsch/englisch.
+- Private Vorschau ohne Veröffentlichung, öffentliche Seiten unter /impressum und /datenschutz nach ausdrücklichem Speichern. Auch vor Anmeldung und während Pflichtpasswortwechsel zugänglich. Alte MakerLab-/Rechtstext-URLs verlustfrei interpretieren und beim Speichern übernehmen; Markdown-Seite hat Vorrang vor altem externem Ersatzlink. Keine GET-Mutation.
+- Titel-/URL-Paare, Längen und Modi validieren, CSRF und Revisionskonflikte prüfen. Atomarer Audit nur mit Revision, Linkanzahl und Veröffentlichungskennzeichen. Neue Hash-gesperrte Abhängigkeiten markdown-it-py und mdurl; Renderer ohne Raw-HTML, problematische Protokolle abweisen und Bilder als Alternativtext. Schema bleibt 0013.
+- Gleiches Fenster, neuer Tab und angefordertes neues Fenster. Neue Ansichten ohne opener/Referrer, bei blockiertem Popup normale geschützte _blank-Navigation beibehalten; eigene Browseraktionen erhalten. Tatsächliche Fensterdarstellung bleibt browserabhängig.
+- Zwölf Webpage-Prüfungen mit acht neuen Fällen; insgesamt 238 Pythonprüfungen erfolgreich. Nach präzisierter Webpage-Meldung für zu große Requests alle zwölf Webpage-Prüfungen erneut erfolgreich. Desktop-/Mobilbrowser bei 1440/390 px mit Altwerten, Vorschau, beiden öffentlichen Seiten, fünf Links plus Rechtstextlinks, tatsächlichem Tab-/Fensterwechsel, Popup-Rückfall und veraltetem Formular. Zwölf neue Bilder in [Webpage und Rechtstexte](Webpage-und-Rechtstexte.md).
+- Zentrale Version, Arbeitsanweisung, Datenmodell, Design-Guide, Update-Anleitung und vierteilige Roadmapübersicht aktualisiert. Keine echte Installation, echten Texte oder Linkziele geändert. Reales Update einschließlich Abhängigkeiten, Betriebsinhalte und Benutzerabnahme offen.
 
 ## 5. Dezember 2026 — Version 0.5.9 — Avatar, Initialen und Postanschrift
 

@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.9 · **Stand:** 5. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.5.10 · **Stand:** 5. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+
+## Webpage-Einstellungen ab 0.5.10
+
+Unter **Einstellungen → Webpage** stehen System-Admins jetzt fünf freie Footer-Links mit Titel, URL und Öffnungsart sowie je ein Markdown-Feld für Impressum und Datenschutz zur Verfügung. Die beiden öffentlichen Rechtstextseiten kommen zusätzlich zu den fünf Links hinzu. Vorschau ohne Speicherung, bisherige externe URLs erhalten und veraltete Formulare abweisen. [Bedienung mit aktuellen Bildern](Webpage-und-Rechtstexte.md). Die nachstehenden früheren Webpage-Aufnahmen zeigen den Stand 0.5.8.
 
 ## Profilbild und Postanschrift (Erweiterung 0.5.9)
 

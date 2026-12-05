@@ -2,9 +2,19 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.9 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.10 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.5.10: Markdown, Footer und Öffnungsarten
+
+238 Pythonprüfungen erfolgreich, darunter zwölf Webpage-Prüfungen mit acht neuen Fällen. Alte URLs ohne GET-Mutation lesen, fünf Links und Titel/Öffnungsarten persistent speichern, eigene Titel nicht übersetzen, öffentliche Markdown-Seiten sowie Zugang trotz Pflichtpasswortwechsel prüfen. Rechte-/CSRF-Grenzen, fehlende/alte Revision, Audit-Rollback, vollständige Linkpaare, ungültige Modi/URLs, Zeichen-/Transportlimits einschließlich großer Unicode-Texte und getrenntes Entfernen von Rechtstextseiten geprüft.
+
+Markdown mit Überschriften, Betonungen, Listen, Tabellen, Code und sicheren Textlinks rendern. Script-/HTML-/Bildausführung, gefährliche Linkprotokolle, HTML-Entity-Verschleierung und eingebettete Template-Ausdrücke geprüft. Nicht gespeicherte Vorschau bleibt privat und erzeugt keine Einstellung oder Veröffentlichung. Audit enthält keine Markdown-Volltexte. Schema bleibt 0013. Nach präzisierter Größenfehlermeldung die zwölf Webpage-Prüfungen erneut erfolgreich.
+
+tools/preview_webpage_content.py und tools/capture-webpage-content.mjs bei 1440/390 px mit synthetischen Konten, deaktiviertem Versand und lokalen Testzielen. Altwerte übernehmen, Vorschau in separater Ansicht ohne Veröffentlichung, beide Markdown-Seiten öffentlich, fünf eigene Links plus Impressum/Datenschutz, Darstellung vor/nach Anmeldung, Revisionskonflikt mit aktuellem Formular. Echte Browsernavigation für gleiches Fenster, neuen Tab und neues Fenster; getrennte Chrome-Fenster-ID, fehlender opener/Referrer und Rückfall auf geschützte _blank-Navigation bei blockiertem Popup geprüft. Keine fehlenden Formularlabels, defekten Bilder oder horizontaler Überlauf. Einstellungen Desktop und Impressum mobil visuell kontrolliert. Zwölf neue Bilder in [Webpage und Rechtstexte](Webpage-und-Rechtstexte.md).
+
+Abhängigkeiten um Hash-gesperrtes markdown-it-py/mdurl ergänzt; keine neue Migration oder echte Installation. Reale Übernahme einschließlich Abhängigkeiten, tatsächliche Inhalte/Linkziele und Benutzerabnahme offen.
 
 ## Lokale Prüfung 0.5.9: Avatar und Anschrift
 

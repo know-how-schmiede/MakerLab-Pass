@@ -3,17 +3,42 @@
 {% block content %}
 <div class="account-heading"><p class="eyebrow">{{ _("Settings") }}</p><h1>{{ _("Webpage") }}</h1></div>
 {% include 'accounts/settings_tabs.html' %}
-<section class="form-card">
-  <h2>{{ _("Footer links") }}</h2>
-  <p>{{ _("Enter the full addresses of your existing pages. Empty fields hide the corresponding footer link.") }}</p>
-  <form method="post">
-    <input type="hidden" name="csrf" value="{{ csrf }}">
-    <div class="form-grid">
-      <label>{{ _("MakerLab homepage") }}<input type="url" name="makerlab_url" maxlength="2048" placeholder="https://…" value="{{ values.get('makerlab_url', '') }}"></label>
-      <label>{{ _("Legal notice") }}<input type="url" name="imprint_url" maxlength="2048" placeholder="https://…" value="{{ values.get('imprint_url', '') }}"></label>
-      <label>{{ _("Privacy policy") }}<input type="url" name="privacy_url" maxlength="2048" placeholder="https://…" value="{{ values.get('privacy_url', '') }}"></label>
-    </div>
-    <button class="button">{{ _("Save settings") }}</button>
-  </form>
-</section>
+<form method="post" data-webpage-settings>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="revision" value="{{ values.revision }}">
+  <p><button class="button">{{ _("Save settings") }}</button></p>
+  <section class="form-card">
+    <h2>{{ _("Footer links") }}</h2>
+    <p>{{ _("Configure up to five links with your own titles. Leave both title and URL empty to hide a link. Legal pages are added separately.") }}</p>
+    <p class="hint">{{ _("The browser may decide whether a new view opens as a tab or window. With JavaScript disabled, New window opens like New tab.") }}</p>
+    {% for row in values.links %}{% set i = loop.index0 %}
+    <fieldset class="footer-link-editor"><legend>{{ _('Link %(number)s', number=loop.index) }}</legend>
+      <div class="footer-link-fields">
+        <label>{{ _('Link title') }}<input name="link_{{ i }}_title" maxlength="120" value="{{ _(row.title) if row.translate_title else row.title }}"></label>
+        <label>{{ _('Link URL') }}<input type="url" name="link_{{ i }}_url" maxlength="2048" placeholder="https://…" value="{{ row.url }}"></label>
+        <label>{{ _('Open link in') }}<select name="link_{{ i }}_opening">{% for key, label in openings %}<option value="{{ key }}"{% if row.opening == key %} selected{% endif %}>{{ _(label) }}</option>{% endfor %}</select></label>
+      </div>
+    </fieldset>
+    {% endfor %}
+  </section>
+  <section class="form-card">
+    <h2>{{ _('Legal notice') }}</h2>
+    <p>{{ _('Save Markdown to publish this page and its footer link. Empty Markdown removes the internal page.') }}</p>
+    <label>{{ _('Legal notice · Markdown') }}<textarea class="markdown-input" name="imprint_markdown" rows="12" maxlength="{{ max_markdown }}" spellcheck="false">{{ values.imprint_markdown }}</textarea></label>
+    <button class="quiet" formaction="{{ url_for('accounts.webpage_preview') }}" formtarget="_blank" formnovalidate name="preview_document" value="imprint">{{ _('Preview legal notice') }}</button>
+  </section>
+  <section class="form-card">
+    <h2>{{ _('Privacy policy') }}</h2>
+    <label>{{ _('Privacy policy · Markdown') }}<textarea class="markdown-input" name="privacy_markdown" rows="12" maxlength="{{ max_markdown }}" spellcheck="false">{{ values.privacy_markdown }}</textarea></label>
+    <button class="quiet" formaction="{{ url_for('accounts.webpage_preview') }}" formtarget="_blank" formnovalidate name="preview_document" value="privacy">{{ _('Preview privacy policy') }}</button>
+    <p class="hint">{{ _('Markdown supports headings, paragraphs, bold, lists, tables, links and code. HTML is shown as text; image syntax shows its alternative text. Up to 50,000 characters per page.') }}</p>
+    <p class="hint">{{ _('Preview opens separately without saving. Save settings to publish your changes.') }}</p>
+    <details class="legacy-legal-links"><summary>{{ _('External legal links (optional)') }}</summary>
+      <p class="hint">{{ _('Existing external legal links are retained. They are used only while the corresponding Markdown field is empty; clear the URL to remove that fallback.') }}</p>
+      <label>{{ _('External legal notice URL') }}<input type="url" name="imprint_url" maxlength="2048" value="{{ values.imprint_url }}"></label>
+      <label>{{ _('External privacy policy URL') }}<input type="url" name="privacy_url" maxlength="2048" value="{{ values.privacy_url }}"></label>
+    </details>
+  </section>
+  <button class="button">{{ _("Save settings") }}</button>
+</form>
 {% endblock %}

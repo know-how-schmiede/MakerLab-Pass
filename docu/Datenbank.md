@@ -2,7 +2,15 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.5.9 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0013 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.5.10 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0013 implementiert; spätere Erweiterungen im Entwurf
+
+## Erweiterung 0.5.10: revisionierte Webpage-Inhalte
+
+Kein Schemawechsel, weiterhin 0013. Der vorhandene SystemSetting-Schlüssel webpage_links erhält beim ausdrücklichen Speichern Format 2 mit revision, fünf links-Objekten (title, url, opening), imprint_markdown und privacy_markdown sowie erhaltenen imprint_url/privacy_url als externe Ersatzlinks. Öffnungsarten same/tab/window, Titel maximal 120, URLs maximal 2048 und Markdown maximal 50.000 Zeichen je Seite. Leere Linkpaare ausblenden; halbe Paare und unbekannte Modi abweisen. Bisherige makerlab_url bei GET verlustfrei als erster Link interpretieren, keine GET-Migration.
+
+CSRF und Revision vor jeder Änderung prüfen. Veraltete Formulare liefern 409 mit aktuellem Stand; unversionierte alte Formulare werden abgewiesen. Einstellungen und Audit webpage_links.changed atomar speichern. Audit nur mit Revision, Linkanzahl und Veröffentlichungskennzeichen, ohne Markdown-Volltexte. Vorschau schreibt nichts. Interne Seiten nur bei nicht leerem Markdown anbieten; andernfalls alte externe URL verwenden, falls vorhanden. Datenbank und Konfiguration bleiben im bisherigen Sicherungsumfang.
+
+Serverseitiges Rendering mit markdown-it-py im js-default-Preset, ohne Raw-HTML oder zusätzliche Attribut-/ID-Plugins. Eigene URL-Prüfung lässt Web-, Mail-, Telefon- und relative Textlinks zu; ausführbare Protokolle nicht. Bilder als Alternativtext. HTML-Ausgabe ausschließlich aus dem Renderer als Markup kennzeichnen, keine gespeicherten HTML-Fragmente direkt freigeben. [Sicherheitsstrategie des Renderers](https://markdown-it-py.readthedocs.io/en/latest/security.html).
 
 ## Erweiterung 0.5.9: Avatar und Postanschrift, Schema 0013
 

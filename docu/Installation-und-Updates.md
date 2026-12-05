@@ -2,11 +2,17 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.9 · **Stand:** 5. Dezember 2026
+**Version:** 0.5.10 · **Stand:** 5. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Erweiterung 0.5.10: Markdown und Footer-Links
+
+Schema bleibt **0013**, keine neue Datenbankmigration. Den normalen Updateweg einschließlich Installation aus requirements.lock verwenden: Die Hash-gesperrten Abhängigkeiten ergänzen markdown-it-py und mdurl für serverseitiges Markdown-Rendering. Vorhandene MakerLab-/Rechtstext-URLs bleiben erhalten und werden erst bei ausdrücklichem Speichern in die neue Struktur übernommen. Keine neue Mailkonfiguration, kein externer Renderdienst und kein zusätzlicher Webserverdienst erforderlich.
+
+Nach Übernahme als System-Admin unter **Einstellungen → Webpage** fünf Linktitel/Adressen/Öffnungsarten und die eigenen Markdown-Texte für Impressum/Datenschutz prüfen. Vorschau veröffentlicht nichts; anschließend bewusst speichern und beide Seiten ohne Anmeldung sowie die Linkziele prüfen. Tab-/Fensterdarstellung hängt auch vom Browser ab. [Bedienung und synthetische Bilder](Webpage-und-Rechtstexte.md). Keine echte Installation oder echten Texte wurden durch Codex verändert; reales Update und Abnahme offen.
 
 ## Erweiterung 0.5.9: Profilbild und Anschrift, Schema 0013
 

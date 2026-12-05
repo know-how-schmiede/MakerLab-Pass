@@ -2,11 +2,21 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.9 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.10 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
-## Aktuelle Erweiterung 0.5.9: Avatar und Postanschrift
+## Aktueller Auftrag 0.5.10: Markdown-Rechtstexte und mindestens fünf Footer-Links
+
+Nutzer beauftragt Version 0.5.10: je ein Markdown-Textfeld für Impressum und Datenschutz, anschließend öffentliche Anzeige; MakerLab-/Footer-Links mit eigenem Titel, URL und Öffnungsart. Mindestens fünf frei konfigurierbare Links ermöglichen, die beiden Rechtstextlinks zusätzlich. Gleiches Fenster, neuer Tab und angefordertes neues Fenster anbieten; Browserentscheidungen transparent erläutern. Keine ungefragten echten Texte oder Linkziele erzeugen.
+
+Fünf nummerierte Linkzeilen, getrennte große Markdown-Felder und private Vorschau ohne Speicherung. Erst ausdrücklich speichern veröffentlicht. Alte URLs ohne GET-Mutation erhalten; internes Markdown hat Vorrang vor altem externem Rechtstextlink. Leeres Markdown entfernt die interne Seite, bei bestehendem Ersatzlink diesen weiterverwenden. Eigene Linktitel und Inhalte nicht übersetzen. Öffentliche Seiten auch vor Anmeldung und bei Pflichtpasswortwechsel zugänglich halten, im Terminal nicht freigeben.
+
+System-Admin-Grenze, CSRF, Revision gegen veraltete Formulare und atomarer Audit ohne Volltexte. HTTP-/HTTPS-Footer-URLs, vollständige Titel-/URL-Paare und Öffnungsarten validieren. Markdown bis 50.000 Zeichen je Seite, explizit ohne ausgeführtes HTML; problematische Protokolle abweisen, Bildsyntax als Alternativtext. markdown-it-py/mdurl mit gesperrten Versionen und Hashes ergänzen. Schema bleibt 0013; vorhandene SystemSetting-Zeile verwenden. Normale Aktualisierung einschließlich Abhängigkeiten dokumentieren.
+
+Zwölf Webpage-Prüfungen mit acht neuen Fällen und insgesamt 238 Pythonprüfungen erfolgreich. Desktop-/Mobilbrowser bei 1440/390 px: Altwerte, ungespeicherte Vorschau, beide öffentlichen Seiten, fünf eigene plus zwei Rechtstextlinks, tatsächlicher Tab-/Fensterwechsel, fehlender opener/Referrer, Popup-Rückfall und Revisionskonflikt. Zwölf neue Bilder in [Webpage und Rechtstexte](Webpage-und-Rechtstexte.md). Keine echte Installation, echten Texte oder Linkziele verändert; reale Übernahme/Abnahme offen.
+
+## Frühere Erweiterung 0.5.9: Avatar und Postanschrift
 
 Nach der Planung beauftragt der Nutzer ein optionales Avatar-Bild einschließlich Ersatz bei fehlendem Bild und zusätzlich eine Postanschrift im eigenen Profil. Der Nutzer ordnet diese Erweiterung ausdrücklich Version 0.5.9 zu. Status-/Onlinefunktionen nicht Teil dieses Auftrags. Bild im eigenen Profil auswählen, lokal voransehen, speichern, ersetzen und entfernen. Initialen aus Vor- und Nachname als einheitlichen Ersatz in Chatliste, Gesprächskopf und Nutzerauswahl verwenden; einzelne Autoren im Verlauf erkennbar. Gemeinsamen MakerLab-Gesprächspartner mit ML erhalten. Nur eigene Bilder/Anschrift ändern, bestehende Konto-/Chatrechte beim Bildabruf prüfen; keine öffentlichen Nutzerbilder.
 

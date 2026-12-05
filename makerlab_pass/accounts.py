@@ -257,6 +257,9 @@ def profile_values(existing=None):
 @bp.before_request
 def begin_request():
     upload = request.endpoint in UPLOAD_BODY_LIMITS
+    if request.endpoint in {"accounts.webpage_settings", "accounts.webpage_preview"}:
+        request.max_content_length = 1536 * 1024
+        request.max_form_memory_size = 1536 * 1024
     if upload:
         request.max_content_length = UPLOAD_BODY_LIMITS[request.endpoint]
         # MultipartDecoder retains boundary fragments between its 64 KiB reads.
@@ -299,7 +302,8 @@ def begin_request():
             audit("csrf.denied", result="denied")
             abort(400)
     if (g.account and g.account.must_change_password and request.endpoint not in {
-            "accounts.first_password", "accounts.logout", "accounts.login"}):
+            "accounts.first_password", "accounts.logout", "accounts.login",
+            "accounts.legal_notice", "accounts.privacy_policy"}):
         return redirect(url_for("accounts.first_password"))
 
 
@@ -341,6 +345,9 @@ def request_too_large(_error):
     if request.endpoint == "accounts.avatar_upload":
         return render_template("accounts/message.html", title="Request exceeds the limits",
             message="Profile pictures may be up to 4 MiB. Keep additional form fields small and try again."), 413
+    if request.endpoint in {"accounts.webpage_settings", "accounts.webpage_preview"}:
+        return render_template("accounts/message.html", title="Request exceeds the limits",
+            message="Webpage settings are too large. Use up to 50,000 characters per legal page and keep additional fields small."), 413
     return render_template("accounts/message.html", title="Request exceeds the limits",
         message="PDF uploads may be up to 20 MiB and other attachments up to 8 MiB. "
                 "Keep additional form fields small and try again."), 413
