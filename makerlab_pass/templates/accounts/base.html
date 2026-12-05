@@ -8,6 +8,7 @@
   <script src="{{ url_for('static', filename='i18n.js') }}" defer></script>
   <script src="{{ url_for('static', filename='profile.js') }}" defer></script>
   <script src="{{ url_for('static', filename='avatar.js') }}" defer></script>
+  {% block extra_scripts %}{% endblock %}
   {% if account and account.status == 'active' and not account.must_change_password and can('chat.use') %}<script src="{{ url_for('static', filename='chat.js') }}" defer></script>{% endif %}
 </head>
 <body>

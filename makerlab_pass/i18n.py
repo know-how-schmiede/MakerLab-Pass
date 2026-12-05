@@ -21,6 +21,11 @@ CLIENT_MESSAGES = (
     "Choose a non-empty profile picture up to 4 MiB.",
     "Preview only. Save to apply the new picture.",
     "The profile picture could not be read. Use a valid PNG, JPEG or WebP image.",
+    "The instruction is unavailable. Reload the progress page.",
+    "The instruction could not be loaded. Please try again.",
+    "The instruction image could not be loaded. Please try again.",
+    "Loading instruction…",
+    "Progress could not be refreshed. Reload the page when the connection is restored.",
 )
 
 

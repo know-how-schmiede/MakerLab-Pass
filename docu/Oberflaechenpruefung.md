@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.11 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.12 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.5.12: Galerie-Dialog
+
+251 Pythonprüfungen erfolgreich, darunter acht neue Fälle in tests/test_instruction_gallery.py. Private Fragmentantwort ohne Website-Kopf/Menü/Footer, Vary/no-store, GET ohne Leseänderung, geordnete und idempotente POSTs mit weiterhin ausdrücklicher Gesamtbestätigung. CSRF, eigene Teilnahme, fremde Seite/Fassung, Sitzungsablauf, Audit-Rollback, unveränderter abgeschlossener Rückblick, ältere Textseiten und lokalisierte Beschriftungen geprüft. Normale HTML-Seiten bleiben als Rückfall nutzbar. Nach ergänzter Offline-Meldung neun Sprachprüfungen erneut erfolgreich.
+
+tools/preview_instruction_navigation.py und tools/capture-instruction-gallery.mjs mit zwei synthetischen Konten bei 1440/390 px und deaktiviertem Versand. Dialog innerhalb des Viewports, eingepasste Seite, feste Bedienelemente, Tab-/Umschalt-Tab-Fokus, Pfeiltasten, Zoom/Fit, Esc/× und Fokus-Rückgabe geprüft. Langsame Ladeanfrage schließen, verspätete Antwort darf Galerie nicht wieder öffnen. Offline-Seitenabruf und Offline-Leseschritt mit Wiederholung/Schließen, Übersicht mit Hinweis bei fehlgeschlagener Aktualisierung. Danach Fortschritt weiterführen, erste Namens-/Hakenbestätigung bleibt leer, eigene Eingaben beim erneuten Ansehen erhalten. Abgeschlossenen Versuch ohne Fortschrittsformulare ansehen, Galerie aus gespeicherter Seitenadresse öffnen und auf Kontosperre mit Anmeldung reagieren.
+
+Keine fehlenden Formularlabels, defekten sichtbaren Bilder oder horizontaler Überlauf. Galerie liegt bei Desktop und Mobilgeräten vollständig im Viewport. Zwölf aktuelle Bilder in [Einweisungen](Einweisungen.md), offene Galerie Desktop/mobil visuell kontrolliert. Schema weiterhin 0013, keine neue Migration/Abhängigkeit oder CSP-Ausnahme. Keine echte Installation oder echten Nachweise geändert; reale Übernahme und Benutzerabnahme offen.
 
 ## Lokale Prüfung 0.5.11: Einweisungen vor- und zurückblättern
 

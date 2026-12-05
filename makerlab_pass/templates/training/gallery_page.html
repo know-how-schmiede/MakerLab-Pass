@@ -1,0 +1,17 @@
+{% from 'training/page_navigation.html' import navigation with context %}
+<div class="gallery-content" data-gallery-page>
+{% if page.document_id %}
+  <div class="gallery-document">
+    <div class="gallery-picture">{% for asset in assets %}<img class="gallery-image" src="{{ url_for('accounts.training_asset', asset_id=asset.id) }}" alt="{{ _('Page %(number)s of %(count)s · %(title)s', number=page_number, count=page_count, title=course.title) }}">{% endfor %}</div>
+    {% if page.content %}<details class="gallery-transcript"><summary>{{ _('Text from this instruction page') }}</summary><div class="training-copy">{{ page.content }}</div></details>{% else %}<p class="gallery-transcript hint">{{ _('This instruction page has no extractable text. Contact the team if you need an accessible copy.') }}</p>{% endif %}
+  </div>
+{% else %}
+  <div class="gallery-legacy">
+    <h3>{{ page.title }}</h3><div class="training-copy">{{ page.content }}</div>
+    {% for asset in assets %}<div class="training-asset">{% if asset.content_type.startswith('image/') %}<img src="{{ url_for('accounts.training_asset', asset_id=asset.id) }}" alt="{{ asset.alt_text }}">{% else %}<a href="{{ url_for('accounts.training_asset', asset_id=asset.id) }}" target="_blank" rel="noopener noreferrer">{{ _('Download PDF ·') }} {{ asset.filename }}</a>{% endif %}</div>{% endfor %}
+    {% if page.video_url %}<p><a href="{{ page.video_url }}" target="_blank" rel="noopener noreferrer">{{ _('Watch the accompanying video') }}</a></p>{% endif %}
+    {% if writable %}<form method="post" action="{{ url_for('accounts.training_page', attempt_id=attempt.id, page_id=page.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><label class="check"><input type="checkbox" name="read" value="yes" required> {{ _('I have read this page and its attached documents.') }}</label><button class="button">{{ _('Mark as read and return') }}</button></form>{% endif %}
+  </div>
+{% endif %}
+</div>
+<div data-gallery-navigation>{{ navigation('gallery') }}</div>

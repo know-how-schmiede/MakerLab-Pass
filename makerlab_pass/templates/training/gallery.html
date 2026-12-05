@@ -1,0 +1,18 @@
+<dialog class="instruction-gallery" data-instruction-gallery-dialog data-progress-url="{{ url_for('accounts.training_attempt', attempt_id=attempt.id) }}" aria-labelledby="instruction-gallery-title" aria-describedby="instruction-gallery-help">
+  <div class="gallery-layout">
+    <div class="gallery-toolbar">
+      <h2 id="instruction-gallery-title">{{ course.title }}</h2>
+      <div class="gallery-zoom" role="group" aria-label="{{ _('Instruction page zoom') }}">
+        <button type="button" class="quiet" data-gallery-zoom="out" disabled>{{ _('Zoom out') }}</button>
+        <span data-gallery-scale>100%</span>
+        <button type="button" class="quiet" data-gallery-zoom="in" disabled>{{ _('Zoom in') }}</button>
+        <button type="button" class="quiet" data-gallery-zoom="fit" disabled>{{ _('Fit to window') }}</button>
+      </div>
+      <button type="button" class="quiet gallery-close" data-gallery-close aria-label="{{ _('Close instruction') }}" autofocus><span aria-hidden="true">×</span></button>
+    </div>
+    <p id="instruction-gallery-help" class="sr-only">{{ _('Use the arrow keys to browse pages. Press Escape to close the gallery.') }}</p>
+    <div class="gallery-notice" data-gallery-notice hidden><p data-gallery-status role="status" aria-live="polite"></p><button type="button" class="quiet" data-gallery-retry hidden>{{ _('Try again') }}</button></div>
+    <div class="gallery-stage gallery-zoom-100" data-gallery-stage tabindex="0" role="region" aria-label="{{ _('Instruction page image') }}"></div>
+    <div class="gallery-controls" data-gallery-controls></div>
+  </div>
+</dialog>

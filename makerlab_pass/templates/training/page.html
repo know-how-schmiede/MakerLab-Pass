@@ -1,7 +1,9 @@
 {% extends 'accounts/base.html' %}
 {% block title %}{{ _('Instruction · page %(number)s', number=page_number) if page.document_id else page.title }}{% endblock %}
+{% block extra_scripts %}<script src="{{ url_for('static', filename='instruction_gallery.js') }}" defer></script>{% endblock %}
 {% block content %}
 <div class="account-heading"><p class="eyebrow">{{ course.title }} · {{ course.language_code }} {{ _("· v") }}{{ course.version_number }}</p><h1>{{ _("Read the instruction.") if page.document_id else page.title }}</h1><a href="{{ url_for('accounts.training_attempt', attempt_id=attempt.id) }}">{{ _("Back to progress") }}</a></div>
+<p><a class="button quiet" data-instruction-gallery href="{{ url_for('accounts.training_page', attempt_id=attempt.id, page_id=page.id) }}">{{ _('Open instruction gallery') }}</a></p>
 {% from 'training/page_navigation.html' import navigation with context %}
 <section class="form-card pdf-reader">
 {{ navigation('top') }}
@@ -13,4 +15,5 @@
 {% if writable %}<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><label class="check"><input type="checkbox" name="read" value="yes" required> {{ _("I have read this page and its attached documents.") }}</label><button class="button">{{ _("Mark as read and return") }}</button></form>{% endif %}{% endif %}
 {{ navigation('bottom') }}
 </section>
+{% include 'training/gallery.html' %}
 {% endblock %}

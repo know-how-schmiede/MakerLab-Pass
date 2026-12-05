@@ -8,7 +8,7 @@ import warnings
 import unicodedata
 from zoneinfo import ZoneInfo
 
-from flask import abort, flash, g, redirect, render_template, request, send_file, url_for
+from flask import abort, current_app, flash, g, jsonify, redirect, render_template, request, send_file, url_for
 from PIL import Image, UnidentifiedImageError
 from sqlalchemy import delete, func, select
 from werkzeug.utils import secure_filename
@@ -662,6 +662,12 @@ def own_attempt(identifier):
     return attempt, get(TrainingVersion, attempt.training_version_id)
 
 
+def gallery_response(**values):
+    response = jsonify(values)
+    response.vary.add("X-Instruction-Gallery")
+    return response
+
+
 @bp.route("/training/attempts/<int:attempt_id>", methods=["GET", "POST"])
 @require_permission("training.own")
 def training_attempt(attempt_id):
@@ -713,6 +719,7 @@ def training_page(attempt_id, page_id):
     pages = pages_for(version.id)
     index = next(i for i, item in enumerate(pages) if item.id == page.id)
     visited = progress_for(attempt)
+    gallery = request.headers.get("X-Instruction-Gallery") == "1"
     if page.document_id and any(item.id not in visited for item in pages[:index]):
         abort(409, _("Read the preceding instruction pages first."))
     if request.method == "POST":
@@ -723,15 +730,26 @@ def training_page(attempt_id, page_id):
         if not g.db.get(PageProgress, (attempt.id, page.id)):
             g.db.add(PageProgress(attempt_id=attempt.id, page_id=page.id))
             event("training.page_read", version, attempt_id=attempt.id, page_id=page.id, person_id=attempt.person_id)
+        if gallery:
+            finished = index + 1 == len(pages)
+            return gallery_response(finished=finished, next_url=url_for("accounts.training_attempt", attempt_id=attempt.id)
+                if finished else url_for("accounts.training_page", attempt_id=attempt.id, page_id=pages[index + 1].id))
         if page.document_id and index + 1 < len(pages):
             return redirect(url_for("accounts.training_page", attempt_id=attempt.id, page_id=pages[index + 1].id))
         return redirect(url_for("accounts.training_attempt", attempt_id=attempt.id))
-    return render_template("training/page.html", course=version, page=page, attempt=attempt,
+    context = dict(course=version, page=page, attempt=attempt,
         assets=assets_for(page.id), writable=available(attempt, version),
         page_count=len(pages), page_number=index + 1, previous=pages[index - 1] if index else None,
         next_page=pages[index + 1] if index + 1 < len(pages) else None,
         can_browse_next=not page.document_id or all(item.id in visited for item in pages[:index + 1]),
         page_read=page.id in visited)
+    if gallery:
+        return gallery_response(html=render_template("training/gallery_page.html", **context),
+            title=version.title, page_url=url_for("accounts.training_page", attempt_id=attempt.id, page_id=page.id),
+            progress_url=url_for("accounts.training_attempt", attempt_id=attempt.id))
+    response = current_app.make_response(render_template("training/page.html", **context))
+    response.vary.add("X-Instruction-Gallery")
+    return response
 
 
 @bp.route("/training/attempts/<int:attempt_id>/quiz", methods=["GET", "POST"])

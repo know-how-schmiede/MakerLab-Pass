@@ -2,11 +2,15 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.11 · **Stand:** 5. Dezember 2026
+**Version:** 0.5.12 · **Stand:** 5. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Erweiterung 0.5.12: Galerie-Dialog
+
+Keine neue Migration oder Abhängigkeit; Schema bleibt **0013**. Der normale Updateweg übernimmt die neuen Templates und das lokale Galerie-Script. Nach Übernahme mit einem vorgesehenen Testkonto Einweisung weiterlesen öffnen, Größenanpassung, Vor-/Zurückblättern, Zoom, ×/Esc und aktualisierten Fortschritt prüfen. Die abschließende Namens-/Hakenbestätigung muss weiterhin ausdrücklich erfolgen. Auf Mobilgeräten bleiben Bedienelemente sichtbar; ohne JavaScript bleiben die normalen Seitenlinks nutzbar. [Bedienung und lokale Bilder](Einweisungen.md). Keine reale Installation wurde durch Codex verändert; Übernahme und Benutzerabnahme offen.
 
 ## Erweiterung 0.5.11: Einweisungsnavigation
 

@@ -2,7 +2,27 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.11 · **Stand:** 5. Dezember 2026 · **Status:** Akkus-Upload und Studenten-Leselauf vom Nutzer bestätigt; Nutzeraufnahmen zeigen persönliche Startseite und PDF-Abschluss in 0.5.2; weitere fachliche Abnahmen offen
+**Version:** 0.5.12 · **Stand:** 5. Dezember 2026 · **Status:** Akkus-Upload und Studenten-Leselauf vom Nutzer bestätigt; Nutzeraufnahmen zeigen persönliche Startseite und PDF-Abschluss in 0.5.2; weitere fachliche Abnahmen offen
+
+## Galerie-Dialog ab 0.5.12
+
+**Einweisung weiterlesen** und **Einweisung ansehen** öffnen die Seiten jetzt in einem großen Dialog über der Einweisungsübersicht. Die Seite wird zunächst vollständig in den verfügbaren Bereich eingepasst. Titel, Zoom, Schließen und Seitennavigation bleiben sichtbar, auch wenn eine vergrößerte Seite innerhalb der Galerie gescrollt wird. Auf dem Smartphone nutzt der Dialog fast den gesamten Bildschirm; Hauptmenü und Website-Footer gehören nicht zur Galerie.
+
+Mit **Vorherige Seite/Nächste Seite** oder den **Pfeiltasten links/rechts** blättern. **Vergrößern/Verkleinern** ändern die Ansicht in Stufen, **An Fenster anpassen** stellt die passende Gesamtansicht wieder her. Der Standardwert 100 % bezeichnet die eingepasste Ansicht. Bei PDF-basierten Einweisungen bleibt der ausgelesene Seitentext als aufklappbare Textfassung verfügbar. Ältere Textseiten behalten ihre ausdrückliche Leseschritt-Checkbox.
+
+**×** oder **Esc** schließt den Dialog. Danach liegt der Fokus wieder auf dem Einweisungslink in der Übersicht. Gespeicherte Leseschritte erscheinen dort unmittelbar im aktualisierten Fortschritt. Der letzte Leseschritt führt zurück zur ausdrücklichen Namens-/Hakenbestätigung; das Namensfeld und der Haken sind beim ersten Erreichen weiterhin leer. Bereits selbst eingegebene Bestätigungsdaten bleiben beim erneuten Ansehen erhalten. Die Bestätigung selbst wird niemals durch das Öffnen, Blättern oder Schließen der Galerie abgeschickt.
+
+Bei einer unterbrochenen Verbindung erscheint eine Fehlermeldung mit **Erneut versuchen**. Schließen bleibt möglich. Bereits gespeicherte Leseschritte bleiben erhalten; Wiederholungen erzeugen keinen doppelten Fortschritt. Nach Sitzungsablauf oder Kontosperre führt der nächste Abruf zur erneuten Anmeldung. Tab und Umschalt-Tab bleiben innerhalb des offenen Dialogs; nach dem Schließen ist die restliche Seite wieder bedienbar.
+
+Ohne JavaScript oder ohne native Dialog-Unterstützung öffnen die normalen Links weiterhin die bisherige Einweisungsseite. Dort bietet **Einweisung in der Galerie öffnen** die Großansicht an, soweit unterstützt. Ein direkt gespeicherter Seitenlink bleibt somit nutzbar; beim Schließen seiner Galerie geht es zurück zur Einweisungsübersicht.
+
+![Galerie mit passend großer Seite und dauerhaft sichtbaren Bedienelementen, synthetischer Desktoptest](screenshots/instruction-gallery-geoeffnet-desktop.png)
+
+![Galerie auf einem Smartphone, synthetischer Mobiltest](screenshots/instruction-gallery-geoeffnet-mobil.png)
+
+Weitere lokale Bilder: [Seite 2 Desktop](screenshots/instruction-gallery-seite-2-desktop.png), [Seite 2 mobil](screenshots/instruction-gallery-seite-2-mobil.png), [Zoom Desktop](screenshots/instruction-gallery-zoom-desktop.png), [Zoom mobil](screenshots/instruction-gallery-zoom-mobil.png), [Verbindungsfehler Desktop](screenshots/instruction-gallery-fehler-desktop.png), [Verbindungsfehler mobil](screenshots/instruction-gallery-fehler-mobil.png), [Ausdrückliche Bestätigung Desktop](screenshots/instruction-gallery-bestaetigung-desktop.png), [Ausdrückliche Bestätigung mobil](screenshots/instruction-gallery-bestaetigung-mobil.png), [Abgeschlossener Rückblick Desktop](screenshots/instruction-gallery-rueckblick-desktop.png), [Abgeschlossener Rückblick mobil](screenshots/instruction-gallery-rueckblick-mobil.png).
+
+Die zwölf Aufnahmen zeigen ausschließlich synthetische Konten und Testunterlagen. Originaldateien und ihre Inhalte bleiben unverändert. Schema weiterhin **0013**, keine neue Migration oder Abhängigkeit. Reale Übernahme und Benutzerabnahme von 0.5.12 offen. Die folgenden Aufnahmen dokumentieren die zuvor eingeführte normale Seitenansicht.
 
 ## Vor- und Zurückblättern ab 0.5.11
 

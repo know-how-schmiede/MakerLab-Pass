@@ -2,9 +2,15 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.5.11 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.5.12 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Erweiterung 0.5.12: Einweisungen als Galerie-Dialog
+
+Nutzer wählt ausdrücklich den Galerie-Dialog innerhalb der Website und Version 0.5.12. Große eingepasste Einweisungsseiten mit dauerhaft sichtbarer Navigation, Seitenzähler, Zoom und Schließen per ×/Esc. Pfeiltasten zum Blättern; Tastaturfokus im Dialog halten und danach zurückgeben. Übersicht nach Leseschritten aktualisieren, ausdrücklich verbleibende Namens-/Hakenbestätigung fokussieren und selbst eingegebene Formulardaten beim erneuten Ansehen erhalten. Auf Mobilgeräten fast bildschirmfüllend; keine Website-Menüs oder Footer innerhalb der Galerie.
+
+Bisherige eigene Seiten-/Asset-Routen und Fortschrittsregeln wiederverwenden. GET markiert nichts gelesen, POST bleibt CSRF-geschützt, geordnet und idempotent. Galerieende bestätigt keine Gesamtlektüre und erzeugt keinen vorzeitigen Nachweis. Sitzungs-/Rechteentzug, Audit-Rollback, Offline-Wiederholung und verspätete Antworten berücksichtigen. Ohne JavaScript native Seitenlinks als Rückfall erhalten. Schema unverändert 0013, keine neue Abhängigkeit oder Iframe-Ausnahme. [Bedienung und Bilder](Einweisungen.md). Reale Übernahme und Benutzerabnahme offen.
 
 ## Erweiterung 0.5.11: Einweisungen vor- und zurückblättern
 

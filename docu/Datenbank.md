@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.5.11 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0013 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.5.12 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0013 implementiert; spätere Erweiterungen im Entwurf
+
+## Erweiterung 0.5.12: Galerie mit denselben Leseschritten
+
+Schema bleibt 0013. Der vorhandene Seitenendpunkt liefert mit X-Instruction-Gallery: 1 eine private JSON-Antwort mit gerendertem Seiten-/Navigationsfragment und eigenen URLs. GET bleibt ohne PageProgress-Änderung. POST verwendet unverändert CSRF, eigene Teilnahme, Versions-/Reihenfolgeprüfung, Freigaben, idempotenten Fortschritt und atomaren Audit; nur die Antwortform wechselt. Vary und no-store verhindern eine Vermischung von Fragment- und normalen Seitenantworten. Keine zusätzliche Session, keine öffentlichen Dokumentkopien oder Iframes.
+
+Der letzte Galerie-Leseschritt bestätigt nicht automatisch die gesamte Lektüre. reading_confirmed_at, Quiz-/Praxis-/Teamfreigaben und Nachweise bleiben an ihre bestehenden ausdrücklichen Schritte gebunden. Die Übersicht wird nach gespeicherten Schritten per geschütztem GET neu gelesen. Abgeschlossene Versuche bleiben im Galerie-Rückblick schreibgeschützt. Bei fehlgeschlagenem Audit sämtliche Fortschrittsänderungen zurückrollen. Bildabrufe bleiben auf den vorhandenen privaten Asset-Routen.
 
 ## Erweiterung 0.5.11: Navigation ohne neue Datenstruktur
 

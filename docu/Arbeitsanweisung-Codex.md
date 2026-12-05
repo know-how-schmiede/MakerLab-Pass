@@ -2,11 +2,21 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.11 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.12 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
-## Aktueller Auftrag 0.5.11: Einweisungen zurückblättern und benennen
+## Aktueller Auftrag 0.5.12: Galerie-Dialog für Einweisungen
+
+Nutzer wählt nach der Planung ausdrücklich den Galerie-Dialog innerhalb der Website und Version 0.5.12. Große eingepasste Seite, dauerhaft sichtbare Navigation/Seitenzähler und Zoom, ×/Esc zum Schließen, Pfeiltasten zum Blättern. Mobil fast bildschirmfüllend. Keine Website-Menüs oder Footer innerhalb der Galerie. Native Dialog-Semantik mit zusätzlicher Tab-/Umschalt-Tab-Fokusführung und Fokus-Rückgabe. Normale Seitenlinks ohne JavaScript/Dialog-Unterstützung weiter nutzbar lassen.
+
+Eigene bestehende Seiten-/Asset-Routen wiederverwenden. GET darf nichts gelesen markieren, neue Leseschritte weiterhin nur per CSRF-geschütztem POST mit eigener Teilnahme, Reihenfolge, Freigaben, Idempotenz und atomarem Audit. Übersichtsinhalt nach Leseschritten aktualisieren; Galerieende führt zur ausdrücklich verbleibenden Namens-/Hakenbestätigung, ohne sie auszufüllen oder abzuschicken. Bereits selbst eingegebene Formulardaten beim erneuten Ansehen erhalten. Textfassung und ältere Textseiten mit eigenem Leseschritt berücksichtigen.
+
+Ladefehler, Offline-Wiederholung, Schließen während einer Ladeanfrage und verspätete Antworten behandeln. Nach fehlgeschlagener Fortschrittsaktualisierung Schließen ermöglichen und Übersicht mit Hinweis erhalten. Bei abgelaufener/gesperrter Sitzung Galerieinhalt entfernen und Anmeldung anzeigen. Kein Iframe und keine neue CSP-Ausnahme, Migration oder Abhängigkeit; Schema 0013.
+
+251 Pythonprüfungen einschließlich acht neuer Galerie-Fälle erfolgreich, danach neun Sprachprüfungen erneut erfolgreich. Browser mit zwei synthetischen Konten bei 1440/390 px: Fenstergröße, Fokus vorwärts/rückwärts, Pfeiltasten, Zoom/Fit, Esc/×, abgebrochene Ladeanfrage, Offline-Abruf und Offline-POST mit Schließen/Wiederholung, aktualisierter Fortschritt, leere erste Bestätigung, Erhalt eigener Eingaben, abgeschlossener Rückblick, gespeicherter Seitenlink und Kontosperre. Zwölf neue Bilder in [Einweisungen](Einweisungen.md). Keine echte Installation oder echten Nachweise geändert; reale Übernahme/Abnahme von 0.5.12 offen.
+
+## Früherer Auftrag 0.5.11: Einweisungen zurückblättern und benennen
 
 Nutzer bestätigt ausdrücklich den Profillink sowie das Avatar-Bild im Chat und auf der Profilseite. Keine genaue neue Betriebsrevision oder Schemaausgabe genannt; nur diese Funktionen als bestätigt führen. Nutzer beauftragt Version 0.5.11: in Einweisungen zurückblättern und die Oberfläche eher Einweisung statt PDF benennen.
 

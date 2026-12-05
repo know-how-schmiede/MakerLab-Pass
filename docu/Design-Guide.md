@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.11 · **Stand:** 5. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.5.12 · **Stand:** 5. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Galerie-Dialog ab 0.5.12
+
+Nativer modaler Dialog mit abgedunkeltem Hintergrund, großem eingepasstem Seitenbild und fast bildschirmfüllender mobiler Darstellung. Titel, Schließen/Zoom und untere Seitennavigation liegen außerhalb des scrollbaren Inhaltsbereichs. Innerhalb der Galerie keine Website-Menüs oder Footer anzeigen. Zoom über CSS-Klassen, Textfassung separat aufklappbar, vorhandene Dokumentinhalte unverändert.
+
+Pfeiltasten zum Blättern, Esc und × zum Schließen. Tab-/Umschalt-Tab-Fokus im Dialog halten, danach zum aktuellen Einweisungslink beziehungsweise zur ausdrücklichen Namensbestätigung zurückgeben. Lade-/Fehlerzustände zugänglich melden, bei Verbindungsfehler Wiederholung anbieten und Schließen erlauben. Veraltete Ladeantworten nach dem Schließen verwerfen. Bereits eingegebene Bestätigungsdaten beim Aktualisieren der Übersicht erhalten. Ohne JavaScript/Dialog-Unterstützung normale Links weiter nutzbar lassen. Aktuelle synthetische Laufzeitbilder stehen in [Einweisungen](Einweisungen.md).
 
 ## Einweisungsseiten ab 0.5.11
 

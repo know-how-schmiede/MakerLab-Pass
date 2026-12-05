@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Konten](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Updates](Installation-und-Updates.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.11 · **Stand:** 5. Dezember 2026 · **Status:** Lokal umgesetzt und geprüft; reale Übernahme und Betriebsinhalte offen
+**Version:** 0.5.12 · **Stand:** 5. Dezember 2026 · **Status:** Lokal umgesetzt und geprüft; reale Übernahme und Betriebsinhalte offen
 
 ## Einstellungen öffnen und Links pflegen
 

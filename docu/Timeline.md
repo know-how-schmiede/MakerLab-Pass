@@ -2,9 +2,18 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.11
+**Aktuelle Version:** 0.5.12
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 5. Dezember 2026 — Version 0.5.12 — Einweisungen im Galerie-Dialog
+
+- Nutzer wählt ausdrücklich die geplante Galerie-Dialog-Variante innerhalb der Website, Version 0.5.12. Einweisung weiterlesen/ansehen öffnet eine große eingepasste Ansicht ohne Website-Menüs oder Footer im Dialog. Navigation, Seitenzähler, Zoom und × dauerhaft sichtbar; Esc schließt, Pfeiltasten blättern. Mobil fast bildschirmfüllend.
+- Native Dialog-Semantik um expliziten Tab-/Umschalt-Tab-Fokuskreislauf ergänzt und im Browser geprüft. Fokus nach Schließen zurück zum aktuellen Einweisungslink oder zur ausdrücklich verbleibenden Namensbestätigung. Selbst eingegebene Bestätigungsdaten beim erneuten Ansehen erhalten; erste Bestätigung bleibt leer und nicht angehakt.
+- Vorhandene private Seiten-/Asset-Routen mit optionaler JSON-Fragmentantwort wiederverwendet, ohne Iframe. GET markiert nichts gelesen; POST bleibt CSRF-geschützt, auf eigene Teilnahme beschränkt, geordnet, idempotent und atomar auditiert. Galerieende bestätigt keine Gesamtlektüre. Nach Leseschritten Übersicht aktualisieren, abgeschlossene Versuche schreibgeschützt ansehen und ältere Textseiten weiter unterstützen. Normale Seitenlinks ohne JavaScript/Dialog-Unterstützung erhalten.
+- Veraltete Ladeantworten nach Schließen ignorieren, Inhalte bei Fehler entfernen, Wiederholung anbieten. Offline-POST und Schließen behalten die Übersicht mit Hinweis, statt eine fehlgeschlagene Fortschrittsabfrage als Erfolg auszugeben. Nach Kontosperre oder Sitzungsablauf zur Anmeldung wechseln.
+- 251 Pythonprüfungen einschließlich acht neuer Galerie-Fälle erfolgreich; nach ergänzter Offline-Meldung neun Sprachprüfungen erneut erfolgreich. Browser bei 1440/390 px mit zwei synthetischen Konten: Größe, Fokus in beide Richtungen, Tastatur, Zoom/Fit, ×/Esc, Ladeabbruch, Offline-Abruf/-POST und Wiederholung, Fortschritt, Bestätigung, Eingabeerhalt, Rückblick, gespeicherter Seitenlink und Kontosperre. Zwölf neue Bilder in [Einweisungen](Einweisungen.md), Galerie Desktop/mobil visuell kontrolliert.
+- Zentrale Version, Arbeitsanweisung, Datenmodell, Design-Guide, Update-Anleitung und vierteilige Roadmapübersicht aktualisiert. Keine neue Migration/Abhängigkeit oder CSP-Ausnahme, Schema bleibt 0013. Keine echte Installation oder echten Nachweise verändert; reale Übernahme und Benutzerabnahme offen.
 
 ## 5. Dezember 2026 — Version 0.5.11 — Einweisungsnavigation und Nutzerbestätigung
 
