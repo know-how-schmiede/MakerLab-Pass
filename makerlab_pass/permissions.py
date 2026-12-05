@@ -31,6 +31,7 @@ PERMISSIONS = (
     Permission("accounts.read_team", "Search and view team accounts", ADMINS, requires=("accounts.read_participants",)),
     Permission("accounts.create", "Create accounts / invite participants", ADMINS, requires=("accounts.read_participants",)),
     Permission("accounts.edit", "Edit other profiles", ADMINS, requires=("accounts.read_participants",)),
+    Permission("accounts.reset_password", "Reset other accounts' passwords", ADMINS, requires=("accounts.read_participants",)),
     Permission("accounts.approve", "Approve accounts", STAFF, requires=("accounts.read_participants",)),
     Permission("accounts.block", "Block / unblock accounts", ADMINS, requires=("accounts.read_participants",)),
     Permission("accounts.delete", "Delete accounts", ADMINS, requires=("accounts.read_participants",)),

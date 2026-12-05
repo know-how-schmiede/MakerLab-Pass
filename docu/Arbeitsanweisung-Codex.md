@@ -2,11 +2,21 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.6 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.7 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
-## Aktueller Auftrag 0.5.6: Chatbereitschaft erklären
+## Aktueller Auftrag 0.5.7: Admin-Passwortreset ohne Mail
+
+Nutzer beauftragt ausdrücklich die zuvor beschriebene fehlende Funktion mit Version 0.5.7: Admin setzt ein neues Startpasswort für einen bestehenden Nutzer; beim nächsten Login muss dieser ein eigenes Passwort wählen. Auch ohne Mailtransport und bei unbestätigter Mail eines manuell angelegten Kontos nutzbar.
+
+Eigenes Matrixrecht accounts.reset_password, Standard Admins/System-Admins, fehlende Rechte in gespeicherten Matrizen geschlossen. Bestehende Konto-Lesescope-/System-Admin-Grenzen wiederverwenden. Eigenes Konto nicht administrativ zurücksetzen; auf Mein Profil verweisen. Reauthentifizierung mit eigenem Adminpasswort, CSRF, Rate-Limit, Startpasswort zweimal und bestehende 12–256-Zeichen-Grenze. Bisheriges Benutzerpasswort und eigenes Adminpasswort nicht als neues Startpasswort zulassen. Keine Passwortwerte/Hashes in HTML, Flash, Audit oder Mail. Formular an aktuelle Akteursitzung, Zielkonto und aktuellen Zielhash per HMAC binden, ohne Hash offenzulegen; alte/überkreuzte Formulare ablehnen.
+
+Nur password_hash und must_change_password ändern. Alle Portal-/Terminalsitzungen und ungenutzten Kontolinks des Zielkontos widerrufen, atomar mit password.reset_by_admin. Status, Rollen, Mailbestätigung, manuelle Einrichtung, Sprache und Fachdaten erhalten. Keine automatische Kontofreigabe oder Mailverifikation. Erfolgreicher eigener Passwortwechsel widerruft erneut die Sitzungen und beendet die Wechselpflicht. Schema bleibt 0012, keine Migration.
+
+Neun neue Resetprüfungen einschließlich Schutzgrenzen, ausstehender/gesperrter Konten, Ticketbindung, Geheimnisfreiheit, kompletter Rücknahme bei Auditfehler und erfolgreichem eigenen Folgewechsel. Browser mit drei synthetischen Konten, deaktiviertem Mailversand und 1440/390 px: fehlendes Staff-/Selbstresetformular, Fehler, Erfolg, alte Sitzung/altes Passwort abgewiesen, erzwungener Wechsel, neues eigenes Passwort und Chat wieder nutzbar. Zehn aktuelle Bilder in [Konten und Anmeldung](Konten-und-Anmeldung.md). Keine echte Installation oder echten Passwörter ändern; reale Abnahme offen.
+
+## Früherer Auftrag 0.5.6: Chatbereitschaft erklären
 
 Nutzer nennt Version 0.5.6 und fragt anhand einer Kontenaufnahme nach teilweise fehlendem Chat-Button trotz Status aktiv. Zusatzprüfung im Code: must_change_password darf nicht gesetzt sein. Ein vom Team angelegtes Konto gilt über admin_provisioned_at als eingerichtet; fehlende E-Mail-Bestätigung allein blockiert es nicht. Eigenes Konto nicht als fremden Teamchat anbieten, für den persönlichen Chat Nachrichten verwenden.
 

@@ -2,9 +2,19 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.6 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.7 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.5.7: Admin-Passwortreset ohne Mail
+
+214 Pythonprüfungen erfolgreich, darunter neun neue Prüfungen in `tests/test_admin_password_reset.py`. Aktives manuelles Konto ohne Mailbestätigung bei deaktiviertem Versand zurücksetzen; Portal-/Terminalsitzungen und ungenutzte Verify-/Reset-/E-Mail-Wechsellinks widerrufen. Altes Passwort ungültig, neues Startpasswort erlaubt ausschließlich den Pflichtwechsel und ist danach ebenfalls ungültig. Selbst gewähltes Passwort eröffnet das Portal wieder. Status, Rolle, Mailbestätigung, Einrichtung und Sprache bleiben erhalten; ausstehende/gesperrte Konten nicht aktiviert. CSRF, Staff-/Hiwi-/Nutzergrenzen, Selbstreset, geschützte System-Admin-Konten, fehlendes gespeichertes Recht und aktueller Rechteentzug geprüft.
+
+Falsches Adminpasswort, Länge, Wiederholung, alte/eigene Passwörter sowie sitzungs-/ziel-/hashfremde Formularbindung abgewiesen. Keine Passwörter/Hashes in Antworten, wiederbefüllten Feldern oder Audit. Simulierter Auditfehler stellt Passwort, Wechselpflicht, Sitzungen und Tokens vollständig wieder her. HMAC-Ticket gibt den Zielhash nicht aus. Lokaler TLS-Test präzisiert: Beim erwarteten Handshake-Abbruch ohne Client-Zertifikat kann Windows ConnectionResetError statt SSLError melden; positiver Zugriff mit Zertifikat muss weiter 200 und gesperrtes Zertifikat 403 liefern.
+
+`tools/preview_password_reset.py` und `tools/capture-password-reset.mjs` mit drei isolierten synthetischen Konten, deaktiviertem Mailversand und 1440/390 px: fehlende Staff-/Selbstresetformulare, deutscher Fehler bei falschem Adminpasswort mit geleerten Feldern, Erfolg, alte Browsersitzung beendet, altes Passwort abgewiesen, erzwungener Folgewechsel, temporäres Passwort danach abgewiesen, eigenes Passwort und direkter Chatzugang wieder nutzbar. Keine fehlenden Formularlabels, defekten Bilder oder horizontaler Überlauf. Zehn aktuelle Bilder in [Konten und Anmeldung](Konten-und-Anmeldung.md), Resetformular Desktop und Pflichtwechsel mobil visuell kontrolliert.
+
+Schema bleibt 0012. Keine produktiven Konten/Passwörter oder Installation verändert. Reale Übernahme und Abnahme von 0.5.7 offen; kein echter Mailtest erforderlich.
 
 ## Lokale Prüfung 0.5.6: fehlende Chataktionen erklären
 

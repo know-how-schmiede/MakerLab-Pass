@@ -2,9 +2,13 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.5.6 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.5.7 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Ergänzung 0.5.7: Admin-Passwortreset
+
+Berechtigte Admins können unter Konto öffnen ein neues Startpasswort für fremde Konten setzen, nach Bestätigung mit ihrem eigenen Adminpasswort. Eigenes Recht accounts.reset_password und bestehende Kontolesescope-/geschützte System-Admin-Grenzen; kein administrativer Selbstreset. Zwei Passworteingaben mit 12–256 Zeichen und Pflicht zum eigenen anderen Passwort beim nächsten Login. Vorhandene Portal-/Terminalsitzungen und ungenutzte Kontolinks werden atomar mit dem Audit widerrufen. Kein Mailtransport erforderlich und keine automatische Änderung von Freigabe, Rolle oder Mailbestätigung. Keine Passwortwerte/Hashes in Oberflächenausgaben, Audit oder Mail; veraltete Resetformulare abweisen. Schema bleibt 0012. [Bedienung mit synthetischen Bildern](Konten-und-Anmeldung.md).
 
 ## Ergänzung 0.5.5: Kontoaktion und Chatlöschung
 

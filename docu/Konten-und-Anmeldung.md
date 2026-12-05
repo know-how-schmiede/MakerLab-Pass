@@ -2,7 +2,33 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.6 · **Stand:** 5. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.5.7 · **Stand:** 5. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+
+## Benutzerpasswort als Admin zurücksetzen (0.5.7)
+
+Diese Funktion setzt für ein bestehendes fremdes Konto ein neues Startpasswort. Sie funktioniert ohne E-Mail-Versand, insbesondere auch bei aktiven, vom Team angelegten Konten mit unbestätigter E-Mail.
+
+1. **Teambereich → Konten → Konto öffnen** für die gewünschte Person wählen. Name und E-Mail in der Kopfzeile prüfen.
+2. Im Abschnitt **Benutzerpasswort zurücksetzen** das **eigene aktuelle Adminpasswort** zur Bestätigung eingeben.
+3. Ein **neues Startpasswort mit 12–256 Zeichen** festlegen und wiederholen. Es muss sich vom bisherigen Benutzerpasswort und vom eigenen Adminpasswort unterscheiden.
+4. **Neues Startpasswort setzen** drücken. Das Startpasswort direkt an die Person weitergeben; es wird nicht per E-Mail verschickt und nach dem Speichern nicht erneut angezeigt.
+5. Die Person meldet sich mit dem neuen Startpasswort an und muss unmittelbar ein eigenes, anderes Passwort setzen. Erst danach sind Profil, Einweisungen und Chat wieder zugänglich. Anschließend gilt nur noch das selbst gewählte Passwort.
+
+Der Reset beendet bestehende Portal- und Terminalsitzungen des Zielkontos und widerruft ungenutzte Bestätigungs-, E-Mail-Wechsel- und Passwortresetlinks. Kontostatus, Rolle, Sprache, Profil und E-Mail-Bestätigung bleiben erhalten. Ein gesperrtes Konto bleibt gesperrt; ein ausstehendes Konto benötigt weiterhin seine Freigabe und gegebenenfalls E-Mail-Bestätigung. Ein bisher selbst registriertes Konto wird durch den Reset nicht automatisch zu einem vom Team eingerichteten Konto.
+
+Das erforderliche Recht heißt **Passwörter anderer Konten zurücksetzen** (`accounts.reset_password`). Ohne gespeicherte Berechtigungsmatrix ist es für Admins und System-Admins vorgesehen. In einer bereits gespeicherten Matrix bleiben fehlende neue Rechte für andere Rollen aus: Als System-Admin unter **Einstellungen → Berechtigungen** ausdrücklich freischalten. Die vorhandenen Konto-Leserechte bleiben zusätzlich erforderlich. Geschützte System-Admin-Konten können weiterhin nur andere berechtigte System-Admins verwalten. Für das eigene Passwort **Mein Profil** verwenden; der administrative Selbstreset wird abgewiesen.
+
+Falsches Adminpasswort, ungültige Startpasswörter oder unpassende Wiederholung ändern nichts. Passwortfelder werden bei Fehlern geleert und niemals in HTML, Meldungen oder Audit übernommen. Ein in einer anderen Sitzung oder vor einer zwischenzeitlichen Passwortänderung geöffnetes Resetformular wird abgewiesen; Konto neu öffnen und Angaben erneut eingeben. Ein Datenbank-/Auditfehler rollt auch Passwort, Sitzungs- und Linkwiderruf vollständig zurück.
+
+| Synthetischer Ablauf 0.5.7 | Desktop | Mobil |
+|---|---|---|
+| Admin-Resetformular | [Aufnahme](screenshots/password-reset-formular-desktop.png) | [Aufnahme](screenshots/password-reset-formular-mobil.png) |
+| Falsches Adminpasswort, geleerte Felder | [Aufnahme](screenshots/password-reset-fehler-desktop.png) | [Aufnahme](screenshots/password-reset-fehler-mobil.png) |
+| Reset erfolgreich, Wechselpflicht gesetzt | [Aufnahme](screenshots/password-reset-erfolg-desktop.png) | [Aufnahme](screenshots/password-reset-erfolg-mobil.png) |
+| Benutzer muss ein eigenes Passwort setzen | [Aufnahme](screenshots/password-reset-erstwechsel-desktop.png) | [Aufnahme](screenshots/password-reset-erstwechsel-mobil.png) |
+| Portal nach Anmeldung mit eigenem Passwort | [Aufnahme](screenshots/password-reset-portal-desktop.png) | [Aufnahme](screenshots/password-reset-portal-mobil.png) |
+
+Alle Bilder zeigen synthetische Testkonten. Keine echten Passwörter oder Benutzerkonten wurden verändert. Schema bleibt 0012; kein neuer Maildienst und keine neue Migration erforderlich. Reale Übernahme und Benutzerabnahme von 0.5.7 bleiben offen.
 
 ## Chat direkt aus der Kontenliste
 

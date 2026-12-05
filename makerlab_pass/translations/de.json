@@ -961,5 +961,21 @@
   "Chat unavailable: account approval pending.": "Chat nicht verfügbar: Kontofreigabe steht aus.",
   "Chat unavailable: email confirmation pending.": "Chat nicht verfügbar: E-Mail-Bestätigung steht aus.",
   "Chat unavailable: initial password must be changed first.": "Chat nicht verfügbar: Startpasswort muss zuerst geändert werden.",
-  "Chat is not enabled for this account.": "Chat ist für dieses Konto nicht freigeschaltet."
+  "Chat is not enabled for this account.": "Chat ist für dieses Konto nicht freigeschaltet.",
+  "Reset other accounts' passwords": "Passwörter anderer Konten zurücksetzen",
+  "Reset user password": "Benutzerpasswort zurücksetzen",
+  "A password change is required at the next sign-in.": "Bei der nächsten Anmeldung muss das Passwort geändert werden.",
+  "Set a new initial password and share it directly with this user. No email delivery is required.": "Lege ein neues Startpasswort fest und gib es direkt an diese Person weiter. Dafür ist kein E-Mail-Versand erforderlich.",
+  "Existing portal and terminal sessions and unused account links will be revoked. The user must choose a different password at their next sign-in.": "Bestehende Portal- und Terminalsitzungen sowie ungenutzte Kontolinks werden widerrufen. Bei der nächsten Anmeldung muss die Person ein anderes Passwort wählen.",
+  "Account status, role and email verification remain unchanged.": "Kontostatus, Rolle und E-Mail-Bestätigung bleiben unverändert.",
+  "Your admin password": "Dein Adminpasswort",
+  "New initial password · 12–256 characters": "Neues Startpasswort · 12–256 Zeichen",
+  "Set new initial password": "Neues Startpasswort setzen",
+  "Change your own password in My profile.": "Eigenes Passwort unter Mein Profil ändern.",
+  "Your admin password is incorrect.": "Dein Adminpasswort ist falsch.",
+  "The password or your session changed. Review the account and enter the reset details again.": "Das Passwort oder deine Sitzung hat sich geändert. Prüfe das Konto und gib die Reset-Angaben erneut ein.",
+  "Choose an initial password different from the user's current password.": "Wähle ein anderes Startpasswort als das bisherige Passwort dieser Person.",
+  "Do not use your own admin password as the initial password.": "Verwende nicht dein eigenes Adminpasswort als Startpasswort.",
+  "Password reset. Share the new initial password directly with the user. They must replace it at their next sign-in.": "Passwort zurückgesetzt. Gib das neue Startpasswort direkt an die Person weiter. Sie muss es bei der nächsten Anmeldung ersetzen.",
+  "Password change required": "Passwortwechsel erforderlich"
 }

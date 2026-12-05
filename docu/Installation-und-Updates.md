@@ -2,11 +2,17 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.6 · **Stand:** 5. Dezember 2026
+**Version:** 0.5.7 · **Stand:** 5. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Ergänzung 0.5.7: Admin-Passwortreset
+
+Keine neue Migration oder zusätzliche LXC-/Mailkonfiguration erforderlich; Schema bleibt 0012. Nach Übernahme der neuen Anwendung als System-Admin unter **Einstellungen → Berechtigungen** das Recht **Passwörter anderer Konten zurücksetzen** für gewünschte Rollen prüfen. In einer schon gespeicherten Matrix bleiben fehlende neue Rechte für andere Rollen aus. System-Admins behalten ihren geschützten Zugriff; normale Admins erhalten weiterhin keinen Zugriff auf geschützte System-Admin-Konten.
+
+Der Ablauf unter **Konten → Konto öffnen → Benutzerpasswort zurücksetzen** funktioniert ohne SMTP. Das eigene Adminpasswort bestätigt die Aktion; das neue Startpasswort wird direkt weitergegeben. Der Nutzer muss es bei der nächsten Anmeldung ersetzen. Für die spätere Abnahme ausschließlich vorgesehene Testkonten verwenden, da bestehende Sitzungen und Kontolinks tatsächlich widerrufen werden. [Bedienung und Prüfplan](Konten-und-Anmeldung.md). Keine echte Installation wurde von Codex verändert.
 
 ## Ergänzung 0.5.5: Chatverwaltung, Schema 0012
 

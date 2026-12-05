@@ -2,6 +2,21 @@
 {% block title %}{{ _("Manage account") }}{% endblock %}
 {% block content %}<div class="account-heading"><p class="eyebrow">{{ _("Account management") }}</p><h1>{{ person.first_name }} {{ person.last_name }}</h1><p>{{ target.email_normalized }} · {{ _(role_labels[target.role]) }} · {{ _(target.status) }} · {{ _("Email confirmed") if target.email_verified_at else _("Email pending") }}</p></div>
 {% if target.admin_provisioned_at %}<aside class="notice">{{ _("Created by the team without email confirmation.") }} {{ _("Initial password must be replaced at first sign-in.") if target.must_change_password else _("The initial password has been replaced.") }}</aside>{% endif %}
+{% if target.must_change_password and not target.admin_provisioned_at %}<aside class="notice">{{ _('A password change is required at the next sign-in.') }}</aside>{% endif %}
+{% if can('accounts.reset_password') %}
+{% if target.id != account.id %}
+<section class="form-card" id="password-reset"><h2>{{ _('Reset user password') }}</h2>
+<p>{{ _('Set a new initial password and share it directly with this user. No email delivery is required.') }}</p>
+<p>{{ _('Existing portal and terminal sessions and unused account links will be revoked. The user must choose a different password at their next sign-in.') }}</p>
+<p class="hint">{{ _('Account status, role and email verification remain unchanged.') }}</p>
+<form method="post" data-admin-password-reset>
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="password_reset"><input type="hidden" name="reset_ticket" value="{{ admin_password_reset_ticket(target) }}">
+<label>{{ _('Your admin password') }}<input type="password" name="admin_password" required maxlength="256" autocomplete="current-password"></label>
+<div class="form-grid"><label>{{ _('New initial password · 12–256 characters') }}<input type="password" name="initial_password" required minlength="12" maxlength="256" autocomplete="new-password"></label>
+<label>{{ _('Repeat initial password') }}<input type="password" name="initial_password_confirmation" required minlength="12" maxlength="256" autocomplete="new-password"></label></div>
+<button class="button">{{ _('Set new initial password') }}</button></form></section>
+{% else %}<p class="hint"><a href="{{ url_for('accounts.profile') }}">{{ _('Change your own password in My profile.') }}</a></p>{% endif %}
+{% endif %}
 {% if can('training.assign') or can('training.confirm_practice') or can('training.confirm_staff') or can('training.record_in_person') or can('training.view_participants') or can('training.revoke') %}<section class="form-card"><h2>{{ _("Training") }}</h2><a class="button" href="{{ url_for('accounts.training_person', account_id=target.id) }}">{{ _("Training progress and records") }}</a></section>{% endif %}
 {% if target.status == 'pending' and account_setup_complete(target) and can('accounts.approve') %}<section class="form-card"><h2>{{ _("Ready for approval") }}</h2><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button" name="action" value="approve">{{ _("Approve account") }}</button></form></section>{% endif %}
 <section class="form-card"><h2>{{ _("Profile") }}</h2>{% if can('accounts.edit') %}<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="profile">{% include 'accounts/profile_fields.html' %}<button class="button">{{ _("Save profile") }}</button></form>{% else %}<dl><dt>{{ _("Person group") }}</dt><dd>{{ person.person_group }}</dd><dt>{{ _("Phone") }}</dt><dd>{{ person.phone or _("Not provided") }}</dd><dt>{{ _("Organisation") }}</dt><dd>{% for unit in units %}{% if unit.id == person.organization_unit_id %}{{ unit.name }}{% endif %}{% endfor %}</dd></dl>{% endif %}</section>

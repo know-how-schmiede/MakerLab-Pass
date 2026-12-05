@@ -2,9 +2,19 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.6
+**Aktuelle Version:** 0.5.7
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 5. Dezember 2026 — Version 0.5.7 — Admin setzt ein neues Startpasswort
+
+- Nutzer beauftragt die bisher fehlende administrative Passwortzurücksetzung mit Version 0.5.7. Unter Konto öffnen neues Startpasswort setzen, ohne Mailversand, danach eigenen Passwortwechsel beim Nutzer erzwingen.
+- Eigenes Matrixrecht accounts.reset_password, Standard Admins/System-Admins und bestehender Konto-Lesescope. Fehlendes neues Recht in gespeicherten Matrizen für andere Rollen aus; geschützte System-Admin-Konten bleiben System-Admins vorbehalten. Kein administrativer Selbstreset, Link zu Mein Profil.
+- Eigenes aktuelles Adminpasswort bestätigt die Aktion, neues Startpasswort zweimal mit 12–256 Zeichen. Bisheriges Benutzerpasswort und eigenes Adminpasswort als Startpasswort abgewiesen. CSRF, Rate-Limit und HMAC-Bindung an Akteursitzung, Zielkonto und aktuellen Zielhash; alte Formulare und Wiederholungen können keinen zwischenzeitlich geänderten Zugang erneut überschreiben. Passwortfelder bei Fehlern geleert; keine Passwortwerte/Hashes in HTML, Flash, Audit oder Mail.
+- Passwort-Hash und must_change_password ändern, Portal-/Terminalsitzungen und ungenutzte Kontolinks gemeinsam mit Audit password.reset_by_admin widerrufen. Vollständige Rücknahme bei Fehlern. Kontostatus, Rolle, Sprache, Mailbestätigung und manuelle Einrichtung bleiben erhalten; kein automatisches Freigeben/Entsperren. Schema bleibt 0012, keine Migration.
+- Insgesamt 214 Pythonprüfungen erfolgreich, darunter neun neue Fach-/Schutzprüfungen: Ende-zu-Ende-Folgewechsel, Sitzung/Terminal/Tokens, Mail-unabhängige manuelle Konten, fehlende/entzogene Rechte, geschützte Konten, Geheimnisfreiheit, Ticketbindung und Audit-Rollback. Lokaler TLS-Negativtest ohne Client-Zertifikat berücksichtigt zusätzlich Windows-Verbindungsreset als Ablehnung; Zertifikatserfolg 200 und Widerruf 403 bleiben zwingend geprüft.
+- Drei synthetische Chrome-Konten bei 1440/390 px: fehlendes Staff-/Selbstresetformular, falsches Adminpasswort, erfolgreicher Reset, alte Sitzung/altes Passwort abgewiesen, erzwungener persönlicher Wechsel, temporäres Passwort danach ungültig und Portal-/Chatzugang wieder verfügbar. Zehn Bedienungsbilder in [Konten und Anmeldung](Konten-und-Anmeldung.md); Resetformular Desktop und erzwungener Wechsel mobil visuell kontrolliert.
+- Zentrale Version, Arbeitsanweisung, Datenmodell, Bedienung und vierteilige Roadmapübersicht aktualisiert. Keine echten Passwörter oder Installationen verändert. Reale Übernahme und Benutzerabnahme von 0.5.7 bleiben offen; echte Mailtests weiterhin verschoben.
 
 ## 5. Dezember 2026 — Version 0.5.6 — Gründe für fehlende Chataktionen anzeigen
 

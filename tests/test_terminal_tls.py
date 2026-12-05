@@ -77,7 +77,9 @@ class RealTlsTest(unittest.TestCase):
             url=f'https://127.0.0.1:{gateway.server_port}/terminal'
             request=Request(url,headers={'Host':'terminal.example.edu','X-MakerLab-Client-Cert':'forged'})
             client_context=ssl.create_default_context(cafile=str(self.directory/'ca.pem'))
-            with self.assertRaises((URLError,ssl.SSLError)):
+            # Windows may report the rejected certificate-less handshake as a TCP reset.
+            # The following requests still require 200 with a certificate and 403 after revocation.
+            with self.assertRaises((URLError,ssl.SSLError,ConnectionResetError)):
                 urlopen(request,context=client_context,timeout=3)
             client_context.load_cert_chain(self.directory/'client.pem',self.directory/'client.key')
             with urlopen(request,context=client_context,timeout=3) as response:self.assertEqual(response.status,200)

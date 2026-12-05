@@ -4,7 +4,7 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.5.6** · **Status: shared team chat implemented and locally tested; user confirmed the update to 0.5.0; real email tests deferred**
+**Version: 0.5.7** · **Status: shared team chat implemented and locally tested; user confirmed the update to 0.5.0; real email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
 
@@ -21,6 +21,8 @@ Version 0.5.4 adds German as an interface language. In **My profile > Interface 
 Version 0.5.5 fixes the untranslated certificate review filter and adds **Open chat** to account-row actions. Users and authorized team members can permanently delete a conversation for both sides after confirmation. A separate team permission controls deletion of other users' histories. Migration 0012 preserves existing chats and prevents stale creation forms and deleted conversation URLs from restoring a history. Messages, receipts, merged subjects and associated chat-mail jobs/outbox are removed atomically; existing backups and already dispatched mail are separate. See the [chat guide](docu/Chat-und-Nachrichten.md).
 
 Version 0.5.6 explains unavailable chat actions directly in account rows. An active account still needs to complete any mandatory initial-password change; a manually provisioned account does not need verified email just to chat. Existing access rules remain in force. Schema stays at 0012.
+
+Version 0.5.7 adds **Reset user password** under account management. Authorized admins confirm with their own password, set a new initial password and share it directly with the user. Portal/terminal sessions and unused account links are revoked; the user must choose a different personal password at the next sign-in. No mail delivery is required. Account approval, role and email verification remain unchanged. The separate permission and protected-account scope apply; schema remains 0012. See the [account guide](docu/Konten-und-Anmeldung.md).
 
 ## First installation in a homeoffice LXC
 
@@ -120,7 +122,7 @@ The detailed project documents are maintained in German.
 | [Kiosk test terminal](docu/Kiosk-Testterminal.md) | Separate Debian LXC with Chromium, Openbox, an always-on virtual screen and Windows Remote Desktop; setup and acceptance checks |
 | [Design guide and templates](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop design templates and a mobile example |
 | [Interface checks and earlier test states](docu/Oberflaechenpruefung.md) | Local browser checks, synthetic screenshots and historical runtime observations |
-| [Project version](version.py) | Central version source, currently `0.5.6` |
+| [Project version](version.py) | Central version source, currently `0.5.7` |
 | [License](LICENSE) | MIT license |
 
 ## Proposed technology

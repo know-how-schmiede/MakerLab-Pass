@@ -103,6 +103,12 @@ def password(value):
     return generate_password_hash(value)
 
 
+def admin_password_reset_ticket(target):
+    """Bind the reset to actor session, target and current hash without disclosing it."""
+    payload = f"admin-password-reset-v1:{g.account.id}:{g.auth_session.session_digest}:{target.id}:{target.password_hash}"
+    return hmac.new(current_app.config["SECRET_KEY"].encode(), payload.encode(), hashlib.sha256).hexdigest()
+
+
 def account_setup_complete(account):
     return bool(account.email_verified_at or account.admin_provisioned_at)
 
@@ -352,6 +358,7 @@ def template_context():
                 signed_in_person=g.db.get(Person, g.account.person_id) if g.account else None,
                 role_labels=ROLE_LABELS, account_setup_complete=account_setup_complete,
                 mail_enabled=mail_available(), can=can,
+                admin_password_reset_ticket=admin_password_reset_ticket,
                 chat_start_allowed=lambda target: can_start_team_chat(g.account, target, g.permission_policy),
                 chat_start_reason=lambda target: team_chat_unavailable_reason(g.account, target, g.permission_policy))
 
@@ -743,10 +750,12 @@ def manage_account(account_id):
         action = request.form.get("action", "")
         action_permissions = {"approve": "accounts.approve", "profile": "accounts.edit",
             "role": "roles.assign", "block": "accounts.block", "unblock": "accounts.block",
-            "resend": "accounts.resend", "delete": "accounts.delete"}
+            "resend": "accounts.resend", "delete": "accounts.delete", "password_reset": "accounts.reset_password"}
         if action not in action_permissions:
             abort(400)
         ensure_permission(action_permissions[action])
+        if action == "password_reset":
+            return reset_account_password(target, person)
         if action == "approve":
             if target.status != "pending" or not account_setup_complete(target):
                 abort(409)
@@ -818,6 +827,38 @@ def manage_account(account_id):
         flash("Account updated.")
         return redirect(url_for("accounts.manage_account", account_id=account_id))
     return render_profile("accounts/manage.html", target=target, person=person)
+
+
+def reset_account_password(target, person):
+    if target.id == g.account.id:
+        abort(403)
+    limit("admin_password_reset", str(g.account.id))
+    supplied = request.form.get("reset_ticket", "")
+    if not hmac.compare_digest(supplied.encode(), admin_password_reset_ticket(target).encode()):
+        flash("The password or your session changed. Review the account and enter the reset details again.", "error")
+        return render_profile("accounts/manage.html", target=target, person=person), 409
+    try:
+        admin_password = request.form.get("admin_password", "")
+        if (not 1 <= len(admin_password) <= 256
+                or not check_password_hash(g.account.password_hash, admin_password)):
+            raise ValueError("Your admin password is incorrect.")
+        initial = request.form.get("initial_password", "")
+        if initial != request.form.get("initial_password_confirmation", ""):
+            raise ValueError("The initial passwords do not match.")
+        hashed = password(initial)
+        if check_password_hash(target.password_hash, initial):
+            raise ValueError("Choose an initial password different from the user's current password.")
+        if hmac.compare_digest(initial.encode(), admin_password.encode()):
+            raise ValueError("Do not use your own admin password as the initial password.")
+    except ValueError as error:
+        flash(str(error), "error")
+        return render_profile("accounts/manage.html", target=target, person=person), 400
+    target.password_hash = hashed
+    target.must_change_password = True
+    revoke(target.id)
+    audit("password.reset_by_admin", target.id, changes={"must_change_password":True})
+    flash("Password reset. Share the new initial password directly with the user. They must replace it at their next sign-in.")
+    return redirect(url_for("accounts.manage_account", account_id=target.id))
 
 
 def protect_last_admin(target, role=None, blocking=False):

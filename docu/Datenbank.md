@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.5.6 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl und Chatlöschung bis Schema 0012 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.5.7 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl und Chatlöschung bis Schema 0012 implementiert; spätere Erweiterungen im Entwurf
+
+## Ergänzung 0.5.7: Admin-Passwortreset
+
+Kein Schemawechsel: vorhandene Felder `user_accounts.password_hash` und `must_change_password` verwenden, letzteres beim Adminreset auf true setzen. Kontostatus, Rolle, `email_verified_at`, `admin_provisioned_at`, Sprache und Fachdaten bleiben erhalten. Die bestehende Widerrufsfunktion entfernt Portal-/Terminalsitzungen und setzt `revoked_at` für ungenutzte Kontotokens. Neues Audit `password.reset_by_admin` speichert Akteur/Ziel sowie die Wechselpflicht, keine Passwörter oder Hashes. Sämtliche Änderungen liegen in derselben Transaktion und werden bei Fehlern zurückgerollt.
+
+Das Resetformular enthält nur einen HMAC über Akteursitzung, Ziel-ID und aktuellen Zielhash. Der Hash selbst wird nicht ausgegeben. Nach Passwortänderung oder Sitzungswechsel sind vorherige Formulare ungültig; kein neuer Token-Datenbestand oder Mailauftrag erforderlich. Schema bleibt 0012. [Bedienung und Nachweise](Konten-und-Anmeldung.md).
 
 ## Ergänzung 0.5.5: Chatlöschung und Schutz alter Ansichten
 
