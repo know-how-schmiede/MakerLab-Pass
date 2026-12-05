@@ -88,10 +88,10 @@ try{
   await browser('Target.closeTarget',{targetId:preview.targetId});
   await admin.submit('[data-webpage-settings]');
   await admin.waitFor(`document.querySelector('.notice')?.textContent.includes('gespeichert')`);
-  assert.equal(await admin.evaluate(`document.querySelectorAll('footer nav a').length`),7);
+  assert.equal(await admin.evaluate(`document.querySelectorAll('footer nav a').length`),8);
   await admin.capture('einstellungen');
   await publicPage.visit(origin+'/impressum');
-  assert.equal(await publicPage.evaluate(`document.querySelectorAll('footer nav a').length`),7);
+  assert.equal(await publicPage.evaluate(`document.querySelectorAll('footer nav a').length`),8);
   assert.equal(await publicPage.evaluate(`!!document.querySelector('.legal-content table')`),true);
   await publicPage.capture('impressum');
   await publicPage.visit(origin+'/datenschutz');await publicPage.capture('datenschutz');

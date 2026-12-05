@@ -1,0 +1,12 @@
+{% extends 'help/guide.html' %}
+{% block guide_content %}
+<ol>
+  <li>{{ _('Open My Training and choose a published instruction. Select the document language before starting.') }}</li>
+  <li>{{ _('Use Continue reading instruction to open the gallery. Browse with Previous page, Next page or the arrow keys. Use zoom or Fit to window when needed.') }}</li>
+  <li>{{ _('Close with the cross or Escape to return to your overview. Saved reading steps remain available when you resume.') }}</li>
+  <li>{{ _('After the final page, continue to reading confirmation. Enter the full name shown above the field and tick the confirmation checkbox, then submit.') }}</li>
+  <li>{{ _('Complete any remaining knowledge check and arrange required personal instruction or team confirmation. Check your record and valid-through date in My Training.') }}</li>
+</ol>
+<p>{{ _('A valid record is shown with a green check and OK. The overview tells you which steps are still pending.') }}</p>
+{% if help_ready and can('training.own') %}<a class="button" href="{{ url_for('accounts.training_list') }}">{{ _('Open My Training') }}</a>{% endif %}
+{% endblock %}

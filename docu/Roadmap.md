@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.12 · **Stand:** 5. Dezember 2026
+**Aktuelle Version:** 0.5.13 · **Stand:** 5. Dezember 2026
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der echte SMTP-Test bleibt auf Nutzerwunsch auf später verschoben. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
 
@@ -37,16 +37,21 @@ Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.
 | 0.5.9 | Lokal geprüft; Avatar-Anzeige in Chat/Profil vom Nutzer bestätigt, übrige Abnahme offen | Optionale Avatare mit Vorschau, Austausch, Löschen und Initialen-Ersatz; optionale Postanschrift; Schema 0013 | 230 Pythonprüfungen sowie Desktop-/Mobilbrowser erfolgreich; genaue Betriebsrevision und weitere Abnahme offen |
 | 0.5.10 | Lokal umgesetzt und geprüft; reale Übernahme offen | Öffentliche Markdown-Seiten für Impressum/Datenschutz mit privater Vorschau; fünf zusätzliche Footer-Links mit Titel, URL und Öffnungsart; Altwerte und Revision; Schema bleibt 0013 | 238 Pythonprüfungen sowie Desktop-/Mobilbrowser mit Vorschau, Seiten, Links, Tab/Fenster, Popup-Rückfall und Revisionskonflikt erfolgreich; reale Texte/Linkziele und Abnahme offen |
 | 0.5.11 | Lokal umgesetzt und geprüft; reale Übernahme offen | Einweisungsnavigation oben/unten, Vor-/Zurückblättern durch freigeschaltete Seiten, Einweisung statt PDF in Aktionsbeschriftungen; Schema bleibt 0013 | 243 Pythonprüfungen und Desktop-/Mobilbrowser erfolgreich; Fortschritt, Bestätigung und Nachweise erhalten; reale Abnahme offen |
-| 0.5.12 | Lokal umgesetzt und geprüft; reale Übernahme offen | Galerie-Dialog für Einweisungen mit eingepasster Seite, sichtbaren Bedienelementen, Tastatur/Fokus, Zoom und sicherem Fortschritt; Schema bleibt 0013 | 251 Pythonprüfungen und Desktop-/Mobilbrowser einschließlich Offline-Wiederholung, Bestätigung und Sitzungsentzug erfolgreich; reale Abnahme offen |
+| 0.5.12 | Lokal geprüft; Galerie, Wiederaufnahme und Namensprüfung vom Nutzer bestätigt | Galerie-Dialog für Einweisungen mit eingepasster Seite, sichtbaren Bedienelementen, Tastatur/Fokus, Zoom und sicherem Fortschritt; Schema bleibt 0013 | 251 Pythonprüfungen und Desktop-/Mobilbrowser erfolgreich; Nutzer bestätigt Unterbrechen/Verlassen/Wiederöffnen, Bestätigung nach Unterbrechung und Abweisung falscher Namen; weitere Abnahmen offen |
+| 0.5.13 | Lokal umgesetzt und geprüft; reale Übernahme offen | Kurze Einstiegskarte, feste Footer-Hilfe, englische Quelltexte/deutsche Übersetzung und drei Ablaufhilfen; dauerhafte kontobezogene Ausblendung, Schema 0014 | 260 Pythonprüfungen und Desktop-/Mobilbrowser mit Sprachwahl, Persistenz, Isolation und Kontoeinrichtung erfolgreich; reales Update und Abnahme offen |
 | 0.6.0 | Geplant | Audit-Ansicht mit Filtern; vertiefte Betriebsabnahme auf Basis der frühen Installations-/Updatetests: Skripte, Konsolenübersichten, mehrere Web-Worker und Sicherung/Wiederherstellung | Protokollzugriff geschützt; GitHub-Update ohne Benutzereingriff einschließlich Migration und Bereitschaft geprüft; Fehlerfälle und Wiederherstellung im LXC erprobt |
 | 0.9.0 | Geplant | Pilot mit Grundunterweisung, FDM und CO₂-Laser, einer Station und kleiner Testgruppe | Abnahmekriterien der Projektdokumentation sind geprüft; offene Punkte sind festgehalten |
 | 1.0.0 | Geplant | Für den vereinbarten Betrieb freigegebener Umfang und Betriebsdokumentation | Hochschule hat Inhalte, Zuständigkeiten und Betrieb abgestimmt; Pilotmängel sind behoben |
 
 Die Statusangaben unterscheiden lokale Prüfungen, bestätigten Nutzerbetrieb und noch offene Abnahmen. Die [Arbeitsanweisung für Codex](Arbeitsanweisung-Codex.md) enthält die ergänzenden Anforderungen und Prüfkriterien.
 
-## Aktueller Stand 0.5.12
+## Aktueller Stand 0.5.13
 
-Einweisung weiterlesen/ansehen öffnet einen Galerie-Dialog mit eingepasster Seite und dauerhaft sichtbarer Navigation, Zoom und Schließen. Pfeiltasten, Esc, × und geregelter Tastaturfokus. Übersicht nach Leseschritten aktualisieren, abschließende Bestätigung weiterhin ausdrücklich; eigene Formularentwürfe erhalten. Normale Seitenansicht als Rückfall. Acht neue Galerie-Prüfungen, insgesamt 251 Pythonprüfungen und Browser erfolgreich, Schema bleibt 0013. [Bedienung und aktuelle Bilder](Einweisungen.md). Reale Übernahme und Benutzerabnahme offen.
+Kurze Hilfe beim ersten Übersichtsaufruf nach Anmeldung mit vier Schritten; per Weiter zur Übersicht dauerhaft für das Konto ausblenden. Hilfe bleibt immer im Footer, auch ohne konfigurierte Links. Englische Quelltexte und deutsche Übersetzung folgen der vorhandenen Kontosprache. Drei eigene Seiten zu Profil/Sprache, Einweisungen und Nachrichten halten die Hauptseite knapp. Anmelde-Weiterleitungen und Einrichtungsschutz erhalten, wartende/Erstpasswort-Konten passend führen. Schema 0014 nur für die optionale Ausblendpräferenz. Neun neue Fachfälle, insgesamt 260 Pythonprüfungen und Browser erfolgreich. [Bedienung und aktuelle Bilder](Hilfe-und-Erste-Schritte.md). Reales Update und Benutzerabnahme offen.
+
+## Früherer Stand 0.5.12
+
+Einweisung weiterlesen/ansehen öffnet einen Galerie-Dialog mit eingepasster Seite und dauerhaft sichtbarer Navigation, Zoom und Schließen. Pfeiltasten, Esc, × und geregelter Tastaturfokus. Übersicht nach Leseschritten aktualisieren, abschließende Bestätigung weiterhin ausdrücklich; eigene Formularentwürfe erhalten. Normale Seitenansicht als Rückfall. Acht neue Galerie-Prüfungen, insgesamt 251 Pythonprüfungen und Browser erfolgreich, Schema bleibt 0013. Nutzer bestätigt die Galerie, Unterbrechen/Verlassen/Wiederöffnen sowie Bestätigung mit Benutzernamen nach Unterbrechung; falsche Namen werden abgewiesen. [Bedienung und aktuelle Bilder](Einweisungen.md). Genaue neue Betriebsrevision/Schemaausgabe und weitere Abnahmen offen.
 
 ## Früherer Stand 0.5.11
 

@@ -63,7 +63,8 @@ class WebpageTest(unittest.TestCase):
         self.assertIn('>Impressum</a>', page)
         self.assertIn('>Datenschutz</a>', page)
         self.assertEqual(self.save(link_0_title='', link_0_url='', imprint_url='', privacy_url='').status_code, 302)
-        self.assertNotIn('class="footer-links"', self.client.get('/portal').text)
+        self.assertIn('href="/help" data-footer-help', self.client.get('/portal').text)
+        self.assertNotIn('https://makerlab.example.org/', self.client.get('/portal').text)
 
     def test_permissions_csrf_and_no_partial_save(self):
         for role in ('participant', 'staff', 'admin'):
@@ -150,7 +151,7 @@ class WebpageTest(unittest.TestCase):
         self.assertNotIn('>Übersicht</a>', footer)
         parser = Tags(); parser.feed(footer)
         anchors = [attrs for tag, attrs in parser.tags if tag == 'a']
-        self.assertEqual(len(anchors), LINK_COUNT+2)
+        self.assertEqual(len(anchors), LINK_COUNT+3)
         self.assertNotIn('target', anchors[0])
         self.assertEqual(anchors[1]['target'], '_blank')
         self.assertEqual(anchors[1]['rel'], 'noopener noreferrer')

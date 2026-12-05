@@ -4,11 +4,15 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.5.12** · **Status: shared team chat implemented and locally tested; user confirmed the update to 0.5.0; real email tests deferred**
+**Version: 0.5.13** · **Status: gallery, resumed reading and name validation confirmed by the user; further operational acceptance open; real email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
 
+Version 0.5.13 adds a short first-steps card on the signed-in overview and permanent **Help** in the footer. English source content has German translations following the existing profile language choice. The main help stays brief; separate guides cover profile/language, instructions and messages. **Continue to overview** hides the card persistently for that account, while Help remains available. Existing accounts also see the card on their next overview visit until dismissed. **Migration 0014** adds only the account-local help preference. See the [help guide](docu/Hilfe-und-Erste-Schritte.md).
+
 Version 0.5.12 opens instructions in an in-page gallery dialog. The page fits the available window, while navigation, zoom and close controls remain visible. Arrow keys browse, Escape closes, and focus returns to the overview or explicit reading acknowledgement. Saved progress updates without reloading the overview; entering a gallery never marks a page read. Ordinary page links remain available without JavaScript. Schema stays at 0013 with no new dependencies. See the [instruction guide](docu/Einweisungen.md).
+
+The user confirmed the gallery, interrupting/closing/reopening it, and reading acknowledgement with their name after an interruption. An incorrect name prevents acknowledgement. No exact new deployed revision or schema output was supplied; other browser, offline and session checks remain separately documented local evidence.
 
 Version 0.5.11 adds instruction-page navigation above and below the content. Users can return to previous pages and move forward through unlocked pages without changing their saved progress. The final reading acknowledgement remains explicit. Controls now say **instruction** instead of **PDF**; the file format is still PDF. The user confirmed the profile link and avatar display in chat and profile; the exact deployed revision was not supplied. See the [instruction guide](docu/Einweisungen.md).
 
@@ -132,7 +136,7 @@ The detailed project documents are maintained in German.
 | [Kiosk test terminal](docu/Kiosk-Testterminal.md) | Separate Debian LXC with Chromium, Openbox, an always-on virtual screen and Windows Remote Desktop; setup and acceptance checks |
 | [Design guide and templates](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop design templates and a mobile example |
 | [Interface checks and earlier test states](docu/Oberflaechenpruefung.md) | Local browser checks, synthetic screenshots and historical runtime observations |
-| [Project version](version.py) | Central version source, currently `0.5.12` |
+| [Project version](version.py) | Central version source, currently `0.5.13` |
 | [License](LICENSE) | MIT license |
 
 ## Proposed technology

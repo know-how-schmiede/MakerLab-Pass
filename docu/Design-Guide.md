@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.12 · **Stand:** 5. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.5.13 · **Stand:** 5. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Kurze Einstiegshilfe ab 0.5.13
+
+Prominente, aber nicht blockierende Karte oberhalb der Statuskacheln auf der persönlichen Übersicht. Vier kurze Schritte, Desktop zweispaltig und mobil untereinander. Deutliche Aktion Weiter zur Übersicht zum dauerhaften Ausblenden, Hinweis auf den späteren Footer-Zugang. Die Haupthilfe verwendet dieselbe knappe Zusammenfassung; ausführlichere Abläufe bleiben auf eigenen Hilfeseiten. Keine technischen Versions-/Speicherungsdetails in den Hilfeabläufen anzeigen.
+
+Englische Quelltexte mit deutscher Übersetzung über die vorhandene Kontosprache. Öffentliche Aufrufe bleiben englisch, bestehende deutsche Wahl erhalten. Noch nicht nutzbare Kontofunktionen nicht als direkte Aktionen anbieten; stattdessen passender Einrichtungs-/Passworthinweis. Hilfe im Footer immer anzeigen, unabhängig von den fünf frei belegbaren Links. Aktuelle synthetische Laufzeitbilder stehen in [Hilfe und erste Schritte](Hilfe-und-Erste-Schritte.md).
 
 ## Galerie-Dialog ab 0.5.12
 

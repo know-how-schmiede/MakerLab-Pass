@@ -2,9 +2,25 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.12
+**Aktuelle Version:** 0.5.13
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 5. Dezember 2026 — Version 0.5.13 — Kurze Einstiegshilfe und Ablaufhilfen
+
+- Nutzer beauftragt kurze Hilfe auf der Startseite nach erster Anmeldung, dauerhaften Footer-Zugang und bei Bedarf weitere Ablaufhilfen. Englisch zuerst und Umschaltung über die vorhandene Profil-Sprachwahl; Version 0.5.13.
+- Vier knappe Schritte gemeinsam auf Übersicht und Haupthilfe verwenden. Drei eigene Hilfeseiten zu Profil/Sprache, Einweisungen und Nachrichten. Weiter zur Übersicht blendet die Karte dauerhaft für das eigene Konto aus; Hilfe bleibt im Footer und belegt keinen der fünf freien Linkplätze. Bestehende Konten sehen die Karte ebenfalls beim nächsten Übersichtsaufruf, bis sie ausdrücklich ausgeblendet wird.
+- Vorhandene Anmelde-Weiterleitungen, Kontofreigabe und Pflichtpasswortwechsel erhalten. Öffentliche Hilfe und Einrichtungshinweise ohne private Aktionslinks bei nicht bereiten Konten. Englischer Standard bleibt, deutsche Auswahl am eigenen Konto persistent; keine globale/browsergesteuerte Sprachumschaltung. Keine Hilferouten im Terminal.
+- Migration 0014 ergänzt AccountHelpState mit account_id/dismissed_at und Kaskadenlöschung. Keine bisherigen Datensätze verändern; kein GET schreibt die Präferenz. Eigener POST mit CSRF, idempotenter Speicherung und atomarem Audit ohne zusätzliche Profildaten. Ausblenden ist keine Lese-/Einweisungsbestätigung.
+- 260 Pythonprüfungen einschließlich neun neuer Hilfe-Fälle erfolgreich. Persistenz nach neuer App/Sitzung, Kontoisolation, Audit-Rollback, CSRF, öffentliche Hilfe, Einrichtungsschutz, normale Weiterleitungen, Kaskadenlöschung und Datenerhalt geprüft. Footer-/Sprachprüfungen an obligatorische Hilfe und Schema 0014 angepasst.
+- Browser bei 1440/390 px mit synthetischen Konten: englischer Einstieg, alle drei Anleitungen, Deutsch über Profil, Ausblenden/Neuanmeldung, öffentlicher/zweiter Browserkontext, wartendes Konto und kompletter Pflichtpasswortwechsel. Zwölf neue Bilder in [Hilfe und erste Schritte](Hilfe-und-Erste-Schritte.md), englische Startkarte Desktop und deutsche Haupthilfe mobil visuell kontrolliert. Keine fehlenden Formularlabels, defekten Bilder oder horizontaler Überlauf.
+- Zentrale Version, Arbeitsanweisung, Datenmodell, Design-Guide, Update-Anleitung und vierteilige Roadmapübersicht aktualisiert. Keine neue Abhängigkeit, reale Installation oder echten Konten verändert. Update auf Schema 0014 und Benutzerabnahme offen.
+
+## 5. Dezember 2026 — Version 0.5.12 — Galerie und Namensprüfung vom Nutzer bestätigt
+
+- Nutzer bestätigt die Einweisungen als Galerieansicht sowie Unterbrechen des Lesens, Verlassen und erneutes Öffnen der Galerie.
+- Lesebestätigung mit Benutzernamen funktioniert auch nach einer Leseunterbrechung; ein falscher Name verhindert die Bestätigung. Diese konkreten Abläufe als erfolgreiche Nutzerprüfung dokumentiert.
+- Keine genaue neue Betriebsrevision oder Schemaausgabe übermittelt. Andere lokale Browser-/Offline-/Sitzungsszenarien dadurch nicht pauschal als Nutzerabnahme werten. Bedienung, Prüfplan, Roadmap, Arbeitsanweisung und README aktualisiert; Version bleibt 0.5.12, keine Codeänderung.
 
 ## 5. Dezember 2026 — Version 0.5.12 — Einweisungen im Galerie-Dialog
 

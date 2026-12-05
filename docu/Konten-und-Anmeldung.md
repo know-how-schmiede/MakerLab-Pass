@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.12 · **Stand:** 5. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.5.13 · **Stand:** 5. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+
+## Erste Schritte und Hilfe ab 0.5.13
+
+Die persönliche Übersicht zeigt beim ersten Aufruf nach Anmeldung eine kurze Einstiegskarte. **Weiter zur Übersicht** blendet sie dauerhaft für das eigene Konto aus; der feste **Hilfe**-Link im Footer bleibt erreichbar. Englischer Standard und deutsche Übersetzung folgen der vorhandenen Profil-Sprachwahl. Hauptseite bewusst kurz, zusätzliche Ablaufhilfen zu Profil/Sprache, Einweisungen und Nachrichten. Kontofreigabe und Pflichtpasswortwechsel behalten ihre bisherigen Grenzen. [Bedienung und aktuelle Bilder](Hilfe-und-Erste-Schritte.md). Schema jetzt 0014, reale Übernahme/Abnahme offen.
 
 ## Nutzerbestätigung: Profillink und Avatar-Anzeige
 

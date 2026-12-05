@@ -1,0 +1,6 @@
+<ol class="quick-start">
+  <li><h3>{% if help_ready %}<a href="{{ url_for('accounts.profile') }}">{{ _('Check your profile') }}</a>{% else %}{{ _('Check your profile') }}{% endif %}</h3><p>{{ _('Use your name in the header to check your details and choose your language.') }}</p></li>
+  <li><h3>{% if help_ready and can('training.own') %}<a href="{{ url_for('accounts.training_list') }}">{{ _('Read your instructions') }}</a>{% else %}{{ _('Read your instructions') }}{% endif %}</h3><p>{{ _('Open My Training, read each page in the gallery, then confirm with your full name and the checkbox.') }}</p></li>
+  <li><h3>{% if help_ready and can('training.own') %}<a href="{{ url_for('accounts.training_list') }}#training-records">{{ _('Complete the required steps') }}</a>{% else %}{{ _('Complete the required steps') }}{% endif %}</h3><p>{{ _('Complete any required quiz or personal instruction. Check the validity of your records in My Training.') }}</p></li>
+  <li><h3>{% if help_ready and can('chat.use') %}<a href="{{ url_for('accounts.chat_inbox') }}">{{ _('Ask the MakerLab team') }}</a>{% else %}{{ _('Ask the MakerLab team') }}{% endif %}</h3><p>{{ _('Use Messages if you have questions or need support.') }}</p></li>
+</ol>

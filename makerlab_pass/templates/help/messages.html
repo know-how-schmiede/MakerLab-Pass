@@ -1,0 +1,10 @@
+{% extends 'help/guide.html' %}
+{% block guide_content %}
+<ol>
+  <li>{{ _('Open Messages to contact MakerLab. Write your question and include the instruction title if relevant.') }}</li>
+  <li>{{ _('The authorized MakerLab team shares the conversation and can read and reply. The actual author is shown beside each reply.') }}</li>
+  <li>{{ _('A small symbol and count beside Messages indicate new chat messages. Open the conversation to read the reply.') }}</li>
+</ol>
+<p>{{ _('Delete chat history removes the conversation for you and the team after confirmation. A later message starts a new conversation.') }}</p>
+{% if help_ready and can('chat.use') %}<a class="button" href="{{ url_for('accounts.chat_inbox') }}">{{ _('Open Messages') }}</a>{% endif %}
+{% endblock %}

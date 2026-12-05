@@ -116,3 +116,14 @@ footer .footer-content{align-items:center;flex-wrap:wrap;gap:20px}
 .gallery-notice{display:flex;align-items:center;gap:16px;padding:10px 16px;background:#fff5d6;flex:none}.gallery-notice[hidden]{display:none}.gallery-notice p{margin:0;flex:1}
 .instruction-gallery[data-loading=true] .gallery-controls{opacity:.55;pointer-events:none}
 @media(max-width:700px){.instruction-gallery{width:calc(100vw - 8px);max-width:calc(100vw - 8px);height:calc(100dvh - 8px);max-height:calc(100dvh - 8px);border-radius:8px}.gallery-toolbar{flex-wrap:wrap;gap:8px;padding:10px}.gallery-toolbar h2{flex:1;order:0}.gallery-close{order:1}.gallery-zoom{order:2;width:100%;justify-content:space-between;gap:6px}.gallery-zoom .quiet{padding:8px;font-size:.8rem}.gallery-picture{padding:6px}.gallery-controls{padding:0 10px}.gallery-controls .reading-navigation{gap:6px;padding:8px 0}.gallery-transcript{font-size:.875rem;padding:8px 10px}}
+
+.first-steps{border-left:4px solid var(--accent)}
+.quick-start{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 36px;padding-left:24px;margin:18px 0}
+.quick-start li{padding-left:4px;overflow-wrap:anywhere}.quick-start li::marker{font-weight:750}
+.quick-start h3{margin:0 0 5px;font-size:1.05rem}.quick-start p{margin:0;line-height:1.55}
+.quick-start a,.help-topics a{color:inherit;text-underline-offset:3px}
+.help-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.help-actions form,.help-actions .button{margin:0}
+.help-account-hint{padding:12px 16px;border-left:3px solid var(--accent);background:#fff5d6;line-height:1.55}
+.help-topics{padding-left:24px}.help-topics a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+.help-guide{max-width:850px;line-height:1.7}.help-guide li{padding-left:4px;margin-bottom:16px}.help-guide a{overflow-wrap:anywhere}
+@media(max-width:640px){.quick-start{grid-template-columns:1fr;gap:16px}.help-actions{align-items:flex-start;flex-direction:column;gap:12px}}

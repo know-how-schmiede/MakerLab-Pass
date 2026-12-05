@@ -1,0 +1,6 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ _(guide_title) }}{% endblock %}
+{% block content %}
+<div class="account-heading"><p class="eyebrow">{{ _('Help') }}</p><h1>{{ _(guide_title) }}</h1><a href="{{ url_for('accounts.help_home') }}">{{ _('Back to help') }}</a></div>
+<section class="form-card help-guide">{% include 'help/account_hint.html' %}{% block guide_content %}{% endblock %}</section>
+{% endblock %}

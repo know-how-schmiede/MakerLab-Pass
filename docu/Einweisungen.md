@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.12 · **Stand:** 5. Dezember 2026 · **Status:** Akkus-Upload und Studenten-Leselauf vom Nutzer bestätigt; Nutzeraufnahmen zeigen persönliche Startseite und PDF-Abschluss in 0.5.2; weitere fachliche Abnahmen offen
+**Version:** 0.5.13 · **Stand:** 5. Dezember 2026 · **Status:** Galerie, Wiederaufnahme und Namensprüfung vom Nutzer bestätigt; weitere fachliche Abnahmen offen
+
+## Nutzerbestätigung zur Galerie und Lesebestätigung
+
+Am 5. Dezember 2026 bestätigt der Nutzer die Einweisungen als Galerieansicht. Lesen unterbrechen, die Galerie verlassen und erneut öffnen funktioniert. Auch nach einer Leseunterbrechung lässt sich die Lektüre mit dem Benutzernamen bestätigen. Ein falscher Name verhindert die Lesebestätigung.
+
+Diese Abläufe sind damit im Nutzerbetrieb bestätigt. Eine genaue neue Betriebsrevision oder Schemaausgabe wurde nicht mitgeteilt. Weitere Szenarien wie Offline-Wiederholung, Tastatur-/Zoomvarianten und Sitzungsentzug sind weiterhin durch die dokumentierten lokalen Prüfungen belegt; eine gesonderte Nutzerabnahme dieser Szenarien liegt nicht vor.
 
 ## Galerie-Dialog ab 0.5.12
 
@@ -22,7 +28,7 @@ Ohne JavaScript oder ohne native Dialog-Unterstützung öffnen die normalen Link
 
 Weitere lokale Bilder: [Seite 2 Desktop](screenshots/instruction-gallery-seite-2-desktop.png), [Seite 2 mobil](screenshots/instruction-gallery-seite-2-mobil.png), [Zoom Desktop](screenshots/instruction-gallery-zoom-desktop.png), [Zoom mobil](screenshots/instruction-gallery-zoom-mobil.png), [Verbindungsfehler Desktop](screenshots/instruction-gallery-fehler-desktop.png), [Verbindungsfehler mobil](screenshots/instruction-gallery-fehler-mobil.png), [Ausdrückliche Bestätigung Desktop](screenshots/instruction-gallery-bestaetigung-desktop.png), [Ausdrückliche Bestätigung mobil](screenshots/instruction-gallery-bestaetigung-mobil.png), [Abgeschlossener Rückblick Desktop](screenshots/instruction-gallery-rueckblick-desktop.png), [Abgeschlossener Rückblick mobil](screenshots/instruction-gallery-rueckblick-mobil.png).
 
-Die zwölf Aufnahmen zeigen ausschließlich synthetische Konten und Testunterlagen. Originaldateien und ihre Inhalte bleiben unverändert. Schema weiterhin **0013**, keine neue Migration oder Abhängigkeit. Reale Übernahme und Benutzerabnahme von 0.5.12 offen. Die folgenden Aufnahmen dokumentieren die zuvor eingeführte normale Seitenansicht.
+Die zwölf Aufnahmen zeigen ausschließlich synthetische Konten und Testunterlagen. Originaldateien und ihre Inhalte bleiben unverändert. Schema weiterhin **0013**, keine neue Migration oder Abhängigkeit. Galerie, Wiederaufnahme und Namensprüfung sind inzwischen vom Nutzer wie oben beschrieben bestätigt; weitere Abnahmen bleiben offen. Die folgenden Aufnahmen dokumentieren die zuvor eingeführte normale Seitenansicht.
 
 ## Vor- und Zurückblättern ab 0.5.11
 

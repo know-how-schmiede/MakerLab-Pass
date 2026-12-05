@@ -2,9 +2,21 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.12 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.13 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.5.13: Hilfe und erste Schritte
+
+260 Pythonprüfungen erfolgreich, darunter neun neue Fälle in tests/test_help.py. Einstieg auf erster Übersicht bis zur ausdrücklichen Ausblendung, keine GET-Präferenz, Persistenz über neue App/Neuanmeldung und andere Sitzungen. Fremde Schreibziele wirkungslos, CSRF/Anmeldung prüfen, doppeltes Ausblenden unschädlich und Auditfehler atomar zurückrollen. Sprachwahl kontoabhängig persistent, öffentliche Hilfe englisch, unbekannte Themen 404. Normale Anmelde-Weiterleitungen und Kontozustand erhalten, wartende und Pflichtpasswort-Konten nicht an ihren Einrichtungsschritten vorbeiführen. Hilfe im Footer unabhängig von eigener Linkkonfiguration, keine Hilferouten im Terminal. Kaskadenlöschung und Upgrade 0013 → 0014 mit unveränderten bisherigen Tabelleninhalten geprüft.
+
+tools/preview_help.py und tools/capture-help.mjs bei 1440/390 px mit synthetischen Konten und deaktiviertem Versand. Kurzer englischer Einstieg, alle drei Ablaufhilfen, Deutsch über Profil und Footer-Zugang. Karte ausblenden, ab-/anmelden und zweiter authentifizierter Browserkontext: Präferenz und Sprache erhalten, öffentliche Hilfe weiter englisch. Wartendes Konto mit Hinweis ohne private Aktionslinks; Hilfe bei Pflichtpasswortwechsel erreichbar und Einstieg nach persönlichem Passwortwechsel/Neuanmeldung sichtbar. Keine fehlenden Formularlabels, defekten Bilder oder horizontaler Überlauf. Englische Startkarte Desktop und deutsche Haupthilfe mobil visuell kontrolliert. Zwölf neue Bilder in [Hilfe und erste Schritte](Hilfe-und-Erste-Schritte.md).
+
+Schema jetzt 0014, keine neue Abhängigkeit. Keine reale Installation oder echten Konten verändert. Reales Update und Benutzerabnahme von 0.5.13 offen.
+
+## Nutzerprüfung 0.5.12: Galerie, Wiederaufnahme und Namensprüfung
+
+Am 5. Dezember 2026 bestätigt der Nutzer: Galerieansicht funktioniert; Lesen unterbrechen, Galerie verlassen und erneut öffnen funktioniert ebenfalls. Nach einer Leseunterbrechung ist die Lesebestätigung mit dem Benutzernamen möglich. Ein falscher Name verhindert die Bestätigung. Diese vier Abläufe als im Nutzerbetrieb bestätigt führen; keine neue genaue Betriebsrevision oder Schemaausgabe übermittelt. Andere lokale Schutz-/Browserprüfungen dadurch nicht pauschal als Nutzerabnahme markieren. Keine Code- oder Versionsänderung aus dieser Rückmeldung erforderlich.
 
 ## Lokale Prüfung 0.5.12: Galerie-Dialog
 

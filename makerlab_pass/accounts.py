@@ -303,7 +303,7 @@ def begin_request():
             abort(400)
     if (g.account and g.account.must_change_password and request.endpoint not in {
             "accounts.first_password", "accounts.logout", "accounts.login",
-            "accounts.legal_notice", "accounts.privacy_policy"}):
+            "accounts.legal_notice", "accounts.privacy_policy", "accounts.help_home", "accounts.help_topic"}):
         return redirect(url_for("accounts.first_password"))
 
 
@@ -463,10 +463,12 @@ def register():
 @require(active=False)
 def portal():
     from .training import training_overview
+    from .help_routes import first_steps_visible, workflows_available
     trainings = training_overview(g.account.person_id) if (
         g.account.status == "active" and account_setup_complete(g.account) and can("training.own")) else None
     return render_template("accounts/portal.html", person=g.db.get(Person, g.account.person_id),
-                           mail_enabled=mail_available(), trainings=trainings)
+                           mail_enabled=mail_available(), trainings=trainings,
+                           show_first_steps=first_steps_visible(), help_ready=workflows_available())
 
 
 @bp.route("/profile", methods=["GET", "POST"])

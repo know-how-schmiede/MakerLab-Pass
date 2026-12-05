@@ -2,9 +2,15 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.5.12 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.5.13 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Erweiterung 0.5.13: kurze Einstiegshilfe und Ablaufhilfen
+
+Nutzer beauftragt eine kurze Hilfe auf der Startseite nach erster Anmeldung, später dauerhaft über den Footer erreichbar. Haupthilfe knapp, weitere Abläufe separat. Englische Quelltexte zuerst, deutsche Übersetzung über die vorhandene persistente Sprachwahl. Vier gemeinsame Kurzschritte auf Übersicht und Haupthilfe: Profil/Sprache, Einweisungen, weitere Abschlussbedingungen/Nachweise und Kontakt. Drei eigene Hilfeseiten für Profil/Sprache, Einweisungen und Nachrichten.
+
+Einstiegskarte bis zum ausdrücklichen Weiter zur Übersicht anzeigen, dann dauerhaft pro Konto ausblenden; Hilfe im Footer bleibt. Bestehende Konten sehen die Karte ebenfalls beim nächsten Übersichtsaufruf nach dem Update. Vorhandene Anmelde-Weiterleitungen, Kontofreigabe und Pflichtpasswortwechsel erhalten. Öffentliche Hilfe und Einrichtungshinweise ohne Freigabe privater Funktionen; keine Hilferouten im Terminal. Migration 0014 ergänzt nur optionale Ausblendpräferenz mit CSRF, atomarem Audit und Kaskadenlöschung. Keine neue Abhängigkeit. [Bedienung und Nachweise](Hilfe-und-Erste-Schritte.md). Reale Übernahme und Benutzerabnahme offen.
 
 ## Erweiterung 0.5.12: Einweisungen als Galerie-Dialog
 

@@ -2,11 +2,11 @@
 
 [README](../README.md) · [Konten](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Updates](Installation-und-Updates.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.12 · **Stand:** 5. Dezember 2026 · **Status:** Lokal umgesetzt und geprüft; reale Übernahme und Betriebsinhalte offen
+**Version:** 0.5.13 · **Stand:** 5. Dezember 2026 · **Status:** Lokal umgesetzt und geprüft; reale Übernahme und Betriebsinhalte offen
 
 ## Einstellungen öffnen und Links pflegen
 
-Als **System-Admin → Einstellungen → Webpage** öffnen. Es stehen **fünf frei belegbare Footer-Links** zur Verfügung. Impressum und Datenschutz kommen zusätzlich hinzu; bei vollständig belegter Konfiguration erscheinen somit sieben Links.
+Als **System-Admin → Einstellungen → Webpage** öffnen. Es stehen **fünf frei belegbare Footer-Links** zur Verfügung. Impressum und Datenschutz kommen zusätzlich hinzu. Ab 0.5.13 steht außerdem immer **Hilfe** im Footer; bei vollständig belegter Konfiguration erscheinen somit acht Links. Hilfe belegt keinen der fünf freien Plätze. [Bedienung der Hilfe](Hilfe-und-Erste-Schritte.md). Die unten gezeigten Webpage-Aufnahmen dokumentieren den ursprünglichen Stand 0.5.10 ohne den späteren Hilfe-Link.
 
 Je Link einen **Linktitel**, die vollständige **HTTP-/HTTPS-Linkadresse** und die gewünschte **Öffnungsart** angeben. Beispielsweise kann „MakerLab-Homepage“ auf die bestehende Homepage des Labors zeigen. Eigene Linktitel werden so angezeigt, wie sie eingegeben wurden, und nicht automatisch übersetzt. Die Reihenfolge entspricht Link 1 bis Link 5. Beide Felder leeren, um einen Eintrag auszublenden; ein halber Eintrag wird beim Speichern abgewiesen. Titel höchstens 120 Zeichen, URL höchstens 2048 Zeichen.
 

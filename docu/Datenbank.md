@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.5.12 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0013 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.5.13 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0013 implementiert; spätere Erweiterungen im Entwurf
+
+## Erweiterung 0.5.13: kontobezogene Hilfepräferenz, Schema 0014
+
+Migration 0014 ergänzt ausschließlich account_help_state mit account_id als Primär-/Fremdschlüssel auf user_accounts (ON DELETE CASCADE) und dismissed_at als nicht-null UTC-Zeittext. Kein Eintrag bedeutet, dass die Einstiegskarte auf der Übersicht angezeigt wird. Erst eigener POST mit CSRF legt den Eintrag zusammen mit Audit account.first_steps_dismissed an. Wiederholungen erzeugen keinen zweiten Audit, fehlerhafter Audit rollt den Eintrag zurück. Kein Nachweis einer gelesenen Hilfe und keine Änderung von Einweisungs-/Abschlussständen.
+
+Bestehende Konten/Sprachwahl und alle bisherigen Tabelleninhalte erhalten; ohne Eintrag auch für bestehende Konten bei nächstem Übersichtsaufruf anzeigen. Öffentliche Hilfeseiten erzeugen keine Präferenz und lesen keine fremden Kontodaten. Normales Kontolöschen entfernt die optionale Präferenz mit. Keine neue Abhängigkeit oder SystemSetting-Zeile; Hilfe gehört zusätzlich und fest in den Footer.
 
 ## Erweiterung 0.5.12: Galerie mit denselben Leseschritten
 

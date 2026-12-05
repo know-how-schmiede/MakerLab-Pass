@@ -48,6 +48,12 @@ class UserAccount(Base):
     )
 
 
+class AccountHelpState(Base):
+    __tablename__ = "account_help_state"
+    account_id: Mapped[int] = mapped_column(ForeignKey("user_accounts.id", ondelete="CASCADE"), primary_key=True)
+    dismissed_at: Mapped[str] = mapped_column(String(40))
+
+
 class AccountAvatar(Base):
     __tablename__ = "account_avatars"
     account_id: Mapped[int] = mapped_column(ForeignKey("user_accounts.id", ondelete="CASCADE"), primary_key=True)

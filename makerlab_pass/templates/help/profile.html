@@ -1,0 +1,11 @@
+{% extends 'help/guide.html' %}
+{% block guide_content %}
+<ol>
+  <li>{{ _('Select your name in the header to open My profile.') }}</li>
+  <li>{{ _('Under Interface language, choose English or Deutsch and save. Your choice is kept for future sign-ins and applies to these help pages too.') }}</li>
+  <li>{{ _('Check your personal details. You can optionally add a profile picture and postal address. Save each section separately.') }}</li>
+  <li>{{ _('Without a profile picture, your first and last initials appear in chat. You can replace or remove your picture at any time.') }}</li>
+</ol>
+<p>{{ _('Your interface language does not change instruction documents or messages written by other people.') }}</p>
+{% if help_ready %}<a class="button" href="{{ url_for('accounts.profile') }}#interface-language">{{ _('Open profile and language settings') }}</a>{% endif %}
+{% endblock %}

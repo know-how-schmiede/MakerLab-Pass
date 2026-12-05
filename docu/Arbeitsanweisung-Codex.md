@@ -2,11 +2,25 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.12 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.13 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
-## Aktueller Auftrag 0.5.12: Galerie-Dialog für Einweisungen
+## Nutzerbestätigung zu 0.5.12
+
+Nutzer bestätigt am 5. Dezember 2026 die Galerieansicht, das Unterbrechen/Verlassen/Wiederöffnen und die Lesebestätigung mit Benutzernamen nach einer Unterbrechung. Falscher Name verhindert die Bestätigung. Diese Abläufe als bestätigt dokumentieren; keine pauschale Abnahme aller Browser-/Offline-/Sitzungsszenarien daraus ableiten. Genaue neue Betriebsrevision und Schemaausgabe nicht genannt. Version bleibt 0.5.12, keine Codeänderung erforderlich.
+
+## Aktueller Auftrag 0.5.13: kurze Einstiegshilfe und Ablaufhilfen
+
+Nutzer beauftragt eine kurze Hilfe auf der Startseite nach erster Anmeldung, später dauerhaft über den Footer erreichbar. Haupthilfe auf das Wichtigste begrenzen und weitere Abläufe auf eigenen Seiten erklären. Englische Quelltexte zuerst; deutsche Übersetzung über die vorhandene persistente Profil-Sprachwahl, ohne diese beim Update zurückzusetzen.
+
+Vier gemeinsame Kurzschritte auf persönlicher Übersicht und Haupthilfe: Profil/Sprache, Einweisung lesen/bestätigen, weitere Abschlussbedingungen/Nachweise und Kontakt. Drei eigene Ablaufhilfen zu Profil/Sprache, Einweisungen und Nachrichten. Einstiegskarte bis zur ausdrücklichen Aktion Weiter zur Übersicht zeigen und danach pro Konto dauerhaft ausblenden; vorhandene Konten sehen die neue Karte ebenfalls beim nächsten Übersichtsaufruf. Direkte Anmelde-Weiterleitungen erhalten. Hilfe im Footer immer zusätzlich zu frei konfigurierbaren und Rechtstextlinks anbieten.
+
+Hilfe öffentlich und während Pflichtpasswortwechsel lesbar, private Aktionslinks nur bei passender Kontobereitschaft. Erstpasswortwechsel vor der Übersicht erhalten; für wartende Konten verständlichen Einrichtungs-/Freigabehinweis zeigen. Migration 0014 ergänzt ausschließlich optionale AccountHelpState-Präferenz. Eigener POST mit CSRF, idempotenter Anlage und atomarem Audit; GET schreibt keine Präferenz. Keine Trainings-/Kontofreigabe durch Ausblenden, keine neue Abhängigkeit oder Hilferouten im Terminal.
+
+260 Pythonprüfungen einschließlich neun neuer Hilfe-Fälle erfolgreich. Sprachkatalog, Footerzählung, neues Appobjekt/zweite Sitzung, Isolation, Pflichtpasswortwechsel, Audit-Rollback, Kaskadenlöschung und datenerhaltendes Upgrade geprüft. Browser bei 1440/390 px mit synthetischen Konten: Englisch, alle drei Anleitungen, Deutsch über Profil, Ausblenden/Neuanmeldung, öffentlicher und zweiter Browserkontext, wartendes Konto und kompletter Pflichtpasswortwechsel. Zwölf neue Bilder in [Hilfe und erste Schritte](Hilfe-und-Erste-Schritte.md). Keine reale Installation oder echten Konten verändert; Schema-Update und Benutzerabnahme von 0.5.13 offen.
+
+## Früherer Auftrag 0.5.12: Galerie-Dialog für Einweisungen
 
 Nutzer wählt nach der Planung ausdrücklich den Galerie-Dialog innerhalb der Website und Version 0.5.12. Große eingepasste Seite, dauerhaft sichtbare Navigation/Seitenzähler und Zoom, ×/Esc zum Schließen, Pfeiltasten zum Blättern. Mobil fast bildschirmfüllend. Keine Website-Menüs oder Footer innerhalb der Galerie. Native Dialog-Semantik mit zusätzlicher Tab-/Umschalt-Tab-Fokusführung und Fokus-Rückgabe. Normale Seitenlinks ohne JavaScript/Dialog-Unterstützung weiter nutzbar lassen.
 
@@ -14,7 +28,7 @@ Eigene bestehende Seiten-/Asset-Routen wiederverwenden. GET darf nichts gelesen 
 
 Ladefehler, Offline-Wiederholung, Schließen während einer Ladeanfrage und verspätete Antworten behandeln. Nach fehlgeschlagener Fortschrittsaktualisierung Schließen ermöglichen und Übersicht mit Hinweis erhalten. Bei abgelaufener/gesperrter Sitzung Galerieinhalt entfernen und Anmeldung anzeigen. Kein Iframe und keine neue CSP-Ausnahme, Migration oder Abhängigkeit; Schema 0013.
 
-251 Pythonprüfungen einschließlich acht neuer Galerie-Fälle erfolgreich, danach neun Sprachprüfungen erneut erfolgreich. Browser mit zwei synthetischen Konten bei 1440/390 px: Fenstergröße, Fokus vorwärts/rückwärts, Pfeiltasten, Zoom/Fit, Esc/×, abgebrochene Ladeanfrage, Offline-Abruf und Offline-POST mit Schließen/Wiederholung, aktualisierter Fortschritt, leere erste Bestätigung, Erhalt eigener Eingaben, abgeschlossener Rückblick, gespeicherter Seitenlink und Kontosperre. Zwölf neue Bilder in [Einweisungen](Einweisungen.md). Keine echte Installation oder echten Nachweise geändert; reale Übernahme/Abnahme von 0.5.12 offen.
+251 Pythonprüfungen einschließlich acht neuer Galerie-Fälle erfolgreich, danach neun Sprachprüfungen erneut erfolgreich. Browser mit zwei synthetischen Konten bei 1440/390 px: Fenstergröße, Fokus vorwärts/rückwärts, Pfeiltasten, Zoom/Fit, Esc/×, abgebrochene Ladeanfrage, Offline-Abruf und Offline-POST mit Schließen/Wiederholung, aktualisierter Fortschritt, leere erste Bestätigung, Erhalt eigener Eingaben, abgeschlossener Rückblick, gespeicherter Seitenlink und Kontosperre. Zwölf neue Bilder in [Einweisungen](Einweisungen.md). Keine echte Installation oder echten Nachweise durch Codex geändert. Die anschließende Nutzerbestätigung für Galerie, Wiederaufnahme und Namensprüfung ist oben dokumentiert; weitere Abnahmen offen.
 
 ## Früherer Auftrag 0.5.11: Einweisungen zurückblättern und benennen
 

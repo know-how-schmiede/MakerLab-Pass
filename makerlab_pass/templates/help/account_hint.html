@@ -1,0 +1,4 @@
+{% if account %}
+  {% if account.must_change_password %}<p class="help-account-hint">{{ _('Set your personal password before continuing to your account.') }} <a href="{{ url_for('accounts.first_password') }}">{{ _('Change password') }}</a></p>
+  {% elif not help_ready %}<p class="help-account-hint">{{ _('Check email confirmation and team approval on your overview. Your account features become available after setup and approval.') }} <a href="{{ url_for('accounts.portal') }}">{{ _('Overview') }}</a></p>{% endif %}
+{% endif %}
