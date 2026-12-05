@@ -2,7 +2,25 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.10 · **Stand:** 5. Dezember 2026 · **Status:** Akkus-Upload und Studenten-Leselauf vom Nutzer bestätigt; Nutzeraufnahmen zeigen persönliche Startseite und PDF-Abschluss in 0.5.2; weitere fachliche Abnahmen offen
+**Version:** 0.5.11 · **Stand:** 5. Dezember 2026 · **Status:** Akkus-Upload und Studenten-Leselauf vom Nutzer bestätigt; Nutzeraufnahmen zeigen persönliche Startseite und PDF-Abschluss in 0.5.2; weitere fachliche Abnahmen offen
+
+## Vor- und Zurückblättern ab 0.5.11
+
+Die Seitennavigation steht **oberhalb und unterhalb** jeder Einweisungsseite. **Vorherige Seite** führt zur vorherigen Seite, ohne den gespeicherten Fortschritt zu ändern. Auf der ersten Seite ist diese Schaltfläche deaktiviert. Die Anzeige **Seite X von Y** zeigt die aktuelle Position, auch mobil.
+
+**Nächste Seite** öffnet die nächste bereits freigeschaltete Seite direkt. Beim erstmaligen Durcharbeiten einer PDF-basierten Einweisung übernimmt die Schaltfläche wie bisher den aktuellen Leseschritt, bevor sie weiterführt. Künftige Seiten bleiben bis zu den vorausgehenden Leseschritten gesperrt. Rückwärts- und erneutes Vorwärtsblättern setzen keine Fortschritte zurück und erzeugen keine zusätzlichen Leseschritte.
+
+Auf der letzten Seite führt **Weiter zur Lesebestätigung** zur Übersicht. Erst die dortige ausdrückliche Bestätigung mit eigenem Namen und Bestätigungshaken bestätigt die vollständige Lektüre. Eine abgeschlossene Einweisung lässt sich weiterhin ansehen und in beide Richtungen durchblättern; ihr Nachweis und ihre Zeitstempel bleiben dabei erhalten. Bei pausiertem Zugriff oder archivierter Fassung werden keine unzulässigen Fortschrittsaktionen angeboten. Ältere Textseiten behalten ihre eigene Lesebestätigung.
+
+Die Oberfläche nennt die Unterlagen jetzt **Einweisung**: **Einweisung weiterlesen**, **Einweisung ansehen**, **Einweisung herunterladen** und im Editor **Einweisungsunterlage**, **Einweisung hochladen/ersetzen**. PDF bleibt als Hinweis auf das erforderliche Dateiformat erhalten. Inhalte und Originaldateien werden nicht umbenannt oder verändert. Zugängliche Seitenbeschriftungen und Alternativtexte folgen der eigenen Oberflächensprache.
+
+![Vorherige Seite und Lesebestätigung oberhalb und unterhalb des Inhalts, synthetischer Mobiltest](screenshots/instruction-navigation-seite-2-mobil.png)
+
+![Zurückgeblätterte Seite mit erneutem Vorwärtslink, synthetischer Desktoptest](screenshots/instruction-navigation-zurueck-desktop.png)
+
+Weitere lokale Bilder: [Fortschritt Desktop](screenshots/instruction-navigation-fortschritt-desktop.png), [Fortschritt mobil](screenshots/instruction-navigation-fortschritt-mobil.png), [Seite 1 Desktop](screenshots/instruction-navigation-seite-1-desktop.png), [Seite 1 mobil](screenshots/instruction-navigation-seite-1-mobil.png), [Seite 2 Desktop](screenshots/instruction-navigation-seite-2-desktop.png), [Zurück mobil](screenshots/instruction-navigation-zurueck-mobil.png), [Bestätigung Desktop](screenshots/instruction-navigation-bestaetigung-desktop.png), [Bestätigung mobil](screenshots/instruction-navigation-bestaetigung-mobil.png), [Abgeschlossene Einweisung Desktop](screenshots/instruction-navigation-rueckblick-desktop.png), [Abgeschlossene Einweisung mobil](screenshots/instruction-navigation-rueckblick-mobil.png).
+
+Die zwölf Aufnahmen zeigen synthetische Testkonten und eine Testunterlage; die Beschriftung innerhalb der Testdatei bleibt unverändert. Schema weiterhin **0013**, keine Migration. Reale Übernahme und Benutzerabnahme von 0.5.11 offen.
 
 ## Externe Nachweise und Ablaufmails ab 0.4.0
 

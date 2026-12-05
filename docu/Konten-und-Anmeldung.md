@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.10 · **Stand:** 5. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.5.11 · **Stand:** 5. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+
+## Nutzerbestätigung: Profillink und Avatar-Anzeige
+
+Am 5. Dezember 2026 bestätigt der Nutzer, dass der Profillink funktioniert und das Avatar-Bild im Chat sowie auf der Profilseite angezeigt wird. Eine genaue installierte Version, Revision oder neue Schemaausgabe wurde dabei nicht genannt. Diese Bestätigung betrifft die genannten Funktionen; daraus keine Abnahme weiterer Profil-/Datenschutz-/Löschfunktionen ableiten. Die neue Einweisungsnavigation ist als Version 0.5.11 beauftragt, ihre reale Übernahme/Abnahme bleibt offen. [Aktueller Einweisungsablauf](Einweisungen.md).
 
 ## Webpage-Einstellungen ab 0.5.10
 

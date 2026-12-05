@@ -2,9 +2,18 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.10
+**Aktuelle Version:** 0.5.11
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 5. Dezember 2026 — Version 0.5.11 — Einweisungsnavigation und Nutzerbestätigung
+
+- Nutzer bestätigt: Profillink funktioniert, Avatar wird im Chat und auf der Profilseite angezeigt. Keine genaue installierte Version/Revision oder neue Schemaausgabe genannt; weitere Profil-, Lösch- oder Webpage-Funktionen dadurch nicht pauschal abnehmen.
+- Nutzer beauftragt Version 0.5.11: Zurückblättern in Einweisungen und passendere Benennung statt PDF. Bisher nur oberhalb angezeigten Zurück-Link durch gemeinsame Navigation oben/unten ergänzen: Vorherige Seite, Position und zulässige nächste Aktion. Mobil Position oberhalb der beiden Aktionen.
+- Freigeschaltete Seiten per GET durchblättern, Fortschritt, Zeitstempel und Audit erhalten. Neue Leseschritte weiter CSRF-geschützt und idempotent per POST; künftige Seiten bleiben gesperrt. Namens-/Hakenbestätigung, Quiz und Praxis-/Teamfreigaben erhalten. Abgeschlossene Einweisungen ohne Änderung erneut ansehen; archivierte/pausierte Versuche nicht fortschreiben. Ältere Textseiten behalten eigene Lesebestätigung.
+- Bedienelemente, Editor und zugängliche Seitentexte als Einweisung benennen. Originaldateien, Inhalte und historische Metadaten erhalten; PDF bleibt Dateiformat. Keine neue Migration/Abhängigkeit, Schema 0013.
+- 243 Pythonprüfungen einschließlich 18 Einweisungsprüfungen mit fünf neuen Fällen erfolgreich. Nach zusätzlicher deutscher Schutzmeldung für gesperrte Folgeseiten die 18 Einweisungsprüfungen erneut erfolgreich. Browser bei 1440/390 px: Fortschritt, zwei Seiten, Zurück-/Vorwärtsblättern, ausdrückliche Lesebestätigung und abgeschlossener Rückblick; Editorbezeichnungen geprüft. Keine fehlenden Formularlabels, defekten Bilder oder horizontaler Überlauf. Zwölf neue synthetische Bilder in [Einweisungen](Einweisungen.md), Seite 2 mobil und zurückgeblätterte Seite Desktop visuell kontrolliert.
+- Zentrale Version, Arbeitsanweisung, Datenmodell, Design-Guide, Update-Anleitung und vierteilige Roadmapübersicht aktualisiert. Keine echte Installation oder echten Nachweise verändert. Reale Übernahme und Benutzerabnahme von 0.5.11 offen.
 
 ## 5. Dezember 2026 — Version 0.5.10 — Markdown-Rechtstexte und fünf freie Footer-Links
 

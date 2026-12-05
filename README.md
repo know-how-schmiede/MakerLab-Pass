@@ -4,9 +4,11 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.5.10** · **Status: shared team chat implemented and locally tested; user confirmed the update to 0.5.0; real email tests deferred**
+**Version: 0.5.11** · **Status: shared team chat implemented and locally tested; user confirmed the update to 0.5.0; real email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
+
+Version 0.5.11 adds instruction-page navigation above and below the content. Users can return to previous pages and move forward through unlocked pages without changing their saved progress. The final reading acknowledgement remains explicit. Controls now say **instruction** instead of **PDF**; the file format is still PDF. The user confirmed the profile link and avatar display in chat and profile; the exact deployed revision was not supplied. See the [instruction guide](docu/Einweisungen.md).
 
 Version 0.5.10 adds Markdown fields for the public legal-notice and privacy pages, including a private unsaved preview. Five configurable footer links each have a custom title, URL and same-window/new-tab/new-window preference; the two legal links are additional. Existing URLs remain available, and stale forms cannot overwrite newer settings. Schema stays at 0013; the locked dependencies add markdown-it-py and mdurl. See the [Webpage and legal-content guide](docu/Webpage-und-Rechtstexte.md).
 
@@ -128,7 +130,7 @@ The detailed project documents are maintained in German.
 | [Kiosk test terminal](docu/Kiosk-Testterminal.md) | Separate Debian LXC with Chromium, Openbox, an always-on virtual screen and Windows Remote Desktop; setup and acceptance checks |
 | [Design guide and templates](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop design templates and a mobile example |
 | [Interface checks and earlier test states](docu/Oberflaechenpruefung.md) | Local browser checks, synthetic screenshots and historical runtime observations |
-| [Project version](version.py) | Central version source, currently `0.5.10` |
+| [Project version](version.py) | Central version source, currently `0.5.11` |
 | [License](LICENSE) | MIT license |
 
 ## Proposed technology

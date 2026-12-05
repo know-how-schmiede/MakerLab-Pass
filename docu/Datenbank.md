@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.5.10 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0013 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.5.11 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0013 implementiert; spätere Erweiterungen im Entwurf
+
+## Erweiterung 0.5.11: Navigation ohne neue Datenstruktur
+
+Schema bleibt 0013. Zurückblättern und erneutes Vorwärtsblättern durch freigeschaltete Einweisungsseiten lesen den vorhandenen Fortschritt; GET verändert weder PageProgress noch Lese-/Abschlusszeiten. Erstmaliger Leseschritt bleibt ein CSRF-geschützter POST mit bestehender idempotenter Fortschrittsanlage und Audit. Explizite abschließende Namens-/Hakenbestätigung, Quiz und Team-/Praxisbedingungen bleiben erhalten. Keine Umbenennung oder Änderung gespeicherter Dateien, Seitentexte, Nachweise oder historischer Metadaten.
 
 ## Erweiterung 0.5.10: revisionierte Webpage-Inhalte
 

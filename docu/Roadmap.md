@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.10 · **Stand:** 5. Dezember 2026
+**Aktuelle Version:** 0.5.11 · **Stand:** 5. Dezember 2026
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der echte SMTP-Test bleibt auf Nutzerwunsch auf später verschoben. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
 
@@ -33,16 +33,21 @@ Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.
 | 0.5.5 | Lokal erweitert und geprüft; reale Übernahme offen | Übersetzter Prüfstatus, direkter Chat-Button in Konten, dauerhaftes Löschen des Verlaufs für beide Seiten nach Bestätigung, separates Team-Löschrecht; Migration 0012 schützt vor alten Formularen und ID-Wiederverwendung | Alle Filterbeschriftungen geprüft; zehn neue Chatverwaltungsprüfungen, insgesamt 204 Pythonprüfungen und Desktop-/Mobilbrowser mit drei Konten erfolgreich. Reale Übernahme und Löschabnahme offen |
 | 0.5.6 | Lokal umgesetzt und geprüft; reale Übernahme offen | Fehlende Chataktionen in der Kontenliste begründen; Startpasswortpflicht, eigenes Konto, Freigabe und Rechte unterscheidbar; Schema bleibt 0012 | Elf Chatverwaltungs- und neun Sprachprüfungen sowie Desktop-/Mobilbrowser mit tatsächlichem Erstpasswortwechsel erfolgreich |
 | 0.5.7 | Lokal umgesetzt und geprüft; reale Übernahme offen | Admin-Passwortreset ohne Mail, eigenes Recht und Adminpasswort, Startpasswort mit Wechselpflicht, Widerruf von Sitzungen/Kontolinks; Schema 0012 | Neun neue Fach-/Schutzprüfungen, insgesamt 214 Pythonprüfungen und Desktop-/Mobilbrowser mit Wiederherstellung und persönlichem Folgewechsel erfolgreich; reale Abnahme offen |
-| 0.5.8 | Lokal umgesetzt und geprüft; reale Übernahme offen | Eigener Name als Profillink, Hauptmenü mit Icons und aktivem Bereich, persistente öffentliche Footer-Links unter Einstellungen → Webpage; Schema 0012 | 218 Pythonprüfungen, Desktop-/Mobilbrowser und Dokumentationsprüfung erfolgreich; konkrete Betriebslinks und reale Abnahme offen |
-| 0.5.9 | Lokal umgesetzt und geprüft; reale Übernahme offen | Optionale Avatare mit Vorschau, Austausch, Löschen und Initialen-Ersatz; optionale Postanschrift; Schema 0013 | 230 Pythonprüfungen sowie Desktop-/Mobilbrowser erfolgreich; reale Übernahme und Benutzerabnahme offen |
+| 0.5.8 | Lokal geprüft; Profillink vom Nutzer bestätigt, übrige Abnahme offen | Eigener Name als Profillink, Hauptmenü mit Icons und aktivem Bereich, persistente öffentliche Footer-Links unter Einstellungen → Webpage; Schema 0012 | 218 Pythonprüfungen, Desktop-/Mobilbrowser und Dokumentationsprüfung erfolgreich; konkrete Betriebslinks und weitere Abnahme offen |
+| 0.5.9 | Lokal geprüft; Avatar-Anzeige in Chat/Profil vom Nutzer bestätigt, übrige Abnahme offen | Optionale Avatare mit Vorschau, Austausch, Löschen und Initialen-Ersatz; optionale Postanschrift; Schema 0013 | 230 Pythonprüfungen sowie Desktop-/Mobilbrowser erfolgreich; genaue Betriebsrevision und weitere Abnahme offen |
 | 0.5.10 | Lokal umgesetzt und geprüft; reale Übernahme offen | Öffentliche Markdown-Seiten für Impressum/Datenschutz mit privater Vorschau; fünf zusätzliche Footer-Links mit Titel, URL und Öffnungsart; Altwerte und Revision; Schema bleibt 0013 | 238 Pythonprüfungen sowie Desktop-/Mobilbrowser mit Vorschau, Seiten, Links, Tab/Fenster, Popup-Rückfall und Revisionskonflikt erfolgreich; reale Texte/Linkziele und Abnahme offen |
+| 0.5.11 | Lokal umgesetzt und geprüft; reale Übernahme offen | Einweisungsnavigation oben/unten, Vor-/Zurückblättern durch freigeschaltete Seiten, Einweisung statt PDF in Aktionsbeschriftungen; Schema bleibt 0013 | 243 Pythonprüfungen und Desktop-/Mobilbrowser erfolgreich; Fortschritt, Bestätigung und Nachweise erhalten; reale Abnahme offen |
 | 0.6.0 | Geplant | Audit-Ansicht mit Filtern; vertiefte Betriebsabnahme auf Basis der frühen Installations-/Updatetests: Skripte, Konsolenübersichten, mehrere Web-Worker und Sicherung/Wiederherstellung | Protokollzugriff geschützt; GitHub-Update ohne Benutzereingriff einschließlich Migration und Bereitschaft geprüft; Fehlerfälle und Wiederherstellung im LXC erprobt |
 | 0.9.0 | Geplant | Pilot mit Grundunterweisung, FDM und CO₂-Laser, einer Station und kleiner Testgruppe | Abnahmekriterien der Projektdokumentation sind geprüft; offene Punkte sind festgehalten |
 | 1.0.0 | Geplant | Für den vereinbarten Betrieb freigegebener Umfang und Betriebsdokumentation | Hochschule hat Inhalte, Zuständigkeiten und Betrieb abgestimmt; Pilotmängel sind behoben |
 
 Die Statusangaben unterscheiden lokale Prüfungen, bestätigten Nutzerbetrieb und noch offene Abnahmen. Die [Arbeitsanweisung für Codex](Arbeitsanweisung-Codex.md) enthält die ergänzenden Anforderungen und Prüfkriterien.
 
-## Aktueller Stand 0.5.10
+## Aktueller Stand 0.5.11
+
+Nutzer bestätigt Profillink und Avatar-Anzeige in Chat/Profil; genaue Betriebsrevision nicht genannt. Navigation für Einweisungsseiten oben und unten mit Vorherige/Nächste Seite und Position. Freigeschaltete Seiten erneut öffnen, ohne Fortschritte oder Zeitstempel zu ändern; neue Leseschritte und abschließende Bestätigung weiterhin ausdrücklich. Oberflächenaktionen als Einweisung benennen, PDF als Dateiformat erhalten. 243 Pythonprüfungen und Browser erfolgreich, Schema bleibt 0013. [Bedienung und aktuelle Bilder](Einweisungen.md). Reale Übernahme und Benutzerabnahme der neuen Navigation offen.
+
+## Früherer Stand 0.5.10
 
 Unter Einstellungen → Webpage je ein Markdown-Feld für Impressum und Datenschutz mit ungespeicherter Vorschau; öffentliche Seiten nach bewusstem Speichern. Fünf eigene Footer-Links mit Titel, URL und Öffnungsart kommen zusätzlich hinzu. Bestehende URLs erhalten, Änderungen revisioniert und atomar speichern. Sichere Textformatierung ohne Raw-HTML oder externe Renderdienste. Schema unverändert 0013, Hash-gesperrte Markdown-Abhängigkeiten ergänzt. Acht neue Fachfälle, insgesamt 238 Pythonprüfungen und Browser erfolgreich. [Bedienung und aktuelle Bilder](Webpage-und-Rechtstexte.md). Reale Übernahme und Betriebsinhalte offen.
 

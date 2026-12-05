@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.10 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.11 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.5.11: Einweisungen vor- und zurückblättern
+
+243 Pythonprüfungen erfolgreich, darunter 18 Einweisungsprüfungen mit fünf neuen Fällen in tests/test_training_pdf.py. Navigation oben/unten, Zurück-/Vorwärtslinks ohne neue Fortschritte oder zusätzliche Audits, kein Freigeben ungelesener Folgeseiten, abgeschlossene Nachweise/Zeiten unverändert, fremde Versuche abweisen und archivierte Fassungen nicht fortschreiben. Ältere Textseiten behalten ihre ausdrückliche Lesebestätigung. Deutsche Aktions-/Seitenbeschriftungen und Alternativtexte geprüft, bestehende Namens-/Haken-, Quiz-/Praxisbedingungen erhalten. Nach zusätzlicher deutscher Schutzmeldung für gesperrte Folgeseiten die 18 Einweisungsprüfungen erneut erfolgreich.
+
+tools/preview_instruction_navigation.py und tools/capture-instruction-navigation.mjs mit zwei synthetischen Konten und deaktiviertem Versand bei 1440/390 px. Von Fortschritt zu Seite 1, per Leseschritt zu Seite 2, unterhalb der Seite zurück und per freigeschaltetem Link wieder vorwärts. Lesebestätigung weiterhin ausdrücklich; anschließender Rückblick auf abgeschlossenen Versuch ohne Fortschrittsformulare. Editor als Einweisungsunterlage und Download als Einweisung beschriftet. Keine fehlenden Formularlabels, defekten Bilder oder horizontaler Überlauf. Zwölf aktuelle Bilder in [Einweisungen](Einweisungen.md), Seite 2 mobil und zurückgeblätterte Seite Desktop visuell kontrolliert. Der Text innerhalb der synthetischen PDF bleibt unverändert.
+
+Nutzer bestätigt Profillink und Avatar-Anzeige in Chat/Profil, ohne neue genaue Betriebsrevision oder Schemaausgabe. Diese Teilabnahme dokumentiert; die neue Navigation ist dadurch noch nicht real abgenommen. Schema bleibt 0013, keine echte Installation oder echten Nachweise geändert. Übernahme und Benutzerabnahme von 0.5.11 offen.
 
 ## Lokale Prüfung 0.5.10: Markdown, Footer und Öffnungsarten
 

@@ -1,6 +1,7 @@
 """PDF imports, ordered reading and explicit name acknowledgements use real PDFs."""
 import io
 import json
+import re
 from pathlib import Path
 import subprocess
 import unittest
@@ -63,7 +64,7 @@ class PdfTrainingTest(unittest.TestCase):
         course = self.pdf_course(publish=False)
         editor = self.client.get(f'/admin/training/versions/{course["version"]}')
         self.assertEqual(editor.status_code, 200)
-        self.assertIn('PDF instruction', editor.text)
+        self.assertIn('Instruction document', editor.text)
         self.assertNotIn('name="content"', editor.text)
         self.assertNotIn('Add a content page', editor.text)
         self.assertNotIn('name="description"', editor.text)
@@ -87,6 +88,7 @@ class PdfTrainingTest(unittest.TestCase):
         self.assertEqual(self.client.get(second).status_code,409)
         self.assertEqual(self.post(second,{'read':'yes'}).status_code,409)
         self.assertEqual(self.confirm(attempt).status_code,409)
+
         self.assertNotIn('name="reading_name"',self.client.get(url).text)
         self.browse(course,attempt)
         self.assertIn('name="reading_name"',self.client.get(url).text)
@@ -106,6 +108,121 @@ class PdfTrainingTest(unittest.TestCase):
             audit=db.scalar(select(AuditEvent).where(AuditEvent.action=='training.reading_confirmed'))
             self.assertNotIn('SYNTHETIC User',audit.changes_json)
         self.assertEqual(self.confirm(attempt).status_code,409)
+
+    def test_back_and_forward_controls_preserve_progress_and_do_not_unlock_unread_pages(self):
+        course = self.pdf_course()
+        _, attempt = self.start(course)
+        first, second = [f'/training/attempts/{attempt}/pages/{page}' for page in course['pages']]
+        navs = lambda html: re.findall(r'<nav class="reading-navigation".*?</nav>', html, re.S)
+        page = self.client.get(first)
+        self.assertEqual(len(navs(page.text)), 2)
+        self.assertEqual(self.client.get(second).status_code, 409)
+        self.assertEqual(self.post(first, {'read':'yes'}).location, second)
+        page = self.client.get(second)
+        for nav in navs(page.text):
+            self.assertIn(f'data-reading-previous href="{first}"', nav)
+        for _ in range(2):
+            page = self.client.get(first)
+            for nav in navs(page.text):
+                self.assertIn(f'data-reading-next href="{second}"', nav)
+                self.assertNotIn('<form', nav)
+            self.assertEqual(self.client.get(second).status_code, 200)
+        with Session(self.engine) as db:
+            self.assertEqual(db.scalars(select(PageProgress.page_id).where(PageProgress.attempt_id == attempt)).all(), [course['pages'][0]])
+            self.assertEqual(len(db.scalars(select(AuditEvent).where(AuditEvent.action == 'training.page_read')).all()), 1)
+            self.assertIsNone(db.get(TrainingAttempt, attempt).reading_confirmed_at)
+        self.assertEqual(self.confirm(attempt).status_code, 409)
+        self.post(second, {'read':'yes'})
+        page = self.client.get(second)
+        for nav in navs(page.text):
+            self.assertIn(f'data-reading-finish href="/training/attempts/{attempt}"', nav)
+            self.assertNotIn('<form', nav)
+        self.assertIn('name="reading_name"', self.client.get(f'/training/attempts/{attempt}').text)
+        with Session(self.engine) as db:
+            self.assertIsNone(db.get(TrainingAttempt, attempt).reading_confirmed_at)
+
+    def test_completed_instruction_has_two_way_navigation_without_mutation(self):
+        course = self.pdf_course()
+        participant, attempt = self.start(course)
+        self.browse(course, attempt)
+        self.assertEqual(self.confirm(attempt).status_code, 302)
+        with Session(self.engine) as db:
+            before = [(row.page_id, row.visited_at) for row in db.scalars(select(PageProgress).where(PageProgress.attempt_id == attempt))]
+            completed = db.get(TrainingAttempt, attempt).completed_at
+            reading_confirmed = db.get(TrainingAttempt, attempt).reading_confirmed_at
+        for page_id in reversed(course['pages']):
+            response = self.client.get(f'/training/attempts/{attempt}/pages/{page_id}')
+            self.assertEqual(response.status_code, 200)
+            navs = re.findall(r'<nav class="reading-navigation".*?</nav>', response.text, re.S)
+            self.assertEqual(len(navs), 2)
+            self.assertTrue(all('<form' not in nav for nav in navs))
+        with Session(self.engine) as db:
+            self.assertEqual([(row.page_id,row.visited_at) for row in db.scalars(select(PageProgress).where(PageProgress.attempt_id == attempt))], before)
+            self.assertEqual(db.get(TrainingAttempt, attempt).completed_at, completed)
+            self.assertEqual(db.get(TrainingAttempt, attempt).reading_confirmed_at, reading_confirmed)
+            self.assertEqual(len(db.scalars(select(TrainingRecord).where(TrainingRecord.attempt_id == attempt)).all()), 1)
+        self.login(self.add_account())
+        self.assertEqual(self.client.get(f'/training/attempts/{attempt}/pages/{course["pages"][0]}').status_code, 403)
+
+    def test_paused_or_archived_instruction_does_not_offer_unavailable_forward_action(self):
+        course = self.pdf_course()
+        _, attempt = self.start(course)
+        with Session(self.engine) as db:
+            db.get(TrainingVersion, course['version']).status = 'archived'
+            db.commit()
+        first, second = [f'/training/attempts/{attempt}/pages/{page}' for page in course['pages']]
+        response = self.client.get(first)
+        self.assertEqual(response.status_code, 200)
+        navs = re.findall(r'<nav class="reading-navigation".*?</nav>', response.text, re.S)
+        self.assertEqual(len(navs), 2)
+        self.assertTrue(all('disabled>Next page' in nav and '<form' not in nav for nav in navs))
+        self.assertEqual(self.post(first, {'read':'yes'}).status_code, 409)
+        self.assertEqual(self.client.get(second).status_code, 409)
+        with Session(self.engine) as db:
+            self.assertFalse(db.scalar(select(PageProgress).where(PageProgress.attempt_id == attempt)))
+
+    def test_instruction_labels_and_accessible_page_names_follow_account_language(self):
+        course = self.pdf_course()
+        _, attempt = self.start(course)
+        page = self.client.get(f'/training/attempts/{attempt}').text
+        self.assertIn('Continue reading instruction', page)
+        self.assertIn('Download instruction', page)
+        self.assertNotIn('Continue reading PDF', page)
+        self.post('/profile/language', {'ui_language':'de'})
+        page = self.client.get(f'/training/attempts/{attempt}').text
+        self.assertIn('Einweisung weiterlesen', page)
+        self.assertIn('Einweisung herunterladen', page)
+        blocked = self.client.get(f'/training/attempts/{attempt}/pages/{course["pages"][1]}')
+        self.assertEqual(blocked.status_code, 409)
+        self.assertIn('Lies zuerst die vorhergehenden Einweisungsseiten.', blocked.text)
+        page = self.client.get(f'/training/attempts/{attempt}/pages/{course["pages"][0]}').text
+        self.assertIn('Einweisung · Seite 1', page)
+        self.assertIn('aria-label="Einweisungsseite vergrößern"', page)
+        self.assertIn('alt="Seite 1 von 2 · Synthetic training"', page)
+        self.assertIn('Text dieser Einweisungsseite', page)
+        self.assertEqual(page.count('data-reading-navigation='), 2)
+        self.browse(course, attempt)
+        self.assertIn('Einweisung ansehen', self.client.get(f'/training/attempts/{attempt}').text)
+
+    def test_legacy_text_pages_keep_explicit_read_action_and_allow_browsing(self):
+        course = self.setup_course(quiz=False, practice=False, staff=False)
+        with Session(self.engine) as db:
+            page = TrainingPage(training_version_id=course['version'], position=2,
+                title='Second text page', content='Legacy content stays unchanged.', is_required=True)
+            db.add(page); db.commit()
+            second_id = page.id
+        _, attempt = self.start(course)
+        first = f'/training/attempts/{attempt}/pages/{course["page"]}'
+        second = f'/training/attempts/{attempt}/pages/{second_id}'
+        for path, target in ((first,second),(second,first)):
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 200)
+            navs = re.findall(r'<nav class="reading-navigation".*?</nav>', response.text, re.S)
+            self.assertEqual(len(navs), 2)
+            self.assertTrue(all(f'href="{target}"' in nav for nav in navs))
+            self.assertIn('I have read this page and its attached documents.', response.text)
+        with Session(self.engine) as db:
+            self.assertFalse(db.scalar(select(PageProgress).where(PageProgress.attempt_id == attempt)))
 
     def test_personal_instruction_remains_pending_after_online_confirmation(self):
         course=self.pdf_course(practice=True)

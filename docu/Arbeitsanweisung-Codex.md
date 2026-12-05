@@ -2,11 +2,21 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.10 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.11 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
-## Aktueller Auftrag 0.5.10: Markdown-Rechtstexte und mindestens fünf Footer-Links
+## Aktueller Auftrag 0.5.11: Einweisungen zurückblättern und benennen
+
+Nutzer bestätigt ausdrücklich den Profillink sowie das Avatar-Bild im Chat und auf der Profilseite. Keine genaue neue Betriebsrevision oder Schemaausgabe genannt; nur diese Funktionen als bestätigt führen. Nutzer beauftragt Version 0.5.11: in Einweisungen zurückblättern und die Oberfläche eher Einweisung statt PDF benennen.
+
+Bisheriger Zurück-Link nur oberhalb der gerenderten Seite; gut sichtbare Navigation oberhalb und unterhalb einbauen. Vorherige Seite, Position und zulässige nächste Aktion; mobil gut bedienbar, erste vorherige Seite deaktiviert. Bereits freigeschaltete Seiten per GET öffnen, ohne Fortschritt/Audit erneut anzulegen. Neue PDF-basierte Leseschritte weiterhin nur mit CSRF-geschütztem POST, zukünftige Seiten nicht freigeben. Abschlussbestätigung mit Namen/Haken und weitere Fachbedingungen erhalten. Abgeschlossene Einweisungen erneut ansehen, pausierte/archivierte Versuche nicht fortschreiben. Ältere Textseiten mit eigenem Leseschritt erhalten.
+
+Aktivitäts-/Aktionsbeschriftungen, Editor und zugängliche Texte als Einweisung formulieren. PDF bleibt als Dateiformathinweis; keine Originaldateien oder gespeicherten Inhalte/Metadaten umschreiben. Schema bleibt 0013, keine neue Migration oder Abhängigkeit.
+
+243 Pythonprüfungen einschließlich 18 Einweisungsprüfungen mit fünf neuen Fällen erfolgreich. Nach zusätzlicher deutscher Schutzmeldung für gesperrte Folgeseiten die 18 Einweisungsprüfungen erneut erfolgreich. Browser mit zwei synthetischen Konten bei 1440/390 px: Fortschritt, beide Seiten, Zurück-/Vorwärtsblättern, Lesebestätigung und abgeschlossener Rückblick. Zwölf neue Bilder in [Einweisungen](Einweisungen.md). Keine echte Installation oder echten Nachweise geändert; reale Übernahme/Abnahme von 0.5.11 offen.
+
+## Früherer Auftrag 0.5.10: Markdown-Rechtstexte und mindestens fünf Footer-Links
 
 Nutzer beauftragt Version 0.5.10: je ein Markdown-Textfeld für Impressum und Datenschutz, anschließend öffentliche Anzeige; MakerLab-/Footer-Links mit eigenem Titel, URL und Öffnungsart. Mindestens fünf frei konfigurierbare Links ermöglichen, die beiden Rechtstextlinks zusätzlich. Gleiches Fenster, neuer Tab und angefordertes neues Fenster anbieten; Browserentscheidungen transparent erläutern. Keine ungefragten echten Texte oder Linkziele erzeugen.
 

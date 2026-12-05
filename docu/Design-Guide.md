@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.10 · **Stand:** 5. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.5.11 · **Stand:** 5. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Einweisungsseiten ab 0.5.11
+
+Gut erkennbare Navigation oberhalb und unterhalb der Einweisungsinhalte, mit mindestens 44 px hohen Schaltflächen für Vorherige/Nächste Seite beziehungsweise den Abschluss des Leseschritts. Aktuelle Position als Seite X von Y; auf Mobilgeräten oberhalb der beiden Aktionen anordnen. Erste vorherige Seite deaktiviert, nicht erlaubte nächste Aktion nicht anbieten. Bereits freigeschaltete Seiten als normale Links ohne Fortschrittsänderung öffnen. Abschlussbestätigung ausdrücklich separat halten.
+
+Bedienelemente als Einweisung benennen: weiterlesen, ansehen, herunterladen, hochladen und ersetzen. PDF nur dort verwenden, wo das Dateiformat erklärt wird. Originale Dateinamen und Inhalte nicht bearbeiten. Zoom bleibt getrennt von der Seitennavigation; Alternativtexte und zugängliche Beschriftungen lokalisieren. Aktuelle synthetische Laufzeitbilder stehen in [Einweisungen](Einweisungen.md).
 
 ## Markdown-Seiten und fünf Footer-Links ab 0.5.10
 

@@ -2,9 +2,15 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.5.10 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.5.11 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Erweiterung 0.5.11: Einweisungen vor- und zurückblättern
+
+Nutzer bestätigt Profillink und Avatar-Anzeige in Chat/Profil, ohne neue genaue Betriebsrevision, und beauftragt Version 0.5.11: Zurückblättern in Einweisungen und passendere Benennung statt PDF. Navigation im Einweisungsleser oben und unten mit Vorherige Seite, Position und zulässiger Vorwärtsaktion. Bereits freigeschaltete Seiten per GET öffnen, vorhandene Fortschritte und Zeitstempel erhalten. Neue Leseschritte weiter ausdrücklich per CSRF-geschütztem POST; Bestätigung mit Namen/Haken und weitere Abschlussbedingungen erhalten. Abgeschlossene Fassungen unverändert erneut ansehen, pausierte/archivierte Fassungen nicht fortschreiben. Ältere Textseiten behalten ihren bisherigen Leseschritt.
+
+Oberflächentexte und zugängliche Beschriftungen als Einweisung formulieren, PDF nur als Dateiformat. Keine Änderung gespeicherter Inhalte, Originaldateien oder Schema 0013. [Bedienung und neue synthetische Bilder](Einweisungen.md). Reale Übernahme und Benutzerabnahme der neuen Navigation offen.
 
 ## Erweiterung 0.5.10: Markdown-Rechtstexte und Footer-Konfiguration
 

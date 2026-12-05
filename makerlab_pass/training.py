@@ -19,6 +19,7 @@ from .models import Person, UserAccount, utc_now
 from .models import AccountSession
 from .permissions import load_policy
 from .pdf_import import render_pdf
+from .i18n import gettext as _
 from .training_models import (Training, TrainingVersion, TrainingPage, QuizQuestion,
     QuizOption, TrainingAssignment, TrainingAttempt, PageProgress, QuizSubmission, TrainingRecord, TrainingAsset,
     TrainingDocument)
@@ -390,7 +391,7 @@ def training_document_upload(version_id):
     event("training.pdf_uploaded", version, document_id=document.id, pages=document.page_count,
           sha256=document.sha256, edit_revision=version.edit_revision)
     from .i18n import gettext as _
-    flash(_("PDF uploaded: %(count)s pages are ready to read online.", count=document.page_count))
+    flash(_("Instruction uploaded: %(count)s pages are ready to read online.", count=document.page_count))
     return redirect(url_for("accounts.training_editor", version_id=version.id))
 
 
@@ -713,7 +714,7 @@ def training_page(attempt_id, page_id):
     index = next(i for i, item in enumerate(pages) if item.id == page.id)
     visited = progress_for(attempt)
     if page.document_id and any(item.id not in visited for item in pages[:index]):
-        abort(409, "Read the preceding PDF pages first.")
+        abort(409, _("Read the preceding instruction pages first."))
     if request.method == "POST":
         if not available(attempt, version):
             abort(409)
@@ -728,7 +729,9 @@ def training_page(attempt_id, page_id):
     return render_template("training/page.html", course=version, page=page, attempt=attempt,
         assets=assets_for(page.id), writable=available(attempt, version),
         page_count=len(pages), page_number=index + 1, previous=pages[index - 1] if index else None,
-        next_page=pages[index + 1] if index + 1 < len(pages) else None)
+        next_page=pages[index + 1] if index + 1 < len(pages) else None,
+        can_browse_next=not page.document_id or all(item.id in visited for item in pages[:index + 1]),
+        page_read=page.id in visited)
 
 
 @bp.route("/training/attempts/<int:attempt_id>/quiz", methods=["GET", "POST"])
