@@ -2,11 +2,19 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.7 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.8 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
-## Aktueller Auftrag 0.5.7: Admin-Passwortreset ohne Mail
+## Aktueller Auftrag 0.5.8: Profillink, Footer und Hauptmenü
+
+Nutzer beauftragt Version 0.5.8: Beschriftung „Angemeldet als“ entfernen und „Mein Profil“ auf den eigenen Anmeldenamen in der Titelzeile legen. Sitzungsperson auch bei fremder Kontoverwaltung verwenden; E-Mail und Abmelden erhalten. Hauptmenü mit passenden Icons, sichtbaren Beschriftungen, aktuellem Bereich und mobilen Umbrüchen. Zusätzlichen Chat-Ungelesenhinweis erhalten. SVG/HTML/CSS verwenden, keine neuen Rasterbilder nötig.
+
+Unter Einstellungen → Webpage die MakerLab-Homepage konfigurieren und im Footer anzeigen; zusätzlich Impressum und Datenschutz. Da keine konkreten Rechtstextadressen vorliegen, hierfür ebenfalls URL-Felder anbieten. Leere Felder ausblenden, keine fiktiven Betriebspfade oder Rechtstexte anlegen. Persistenz in bestehenden SystemSetting-Zeilen, feste System-Admin-Grenze, HTTP-/HTTPS-Validierung ohne Zugangsdaten, CSRF und atomarer Audit. Öffentliche Startseite und Kontoseiten verwenden denselben Footer. Schema bleibt 0012. Keine echte Installation ändern; lokale Prüfungen und offene reale Übernahme dokumentieren.
+
+218 Pythonprüfungen einschließlich vier neuer Webpage-Prüfungen erfolgreich. Desktop-/Mobilbrowser mit drei synthetischen Sitzungen bei 1440/390 px: Einstellungen, öffentliche Footer-Links, eigener Profillink während Fremdverwaltung und zusätzlicher Nachrichtenhinweis. Zehn aktuelle Bilder in Konten und Anmeldung. Dokumentationsprüfung mit 80 Dokumenten und 518 lokalen Verweisen erfolgreich. Reale Übernahme und Betriebslinks offen.
+
+## Früherer Auftrag 0.5.7: Admin-Passwortreset ohne Mail
 
 Nutzer beauftragt ausdrücklich die zuvor beschriebene fehlende Funktion mit Version 0.5.7: Admin setzt ein neues Startpasswort für einen bestehenden Nutzer; beim nächsten Login muss dieser ein eigenes Passwort wählen. Auch ohne Mailtransport und bei unbestätigter Mail eines manuell angelegten Kontos nutzbar.
 

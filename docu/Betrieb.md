@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.7 · **Stand:** 5. Dezember 2026
+**Version:** 0.5.8 · **Stand:** 5. Dezember 2026
 
 ## Ergänzung: bewusste Chatlöschung, Schema 0012
 

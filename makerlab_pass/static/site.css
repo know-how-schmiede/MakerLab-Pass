@@ -46,3 +46,20 @@
 .chat-nav-indicator{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--ink)}
 .chat-nav-icon{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 @media(max-width:640px){.masthead{gap:16px}.masthead .session-controls{width:100%;gap:12px}.masthead .signed-in-user{flex:1;min-width:0}}
+
+/* Recognisable menu controls with visible labels and a current-page state. */
+.masthead .profile-link{color:#fff;font-weight:750;text-decoration:underline;text-underline-offset:4px}
+.masthead .profile-link:hover,.masthead .profile-link[aria-current=page]{color:var(--accent)}
+.account-nav{gap:8px;align-items:stretch}
+.account-nav .menu-item{display:flex;align-items:center;gap:8px;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;text-decoration:none;font-size:.875rem;line-height:1.4}
+.menu-icon{flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.account-nav .menu-item:hover{background:#fff5cb;border-color:#827e75}
+.account-nav .menu-item[aria-current=page]{background:var(--accent);border-color:#795b00;color:var(--ink)}
+.account-nav .menu-item:focus-visible{outline-color:#795b00;outline-offset:2px}
+.account-nav .menu-item[aria-current=page] .chat-nav-indicator{background:var(--ink);color:var(--accent)}
+footer .footer-content{align-items:center;flex-wrap:wrap;gap:20px}
+.footer-brand{display:flex;flex-direction:column;gap:4px}
+.footer-links{display:flex;flex-wrap:wrap;gap:8px 24px}
+.footer-links a{color:#fff;text-underline-offset:4px;overflow-wrap:anywhere;min-height:44px;display:inline-flex;align-items:center}
+.footer-links a:hover{color:var(--accent)}
+@media(max-width:640px){.account-nav .menu-item{flex:1 1 auto;min-width:155px;max-width:100%}.account-nav .menu-item>span:first-of-type{hyphens:auto}footer .footer-content{align-items:flex-start}.footer-links{gap:4px 20px}}

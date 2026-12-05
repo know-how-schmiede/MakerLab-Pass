@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.7
+**Aktuelle Version:** 0.5.8
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 5. Dezember 2026 — Version 0.5.8 — Profillink, Hauptmenü und Footer
+
+- Nutzer beauftragt Version 0.5.8: „Angemeldet als“ entfernen, eigenen Namen in der Titelzeile zum Profil verlinken; bisheriger Profil-Menüpunkt entfällt. E-Mail und Abmelden erhalten, fremde Kontoverwaltung zeigt weiterhin die eigene Sitzungsidentität.
+- Hauptmenü mit umrandeten Flächen, passenden SVG-Linienicons, sichtbaren Beschriftungen, aktuellem Bereich, Tastaturfokus und mobilen Umbrüchen. Zusätzlicher Chat-Ungelesenhinweis bleibt erhalten.
+- Einstellungen → Webpage für MakerLab-Homepage, Impressum und Datenschutz. Drei dauerhafte URLs in bestehender SystemSetting-Zeile, öffentlich und angemeldet im gemeinsamen Footer. Leere Felder ausblenden; keine ungefragten Linkziele/Rechtstexte vorgeben. Feste System-Admin-Grenze, URL-Validierung, CSRF und atomarer Audit. Schema unverändert 0012.
+- Vier neue Fachprüfungen zu Persistenz, Rechte-/URL-Grenzen, Audit-Rollback, eigener Identität und aktivem Menü; insgesamt 218 Pythonprüfungen erfolgreich. Desktop-/Mobilbrowser mit drei synthetischen Sitzungen; zehn Bilder und Bedienungsbeschreibung in [Konten und Anmeldung](Konten-und-Anmeldung.md). Dokumentationsprüfung mit 80 Dokumenten und 518 lokalen Verweisen erfolgreich.
+- Zentrale Version, Arbeitsanweisung, Datenmodell, Design-Guide und vierteilige Roadmapübersicht aktualisiert. Keine echte Installation geändert. Reale Übernahme, konkrete Linkziele und Benutzerabnahme offen.
 
 ## 5. Dezember 2026 — Version 0.5.7 — Admin setzt ein neues Startpasswort
 

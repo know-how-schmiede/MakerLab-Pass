@@ -2,7 +2,21 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.7 · **Stand:** 5. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.5.8 · **Stand:** 5. Dezember 2026 · **Status:** Rollenauswahl bestätigt; Nutzeraufnahmen zeigen Kontooberflächen und Matrix in 0.3.2; weitere Funktions-/Betriebsabnahme offen
+
+## Profil, Hauptmenü und Footer (0.5.8)
+
+Der eigene **Name rechts in der Titelzeile** öffnet das eigene Profil einschließlich Sprachwahl und Passwortänderung. „Angemeldet als“ und der separate Menüpunkt „Mein Profil“ entfallen. E-Mail und Abmelden bleiben daneben sichtbar. Auch beim Bearbeiten eines fremden Kontos führt der Name zum eigenen Profil. Bei noch offenem Pflichtpasswortwechsel bleibt zuerst dieser Schritt erforderlich.
+
+Das Hauptmenü zeigt beschriftete Schaltflächen mit passenden Linienicons; der aktuelle Bereich ist gelb hervorgehoben. Mobil umbrechen die Einträge. Neue Chatnachrichten erscheinen weiterhin mit zusätzlichem Symbol und Zähler bei Nachrichten.
+
+Als **System-Admin → Einstellungen → Webpage** die vollständigen HTTP-/HTTPS-Adressen für **MakerLab-Homepage**, **Impressum** und **Datenschutz** eintragen und **Einstellungen speichern** wählen. Die drei Links werden dauerhaft gespeichert und im Footer sowohl öffentlich als auch nach Anmeldung angezeigt. Ein leeres Feld blendet den zugehörigen Link aus. Bestehende externe Seiten verwenden; diese Funktion erstellt keine Rechtstexte. Die Beispieladressen in den folgenden Bildern sind synthetisch und keine Betriebsvorgabe.
+
+![Webpage-Einstellungen mit drei Footer-Links, synthetischer Desktoptest](screenshots/webpage-einstellungen-desktop.png)
+
+![Menü, verlinkter Benutzername und Footer im synthetischen Mobiltest](screenshots/webpage-portal-mobil.png)
+
+Weitere lokale Prüfbilder: [Profil Desktop](screenshots/webpage-profil-desktop.png), [Profil mobil](screenshots/webpage-profil-mobil.png), [Webpage mobil](screenshots/webpage-einstellungen-mobil.png), [Portal Desktop](screenshots/webpage-portal-desktop.png), [öffentliche Startseite Desktop](screenshots/webpage-oeffentlich-desktop.png), [öffentliche Startseite mobil](screenshots/webpage-oeffentlich-mobil.png), [Nachrichtenhinweis Desktop](screenshots/webpage-nachrichtenhinweis-desktop.png), [Nachrichtenhinweis mobil](screenshots/webpage-nachrichtenhinweis-mobil.png). Reale Übernahme und Abnahme offen.
 
 ## Benutzerpasswort als Admin zurücksetzen (0.5.7)
 

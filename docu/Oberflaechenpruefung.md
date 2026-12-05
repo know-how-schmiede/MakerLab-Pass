@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.7 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.8 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.5.8: Navigation und Footer
+
+218 Pythonprüfungen erfolgreich, darunter vier neue Prüfungen in tests/test_webpage.py: persistente öffentliche Links über neue Appinstanz, deutsch/englische Beschriftungen, Entfernen leerer Links, keine Kontodaten im öffentlichen Footer, feste System-Admin-Grenzen, CSRF, ungültige Schemes/Adressen/Zugangsdaten, keine Teiländerung bei ungültigem Feld und kompletter Rollback bei Auditfehler. Eigener Profillink auch während fremder Kontoverwaltung und korrekte aktive Menübereiche geprüft. Sprachprüfung an die entfernte Beschriftung angepasst.
+
+tools/preview_password_reset.py als vorhandene synthetische Kontovorschau und tools/capture-webpage.mjs: drei isolierte Browsersitzungen, deaktivierter Mailversand, 1440/390 px. Webpage speichern, öffentliche Links in anderem Browserkontext, eigener Name statt verwaltetem Ziel, Klick zum eigenen Profil, aktiver Menübereich und mobile Umbrüche. Neuer Nutzereingang erzeugt im Adminmenü weiterhin zusätzliches Nachrichtensymbol und Zähler. Keine fehlenden Formularlabels, defekten Bilder oder horizontaler Überlauf. Zehn aktuelle Bilder in [Konten und Anmeldung](Konten-und-Anmeldung.md); Webpage Desktop, Portal mobil und Nachrichtenhinweis visuell kontrolliert.
+
+Schema bleibt 0012. Echte Betriebslinks und Rechtstexte sind nicht vorgegeben; Beispieladressen existieren ausschließlich in der temporären Vorschau. Keine echte Installation oder Mailkonfiguration verändert. Reale Übernahme, Linkziele und Benutzerabnahme von 0.5.8 offen.
 
 ## Lokale Prüfung 0.5.7: Admin-Passwortreset ohne Mail
 

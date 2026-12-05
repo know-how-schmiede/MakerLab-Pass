@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.7 · **Stand:** 5. Dezember 2026 · **Status:** Akkus-Upload und Studenten-Leselauf vom Nutzer bestätigt; Nutzeraufnahmen zeigen persönliche Startseite und PDF-Abschluss in 0.5.2; weitere fachliche Abnahmen offen
+**Version:** 0.5.8 · **Stand:** 5. Dezember 2026 · **Status:** Akkus-Upload und Studenten-Leselauf vom Nutzer bestätigt; Nutzeraufnahmen zeigen persönliche Startseite und PDF-Abschluss in 0.5.2; weitere fachliche Abnahmen offen
 
 ## Externe Nachweise und Ablaufmails ab 0.4.0
 

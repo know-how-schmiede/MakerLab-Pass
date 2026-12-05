@@ -977,5 +977,13 @@
   "Choose an initial password different from the user's current password.": "Wähle ein anderes Startpasswort als das bisherige Passwort dieser Person.",
   "Do not use your own admin password as the initial password.": "Verwende nicht dein eigenes Adminpasswort als Startpasswort.",
   "Password reset. Share the new initial password directly with the user. They must replace it at their next sign-in.": "Passwort zurückgesetzt. Gib das neue Startpasswort direkt an die Person weiter. Sie muss es bei der nächsten Anmeldung ersetzen.",
-  "Password change required": "Passwortwechsel erforderlich"
+  "Password change required": "Passwortwechsel erforderlich",
+  "Save settings": "Einstellungen speichern",
+  "Webpage": "Webpage",
+  "Footer links": "Footer-Links",
+  "MakerLab homepage": "MakerLab-Homepage",
+  "Legal notice": "Impressum",
+  "Privacy policy": "Datenschutz",
+  "Enter the full addresses of your existing pages. Empty fields hide the corresponding footer link.": "Gib die vollständigen Adressen der bestehenden Seiten an. Leere Felder blenden den jeweiligen Footer-Link aus.",
+  "Enter a complete HTTP or HTTPS URL without login credentials.": "Gib eine vollständige HTTP- oder HTTPS-Adresse ohne Zugangsdaten an."
 }

@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.5.7 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl und Chatlöschung bis Schema 0012 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.5.8 · **Stand:** 5. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl und Chatlöschung bis Schema 0012 implementiert; spätere Erweiterungen im Entwurf
+
+## Ergänzung 0.5.8: öffentliche Footer-Links
+
+Kein Schemawechsel, weiterhin 0012. Die bestehende Tabelle system_settings speichert unter dem Schlüssel webpage_links ein JSON-Objekt mit makerlab_url, imprint_url und privacy_url. Leere Werte blenden einzelne Links aus. Nur settings.system darf die Werte ändern; vorhandene feste System-Admin-Grenze erhalten. Änderungen und Audit webpage_links.changed werden atomar gespeichert. HTTP-/HTTPS-Adressen ohne Zugangsdaten serverseitig validieren, bei ungültigem Feld keine Teiländerung übernehmen. Öffentlich nur die drei freigegebenen Links lesen, keine Kontodaten. Keine URL automatisch abrufen und keine Legaltexte erzeugen.
 
 ## Ergänzung 0.5.7: Admin-Passwortreset
 

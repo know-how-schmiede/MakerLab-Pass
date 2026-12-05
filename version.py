@@ -1,3 +1,3 @@
 """Central project version for MakerLab Pass."""
 
-__version__ = "0.5.7"
+__version__ = "0.5.8"

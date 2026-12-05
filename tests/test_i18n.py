@@ -39,7 +39,8 @@ class InterfaceLanguageTest(unittest.TestCase):
         self.assertIn('<html lang="de">', page.text)
         self.assertIn('Oberflächensprache gespeichert.', page.text)
         self.assertIn('Sprache speichern', page.text)
-        self.assertIn('Angemeldet als', page.text)
+        self.assertNotIn('Angemeldet als', page.text)
+        self.assertIn('class="profile-link"', page.text)
         self.assertEqual(page.headers['Content-Language'], 'de')
         with Session(self.engine) as db:
             self.assertEqual(db.get(UserAccount, self.admin_id).ui_language, 'de')

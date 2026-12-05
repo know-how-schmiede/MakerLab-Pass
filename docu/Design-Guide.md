@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.7 · **Stand:** 5. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.5.8 · **Stand:** 5. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Hauptmenü und Profillink ab 0.5.8
+
+Hauptmenü als umrandete, mindestens 44 px hohe Flächen mit sichtbaren Texten und passenden SVG-Linienicons gestalten. Icons bleiben für Screenreader dekorativ; Beschriftungen benennen das Ziel. Aktuellen Bereich gelb und mit aria-current markieren, Tastaturfokus deutlich zeigen. Bei kleinen Breiten flexibel umbrechen. Der Nachrichtenhinweis bleibt zusätzlich zum normalen Nachrichtenicon sichtbar. Keine externen Iconbibliotheken oder neuen Bildassets nötig.
+
+Der eigene Name in der Titelzeile ist ein unterstrichener Link zum eigenen Profil; die zusätzliche Beschriftung „Angemeldet als“ und der Profil-Menüeintrag entfallen. Der Footer enthält Version/Beschreibung und die konfigurierten Links auf MakerLab-Homepage, Impressum und Datenschutz. Leere URLs ergeben keinen Link. Aktuelle Laufzeitbilder stehen in [Konten und Anmeldung](Konten-und-Anmeldung.md).
 
 ## Sprachen ab 0.5.4
 

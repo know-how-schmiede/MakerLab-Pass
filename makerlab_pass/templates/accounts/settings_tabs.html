@@ -1,4 +1,5 @@
 <nav class="settings-tabs" aria-label="{{ _("Settings") }}">
+  {% if can('settings.system') %}<a href="{{ url_for('accounts.webpage_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.webpage_settings' }}>{{ _("Webpage") }}</a>{% endif %}
   {% if can('settings.domains') or can('mail.status') or can('settings.system') %}<a href="{{ url_for('accounts.settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.settings' }}>{{ _("General") }}</a>{% endif %}
   {% if can('permissions.manage') %}<a href="{{ url_for('accounts.permission_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.permission_settings' }}>{{ _("Permissions") }}</a>{% endif %}
   {% if can('training.defaults') %}<a href="{{ url_for('accounts.training_defaults') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.training_defaults' }}>{{ _("Training defaults") }}</a>{% endif %}

@@ -2,9 +2,13 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.5.7 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.5.8 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Ergänzung 0.5.8: Navigation und Website-Links
+
+Eigener Anmeldename in der Titelzeile als Profillink, ohne „Angemeldet als“ und separaten Profil-Menüpunkt. Hauptmenü mit sichtbaren Texten, passenden SVG-Icons, aktuellem Bereich, Tastaturfokus und mobilen Umbrüchen. Zusätzlichen Chat-Ungelesenhinweis erhalten. System-Admin pflegt unter Einstellungen → Webpage drei vollständige URLs: MakerLab-Homepage, Impressum und Datenschutz. Persistente öffentliche Footer-Links, leere Werte ausblenden; vorhandene externe Rechtstexte verlinken. Servervalidierung, CSRF, feste Systemrechte und atomarer Audit. Schema bleibt 0012. [Bedienung und synthetische Bilder](Konten-und-Anmeldung.md).
 
 ## Ergänzung 0.5.7: Admin-Passwortreset
 

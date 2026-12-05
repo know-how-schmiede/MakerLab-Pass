@@ -1,0 +1,19 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ _("Webpage") }}{% endblock %}
+{% block content %}
+<div class="account-heading"><p class="eyebrow">{{ _("Settings") }}</p><h1>{{ _("Webpage") }}</h1></div>
+{% include 'accounts/settings_tabs.html' %}
+<section class="form-card">
+  <h2>{{ _("Footer links") }}</h2>
+  <p>{{ _("Enter the full addresses of your existing pages. Empty fields hide the corresponding footer link.") }}</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="form-grid">
+      <label>{{ _("MakerLab homepage") }}<input type="url" name="makerlab_url" maxlength="2048" placeholder="https://…" value="{{ values.get('makerlab_url', '') }}"></label>
+      <label>{{ _("Legal notice") }}<input type="url" name="imprint_url" maxlength="2048" placeholder="https://…" value="{{ values.get('imprint_url', '') }}"></label>
+      <label>{{ _("Privacy policy") }}<input type="url" name="privacy_url" maxlength="2048" placeholder="https://…" value="{{ values.get('privacy_url', '') }}"></label>
+    </div>
+    <button class="button">{{ _("Save settings") }}</button>
+  </form>
+</section>
+{% endblock %}
