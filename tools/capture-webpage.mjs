@@ -72,8 +72,8 @@ try{
   await user.submit('.chat-compose',{body:'Synthetic menu notification'});
   await user.waitFor(`location.pathname.startsWith('/messages/') && Number.isInteger(Number(location.pathname.split('/')[2]))`);
   await admin.visit(origin+'/portal');
-  assert.equal(await admin.evaluate(`document.querySelector('[data-chat-indicator]').hidden`),false);
-  assert.equal(await admin.evaluate(`document.querySelector('[data-chat-unread]').dataset.count`),'1');
+  assert.equal(await admin.evaluate(`document.querySelector('[data-chat-scope=team] [data-chat-indicator]').hidden`),false);
+  assert.equal(await admin.evaluate(`document.querySelector('[data-chat-scope=team] [data-chat-unread]').dataset.count`),'1');
   await admin.capture('nachrichtenhinweis');
   await anonymous.visit(origin+'/');
   assert.equal(await anonymous.evaluate(`document.querySelectorAll('footer nav a').length`),3);

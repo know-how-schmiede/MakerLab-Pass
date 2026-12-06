@@ -2,9 +2,15 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.18 · **Stand:** 6. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.19 · **Stand:** 6. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.5.19: individuelle Admin-Lesebestätigungen
+
+Zehn neue Fälle in tests/test_admin_chat_reads.py: Admin und Super-Admin als Absender, A liest/B bleibt ungelesen inklusive Polling und Zähler; normale Teilnehmer, Hiwis und Mitarbeiter bleiben gemeinsam bestätigt. Modus bleibt nach Rollenwechsel bestehen. Fokus-/Kontoticket-Isolation, Rechteentzug und atomarer Audit-Rollback; konkurrierende Bestätigungen zweier Konten bzw. mehrerer Sitzungen desselben Kontos ergeben genau eine Quittung je Konto. Mailjob endet nur für den Leser, andere bleiben offen; erneuter eigener Hinweis nach späterer Nachricht. Löschung entfernt individuelle Quittungen, alte Tickets bleiben ungültig. Teamantworten gehen weiterhin an den persönlichen Empfänger. Befüllte Migration von 0016 auf 0017 erhält alle alten Spaltenwerte, übernimmt nur bekannten Leser und lässt unbekannte Leser unbestätigt; Fremdschlüssel und wiederholte Migration geprüft.
+
+tools/preview_admin_chat_reads.py und tools/capture-admin-chat-reads.mjs mit drei Browserkontexten, zwei Teamlesern und einem Admin-Absender bei 1440/390 px: erste sichtbare Lesung, zweiter Leser ohne Bestätigung, unveränderte Zähler/Pollantwort, erste Lieferbestätigung beim Absender, danach echte fokussierte Ansicht des zweiten Lesers. Normale Teilnehmernachricht bleibt gemeinsam bestätigt. Englisch/Deutsch, Labels, Bilder und Seitenbreite geprüft. Acht Aufnahmen in [Chat und Nachrichten](Chat-und-Nachrichten.md), ungelesener zweiter Leser Desktop und erster Leser mobil visuell kontrolliert. Reales Update und Nutzerabnahme offen.
 
 ## Lokale Prüfung 0.5.18: Menügruppen und Kontexttrennung
 

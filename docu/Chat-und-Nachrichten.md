@@ -1,10 +1,33 @@
 # Chat und Nachrichten
 
+Ab 0.5.18 öffnet **Nachrichten** in der oberen persönlichen Menüzeile auch für berechtigte Teammitglieder den eigenen Chat mit dem MakerLab. **Team-Postfach** steht nach Berechtigung in der unteren Verwaltungszeile. Beide Einträge besitzen eigene Ungelesen-Zähler; Lesen im einen Kontext reduziert nicht den anderen Zähler. Der Rückweg aus einem persönlichen Chat bleibt persönlich, der vorhandene Wechsel ins Team-Postfach bleibt verfügbar. Die bestehende Gesamtzahl wird weiterhin geliefert, ergänzt um unread_own/unread_team. [Aktuelle Menüansichten](Konten-und-Anmeldung.md). Reale Übernahme und Nutzerabnahme offen.
+
 [README](../README.md) · [Roadmap](Roadmap.md) · [Konten](Konten-und-Anmeldung.md) · [E-Mail](E-Mail-und-Zertifikate.md) · [Betrieb](Betrieb.md)
 
-**Version:** 0.5.17 · **Stand:** 6. Dezember 2026
+**Version:** 0.5.19 · **Stand:** 6. Dezember 2026
 
 Jedes Nutzerkonto hat einen bis zur ausdrücklichen Löschung gespeicherten Chat mit **MakerLab**. Auf der Systemseite arbeiten berechtigte Admins, Mitarbeitende und gegebenenfalls Hiwis gemeinsam im Team-Postfach. Nutzer wählen keinen einzelnen Ansprechpartner und benötigen keinen Betreff. Diese Umsetzung ersetzt auf Nutzerwunsch das persönliche Zwei-Personen-Modell aus 0.5.1. Die Aufnahmen zeigen ausschließlich synthetische Konten einer lokalen Testumgebung.
+
+## Individuelle Lesebestätigung bei Admin-Absendern ab 0.5.19
+
+Schreibt ein **Admin oder Super-Admin** eine persönliche Nachricht an MakerLab, bestätigt jede zugriffsberechtigte Person im Team-Postfach das Lesen für ihr eigenes Konto. Liest Person A die Nachricht, bleibt sie für Person B ungelesen, bis B sie selbst in einer sichtbaren, fokussierten Ansicht angezeigt hat. Das gilt auch für Listen, Ungelesen-Zähler und bereits geöffnete Browseransichten.
+
+| Absenderrolle beim Senden an MakerLab | Lesestatus im Team-Postfach |
+| --- | --- |
+| Admin oder Super-Admin | Individuell je lesendem Teamkonto |
+| Teilnehmer, Hiwi oder Mitarbeiter | Bisheriger gemeinsamer Team-Lesestatus |
+
+Für selbst gelesene Admin-Nachrichten steht **Von dir gelesen**. Beim Absender bedeutet **Von einem Teammitglied gelesen**, dass mindestens eine andere berechtigte Person gelesen hat; daraus folgt keine Bestätigung aller Teamkonten. Die bestehenden Zugriffsrechte auf Konten und Verläufe gelten weiter. Teamantworten an einen Nutzer haben weiterhin genau diesen persönlichen Empfänger.
+
+![Admin-Nachricht bleibt für den zweiten Leser ungelesen, obwohl der erste bereits gelesen hat; synthetischer Desktoptest](screenshots/admin-reads-zweiter-ungelesen-desktop.png)
+
+![Erster Leser sieht seine eigene Bestätigung, synthetischer Mobiltest](screenshots/admin-reads-erster-gelesen-mobil.png)
+
+Die Absenderrolle wird bei jeder neuen Nachricht gespeichert. Ein späterer Rollenwechsel ändert diese Zuordnung nicht rückwirkend. Beim Update verwendet der Altbestand den Rollenstand der Migration; eine bekannte frühere lesende Person behält ihre eigene Bestätigung. Alte gemeinsame Lesebestätigungen ohne zugeordnetes Konto werden keinem Teamkonto pauschal gutgeschrieben. Deshalb können alte Admin-Nachrichten für weitere Personen erneut als ungelesen erscheinen.
+
+Optionale Mailhinweise berücksichtigen bei Admin-Nachrichten ebenfalls den jeweiligen Empfänger. Das Lesen durch A beendet keinen offenen Hinweis für B. Für Nachrichten anderer Absender bleibt die bisherige gemeinsame Bestätigung erhalten. Bereits geöffnete Chatseiten nach dem Update neu laden, damit sie neue, konto- und sitzungsgebundene Lesetickets erhalten.
+
+Weitere lokale Bilder: [Erster Leser Desktop](screenshots/admin-reads-erster-gelesen-desktop.png), [Zweiter ungelesen mobil](screenshots/admin-reads-zweiter-ungelesen-mobil.png), [Absender Desktop](screenshots/admin-reads-absender-desktop.png), [Absender mobil](screenshots/admin-reads-absender-mobil.png), [Normaler Absender gemeinsam gelesen Desktop](screenshots/admin-reads-normal-gemeinsam-desktop.png), [Normaler Absender gemeinsam gelesen mobil](screenshots/admin-reads-normal-gemeinsam-mobil.png). Synthetische Konten und Testinhalte, keine reale Installation oder Mailzustellung verändert. Migration 0017; reale Übernahme und Nutzerabnahme offen.
 
 ## Profilbilder und Initialen (Erweiterung 0.5.9)
 
@@ -96,7 +119,7 @@ Ohne gespeicherte Rollenmatrix sind Admins, Mitarbeitende und System-Admins zun�
 
 ## Lesestatus und längere Verläufe
 
-**Sent** bedeutet serverseitig gespeichert. **Read by team** bedeutet, dass mindestens eine berechtigte Person die Nutzernachricht in einer aktiven, sichtbaren Ansicht angezeigt hat. Der Ungelesen-Status ist auf der Teamseite gemeinsam: Das Team muss dieselbe Nachricht nicht mehrfach abarbeiten. Die erste lesende Person und der Zeitpunkt werden gespeichert. Teamnachrichten erhalten **Read**, sobald der Nutzer sie sichtbar angezeigt hat.
+**Sent** bedeutet serverseitig gespeichert. **Read by team** bedeutet bei Nachrichten anderer Absender als Admin/Super-Admin, dass mindestens eine berechtigte Person die Nachricht in einer aktiven, sichtbaren Ansicht angezeigt hat. Deren Ungelesen-Status bleibt auf der Teamseite gemeinsam. Für Admin-/Super-Admin-Nachrichten an MakerLab gilt ab 0.5.19 die oben beschriebene individuelle Bestätigung. Die erste Team-Lieferbestätigung und die persönlichen Bestätigungen werden getrennt geführt. Teamantworten erhalten **Read**, sobald ihr persönlicher Empfänger sie sichtbar angezeigt hat.
 
 Postfach, Mail-Link und Hintergrundabrufe allein setzen nichts gelesen. Auch innerhalb des scrollbaren Verlaufs verdeckte Nachrichten bleiben ungelesen. Signierte sitzungsgebundene Tickets und CSRF schützen die expliziten Bestätigungen. Der Server prüft aktuelle Zugriffsrechte; die Browsermeldung belegt weder tatsächliches menschliches Lesen noch Verständnis oder eine fachliche Freigabe. Ohne JavaScript funktioniert der Formularversand, aber keine automatische Gelesen-Anzeige.
 
@@ -110,7 +133,7 @@ Der Verlauf lädt zunächst bis zu 50 Nachrichten. Über **Earlier messages** ä
 
 ![Mail-Einstellungen mobil](screenshots/chat-team-einstellungen-mobil.png)
 
-Hinweise verwenden die bestehende SMTP-Konfiguration, verschlüsselte Outbox und Versandtimer. Ein Hinweis je Empfänger und ungelesener Phase; weitere Nachrichten verschieben die Frist der ältesten noch ungelesenen Nachricht nicht. Sobald ein berechtigtes Teammitglied alle Nutzernachrichten gelesen hat, werden ausstehende Teamhinweise für diese Phase verworfen. Vor jedem Versuch werden Rechte, Kontostatus, Empfängeradresse, Aktivierung und aktueller Lesestand erneut geprüft. Die Mail enthält nur einen allgemeinen Hinweis und den Login-Link zur Nachricht, keine Texte oder Betreffe aus dem Verlauf. Bereits an SMTP übergebene Mails lassen sich nicht zurückrufen; ein Absturz nach SMTP-Annahme kann wie bei der übrigen Outbox eine Wiederholung verursachen.
+Hinweise verwenden die bestehende SMTP-Konfiguration, verschlüsselte Outbox und Versandtimer. Ein Hinweis je Empfänger und ungelesener Phase; weitere Nachrichten verschieben die Frist der ältesten noch ungelesenen Nachricht nicht. Nachrichten anderer Absender als Admin/Super-Admin bleiben gemeinsam bestätigt; Admin-Nachrichten werden für jeden Mail-Empfänger persönlich geprüft. Ein Hinweis wird erst beendet, wenn für diesen Empfänger keine ungelesenen Nachrichten mehr verbleiben. Vor jedem Versuch werden Rechte, Kontostatus, Empfängeradresse, Aktivierung und aktueller Lesestand erneut geprüft. Die Mail enthält nur einen allgemeinen Hinweis und den Login-Link zur Nachricht, keine Texte oder Betreffe aus dem Verlauf. Bereits an SMTP übergebene Mails lassen sich nicht zurückrufen; ein Absturz nach SMTP-Annahme kann wie bei der übrigen Outbox eine Wiederholung verursachen.
 
 ## Update und Übernahme vorhandener Chats
 

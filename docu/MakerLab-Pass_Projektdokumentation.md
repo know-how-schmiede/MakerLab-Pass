@@ -2,9 +2,17 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.5.17 · **Stand** 6. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.5.19 · **Stand** 6. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Erweiterung 0.5.19: individuelle Lesungen für Admin-Absender
+
+Schreibt ein Admin oder Super-Admin an MakerLab, wird das Lesen auf der Teamseite je Konto bestätigt. Andere Absender behalten den gemeinsamen Team-Lesestatus. Absenderrolle beim Senden festhalten, persönliche Quittungen für Status, Polling, Zähler und Mailjobs verwenden. Bisherige Zugriffsrechte und aktive sichtbare Leseschritte erhalten; konten- und sitzungsgebundene Tickets verhindern fremde Bestätigungen. Migration 0017 erhält alte Inhalte und übernimmt nur konkret bekannte frühere Leser. [Bedienung und lokale Bilder](Chat-und-Nachrichten.md). Reales Update und Nutzerabnahme offen.
+
+## Erweiterung 0.5.18: persönliche Funktionen und Verwaltung
+
+Zwei Menügruppen mit persönlichen Funktionen oben und berechtigten Verwaltungsaufgaben darunter. Eigene Einweisungen, Fristen, Anwesenheit und Nachrichten von Modulverwaltung und Teamansichten getrennt. Richtige aktive Markierung pro Scope, keine neue Rechtevergabe, leere Verwaltungsgruppe ausblenden. Persönliche und Teamnachrichten erhalten getrennte Ungelesen-Zähler; bestehende Gesamtzahl und Leseregeln bleiben erhalten. Schema weiterhin 0016, keine neue Abhängigkeit. [Bedienung und aktuelle Bilder](Konten-und-Anmeldung.md). Reale Übernahme und Nutzerabnahme offen.
 
 ## Erweiterung 0.5.17: Archivierungsgrund und Nutzerhinweise
 

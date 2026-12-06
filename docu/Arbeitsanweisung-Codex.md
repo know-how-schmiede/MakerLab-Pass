@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.18 · **Stand:** 6. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.19 · **Stand:** 6. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
@@ -10,7 +10,15 @@ Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwes
 
 Nutzer bestätigt am 5. Dezember 2026 die Galerieansicht, das Unterbrechen/Verlassen/Wiederöffnen und die Lesebestätigung mit Benutzernamen nach einer Unterbrechung. Falscher Name verhindert die Bestätigung. Diese Abläufe als bestätigt dokumentieren; keine pauschale Abnahme aller Browser-/Offline-/Sitzungsszenarien daraus ableiten. Genaue neue Betriebsrevision und Schemaausgabe nicht genannt. Version bleibt 0.5.12, keine Codeänderung erforderlich.
 
-## Aktueller Auftrag 0.5.18: persönliche Funktionen und Verwaltung trennen
+## Aktueller Auftrag 0.5.19: Lesestatus nur bei Admin-Absendern individuell
+
+Nutzer beauftragt individuelle Lesebestätigungen, ausdrücklich nur wenn der Absender Admin oder Super-Admin ist und an MakerLab schreibt. Andere Absender behalten den gemeinsamen Team-Lesestatus. Regel serverseitig beim Senden als Nachrichteneigenschaft festhalten, nicht anhand einer später geänderten Rolle neu auswerten. Jeder berechtigte Teamleser erhält seine eigene Bestätigung; Lesen durch A darf weder Zähler, Seitenleiste noch Polling-Anzeige von B pauschal bestätigen. Sender sieht lediglich die erste Team-Lieferbestätigung. Teamantworten an einen persönlichen Empfänger behalten dessen bestehende Bestätigung.
+
+Migration 0017 ergänzt Modusfeld und persönliche Lesetabelle. Altbestand nach Rollenstand bei Migration klassifizieren, nur konkret bekannte frühere Leser übernehmen; unbekannte alte Teamleser nicht allen Konten gutschreiben. Nachrichten, bisherige Quittungen, andere Daten und Berechtigungen erhalten. Konto-/Sitzungsbindung der Lesetickets einschließlich nicht wiederverwendbarer Sitzungskennung prüfen; reine Sitzungsnummern reichen wegen möglicher Wiederverwendung nicht. POST mit CSRF, gültigem Anzeige-Ticket, aktueller Berechtigung und Sicht-/Fokusmeldung; GET schreibt keinen Lesestatus. Persönliche Quittung, erste Lieferbestätigung und Audit atomar.
+
+Optionale Mailjobs pro tatsächlich ungelesenem Empfänger fortführen und nur dessen erledigte Episode schließen. Neue Nachricht nach eigener erledigter Episode darf Hinweis erneut vorbereiten, während andere Empfänger noch warten. Bestehende gemeinsamen Regeln für normale Absender, Versandfreigabe und deduplizierte Hinweise erhalten. Beim endgültigen Löschen auch persönliche Quittungen entfernen. Neue Beschriftungen Von dir gelesen / Von einem Teammitglied gelesen auf Deutsch/Englisch; offene Seiten nach Update neu laden. Zehn neue Fachfälle und Browser mit mehreren getrennten Sitzungen; reale Übernahme und Nutzerabnahme offen.
+
+## Früherer Auftrag 0.5.18: persönliche Funktionen und Verwaltung trennen
 
 Nutzer beauftragt zwei Menüzeilen: persönliche Funktionen oben, Verwaltungsaufgaben darunter. Sichtbare Gruppen Persönlich und Verwaltung. Oben Übersicht, eigene Einweisungen, eigene Zertifikate, Gültigkeit, Anwesenheit und persönliche Nachrichten. Unten nach bestehenden Matrixrechten Konten, Module verwalten, Zertifikatsprüfung, Fristen-/Besuchsübersicht, Team-Postfach und Einstellungen. Leere Verwaltungszeile auslassen; keine Rollenrechte neu vergeben. Mobil innerhalb der Gruppen umbrechen, ohne die Reihenfolge zu vermischen.
 

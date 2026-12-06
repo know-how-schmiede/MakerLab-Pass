@@ -9,8 +9,9 @@ from sqlalchemy import func, select
 from .accounts import bp, audit, can, require_permission, now, set_setting, limit, account_scope_permission
 from .chat import (SETTINGS_KEY, settings, ready, contact_available, conversation_allowed,
                    member_for, message_body, uuid_value, send_message, unread_messages, close_read_episode,
-                   can_start_team_chat, next_conversation_id, erase_history)
-from .chat_models import Conversation, ConversationMember, ChatMessage, ChatReceipt
+                   can_start_team_chat, next_conversation_id, erase_history, receipt_time,
+                   unread_condition, unread_count_for)
+from .chat_models import Conversation, ConversationMember, ChatMessage, ChatReceipt, ChatReaderReceipt
 from .certificate_models import MailOutbox
 from .models import UserAccount, Person
 from .profile_media import avatar_view
@@ -37,22 +38,25 @@ def access(identifier):
 
 
 def display_signer():
-    return URLSafeSerializer(current_app.config["SECRET_KEY"], salt="chat-display-v3")
+    # Session integer IDs may be reused after logout. Bind display proofs to
+    # the actual session nonce as well as the current account, without exposing it.
+    return URLSafeSerializer(current_app.config["SECRET_KEY"], salt="chat-display-v4:" + g.auth_session.session_digest)
 
 
 def message_rows(conversation, member, messages):
     rows = []
     system_member = member_for(g.db, conversation.id, team=True)
     for message in messages:
-        receipt = g.db.scalar(select(ChatReceipt).where(ChatReceipt.message_id == message.id))
+        read_at = receipt_time(g.db, message, member, g.account.id)
         own = message.sender_member_id == member.id
-        ticket = display_signer().dumps([g.auth_session.id, conversation.id, member.id, message.id]) if not own and receipt.read_at is None else ""
+        ticket = display_signer().dumps([g.auth_session.id, g.account.id, conversation.id, member.id, message.id]) if not own and read_at is None else ""
+        read_label = ("Read by you" if member.member_kind == "contact" else "Read by a team member") if message.individual_team_reads else ("Read" if message.sender_member_id == system_member.id else "Read by team")
         actor = g.db.get(UserAccount, message.sender_account_id)
         person = g.db.get(Person, actor.person_id)
         legacy = g.db.get(Conversation, message.legacy_conversation_id) if message.legacy_conversation_id else None
         rows.append(dict(message=message, own=own, system=message.sender_member_id == system_member.id,
             avatar=avatar_view(actor, person),
-            author=person.first_name + " " + person.last_name, read_at=receipt.read_at, ticket=ticket,
+            author=person.first_name + " " + person.last_name, read_at=read_at, ticket=ticket, read_label=read_label,
             legacy_subject=legacy.subject if legacy else ""))
     return rows
 
@@ -69,8 +73,7 @@ def unread_state(db, account, policy):
         own = conversation.participant_account_id == account.id
         if conversation_allowed(db, conversation, policy, account, team=not own):
             member = member_for(db, conversation.id, account.id, team=not own)
-            count = db.scalar(select(func.count()).select_from(ChatReceipt).where(
-                ChatReceipt.recipient_member_id == member.id, ChatReceipt.read_at.is_(None)))
+            count = unread_count_for(db, member.id, account.id)
             counts["unread"] += count
             counts["unread_own" if own else "unread_team"] += count
     return counts
@@ -93,7 +96,7 @@ def sidebar(team, selected=None):
             continue
         member = member_for(g.db, conversation.id, g.account.id, team=team)
         entries.append(dict(conversation=conversation, name=name, avatar=avatar_view(owner, person) if team else avatar_view(None),
-            unread=len(unread_messages(g.db, member.id)),
+            unread=unread_count_for(g.db, member.id, g.account.id),
             selected=conversation.id == selected, url=url_for("accounts.chat_conversation", conversation_id=conversation.id,
                 **({"team": "1"} if team else {}))))
     return entries
@@ -210,7 +213,7 @@ def chat_conversation(conversation_id):
             first = g.db.get(ChatMessage,int(focus)) if focus else None
             if focus and (not first or first.conversation_id != conversation.id):
                 abort(404)
-            pending = unread_messages(g.db,member.id)
+            pending = unread_messages(g.db,member.id,g.account.id)
             first = first or (pending[0] if pending else None)
             messages = (g.db.scalars(query.where(ChatMessage.sequence_number >= max(1,first.sequence_number-5))
                 .order_by(ChatMessage.sequence_number).limit(50)).all() if first else
@@ -263,11 +266,12 @@ def chat_updates(conversation_id):
         abort(400)
     messages = g.db.scalars(select(ChatMessage).where(ChatMessage.conversation_id == conversation.id,
         ChatMessage.sequence_number > after).order_by(ChatMessage.sequence_number).limit(50)).all()
+    read_condition = ~unread_condition(g.account.id) if member.member_kind == "contact" else ChatReceipt.read_at.is_not(None)
     reads = g.db.scalars(select(ChatMessage.id).join(ChatReceipt).where(ChatMessage.conversation_id == conversation.id,
-        ChatReceipt.read_at.is_not(None), ChatMessage.sequence_number <= after).order_by(ChatMessage.sequence_number.desc()).limit(200)).all()
+        ChatMessage.sequence_number <= after, read_condition).order_by(ChatMessage.sequence_number.desc()).limit(200)).all()
     return jsonify(html=render_template("chat/messages.html",rows=message_rows(conversation,member,messages),chat_time=chat_time),
         last_sequence=messages[-1].sequence_number if messages else after,read_ids=reads,has_more=len(messages)==50,
-        **unread_state(g.db,g.account,g.permission_policy),conversation_unread=len(unread_messages(g.db,member.id)))
+        **unread_state(g.db,g.account,g.permission_policy),conversation_unread=len(unread_messages(g.db,member.id,g.account.id)))
 
 
 @bp.post("/messages/<int:conversation_id>/read")
@@ -283,7 +287,7 @@ def chat_read(conversation_id):
         try:
             if not isinstance(item,dict) or type(item.get("id")) is not int or not isinstance(item.get("ticket"),str): abort(400)
             identifier = item["id"]
-            if display_signer().loads(item["ticket"]) != [g.auth_session.id,conversation.id,member.id,identifier]: abort(403)
+            if display_signer().loads(item["ticket"]) != [g.auth_session.id,g.account.id,conversation.id,member.id,identifier]: abort(403)
         except BadSignature:
             abort(403)
         message = g.db.get(ChatMessage,identifier)
@@ -292,13 +296,23 @@ def chat_read(conversation_id):
         validated.append(receipt)
     changed = []
     for receipt in validated:
+        message = g.db.get(ChatMessage, receipt.message_id)
+        if message.individual_team_reads and member.member_kind == "contact":
+            if not g.db.get(ChatReaderReceipt, (message.id, g.account.id)):
+                g.db.add(ChatReaderReceipt(message_id=message.id, account_id=g.account.id, read_at=now()))
+                changed.append(message.id)
+            # Aggregate delivery only means at least one other team member read
+            # the message. It is never another reader's personal receipt.
+            if receipt.read_at is None and g.account.id != message.sender_account_id:
+                receipt.read_at, receipt.read_by_account_id = now(), g.account.id
+            continue
         if receipt.read_at is None:
             receipt.read_at,receipt.read_by_account_id = now(),g.account.id
             changed.append(receipt.message_id)
     close_read_episode(g.db,member,now())
     if changed: audit("chat.message_read",changes={"conversation_id":conversation.id,"message_ids":changed})
     return jsonify(read_ids=[r.message_id for r in validated],**unread_state(g.db,g.account,g.permission_policy),
-                   conversation_unread=len(unread_messages(g.db,member.id)))
+                   conversation_unread=len(unread_messages(g.db,member.id,g.account.id)))
 
 
 @bp.get("/messages/unread")

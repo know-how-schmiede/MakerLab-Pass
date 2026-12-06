@@ -2,11 +2,23 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.17 · **Stand:** 6. Dezember 2026
+**Version:** 0.5.19 · **Stand:** 6. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Erweiterung 0.5.19: Admin-Lesebestätigungen, Schema 0017
+
+Normaler Updateweg einschließlich Migration **0017**. Sie ergänzt den Nachrichtenmodus und persönliche Team-Lesungen. Neue Nachrichten von Admin/Super-Admin an MakerLab werden pro Teamkonto bestätigt; andere Absender behalten den gemeinsamen Status. Keine neue Bibliothek oder Dienstkonfiguration.
+
+Altbestand wird nach der Absenderrolle beim Update eingeordnet. Ein konkret bekannter alter Erstleser behält seine persönliche Bestätigung; unbekannte frühere Leser gelten nicht automatisch als bestätigt. Deshalb können alte Admin-Nachrichten bei weiteren Teamkonten wieder als ungelesen erscheinen. Vorhandene Texte, Nachrichten und alte Quittungen bleiben erhalten. Bereits offene Chatseiten nach dem Update neu laden, damit die neuen konto-/sitzungsgebundenen Anzeige-Tickets verwendet werden. Keine Anmeldung oder Sprachpräferenz wird pauschal zurückgesetzt.
+
+[Bedienung und lokale Bilder](Chat-und-Nachrichten.md). Synthetische lokale Tests mit mehreren Teamkonten und datenerhaltendem Upgrade; keine reale Installation oder Mailzustellung verändert. Reales Update und Nutzerabnahme offen.
+
+## Erweiterung 0.5.18: getrennte Menügruppen, Schema unverändert 0016
+
+Normales Anwendungsupdate verwenden. Persönliche Funktionen oben, berechtigte Verwaltungsaufgaben darunter; persönliche und Teamnachrichten mit getrennten Zählern. Keine neue Migration, Bibliothek oder Dienstkonfiguration. [Bedienung und lokale Bilder](Konten-und-Anmeldung.md). Codex hat keine reale Installation verändert; Update und Nutzerabnahme offen.
 
 ## Korrektur 0.5.17: Modulgrund, Schema 0016
 

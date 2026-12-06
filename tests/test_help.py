@@ -165,12 +165,12 @@ class HelpTest(unittest.TestCase):
             names = [row[0] for row in conn.exec_driver_sql("SELECT name FROM sqlite_master WHERE type='table' AND name NOT IN ('alembic_version','sqlite_sequence')")]
             before = {name:conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all() for name in names}
         migrate(engine); migrate(engine)
-        self.assertEqual(check_database(engine),'0016')
+        self.assertEqual(check_database(engine),'0017')
         with engine.connect() as conn:
             for name in names:
                 after = conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all()
-                if name in {'training_versions', 'trainings'}:
-                    self.assertTrue(all(row[-1] == '' for row in after))
+                if name in {'training_versions', 'trainings', 'chat_messages'}:
+                    self.assertTrue(all(row[-1] in (0, 1) if name == 'chat_messages' else row[-1] == '' for row in after))
                     after = [tuple(row[:-1]) for row in after]
                 self.assertEqual(after, before[name])
             self.assertEqual(conn.exec_driver_sql('SELECT count(*) FROM account_help_state').scalar(),0)

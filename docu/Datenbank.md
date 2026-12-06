@@ -2,7 +2,15 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.5.17 · **Stand:** 6. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0016 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.5.19 · **Stand:** 6. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0017 implementiert; spätere Erweiterungen im Entwurf
+
+## Erweiterung 0.5.19: individuelle Admin-Lesungen, Schema 0017
+
+Migration 0017 ergänzt chat_messages.individual_team_reads (nicht-null Boolean, Standard false) und chat_reader_receipts mit zusammengesetztem Primärschlüssel message_id/account_id sowie nicht-null read_at. Fremdschlüssel auf Nachricht und Konto mit ON DELETE CASCADE. Das Modusfeld wird für neue Nachrichten ausschließlich beim Senden gesetzt: tatsächliche Rolle admin/system_admin und Empfänger die gemeinsame contact-Seite. Normale Absender und Antworten an einen persönlichen Empfänger bleiben im bisherigen Modell.
+
+Bei der Migration erfolgt die Klassifikation alter Nachrichten nach dem dann vorhandenen Rollenstand, da keine historische Absenderrolle je Nachricht vorliegt. Vorhandenes read_by_account_id/read_at einer entsprechenden Teamquittung wird für genau dieses Konto übernommen. Unbekannte Leser werden nicht ergänzt. Bisherige Nachrichtenwerte und gemeinsame Quittungen bleiben erhalten. Die gemeinsame Quittung dokumentiert weiterhin die erste fremde Teamlesung für den Absender; persönliche Quittungen bestimmen den Status jedes Teamlesers.
+
+Abfragen, Zähler und Polling unterscheiden diese beiden Modi. Quittungen entstehen nur über konten-/sitzungsgebundene Anzeige-Tickets mit aktuellem Recht und CSRF. Lesung, Lieferquittung und Audit speichern atomar. Gleichzeitige Geräte desselben Kontos ergeben eine persönliche Zeile; andere Konten benötigen ihre eigene. Mailjobs verwenden den persönlichen Lesestand, soweit erforderlich. Endgültige Chatlöschung entfernt auch persönliche Zeilen. Keine Änderung bisheriger Lesezugriffsrechte oder neue Datenbank außerhalb der Anwendung; Rückkehr nur über Sicherung.
 
 ## Korrektur 0.5.17: Modulgrund, Schema 0016
 

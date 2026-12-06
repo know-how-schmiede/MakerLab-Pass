@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.18 · **Stand:** 6. Dezember 2026
+**Aktuelle Version:** 0.5.19 · **Stand:** 6. Dezember 2026
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der echte SMTP-Test bleibt auf Nutzerwunsch auf später verschoben. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
 
@@ -44,13 +44,18 @@ Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.
 | 0.5.16 | Lokal umgesetzt und geprüft; reale Übernahme offen | Kombinierte Modulfilter für Sprache/Version/Status, Teiltextsuche nach Titel/Code, Sortierung aller Datenspalten, Trefferzahl und Reset; Schema 0014 | 269 Pythonprüfungen einschließlich fünf neuer Fälle und Desktop-/Mobilbrowser mit Kombination, Unicode, numerischer Richtung, Leermenge, Neuladen, Reset und Rechtegrenzen erfolgreich; Nutzerabnahme offen |
 | 0.5.17 | Filter, Tabelle, Menü und Auf-/Zuklappen der Module vom Nutzer bestätigt; Archivkorrektur lokal geprüft | Pflichtgrund für Versions- und Modularchivierung, gekürzte persönliche Hinweise, erhaltene Nachweise; Schema 0016 | 281 Pythonprüfungen einschließlich vier neuer Fälle, datenerhaltendes Upgrade und Desktop-/Mobilbrowser erfolgreich; Übernahme/Abnahme der Korrektur offen |
 | 0.5.18 | Lokal umgesetzt und geprüft; reale Übernahme offen | Persönliche Menüzeile oben, erlaubte Verwaltung darunter; eigene/Teamansichten und Ungelesen-Zähler getrennt; Schema 0016 | 287 Pythonprüfungen einschließlich sechs neuer Fälle sowie Desktop-/Mobilbrowser mit Rollen, Scope-Markierung, Tastaturfolge und Live-Zählern erfolgreich; Nutzerabnahme offen |
+| 0.5.19 | Lokal umgesetzt und geprüft; reale Übernahme offen | Individueller Team-Lesestatus nur für Admin-/Super-Admin-Nachrichten an MakerLab; andere Absender weiterhin gemeinsam; Schema 0017 | 297 Pythonprüfungen einschließlich zehn neuer Fachfälle sowie Desktop-/Mobilbrowser mit getrennten Konten erfolgreich; Nutzerabnahme offen |
 | 0.6.0 | Geplant | Audit-Ansicht mit Filtern; vertiefte Betriebsabnahme auf Basis der frühen Installations-/Updatetests: Skripte, Konsolenübersichten, mehrere Web-Worker und Sicherung/Wiederherstellung | Protokollzugriff geschützt; GitHub-Update ohne Benutzereingriff einschließlich Migration und Bereitschaft geprüft; Fehlerfälle und Wiederherstellung im LXC erprobt |
 | 0.9.0 | Geplant | Pilot mit Grundunterweisung, FDM und CO₂-Laser, einer Station und kleiner Testgruppe | Abnahmekriterien der Projektdokumentation sind geprüft; offene Punkte sind festgehalten |
 | 1.0.0 | Geplant | Für den vereinbarten Betrieb freigegebener Umfang und Betriebsdokumentation | Hochschule hat Inhalte, Zuständigkeiten und Betrieb abgestimmt; Pilotmängel sind behoben |
 
 Die Statusangaben unterscheiden lokale Prüfungen, bestätigten Nutzerbetrieb und noch offene Abnahmen. Die [Arbeitsanweisung für Codex](Arbeitsanweisung-Codex.md) enthält die ergänzenden Anforderungen und Prüfkriterien.
 
-## Aktueller Stand 0.5.18
+## Aktueller Stand 0.5.19
+
+Nur Nachrichten von Admins/Super-Admins an MakerLab verlangen je berechtigtem Teamkonto eine eigene Lesebestätigung. Andere Absender behalten den gemeinsamen Team-Lesestatus. Anzeigen, Zähler, Polling und optionale Mailjobs folgen dieser Unterscheidung; Teamantworten an persönliche Empfänger bleiben unverändert. 297 Pythonprüfungen einschließlich zehn neuer Fachfälle und Browser mit getrennten Konten erfolgreich. [Bedienung und acht aktuelle Bilder](Chat-und-Nachrichten.md). Schema 0017 übernimmt nur bekannte bisherige Leser; offene Chatseiten nach dem Update neu laden. Reale Übernahme und Nutzerabnahme offen.
+
+## Früherer Stand 0.5.18
 
 Persönliche Funktionen in oberer Menüzeile, berechtigte Verwaltung darunter. Module und Teamansichten erhalten eigene aktive Einträge. Eigene Fristen, Anwesenheit und Nachrichten bleiben persönlich; eigene/Teamzähler werden getrennt aktualisiert. 287 Pythonprüfungen einschließlich sechs neuer Fälle und Browser mit drei Rollen, Deutsch/Englisch, Tastaturfolge und Live-Lesen erfolgreich. [Bedienung und aktuelle Bilder](Konten-und-Anmeldung.md). Schema bleibt 0016; reale Übernahme und Nutzerabnahme offen.
 

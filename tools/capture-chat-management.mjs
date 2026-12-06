@@ -72,7 +72,7 @@ try{
   await user.submit('main form',{confirm:true});
   await user.waitFor(`location.pathname==='/messages' && !document.querySelector('[data-chat-conversation]')`);
   await admin.waitFor(`document.querySelector('.chat-feed').children.length===0 && document.querySelector('.chat-compose').hidden`);
-  assert.equal(await admin.evaluate(`document.querySelector('[data-chat-unread]').dataset.count`),'0');
+  assert.equal(await admin.evaluate(`document.querySelector('[data-chat-scope=team] [data-chat-unread]').dataset.count`),'0');
   await staff.command('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
   await staff.waitFor(`document.querySelector('.chat-feed').children.length===0 && document.querySelector('.chat-compose').hidden`);
   await admin.visit(origin+'/admin');

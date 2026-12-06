@@ -206,6 +206,7 @@ class ArchiveNoticesTest(unittest.TestCase):
                 config=migration_config();config.attributes['connection']=conn
                 command.upgrade(config,'0014')
                 names=[row[0] for row in source.exec_driver_sql("SELECT name FROM sqlite_master WHERE type='table' AND name NOT IN ('alembic_version','sqlite_sequence')")]
+                names = [name for name in names if name != 'chat_reader_receipts']
                 for name in names:
                     conn.execute(Table(name,MetaData(),autoload_with=conn).delete())
                 for name in names:
@@ -217,12 +218,12 @@ class ArchiveNoticesTest(unittest.TestCase):
         with engine.connect() as conn:
             before={name:conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all() for name in names}
         migrate(engine);migrate(engine)
-        self.assertEqual(check_database(engine),'0016')
+        self.assertEqual(check_database(engine),'0017')
         with engine.connect() as conn:
             for name in names:
                 after=conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all()
-                if name in {'training_versions','trainings'}:
-                    self.assertTrue(all(row[-1]=='' for row in after))
+                if name in {'training_versions','trainings','chat_messages'}:
+                    self.assertTrue(all(row[-1] in (0, 1) if name == 'chat_messages' else row[-1]=='' for row in after))
                     after=[tuple(row[:-1]) for row in after]
                 self.assertEqual(after,before[name])
             self.assertFalse(conn.exec_driver_sql('PRAGMA foreign_key_check').first())

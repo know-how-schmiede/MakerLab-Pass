@@ -2,7 +2,15 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.17 · **Stand:** 6. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.5.19 · **Stand:** 6. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Individuelle Admin-Lesungen ab 0.5.19
+
+Nur bei Admin-/Super-Admin-Nachrichten an MakerLab zeigt der Teamleser seinen eigenen Status Von dir gelesen. Andere Konten bleiben bis zur eigenen sichtbaren Bestätigung ungelesen, auch bei Live-Aktualisierung. Der Absender sieht bei erster Teamlesung Von einem Teammitglied gelesen; normale Absender behalten Vom Team gelesen. Keine Bestätigung aller Konten suggerieren. Englische Entsprechungen Read by you / Read by a team member. Aktuelle Bilder in [Chat und Nachrichten](Chat-und-Nachrichten.md).
+
+## Zweizeiliges Hauptmenü ab 0.5.18
+
+Persönliche Funktionen in oberer Gruppe Persönlich, Verwaltungsfunktionen darunter in Verwaltung. Gruppen immer über volle Breite trennen; sichtbare kurze Gruppenbeschriftung und Trennlinie. Verwaltungsbuttons kompakter, bei normaler Desktopbreite eine Zeile je Gruppe. Mobil jede Gruppe unabhängig umbrechen; alle persönlichen Links bleiben vor der Verwaltung. Nur erlaubte Aufgaben zeigen, leere Verwaltung ausblenden. Aktive Markierung nach tatsächlicher Aufgabe und Scope: Modulverwaltung unten, eigene Einweisungen oben. Eigene und Teamnachrichten mit getrennten Hinweisen/Zählern. Aktuelle Bilder in [Konten und Anmeldung](Konten-und-Anmeldung.md).
 
 ## Klappbereiche in Meine Einweisungen, 0.5.17
 
@@ -20,7 +28,7 @@ Beschriftetes GET-Formular über der Modultabelle: gemeinsame Titel-/Codesuche, 
 
 ## Modulverwaltung ab 0.5.15
 
-Tabellarische Übersicht mit Modulcode als Zeilenkopf, Titel, Sprachkürzel, Version, letzter Änderung, Status und eindeutig beschriftetem Bearbeiten-Button. Eine Zeile je Sprach-/Versionsfassung, keine Erstell-/Archivformulare in der Übersicht. Prominente Aktion Neues Modul erstellen führt auf eine eigene Formularseite. Hauptmenü Meine Einweisungen bleibt auf Liste, Formular und Editor aktiv. Tabelle mobil innerhalb eines beschrifteten, tastaturfokussierbaren Bereichs horizontal verschieben; die Seite selbst darf nicht überlaufen. Aktuelle Laufzeitbilder stehen in [Einweisungen](Einweisungen.md).
+Tabellarische Übersicht mit Modulcode als Zeilenkopf, Titel, Sprachkürzel, Version, letzter Änderung, Status und eindeutig beschriftetem Bearbeiten-Button. Eine Zeile je Sprach-/Versionsfassung, keine Erstell-/Archivformulare in der Übersicht. Prominente Aktion Neues Modul erstellen führt auf eine eigene Formularseite. Seit 0.5.18 bleibt Hauptmenü Module verwalten in der Verwaltungszeile auf Liste, Formular und Editor aktiv. Tabelle mobil innerhalb eines beschrifteten, tastaturfokussierbaren Bereichs horizontal verschieben; die Seite selbst darf nicht überlaufen. Aktuelle Laufzeitbilder stehen in [Einweisungen](Einweisungen.md).
 
 ## Footer-Linkblöcke ab 0.5.14
 

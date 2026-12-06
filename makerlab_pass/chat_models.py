@@ -1,5 +1,5 @@
 """Persistent user-to-MakerLab threads with a shared team side."""
-from sqlalchemy import CheckConstraint, ForeignKey, Index, String, Text, UniqueConstraint, text
+from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Index, String, Text, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 from .models import Base
 
@@ -53,6 +53,7 @@ class ChatMessage(Base):
     client_message_id: Mapped[str] = mapped_column(String(36))
     body_text: Mapped[str] = mapped_column(Text)
     sent_at: Mapped[int]
+    individual_team_reads: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
     __table_args__ = (UniqueConstraint("conversation_id", "sequence_number"),
         UniqueConstraint("sender_member_id", "sender_account_id", "client_message_id"), CheckConstraint("sequence_number > 0"))
 
@@ -64,6 +65,14 @@ class ChatReceipt(Base):
     read_at: Mapped[int | None]
     read_by_account_id: Mapped[int | None] = mapped_column(ForeignKey("user_accounts.id"))
     __table_args__ = (Index("ix_chat_receipt_unread", "recipient_member_id", "read_at", "message_id"),)
+
+
+class ChatReaderReceipt(Base):
+    """Actual account reads for admin-authored messages addressed to the team."""
+    __tablename__ = "chat_reader_receipts"
+    message_id: Mapped[int] = mapped_column(ForeignKey("chat_messages.id", ondelete="CASCADE"), primary_key=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("user_accounts.id", ondelete="CASCADE"), primary_key=True)
+    read_at: Mapped[int]
 
 
 class ChatNotificationJob(Base):

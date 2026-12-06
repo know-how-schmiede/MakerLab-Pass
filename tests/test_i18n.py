@@ -151,16 +151,22 @@ class InterfaceLanguageTest(unittest.TestCase):
                 if name == 'user_accounts':
                     for row in rows:
                         row.pop('ui_language'); row.pop('chat_revision')
+                if name == 'chat_messages':
+                    for row in rows:
+                        row.pop('individual_team_reads')
                 if rows:
                     conn.execute(Table(name, MetaData(), autoload_with=conn).insert(), rows)
             before = {name: conn.execute(text(f'SELECT * FROM {name} ORDER BY 1')).all() for name in tables}
             accounts = conn.execute(text('SELECT * FROM user_accounts ORDER BY id')).all()
         migrate(self.engine)
         migrate(self.engine)
-        self.assertEqual(check_database(self.engine), '0016')
+        self.assertEqual(check_database(self.engine), '0017')
         with self.engine.connect() as conn:
             for name in tables:
-                self.assertEqual(conn.execute(text(f'SELECT * FROM {name} ORDER BY 1')).all(), before[name])
+                after = conn.execute(text(f'SELECT * FROM {name} ORDER BY 1')).all()
+                if name == 'chat_messages':
+                    after = [tuple(row[:-1]) for row in after]
+                self.assertEqual(after, before[name])
             after = conn.execute(text('SELECT * FROM user_accounts ORDER BY id')).all()
             self.assertEqual([tuple(row[:-2]) for row in after], [tuple(row) for row in accounts])
             self.assertTrue(all(tuple(row[-2:]) == ('en', 0) for row in after))

@@ -2,9 +2,19 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.18
+**Aktuelle Version:** 0.5.19
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 6. Dezember 2026 — Version 0.5.19 — Individuelle Team-Lesebestätigung für Admin-Absender
+
+- Nutzer präzisiert: Nur Nachrichten, die ein Admin oder Super-Admin an MakerLab sendet, bekommen einen individuellen Lesestatus je berechtigtem Teamkonto. Nachrichten anderer Absender bleiben gemeinsam bestätigt. Modus beim Senden aus der tatsächlichen Rolle und Team-Empfängerseite speichern; spätere Rollenwechsel wirken nicht rückwirkend.
+- Eigene Bestätigung in Nachricht, Seitenleiste, Ungelesen-Zähler und Polling verwenden. Lesen durch A bestätigt B nicht. Empfangene Admin-Nachrichten zeigen Von dir gelesen; der Absender erhält bei erster fremder Teamlesung Von einem Teammitglied gelesen. Teamantworten bleiben ihrem persönlichen Empfänger zugeordnet.
+- Signierte Lesetickets an Konto und konkrete Sitzung gebunden; wiederverwendbare Sitzungsnummer allein genügt nicht. Sicht-/Fokusmeldung, CSRF und aktuelle Rechte weiterhin erforderlich. Persönliche Lesung, erste Lieferbestätigung und Audit atomar, parallele/wiederholte Bestätigungen idempotent. Endgültiges Löschen entfernt persönliche Quittungen mit.
+- Mailhinweise bei Admin-Absendern pro Empfänger nach dessen eigenem Lesestand fortführen, bei anderen Absendern gemeinsames Verhalten erhalten. Lesen durch A beendet keinen offenen Hinweis von B; neuer ungelesener Zugang nach eigener erledigter Episode wieder vorbereitbar. Kein echter Mailversand eingerichtet oder ausgelöst.
+- Migration 0017 ergänzt chat_messages.individual_team_reads und chat_reader_receipts. Altbestand anhand aktueller Absenderrolle klassifizieren, nur konkret bekannten früheren Erstleser übernehmen. Nachrichten und vorhandene gemeinsame Quittungen erhalten; fehlende individuelle Altnachweise bleiben ungelesen.
+- Zehn neue Fachfälle zu beiden Adminrollen, anderen Absenderrollen, Rollenwechsel, Ticketisolation/Fokus/Audit-Rollback, Rechteentzug, Mailjobs, parallelen Sitzungen, Löschung, persönlicher Teamantwort und befülltem Upgrade erfolgreich. Browser bei 1440/390 px: A liest, B bleibt ungelesen in Nachricht/Poll/Zähler, B bestätigt erst bei eigener sichtbarer Ansicht; normale Nutzernachricht bleibt gemeinsam gelesen. Acht Bilder in [Chat und Nachrichten](Chat-und-Nachrichten.md), zweiter Leser Desktop und erster Leser mobil visuell geprüft.
+- Dokumentationsprüfung mit 98 Dokumenten und 738 lokalen Verweisen, JavaScript-Syntaxprüfung und git diff --check erfolgreich. Zentrale Version 0.5.19, Schema 0017. Keine neue Abhängigkeit oder reale Installation, Konten, Chats oder Mailkonfiguration verändert. Reales Update und Nutzerabnahme offen.
 
 ## 6. Dezember 2026 — Version 0.5.18 — Persönliches Menü und Verwaltung in getrennten Zeilen
 

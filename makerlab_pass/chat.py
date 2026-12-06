@@ -2,11 +2,11 @@
 import json
 import time
 from uuid import UUID
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import and_, delete, exists, func, or_, select
 from sqlalchemy.orm import Session
 
 from .accounts import account_setup_complete, account_scope_permission
-from .chat_models import Conversation, ConversationMember, ChatMessage, ChatReceipt, ChatNotificationJob, ChatIdSequence
+from .chat_models import Conversation, ConversationMember, ChatMessage, ChatReceipt, ChatReaderReceipt, ChatNotificationJob, ChatIdSequence
 from .certificate_models import MailOutbox
 from .models import AuditEvent, UserAccount
 from .notifications import effective_mail, queue, read_setting
@@ -78,6 +78,7 @@ def erase_history(db, conversation):
     db.execute(delete(ChatNotificationJob).where(jobs))
     if outbox_ids:
         db.execute(delete(MailOutbox).where(MailOutbox.id.in_(outbox_ids), MailOutbox.template_key == "chat"))
+    db.execute(delete(ChatReaderReceipt).where(ChatReaderReceipt.message_id.in_(messages)))
     db.execute(delete(ChatReceipt).where(ChatReceipt.message_id.in_(messages)))
     db.execute(delete(ChatMessage).where(ChatMessage.conversation_id.in_(identifiers)))
     db.execute(delete(ConversationMember).where(ConversationMember.conversation_id.in_(identifiers)))
@@ -105,10 +106,51 @@ def member_for(db, conversation_id, account_id=None, *, team=False):
         query.where(ConversationMember.member_kind == "participant", ConversationMember.account_id == account_id))
 
 
-def unread_messages(db, member_id):
-    return db.scalars(select(ChatMessage).join(ChatReceipt, ChatReceipt.message_id == ChatMessage.id).where(
-        ChatReceipt.recipient_member_id == member_id, ChatReceipt.read_at.is_(None))
-        .order_by(ChatMessage.sequence_number)).all()
+def unread_condition(reader_id):
+    personally_read = exists().where(ChatReaderReceipt.message_id == ChatMessage.id,
+                                     ChatReaderReceipt.account_id == reader_id)
+    return or_(and_(ChatMessage.individual_team_reads.is_(True), ~personally_read),
+               and_(ChatMessage.individual_team_reads.is_(False), ChatReceipt.read_at.is_(None)))
+
+
+def unread_count_for(db, member_id, reader_id):
+    return db.scalar(select(func.count()).select_from(ChatMessage).join(ChatReceipt,
+        ChatReceipt.message_id == ChatMessage.id).where(ChatReceipt.recipient_member_id == member_id,
+                                                       unread_condition(reader_id)))
+
+
+def unread_messages(db, member_id, reader_id=None):
+    query = select(ChatMessage).join(ChatReceipt, ChatReceipt.message_id == ChatMessage.id).where(
+        ChatReceipt.recipient_member_id == member_id)
+    if reader_id is not None:
+        return db.scalars(query.where(unread_condition(reader_id))
+            .order_by(ChatMessage.sequence_number)).all()
+    # Keep an episode open while any eligible recipient still has an unread
+    # individual message, regardless of another reader's acknowledgement.
+    candidates = db.scalars(query.where(or_(ChatMessage.individual_team_reads.is_(True),
+        ChatReceipt.read_at.is_(None))).order_by(ChatMessage.sequence_number)).all()
+    if not any(message.individual_team_reads for message in candidates):
+        return candidates
+    member = db.get(ConversationMember, member_id)
+    conversation = db.get(Conversation, member.conversation_id)
+    _, policy = load_policy(db)
+    readers = {account.id for account in db.scalars(select(UserAccount))
+               if account.id != conversation.participant_account_id
+               and conversation_allowed(db, conversation, policy, account, team=True)}
+    read_by = {}
+    for message_id, account_id in db.execute(select(ChatReaderReceipt.message_id, ChatReaderReceipt.account_id)
+            .where(ChatReaderReceipt.message_id.in_([message.id for message in candidates]))):
+        read_by.setdefault(message_id, set()).add(account_id)
+    return [message for message in candidates if not message.individual_team_reads
+            or readers - read_by.get(message.id, set())]
+
+
+def receipt_time(db, message, member, reader_id):
+    if message.individual_team_reads and member.member_kind == "contact":
+        receipt = db.get(ChatReaderReceipt, (message.id, reader_id))
+    else:
+        receipt = db.scalar(select(ChatReceipt).where(ChatReceipt.message_id == message.id))
+    return receipt.read_at if receipt else None
 
 
 def uuid_value(value):
@@ -140,7 +182,8 @@ def send_message(db, conversation, sender, client_id, body, timestamp, actor_id)
     sequence = (db.scalar(select(func.max(ChatMessage.sequence_number)).where(
         ChatMessage.conversation_id == conversation.id)) or 0) + 1
     message = ChatMessage(conversation_id=conversation.id, sequence_number=sequence,
-        sender_member_id=sender.id, sender_account_id=actor_id, client_message_id=client_id, body_text=body, sent_at=timestamp)
+        sender_member_id=sender.id, sender_account_id=actor_id, client_message_id=client_id, body_text=body, sent_at=timestamp,
+        individual_team_reads=recipient.member_kind == "contact" and db.get(UserAccount, actor_id).role in {"admin", "system_admin"})
     db.add(message)
     db.flush()
     db.add(ChatReceipt(message_id=message.id, recipient_member_id=recipient.id))
@@ -149,10 +192,10 @@ def send_message(db, conversation, sender, client_id, body, timestamp, actor_id)
 
 
 def close_read_episode(db, member, timestamp):
-    pending = unread_messages(db, member.id)
     jobs = db.scalars(select(ChatNotificationJob).where(ChatNotificationJob.recipient_member_id == member.id,
                                                      ChatNotificationJob.episode_number == member.episode_number)).all()
     for job in jobs:
+        pending = unread_messages(db, member.id, job.recipient_account_id)
         if pending:
             job.first_unread_message_id = pending[0].id
             job.due_at = pending[0].sent_at + settings(db)["unread_delay_minutes"] * 60
@@ -198,16 +241,23 @@ def prepare_chat_notifications(engine, config):
             for account in mail_recipients(db, conversation, member, policy, values):
                 if not account.email_verified_at:
                     continue
+                unread = unread_messages(db, member.id, account.id)
+                if not unread:
+                    continue
+                due = unread[0].sent_at + values["unread_delay_minutes"] * 60
+                if due > timestamp:
+                    continue
                 job = db.scalar(select(ChatNotificationJob).where(ChatNotificationJob.recipient_member_id == member.id,
                     ChatNotificationJob.episode_number == member.episode_number, ChatNotificationJob.recipient_account_id == account.id))
                 if job:
                     item = db.get(MailOutbox, job.outbox_id)
-                    if job.notified_at or job.episode_closed_at or item.status != "cancelled":
+                    if not job.episode_closed_at and (job.notified_at or item.status != "cancelled"):
                         continue
                 item = queue(db, config, account, "chat", {"conversation_id": conversation.id,
                     "member_id": member.id, "episode": member.episode_number})
                 if job:
                     job.outbox_id, job.first_unread_message_id, job.due_at = item.id, unread[0].id, due
+                    job.notified_at, job.episode_closed_at = None, None
                 else:
                     db.add(ChatNotificationJob(recipient_member_id=member.id, recipient_account_id=account.id,
                         episode_number=member.episode_number, first_unread_message_id=unread[0].id, due_at=due, outbox_id=item.id))
@@ -229,7 +279,7 @@ def chat_delivery_state(db, account, payload, timestamp):
         return "cancel", None, None
     job = db.scalar(select(ChatNotificationJob).where(ChatNotificationJob.recipient_member_id == member.id,
         ChatNotificationJob.episode_number == member.episode_number, ChatNotificationJob.recipient_account_id == account.id))
-    unread = unread_messages(db, member.id)
+    unread = unread_messages(db, member.id, account.id)
     if not unread or not job or job.notified_at or job.episode_closed_at:
         return "cancel", None, None
     due = unread[0].sent_at + values["unread_delay_minutes"] * 60

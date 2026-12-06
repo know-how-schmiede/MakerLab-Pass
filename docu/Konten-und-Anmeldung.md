@@ -2,7 +2,33 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.17 · **Stand:** 6. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.5.19 · **Stand:** 6. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+
+## Persönliche und Verwaltungsmenüs ab 0.5.18
+
+Das Hauptmenü trennt zwei beschriftete Zeilen:
+
+| Oben: Persönlich | Unten: Verwaltung, nach Berechtigung |
+| --- | --- |
+| Übersicht | Konten |
+| Meine Einweisungen | Module verwalten |
+| Zertifikate | Zertifikatsprüfung |
+| Gültigkeit für eigene Nachweise | Fristenübersicht für Teilnehmende |
+| Eigene Anwesenheit | Besuchsübersicht für Teilnehmende |
+| Persönliche Nachrichten mit dem MakerLab | Gemeinsames Team-Postfach |
+| | Einstellungen |
+
+Die Verwaltungszeile erscheint nur, wenn mindestens eine ihrer Funktionen freigegeben ist. Auch berechtigte Hiwis/Mitarbeitende sehen ausschließlich ihre erlaubten Aufgaben. Teilnehmende haben nur die obere Zeile. Auf schmalen Bildschirmen können beide Gruppen intern umbrechen; persönliche Funktionen bleiben vor der Verwaltung.
+
+![Persönliche Funktionen oben, Verwaltung darunter, synthetischer Admin-Desktoptest](screenshots/navigation-admin-desktop.png)
+
+**Module verwalten** markiert jetzt den eigenen Eintrag in der Verwaltungszeile; **Meine Einweisungen** bezeichnet die eigenen Lerninhalte. **Gültigkeit**, **Anwesenheit** und **Nachrichten** oben öffnen persönliche Ansichten. Die drei entsprechenden Verwaltungseinträge öffnen die Teamansichten. Die aktive Markierung folgt jeweils dem tatsächlichen Bereich. Beim Zurückgehen im persönlichen Chat bleibt die persönliche Ansicht erhalten; der Wechsel zum Team-Postfach ist weiterhin möglich.
+
+Persönliche Nachrichten und Team-Postfach zeigen getrennte Ungelesen-Zähler. Lesen eines persönlichen Gesprächs verändert den Teamzähler nicht und umgekehrt. Lesen bleibt an die bisherigen sichtbaren, fokussierten Nachrichten gebunden; ein Menüaufruf allein bestätigt keine Nachricht.
+
+![Teilnehmende ohne Verwaltungszeile, synthetischer Mobiltest](screenshots/navigation-teilnehmer-mobil.png)
+
+Weitere Ansichten: [Admin mobil](screenshots/navigation-admin-mobil.png), [Teilnehmende Desktop](screenshots/navigation-teilnehmer-desktop.png), [Module Desktop](screenshots/navigation-module-desktop.png), [Module mobil](screenshots/navigation-module-mobil.png), [Mitarbeitende Desktop](screenshots/navigation-staff-desktop.png), [Mitarbeitende mobil](screenshots/navigation-staff-mobil.png), [Englisch Desktop](screenshots/navigation-english-desktop.png), [Englisch mobil](screenshots/navigation-english-mobil.png). Synthetische Konten und Testinhalte, keine reale Installation verändert. Schema bleibt 0016; reale Übernahme und Nutzerabnahme offen.
 
 ## Erste Schritte und Hilfe ab 0.5.13
 

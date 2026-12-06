@@ -30,7 +30,7 @@
   const id=panel.dataset.chatConversation,feed=panel.querySelector('.chat-feed'),form=panel.querySelector('form'),status=panel.querySelector('#chat-status');
   const side=panel.dataset.team==='1'?'team=1&':'';
   const updateThread=data=>{const pill=document.querySelector('[aria-current=page] [data-thread-unread]');if(pill){pill.textContent=data.conversation_unread;pill.hidden=!data.conversation_unread;}};
-  const markRead=element=>{element.removeAttribute('data-read-ticket');element.querySelector('[data-delivery]').textContent=t(element.dataset.system==='true'?'Read':'Read by team');};
+  const markRead=element=>{element.removeAttribute('data-read-ticket');element.querySelector('[data-delivery]').textContent=element.dataset.readLabel||t(element.dataset.system==='true'?'Read':'Read by team');};
   let after=Number(panel.dataset.lastSequence),polling=false,reading=false,sending=false,lastActivity=0,stopped=false;
   const fail=error=>{status.textContent=error.message;if(error.denied){stopped=true;feed.replaceChildren();form.elements.body.value='';form.hidden=true;document.querySelector('.chat-sidebar')?.replaceChildren();document.querySelector('.chat-room-heading')?.replaceChildren();updateBadge(0);json('/messages/unread').then(data=>updateBadge(data)).catch(()=>{});}};
   const unreadElements=()=>[...feed.querySelectorAll('[data-read-ticket]')];

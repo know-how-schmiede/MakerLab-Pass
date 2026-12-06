@@ -4,9 +4,13 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.5.17** · **Status: gallery, resumed reading and name validation confirmed by the user; further operational acceptance open; real email tests deferred**
+**Version: 0.5.19** · **Status: gallery, resumed reading and name validation confirmed by the user; further operational acceptance open; real email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
+
+Version 0.5.19 tracks each team account's own read confirmation for messages sent to MakerLab by an admin or super-admin. Reading such a message no longer clears other team accounts' unread indicators or pending notifications. Messages from other roles keep the shared team read status. Migration 0017 preserves existing messages and credits only known previous readers; reload open chat pages after updating. See the [chat guide](docu/Chat-und-Nachrichten.md).
+
+Version 0.5.18 separates personal navigation in the upper row from permission-controlled administration below. Own training, validity, attendance and messages use personal views; modules and participant/team views have separate administration entries and active highlights. Personal and team inbox unread counts stay separate. Existing permissions and read-receipt rules are preserved; schema remains 0016 with no new dependencies. See the [navigation guide](docu/Konten-und-Anmeldung.md).
 
 Version 0.5.17 requires reasons for archiving an instruction version or an entire module. Participant notices are now concise: instruction, reason and the next step. Module reasons take precedence when the whole module is archived; existing version reasons and record validity remain intact. Migration 0015 adds version reasons and migration 0016 adds module reasons. The user confirmed module filters, the table and menu highlighting; acceptance of this archive correction remains open. See the [instruction guide](docu/Einweisungen.md).
 
