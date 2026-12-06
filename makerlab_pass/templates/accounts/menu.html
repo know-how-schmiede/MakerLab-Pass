@@ -1,25 +1,46 @@
-{% macro item(endpoint, label, icon, active=false, messages=false) -%}
-<a class="menu-item{{ ' chat-nav-link' if messages else '' }}" href="{{ url_for(endpoint) }}"{% if active %} aria-current="page"{% endif %}>
+{% macro item(endpoint, label, icon, active=false, messages=false, scope=none, unread=0) -%}
+<a class="menu-item{{ ' chat-nav-link' if messages else '' }}" href="{{ url_for(endpoint, scope=scope) }}"{% if messages %} data-chat-scope="{{ 'team' if scope == 'team' else 'own' }}"{% endif %}{% if active %} aria-current="page"{% endif %}>
   <svg class="menu-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="{{ icon }}"/></svg>
   <span>{{ _(label) }}</span>
-  {% if messages %}<span class="chat-nav-indicator" data-chat-indicator{% if not chat_unread %} hidden{% endif %}><svg class="chat-nav-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4V4Z"/></svg><span class="sr-only" data-chat-unread-label>{{ _("%(count)s unread message" if chat_unread == 1 else "%(count)s unread messages", count=chat_unread) }}</span></span><span data-chat-unread data-count="{{ chat_unread }}" aria-hidden="true">{{ ' (' ~ chat_unread ~ ')' if chat_unread else '' }}</span>{% endif %}
+  {% if messages %}<span class="chat-nav-indicator" data-chat-indicator{% if not unread %} hidden{% endif %}><svg class="chat-nav-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4V4Z"/></svg><span class="sr-only" data-chat-unread-label>{{ _("%(count)s unread message" if unread == 1 else "%(count)s unread messages", count=unread) }}</span></span><span data-chat-unread data-count="{{ unread }}" aria-hidden="true">{{ ' (' ~ unread ~ ')' if unread else '' }}</span>{% endif %}
 </a>
 {%- endmacro %}
+{% set ready_account = account and account.status == 'active' and account_setup_complete(account) and not account.must_change_password %}
+{% set accounts_menu = ready_account and (can('accounts.read_participants') or can('accounts.read_team') or can('accounts.protected')) %}
+{% set settings_menu = ready_account and (can('settings.domains') or can('mail.status') or can('settings.system') or can('permissions.manage') or can('training.defaults') or can('mail.configure') or can('notifications.training') or can('certificates.configure') or can('activities.manage') or can('stations.manage') or can('chat.settings')) %}
+{% set team_chat = ready_account and account.role != 'participant' and can('chat.contact') %}
+{% set messages_page = request.path == '/messages' or request.path.startswith('/messages/') %}
+{% set team_messages_page = messages_page and team_chat and (team if team is defined else (request.args.get('team') == '1' or (request.endpoint == 'accounts.chat_inbox' and request.args.get('scope') != 'own'))) %}
+{% set admin_menu = ready_account and (accounts_menu or settings_menu or can('training.manage') or can('certificates.review') or can('expiry.view') or can('attendance.view') or team_chat) %}
 <nav class="wrap account-nav" aria-label="{{ _('Main') }}">
+  <div class="account-menu-row"{% if account %} role="group" aria-labelledby="personal-menu-heading"{% endif %}>
+    {% if account %}<span class="menu-row-label" id="personal-menu-heading">{{ _('Personal') }}</span>{% endif %}
+    <div class="account-menu-items" data-menu-personal>
 {% if account %}
-  {% if account.must_change_password %}{{ item('accounts.first_password', 'Change password', 'M7 10V7a5 5 0 0 1 10 0v3 M5 10h14v11H5Z', true) }}{% else %}{{ item('accounts.portal', 'Overview', 'M3 11 12 3l9 8 M5 10v11h14V10 M9 21v-7h6v7', request.endpoint == 'accounts.portal') }}{% endif %}
-  {% if account.status == 'active' and account_setup_complete(account) and not account.must_change_password %}
-    {% if can('training.own') %}{{ item('accounts.training_list', 'My Training', 'M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3Z M12 6v16', request.path.startswith('/training/') or request.path == '/training' or request.path.startswith('/admin/training')) }}{% endif %}
-    {% if can('accounts.read_participants') or can('accounts.read_team') or can('accounts.protected') %}{{ item('accounts.administration', 'Accounts', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M18 4a4 4 0 0 1 0 7 M22 21v-2a4 4 0 0 0-3-4', request.path == '/admin' or request.path.startswith('/admin/accounts/')) }}{% endif %}
-    {% if can('settings.domains') or can('mail.status') or can('settings.system') or can('permissions.manage') or can('training.defaults') or can('mail.configure') or can('notifications.training') or can('certificates.configure') or can('activities.manage') or can('stations.manage') or can('chat.settings') %}{{ item('accounts.settings', 'Settings', 'M4 6h16 M4 12h16 M4 18h16 M8 3v6 M16 9v6 M10 15v6', request.path == '/admin/settings' or request.path.startswith('/admin/settings/')) }}{% endif %}
-    {% if can('certificates.own') %}{{ item('accounts.certificates', 'Certificates', 'M6 3h12v12H6Z M9 15l-1 7 4-2 4 2-1-7 M9 7h6 M9 11h6', request.path == '/certificates' or request.path.startswith('/certificates/')) }}{% endif %}
-    {% if can('certificates.review') %}{{ item('accounts.certificate_review_list', 'Certificate review', 'M9 3H5v18h14V3h-4 M9 2h6v4H9Z M8 13l3 3 5-6', request.path == '/admin/certificates' or request.path.startswith('/admin/certificates/')) }}{% endif %}
-    {{ item('accounts.expiry_overview', 'Expiry', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 7v5l3 2', request.endpoint == 'accounts.expiry_overview') }}
-    {% if can('attendance.own') %}{{ item('accounts.attendance_overview', 'Attendance', 'M4 5h16v16H4Z M8 2v6 M16 2v6 M4 10h16 M8 15l3 3 5-5', request.endpoint == 'accounts.attendance_overview') }}{% endif %}
-    {% if can('chat.use') %}{{ item('accounts.chat_inbox', 'Messages', 'M3 3h18v14H9l-6 4Z M7 8h10 M7 12h7', request.path == '/messages' or request.path.startswith('/messages/'), true) }}{% endif %}
-  {% endif %}
-{% else %}
-  {{ item('accounts.login', 'Sign in', 'M14 3h7v18h-7 M3 12h13 M11 7l5 5-5 5', request.endpoint == 'accounts.login') }}
-  {{ item('accounts.register', 'Create account', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M20 6v6 M17 9h6', request.endpoint == 'accounts.register') }}
+{% if account.must_change_password %}{{ item('accounts.first_password', 'Change password', 'M7 10V7a5 5 0 0 1 10 0v3 M5 10h14v11H5Z', true) }}{% else %}{{ item('accounts.portal', 'Overview', 'M3 11 12 3l9 8 M5 10v11h14V10 M9 21v-7h6v7', request.endpoint == 'accounts.portal') }}{% endif %}
+{% if ready_account %}
+{% if can('training.own') %}{{ item('accounts.training_list', 'My Training', 'M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3Z M12 6v16', request.path.startswith('/training/') or request.path == '/training') }}{% endif %}
+{% if can('certificates.own') %}{{ item('accounts.certificates', 'Certificates', 'M6 3h12v12H6Z M9 15l-1 7 4-2 4 2-1-7 M9 7h6 M9 11h6', request.path == '/certificates' or request.path.startswith('/certificates/')) }}{% endif %}
+{{ item('accounts.expiry_overview', 'Expiry', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 7v5l3 2', request.endpoint == 'accounts.expiry_overview' and request.args.get('scope', 'own') == 'own') }}
+{% if can('attendance.own') %}{{ item('accounts.attendance_overview', 'Attendance', 'M4 5h16v16H4Z M8 2v6 M16 2v6 M4 10h16 M8 15l3 3 5-5', request.endpoint == 'accounts.attendance_overview' and request.values.get('scope') != 'team') }}{% endif %}
+{% if can('chat.use') %}{{ item('accounts.chat_inbox', 'Messages', 'M3 3h18v14H9l-6 4Z M7 8h10 M7 12h7', messages_page and not team_messages_page, true, scope='own' if team_chat else none, unread=chat_unread_own) }}{% endif %}
 {% endif %}
+{% else %}
+{{ item('accounts.login', 'Sign in', 'M14 3h7v18h-7 M3 12h13 M11 7l5 5-5 5', request.endpoint == 'accounts.login') }}
+{{ item('accounts.register', 'Create account', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M20 6v6 M17 9h6', request.endpoint == 'accounts.register') }}
+{% endif %}
+    </div>
+  </div>
+  {% if admin_menu %}<div class="account-menu-row account-menu-admin" role="group" aria-labelledby="admin-menu-heading">
+    <span class="menu-row-label" id="admin-menu-heading">{{ _('Administration') }}</span>
+    <div class="account-menu-items" data-menu-admin>
+{% if accounts_menu %}{{ item('accounts.administration', 'Accounts', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M18 4a4 4 0 0 1 0 7 M22 21v-2a4 4 0 0 0-3-4', request.path == '/admin' or request.path.startswith('/admin/accounts/')) }}{% endif %}
+{% if can('training.manage') %}{{ item('accounts.training_administration', 'Manage modules', 'M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3Z M12 6v16', request.path.startswith('/admin/training')) }}{% endif %}
+{% if can('certificates.review') %}{{ item('accounts.certificate_review_list', 'Certificate review', 'M9 3H5v18h14V3h-4 M9 2h6v4H9Z M8 13l3 3 5-6', request.path == '/admin/certificates' or request.path.startswith('/admin/certificates/')) }}{% endif %}
+{% if can('expiry.view') %}{{ item('accounts.expiry_overview', 'Participant validity', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 7v5l3 2', request.endpoint == 'accounts.expiry_overview' and request.args.get('scope', 'own') != 'own', scope='team') }}{% endif %}
+{% if can('attendance.view') %}{{ item('accounts.attendance_overview', 'Participant visits', 'M4 5h16v16H4Z M8 2v6 M16 2v6 M4 10h16 M8 15l3 3 5-5', request.endpoint == 'accounts.attendance_overview' and request.values.get('scope') == 'team', scope='team') }}{% endif %}
+{% if team_chat %}{{ item('accounts.chat_inbox', 'Team inbox', 'M3 3h18v14H9l-6 4Z M7 8h10 M7 12h7', team_messages_page, true, scope='team', unread=chat_unread_team) }}{% endif %}
+{% if settings_menu %}{{ item('accounts.settings', 'Settings', 'M4 6h16 M4 12h16 M4 18h16 M8 3v6 M16 9v6 M10 15v6', request.path == '/admin/settings' or request.path.startswith('/admin/settings/')) }}{% endif %}
+    </div>
+  </div>{% endif %}
 </nav>

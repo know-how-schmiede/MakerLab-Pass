@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.17 · **Stand:** 6. Dezember 2026
+**Aktuelle Version:** 0.5.18 · **Stand:** 6. Dezember 2026
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der echte SMTP-Test bleibt auf Nutzerwunsch auf später verschoben. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
 
@@ -42,16 +42,21 @@ Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.
 | 0.5.14 | Lokal umgesetzt und geprüft; reale Übernahme offen | Zwei Footer-Linkblöcke: eigene Links und rechts Impressum/Datenschutz/Hilfe; ohne Unterstreichung, mobil untereinander; Schema 0014 | 21 bestehende Fachprüfungen und Browser bei 1440/1024/768/390/320 px erfolgreich; reale Abnahme offen |
 | 0.5.15 | Lokal umgesetzt und geprüft; reale Übernahme offen | Modulverwaltung als Tabelle, eigenes Erstellformular, richtige Menümarkierung, belegte Änderungsdaten; Schema 0014 | 264 Pythonprüfungen, darunter vier neue Fälle, und Desktop-/Mobilbrowser mit Erstellen, Duplikatfehler, Sprachkopie und Rechtegrenzen; Nutzerabnahme offen |
 | 0.5.16 | Lokal umgesetzt und geprüft; reale Übernahme offen | Kombinierte Modulfilter für Sprache/Version/Status, Teiltextsuche nach Titel/Code, Sortierung aller Datenspalten, Trefferzahl und Reset; Schema 0014 | 269 Pythonprüfungen einschließlich fünf neuer Fälle und Desktop-/Mobilbrowser mit Kombination, Unicode, numerischer Richtung, Leermenge, Neuladen, Reset und Rechtegrenzen erfolgreich; Nutzerabnahme offen |
-| 0.5.17 | Filter, Tabelle und Menü vom Nutzer bestätigt; Archivkorrektur lokal geprüft | Pflichtgrund für Versions- und Modularchivierung, gekürzte persönliche Hinweise, erhaltene Nachweise; Schema 0016 | 281 Pythonprüfungen einschließlich vier neuer Fälle, datenerhaltendes Upgrade und Desktop-/Mobilbrowser erfolgreich; Übernahme/Abnahme der Korrektur offen |
+| 0.5.17 | Filter, Tabelle, Menü und Auf-/Zuklappen der Module vom Nutzer bestätigt; Archivkorrektur lokal geprüft | Pflichtgrund für Versions- und Modularchivierung, gekürzte persönliche Hinweise, erhaltene Nachweise; Schema 0016 | 281 Pythonprüfungen einschließlich vier neuer Fälle, datenerhaltendes Upgrade und Desktop-/Mobilbrowser erfolgreich; Übernahme/Abnahme der Korrektur offen |
+| 0.5.18 | Lokal umgesetzt und geprüft; reale Übernahme offen | Persönliche Menüzeile oben, erlaubte Verwaltung darunter; eigene/Teamansichten und Ungelesen-Zähler getrennt; Schema 0016 | 287 Pythonprüfungen einschließlich sechs neuer Fälle sowie Desktop-/Mobilbrowser mit Rollen, Scope-Markierung, Tastaturfolge und Live-Zählern erfolgreich; Nutzerabnahme offen |
 | 0.6.0 | Geplant | Audit-Ansicht mit Filtern; vertiefte Betriebsabnahme auf Basis der frühen Installations-/Updatetests: Skripte, Konsolenübersichten, mehrere Web-Worker und Sicherung/Wiederherstellung | Protokollzugriff geschützt; GitHub-Update ohne Benutzereingriff einschließlich Migration und Bereitschaft geprüft; Fehlerfälle und Wiederherstellung im LXC erprobt |
 | 0.9.0 | Geplant | Pilot mit Grundunterweisung, FDM und CO₂-Laser, einer Station und kleiner Testgruppe | Abnahmekriterien der Projektdokumentation sind geprüft; offene Punkte sind festgehalten |
 | 1.0.0 | Geplant | Für den vereinbarten Betrieb freigegebener Umfang und Betriebsdokumentation | Hochschule hat Inhalte, Zuständigkeiten und Betrieb abgestimmt; Pilotmängel sind behoben |
 
 Die Statusangaben unterscheiden lokale Prüfungen, bestätigten Nutzerbetrieb und noch offene Abnahmen. Die [Arbeitsanweisung für Codex](Arbeitsanweisung-Codex.md) enthält die ergänzenden Anforderungen und Prüfkriterien.
 
-## Aktueller Stand 0.5.17
+## Aktueller Stand 0.5.18
 
-Meine Einweisungen mit vier Klappbereichen: Nachweise und Module standardmäßig offen, danach Durchläufe und Archiv geschlossen. Direktlinks öffnen das passende Ziel. 27 bestehende Prüfungen und Desktop-/Mobilbrowser erfolgreich; Abnahme dieser Anzeigeänderung offen. Schema bleibt 0016.
+Persönliche Funktionen in oberer Menüzeile, berechtigte Verwaltung darunter. Module und Teamansichten erhalten eigene aktive Einträge. Eigene Fristen, Anwesenheit und Nachrichten bleiben persönlich; eigene/Teamzähler werden getrennt aktualisiert. 287 Pythonprüfungen einschließlich sechs neuer Fälle und Browser mit drei Rollen, Deutsch/Englisch, Tastaturfolge und Live-Lesen erfolgreich. [Bedienung und aktuelle Bilder](Konten-und-Anmeldung.md). Schema bleibt 0016; reale Übernahme und Nutzerabnahme offen.
+
+## Früherer Stand 0.5.17
+
+Meine Einweisungen mit vier Klappbereichen: Nachweise und Module standardmäßig offen, danach Durchläufe und Archiv geschlossen. Direktlinks öffnen das passende Ziel. 27 bestehende Prüfungen und Desktop-/Mobilbrowser erfolgreich; Auf-/Zuklappen der Module vom Nutzer bestätigt, weitere Einzelabnahmen offen. Schema bleibt 0016.
 
 Nutzer bestätigt Modulfilter, Modultabelle und richtige Menümarkierung. Archivhinweise auf Einweisung, Grund und einen kurzen nächsten Schritt gekürzt. Pflichtfeld zusätzlich beim ganzen Modul; dessen gespeicherter Grund hat Vorrang, ohne Versionsgründe zu überschreiben. 281 Pythonprüfungen einschließlich vier neuer Fälle, Desktop-/Mobilbrowser und datenerhaltendes Upgrade auf Schema 0016 erfolgreich. [Bedienung und aktuelle Bilder](Einweisungen.md). Übernahme und Nutzerabnahme der Archivkorrektur offen.
 

@@ -2,9 +2,11 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.17 · **Stand:** 6. Dezember 2026 · **Status:** Galerie, Wiederaufnahme und Namensprüfung vom Nutzer bestätigt; weitere fachliche Abnahmen offen
+**Version:** 0.5.18 · **Stand:** 6. Dezember 2026 · **Status:** Galerie, Wiederaufnahme und Namensprüfung vom Nutzer bestätigt; weitere fachliche Abnahmen offen
 
 ## Reihenfolge und aufklappbare Bereiche in Meine Einweisungen
+
+Der Nutzer bestätigt am 6. Dezember 2026, dass sich die Module auf- und zuklappen lassen. Die weiteren Einzelprüfungen der Anzeige bleiben gesondert dokumentiert.
 
 Die vier Bereiche erscheinen in dieser Reihenfolge und lassen sich unabhängig über ihre Überschrift auf- und zuklappen:
 
@@ -21,7 +23,7 @@ Die Überschriften sind auch per Tastatur bedienbar. Es wird keine persönliche 
 
 ![Alle vier Bereiche manuell geschlossen, synthetischer Mobiltest](screenshots/training-sections-geschlossen-mobil.png)
 
-Weitere Ansichten: [Standard mobil](screenshots/training-sections-standard-mobil.png), [Alle Bereiche geschlossen Desktop](screenshots/training-sections-geschlossen-desktop.png). Die folgenden Archivbilder erläutern die Archivfunktion und zeigen teilweise die frühere Reihenfolge ohne Klappbereiche. Version bleibt 0.5.17, Schema unverändert 0016; reale Übernahme und Nutzerabnahme dieser Anzeigeänderung offen.
+Weitere Ansichten: [Standard mobil](screenshots/training-sections-standard-mobil.png), [Alle Bereiche geschlossen Desktop](screenshots/training-sections-geschlossen-desktop.png). Die folgenden Archivbilder erläutern die Archivfunktion und zeigen teilweise die frühere Reihenfolge ohne Klappbereiche. Version bleibt 0.5.17, Schema unverändert 0016; Auf-/Zuklappen der Module vom Nutzer bestätigt, weitere Einzelabnahmen offen.
 
 ## Archivierung mit Grund und persönlichem Hinweis ab 0.5.17
 
@@ -71,7 +73,7 @@ Weitere lokale Bilder: [Übersicht mobil](screenshots/module-filters-uebersicht-
 
 ## Module verwalten ab 0.5.15
 
-Unter **Meine Einweisungen → Module verwalten** öffnet sich die Modultabelle. **Meine Einweisungen** bleibt im Hauptmenü aktiv, auch beim Erstellen und Bearbeiten. Der Zugang setzt das Matrixrecht zur Modulverwaltung voraus.
+Unter **Meine Einweisungen → Module verwalten** öffnet sich die Modultabelle. Seit 0.5.18 bleibt **Module verwalten** in der unteren Verwaltungszeile aktiv, auch beim Erstellen und Bearbeiten; **Meine Einweisungen** bezeichnet oben die eigenen Lerninhalte. Der Zugang setzt das Matrixrecht zur Modulverwaltung voraus.
 
 Die Spalten stehen in dieser Reihenfolge: **Modulcode**, **Modultitel**, **Sprache** als Kürzel, **Version**, **Letzte Änderung**, **Status** und **Bearbeiten**. Der Modulcode ist der eindeutige fachliche Schlüssel eines Moduls. Jede Sprach-/Versionsfassung erhält eine eigene Zeile; derselbe Modulcode kann deshalb mehrfach erscheinen. Bestehende interne Datenbank-IDs und Nachweisverknüpfungen bleiben erhalten. Sortierung nach Code, Sprachkürzel und absteigender Versionsnummer.
 

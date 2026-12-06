@@ -1,19 +1,22 @@
 // Read receipts are explicit: foreground + focus + a visible incoming bubble.
 (() => {
   const t=window.makerlabTranslate;
-  const badge=document.querySelector('[data-chat-unread]');
+  const badges=document.querySelectorAll('[data-chat-unread]');
   const panel=document.querySelector('[data-chat-conversation]');
   document.querySelector('#chat-user-search')?.addEventListener('input',event=>{
     const query=event.target.value.trim().toLocaleLowerCase();
     for(const entry of document.querySelectorAll('[data-chat-user]'))entry.hidden=!entry.textContent.toLocaleLowerCase().includes(query);
   });
-  const updateBadge=value=>{
-    if(!badge)return;
-    badge.textContent=value?` (${value})`:'';badge.dataset.count=value;
-    const indicator=document.querySelector('[data-chat-indicator]');
-    if(indicator){
-      indicator.hidden=!value;
-      indicator.querySelector('[data-chat-unread-label]').textContent=t(value===1?'%(count)s unread message':'%(count)s unread messages',{count:value});
+  const updateBadge=data=>{
+    for(const badge of badges){
+      const link=badge.closest('[data-chat-scope]');
+      const value=typeof data==='number'?data:(data[`unread_${link.dataset.chatScope}`]??data.unread);
+      badge.textContent=value?` (${value})`:'';badge.dataset.count=value;
+      const indicator=link.querySelector('[data-chat-indicator]');
+      if(indicator){
+        indicator.hidden=!value;
+        indicator.querySelector('[data-chat-unread-label]').textContent=t(value===1?'%(count)s unread message':'%(count)s unread messages',{count:value});
+      }
     }
   };
   const json=async(url,options={})=>{
@@ -23,13 +26,13 @@
     if(response.redirected||response.status===403){const error=Error(t('Conversation unavailable. Sign in again or contact the team.'));error.denied=true;throw error;}
     const data=await response.json();if(!response.ok)throw Error(t(data.error||'Your change could not be saved.'));return data;
   };
-  if(!panel){if(badge)setInterval(()=>json('/messages/unread').then(data=>updateBadge(data.unread)).catch(()=>{}),15000);return;}
+  if(!panel){if(badges.length)setInterval(()=>json('/messages/unread').then(data=>updateBadge(data)).catch(()=>{}),15000);return;}
   const id=panel.dataset.chatConversation,feed=panel.querySelector('.chat-feed'),form=panel.querySelector('form'),status=panel.querySelector('#chat-status');
   const side=panel.dataset.team==='1'?'team=1&':'';
   const updateThread=data=>{const pill=document.querySelector('[aria-current=page] [data-thread-unread]');if(pill){pill.textContent=data.conversation_unread;pill.hidden=!data.conversation_unread;}};
   const markRead=element=>{element.removeAttribute('data-read-ticket');element.querySelector('[data-delivery]').textContent=t(element.dataset.system==='true'?'Read':'Read by team');};
   let after=Number(panel.dataset.lastSequence),polling=false,reading=false,sending=false,lastActivity=0,stopped=false;
-  const fail=error=>{status.textContent=error.message;if(error.denied){stopped=true;feed.replaceChildren();form.elements.body.value='';form.hidden=true;document.querySelector('.chat-sidebar')?.replaceChildren();document.querySelector('.chat-room-heading')?.replaceChildren();updateBadge(0);json('/messages/unread').then(data=>updateBadge(data.unread)).catch(()=>{});}};
+  const fail=error=>{status.textContent=error.message;if(error.denied){stopped=true;feed.replaceChildren();form.elements.body.value='';form.hidden=true;document.querySelector('.chat-sidebar')?.replaceChildren();document.querySelector('.chat-room-heading')?.replaceChildren();updateBadge(0);json('/messages/unread').then(data=>updateBadge(data)).catch(()=>{});}};
   const unreadElements=()=>[...feed.querySelectorAll('[data-read-ticket]')];
   const visible=element=>{
     const rect=element.getBoundingClientRect(),clip=feed.getBoundingClientRect();return rect.bottom>Math.max(0,clip.top)&&rect.top<Math.min(innerHeight,clip.bottom)&&rect.right>0&&rect.left<innerWidth&&rect.height>0;
@@ -42,7 +45,7 @@
       const data=await json(`/messages/${id}/read?${side}`,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':panel.dataset.csrf},body:JSON.stringify({visible:true,focused:true,receipts:elements.map(e=>({id:Number(e.dataset.messageId),ticket:e.dataset.readTicket}))})});
       if(stopped)return;
       for(const value of data.read_ids){const element=feed.querySelector(`[data-message-id="${value}"]`);if(element)markRead(element);}
-      updateBadge(data.unread);
+      updateBadge(data);
       updateThread(data);
     }catch(error){fail(error);}finally{reading=false;}
   };
@@ -59,7 +62,7 @@
       after=data.last_sequence;
       for(const value of data.read_ids){const element=feed.querySelector(`#message-${value}`);if(element)markRead(element);}
       if(stickToEnd)feed.scrollTop=feed.scrollHeight;
-      updateBadge(data.unread);updateThread(data);status.textContent='';observe();acknowledge();
+      updateBadge(data);updateThread(data);status.textContent='';observe();acknowledge();
       if(data.has_more)setTimeout(poll,0);
     }catch(error){fail(error);}finally{polling=false;}
   };

@@ -64,7 +64,7 @@ try{
   };
   await admin.visit(origin+'/admin/training');
   assert.equal(await count(),5);
-  assert.deepEqual(await admin.evaluate(`Array.from(document.querySelectorAll('.account-nav [aria-current=page]')).map(a=>a.getAttribute('href'))`),['/training']);
+  assert.deepEqual(await admin.evaluate(`Array.from(document.querySelectorAll('.account-nav [aria-current=page]')).map(a=>a.getAttribute('href'))`),['/admin/training']);
   await admin.capture('uebersicht');
   await apply({q:'AFETY',language:'en',version:'10',status:'published',sort:'version',direction:'desc'});
   assert.equal(await count(),1);

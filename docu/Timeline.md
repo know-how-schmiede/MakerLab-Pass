@@ -2,9 +2,22 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.17
+**Aktuelle Version:** 0.5.18
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 6. Dezember 2026 — Version 0.5.18 — Persönliches Menü und Verwaltung in getrennten Zeilen
+
+- Auf Nutzerwunsch persönliche Funktionen in die obere und berechtigte Verwaltungsaufgaben in die untere Menüzeile aufgeteilt, sichtbar mit Persönlich/Verwaltung beschriftet. Leere Verwaltungszeile entfällt. Kompakte Verwaltungsabstände halten auf dem Desktop sieben Einträge in der zweiten Zeile; mobil innerhalb der Gruppen umbrechen.
+- Eigene Einweisungen, Zertifikate, Fristen, Anwesenheit und Nachrichten oben. Konten, Module, Zertifikatsprüfung, Teamfristen/-besuche, Team-Postfach und Einstellungen unten. Vorhandene Matrixrechte behalten; delegierte Aufgaben auch bei anderen Rollen anzeigen. Modulverwaltung markiert jetzt ihren eigenen Verwaltungseintrag statt Meine Einweisungen.
+- Eigene und Teamansichten nutzen bestehende Scope-Routen mit passender aktiver Markierung. Persönlicher Chat bleibt beim Zurückgehen persönlich, Umschalten ins Team-Postfach bleibt möglich. Ungelesen-Zähler nach Kontext getrennt, auf Poll-/Leserückmeldungen gemeinsam aktualisiert. API-Gesamtzahl unverändert, zusätzliche eigene/Team-Zähler ohne neue Schreiblogik.
+- 287 Pythonprüfungen einschließlich sechs neuer Fälle zu Rollen, Scope-Zielen/Markierung, dynamischen Matrixrechten, isolierten Ungelesen-Zählern/Leseschritten, gesperrten Einrichtungspfaden und Sprachen erfolgreich. Lokaler Browser mit drei synthetischen Konten bei 1440/1024/390 px: Zeilenposition, Rollenmenüs, Tastaturfolge, eigene/Teamfristen und -anwesenheit, Modulmarkierung, persönliche/Teamnachrichten mit Live-Zählern und Englisch/Deutsch. Zehn Bilder in [Konten und Anmeldung](Konten-und-Anmeldung.md), Admin Desktop/Mobil visuell geprüft. Dokumentationsprüfung mit 98 Dokumenten und 723 lokalen Verweisen sowie git diff --check erfolgreich.
+- Zentrale Version 0.5.18, Schema unverändert 0016, keine neue Abhängigkeit. Keine reale Installation, Konten oder Nachrichten verändert. Reale Übernahme und Nutzerabnahme offen.
+
+## 6. Dezember 2026 — Version 0.5.17 — Auf- und Zuklappen der Module bestätigt
+
+- Nutzer bestätigt: Module auf- und zuklappen funktioniert. Diese Funktion als im Nutzerbetrieb bestätigt dokumentiert.
+- Keine gesonderte Bestätigung der Standardzustände, Reihenfolge, Tastatur-/Mobilbedienung oder Direktlinks und keine genaue neue Betriebsrevision/Schemaausgabe übermittelt. Weitere Nachtests bleiben separat offen. Version bleibt 0.5.17; keine Codeänderung erforderlich.
 
 ## 6. Dezember 2026 — Version 0.5.17 — Reihenfolge und Klappbereiche für Meine Einweisungen
 

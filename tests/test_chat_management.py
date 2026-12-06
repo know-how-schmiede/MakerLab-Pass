@@ -135,9 +135,9 @@ class ChatManagementTest(unittest.TestCase):
             audit = db.scalar(select(AuditEvent).where(AuditEvent.action == 'chat.history_deleted'))
             self.assertEqual(json.loads(audit.changes_json)['message_count'], 2)
             self.assertNotIn('Private content', audit.changes_json)
-        self.assertEqual(self.client.get('/messages/unread').json, {'unread':0})
+        self.assertEqual(self.client.get('/messages/unread').json, {'unread':0,'unread_own':0,'unread_team':0})
         self.login()
-        self.assertEqual(self.client.get('/messages/unread').json, {'unread':0})
+        self.assertEqual(self.client.get('/messages/unread').json, {'unread':0,'unread_own':0,'unread_team':0})
         self.assertEqual(self.client.get(f'/messages/{conversation}').status_code, 403)
 
     def test_confirmation_csrf_cross_user_and_team_delete_permission_are_required(self):

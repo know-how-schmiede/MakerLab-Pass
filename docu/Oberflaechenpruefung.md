@@ -2,9 +2,21 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.17 · **Stand:** 6. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.18 · **Stand:** 6. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.5.18: Menügruppen und Kontexttrennung
+
+Vollständige Pythonregression: 287 Prüfungen erfolgreich. Dokumentationsprüfung mit 98 Dokumenten und 723 lokalen Verweisen sowie git diff --check erfolgreich.
+
+Sechs neue Fälle in tests/test_navigation_groups.py: Standardmenüs aller fünf Rollen, echte persönliche/Team-Ziele und jeweils eine aktive Markierung, delegierte und entzogene Rechte in bestehender Sitzung, eigene/Team-Zähler inklusive unveränderter Gesamtzahl und unabhängigen Leseschritten, persönlicher Chat-Rückweg, anonyme/wartende/Erstpasswort-Konten sowie deutsche/englische Beschriftung. Bestehende Modulverwaltungs- und Sprachprüfungen erfolgreich, erwartete Markierung für Module an den neuen Verwaltungseintrag angepasst.
+
+tools/preview_navigation.py und tools/capture-navigation.mjs mit drei synthetischen Browsersitzungen bei 1440/1024/390 px: persönliche Zeile vor Verwaltung; bei 1440 px genau eine Buttonzeile je Gruppe, mobil gruppenweise Umbruch ohne horizontalen Seitenüberlauf. Admin mit sieben, Staff mit fünf Verwaltungseinträgen, Teilnehmende ohne Verwaltungsgruppe. Tastaturfolge von persönlicher zur Verwaltungszeile, Module in unterer Zeile aktiv, eigene/Teamfristen und -anwesenheit korrekt. Live-Lesen persönlicher Nachricht entfernt nur eigenen Zähler, anschließendes Team-Lesen nur Teamzähler; Wechsel- und Rückwege erhalten. Sprachen und denied Direktzugriff geprüft. Zehn Aufnahmen in [Konten und Anmeldung](Konten-und-Anmeldung.md), Admin Desktop und Mobil visuell kontrolliert. Reale Übernahme und Nutzerabnahme offen.
+
+## Nutzerprüfung 0.5.17: Module auf- und zuklappen
+
+Am 6. Dezember 2026 bestätigt der Nutzer, dass das Auf- und Zuklappen der Module funktioniert. Die Funktion ist damit im Nutzerbetrieb bestätigt. Standardzustände, Reihenfolge, Tastatur-/Mobilbedienung und Direktlinks bleiben durch die folgenden lokalen Prüfungen belegt; keine gesonderte Nutzerabnahme dieser Einzelpunkte oder genaue neue Betriebsrevision/Schemaausgabe übermittelt.
 
 ## Lokale Anzeigeprüfung 0.5.17: Reihenfolge und Klappbereiche
 

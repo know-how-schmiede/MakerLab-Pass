@@ -159,7 +159,7 @@ class ChatTest(unittest.TestCase):
         self.login(staff);tickets=self.tickets(conversation)
         self.assertEqual(self.read(conversation,tickets).status_code,200)
         self.login()
-        self.assertEqual(self.client.get("/messages/unread").json,{"unread":0})
+        self.assertEqual(self.client.get("/messages/unread").json,{"unread":0,"unread_own":0,"unread_team":0})
         self.assertEqual(self.tickets(conversation),[])
         with Session(self.engine) as db: self.assertEqual(db.scalar(select(ChatReceipt)).read_by_account_id,staff)
         self.login(self.participant)
@@ -182,7 +182,7 @@ class ChatTest(unittest.TestCase):
         self.assertEqual(self.read(conversation,tickets,client=other).status_code,403)
         with Session(self.engine) as db: self.assertTrue(all(r.read_at is None for r in db.scalars(select(ChatReceipt))))
         self.assertEqual(self.read(conversation,tickets).status_code,200)
-        self.assertEqual(other.get("/messages/unread").json,{"unread":0})
+        self.assertEqual(other.get("/messages/unread").json,{"unread":0,"unread_own":0,"unread_team":0})
 
     def test_background_poll_does_not_extend_session_and_login_preserves_focus(self):
         conversation=self.conversation();self.login()

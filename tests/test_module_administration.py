@@ -21,7 +21,7 @@ class ModuleAdministrationTest(unittest.TestCase):
     setup_course = fixtures.TrainingTest.setup_course
     grant = fixtures.TrainingTest.grant
 
-    def test_table_and_separate_creation_keep_training_menu_active(self):
+    def test_table_and_separate_creation_keep_module_admin_menu_active(self):
         self.login()
         page = self.client.get('/admin/training').text
         self.assertIn('No modules yet. Create a new module to begin.', page)
@@ -34,7 +34,7 @@ class ModuleAdministrationTest(unittest.TestCase):
             page = self.client.get(path).text
             nav = re.search(r'<nav class="wrap account-nav".*?</nav>', page, re.S).group()
             active = re.findall(r'href="([^"]+)" aria-current="page"', nav)
-            self.assertEqual(active, ['/training'], path)
+            self.assertEqual(active, ['/admin/training'], path)
         for path, target in (('/admin', '/admin'), ('/admin/settings/training', '/admin/settings')):
             page = self.client.get(path).text
             self.assertIn(f'href="{target}" aria-current="page"', page)

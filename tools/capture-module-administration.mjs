@@ -59,7 +59,7 @@ try{
   await admin.visit(origin+'/training');
   await admin.evaluate(`document.querySelector('a[href="/admin/training"]').click()`);
   await admin.waitFor(`location.pathname==='/admin/training' && document.querySelector('.module-table')`);
-  assert.deepEqual(await active(admin),['/training']);
+  assert.deepEqual(await active(admin),['/admin/training']);
   assert.equal(await admin.evaluate(`document.querySelectorAll('.module-table tbody tr').length`),3);
   assert.equal(await admin.evaluate(`document.querySelectorAll('.module-table thead th').length`),7);
   assert.equal(await admin.evaluate(`!!document.querySelector('[name=code]')`),false);
@@ -71,11 +71,11 @@ try{
   assert.ok(await admin.evaluate(`document.querySelector('.table-scroll').scrollLeft>0`));
   await admin.evaluate(`document.querySelector('a[href="/admin/training/new"]').click()`);
   await admin.waitFor(`location.pathname==='/admin/training/new' && document.querySelector('[name=code]')`);
-  assert.deepEqual(await active(admin),['/training']);
+  assert.deepEqual(await active(admin),['/admin/training']);
   await admin.capture('neu');
   await admin.submit('main form',{code:'browser-module',language_code:'en',title:'Browser test module'});
   await admin.waitFor(`location.pathname.startsWith('/admin/training/versions/')`);
-  assert.deepEqual(await active(admin),['/training']);
+  assert.deepEqual(await active(admin),['/admin/training']);
   const editorUrl=await admin.evaluate('location.href');
   assert.equal(await admin.evaluate(`!!document.querySelector('form[action$="/version"]')`),true);
   await admin.capture('editor');
@@ -95,7 +95,7 @@ try{
   await admin.submit('form[action="/profile/language"]',{ui_language:'en'});
   await admin.visit(origin+'/admin/training');
   assert.ok(await admin.evaluate(`document.querySelector('.module-table').textContent.includes('Last changed')`));
-  assert.deepEqual(await active(admin),['/training']);
+  assert.deepEqual(await active(admin),['/admin/training']);
   await user.visit(origin+'/training');
   assert.equal(await user.evaluate(`!!document.querySelector('a[href="/admin/training"]')`),false);
   assert.equal(await user.evaluate(`fetch('/admin/training/new').then(r=>r.status)`),403);

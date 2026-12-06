@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.17 · **Stand:** 6. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.18 · **Stand:** 6. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
@@ -10,7 +10,17 @@ Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwes
 
 Nutzer bestätigt am 5. Dezember 2026 die Galerieansicht, das Unterbrechen/Verlassen/Wiederöffnen und die Lesebestätigung mit Benutzernamen nach einer Unterbrechung. Falscher Name verhindert die Bestätigung. Diese Abläufe als bestätigt dokumentieren; keine pauschale Abnahme aller Browser-/Offline-/Sitzungsszenarien daraus ableiten. Genaue neue Betriebsrevision und Schemaausgabe nicht genannt. Version bleibt 0.5.12, keine Codeänderung erforderlich.
 
-## Aktueller Auftrag 0.5.17: Archivierungsgrund und Nutzerhinweis
+## Aktueller Auftrag 0.5.18: persönliche Funktionen und Verwaltung trennen
+
+Nutzer beauftragt zwei Menüzeilen: persönliche Funktionen oben, Verwaltungsaufgaben darunter. Sichtbare Gruppen Persönlich und Verwaltung. Oben Übersicht, eigene Einweisungen, eigene Zertifikate, Gültigkeit, Anwesenheit und persönliche Nachrichten. Unten nach bestehenden Matrixrechten Konten, Module verwalten, Zertifikatsprüfung, Fristen-/Besuchsübersicht, Team-Postfach und Einstellungen. Leere Verwaltungszeile auslassen; keine Rollenrechte neu vergeben. Mobil innerhalb der Gruppen umbrechen, ohne die Reihenfolge zu vermischen.
+
+Modulverwaltung erhält jetzt einen eigenen aktiven Verwaltungseintrag. Die frühere bestätigte Zuordnung zu Meine Einweisungen wird im Rahmen dieses neuen Auftrags gezielt ersetzt. Eigene/Teamansichten der Fristen, Anwesenheit und Nachrichten über vorhandene Scope-Routen trennen. Persönlicher Chat bleibt beim Zurückgehen persönlich; Team-Wechsel bleibt möglich. Ungelesen-Zähler pro persönlichem und Teamkontext anzeigen und per bestehenden Poll-/Leserückmeldungen separat aktualisieren. Bisherige Gesamtzahl unread bleibt in der API erhalten, unread_own/unread_team kommen hinzu; Berechtigungs-/Lese-/Sichtbarkeitsregeln bleiben bestehen.
+
+287 Pythonprüfungen einschließlich sechs neuer Fälle für alle Rollen, Scope-Markierungen, delegierte/entzogene Rechte in bestehender Sitzung, getrennte Zähler und Leseschritte, anonyme/wartende/Erstpasswort-Konten sowie Englisch/Deutsch erfolgreich. Lokaler Browser bei 1440/1024/390 px mit Admin, Teilnehmenden und Staff, Tastaturfolge und Live-Zählern. Zehn synthetische Bilder in [Konten und Anmeldung](Konten-und-Anmeldung.md). Schema bleibt 0016, keine neue Abhängigkeit. Reale Übernahme und Nutzerabnahme offen.
+
+## Früherer Auftrag 0.5.17: Archivierungsgrund und Nutzerhinweis
+
+Nutzerbestätigung vom 6. Dezember 2026: Module auf- und zuklappen funktioniert. Genau diese Funktion als bestätigt führen; daraus keine gesonderte Abnahme aller Standardzustände, Reihenfolge, Tastatur-/Mobil- oder Direktlinkfälle ableiten. Keine neue genaue Betriebsrevision/Schemaausgabe genannt. Version bleibt 0.5.17, keine Codeänderung aus dieser Rückmeldung erforderlich.
 
 Aktuelle Anzeigeänderung: Meine Einweisungen in der festen Reihenfolge Deine Nachweise, Verfügbare Module, Deine Durchläufe, Archivierte Einweisungen. Alle vier Bereiche unabhängig auf-/zuklappbar; standardmäßig erste zwei offen, letzte zwei geschlossen. Keine gespeicherte Klapppräferenz. Archivbereich auch ohne Einträge mit Leermeldung anzeigen. Direktlinks einschließlich wiederholtem Klick auf denselben Archivlink öffnen den passenden Bereich. Native Bedienung ohne JavaScript erhalten; JavaScript nur für das Öffnen bei Direktlinks. Version bleibt 0.5.17 und Schema 0016. 27 bestehende Fach-/Sprachprüfungen und lokale Desktop-/Mobilbrowser mit Maus, Tastatur, Direktlinks und deaktiviertem JavaScript erfolgreich. Vier neue Bilder in [Einweisungen](Einweisungen.md). Reale Übernahme und Nutzerabnahme der Anzeigeänderung offen.
 

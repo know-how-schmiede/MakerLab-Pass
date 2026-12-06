@@ -58,16 +58,22 @@ def message_rows(conversation, member, messages):
 
 
 def unread_count(db, account, policy):
+    return unread_state(db, account, policy)["unread"]
+
+
+def unread_state(db, account, policy):
+    counts = dict(unread=0, unread_own=0, unread_team=0)
     if not ready(account) or not allowed(policy, account.role, "chat.use"):
-        return 0
-    result = 0
+        return counts
     for conversation in db.scalars(select(Conversation).where(Conversation.merged_into_id.is_(None))):
         own = conversation.participant_account_id == account.id
         if conversation_allowed(db, conversation, policy, account, team=not own):
             member = member_for(db, conversation.id, account.id, team=not own)
-            result += db.scalar(select(func.count()).select_from(ChatReceipt).where(
+            count = db.scalar(select(func.count()).select_from(ChatReceipt).where(
                 ChatReceipt.recipient_member_id == member.id, ChatReceipt.read_at.is_(None)))
-    return result
+            counts["unread"] += count
+            counts["unread_own" if own else "unread_team"] += count
+    return counts
 
 
 def sidebar(team, selected=None):
@@ -261,7 +267,7 @@ def chat_updates(conversation_id):
         ChatReceipt.read_at.is_not(None), ChatMessage.sequence_number <= after).order_by(ChatMessage.sequence_number.desc()).limit(200)).all()
     return jsonify(html=render_template("chat/messages.html",rows=message_rows(conversation,member,messages),chat_time=chat_time),
         last_sequence=messages[-1].sequence_number if messages else after,read_ids=reads,has_more=len(messages)==50,
-        unread=unread_count(g.db,g.account,g.permission_policy),conversation_unread=len(unread_messages(g.db,member.id)))
+        **unread_state(g.db,g.account,g.permission_policy),conversation_unread=len(unread_messages(g.db,member.id)))
 
 
 @bp.post("/messages/<int:conversation_id>/read")
@@ -291,14 +297,14 @@ def chat_read(conversation_id):
             changed.append(receipt.message_id)
     close_read_episode(g.db,member,now())
     if changed: audit("chat.message_read",changes={"conversation_id":conversation.id,"message_ids":changed})
-    return jsonify(read_ids=[r.message_id for r in validated],unread=unread_count(g.db,g.account,g.permission_policy),
+    return jsonify(read_ids=[r.message_id for r in validated],**unread_state(g.db,g.account,g.permission_policy),
                    conversation_unread=len(unread_messages(g.db,member.id)))
 
 
 @bp.get("/messages/unread")
 @require_permission("chat.use")
 def chat_unread():
-    return jsonify(unread=unread_count(g.db,g.account,g.permission_policy))
+    return jsonify(**unread_state(g.db,g.account,g.permission_policy))
 
 
 @bp.post("/messages/activity")

@@ -139,3 +139,6 @@ footer .footer-content{align-items:flex-start;flex-wrap:wrap;gap:20px}
 
 /* Independently collapsible sections on My Training. */
 .training-section>summary{cursor:pointer;min-height:44px;overflow-wrap:anywhere}.training-section>summary h2{display:inline;margin:0;font-size:1.5rem}.training-section>summary:focus-visible{outline:3px solid #795b00;outline-offset:4px}.training-section-content{padding-top:16px}
+
+/* Separate personal navigation from permission-controlled administration. */
+.account-nav{flex-direction:column;gap:12px}.account-menu-row{width:100%;min-width:0}.account-menu-items{display:flex;flex-wrap:wrap;gap:8px}.menu-row-label{display:block;margin-bottom:8px;color:var(--muted);font-size:.75rem;font-weight:700;letter-spacing:.04em}.account-menu-admin{border-top:1px solid var(--line);padding-top:12px}.account-menu-admin .menu-item{padding-inline:8px;gap:6px}
