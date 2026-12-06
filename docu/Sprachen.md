@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Einweisungen](Einweisungen.md) · [Oberflächenprüfung](Oberflaechenpruefung.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.13 · **Stand:** 5. Dezember 2026
+**Version:** 0.5.14 · **Stand:** 6. Dezember 2026
 
 ## Sprache im eigenen Profil wählen
 

@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.13 · **Stand:** 5. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.14 · **Stand:** 6. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
@@ -10,7 +10,13 @@ Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwes
 
 Nutzer bestätigt am 5. Dezember 2026 die Galerieansicht, das Unterbrechen/Verlassen/Wiederöffnen und die Lesebestätigung mit Benutzernamen nach einer Unterbrechung. Falscher Name verhindert die Bestätigung. Diese Abläufe als bestätigt dokumentieren; keine pauschale Abnahme aller Browser-/Offline-/Sitzungsszenarien daraus ableiten. Genaue neue Betriebsrevision und Schemaausgabe nicht genannt. Version bleibt 0.5.12, keine Codeänderung erforderlich.
 
-## Aktueller Auftrag 0.5.13: kurze Einstiegshilfe und Ablaufhilfen
+## Aktueller Auftrag 0.5.14: zwei Footer-Linkblöcke
+
+Frei konfigurierbare Links als eigenen Block anzeigen. Impressum, Datenschutz und Hilfe stehen in dieser Reihenfolge als zweiter Block ganz rechts. Links ohne Unterstreichung; Hover-Farbe und sichtbaren Tastaturfokus erhalten. Mobil beide Blöcke untereinander. Leere eigene Linkblöcke ausblenden; Hilfe auch ohne Rechtstexte weiterhin anbieten. Vorhandene Linkziele, Öffnungsarten und Sprachwahl erhalten. Schema bleibt 0014, keine neue Abhängigkeit.
+
+Zwölf Webpage- und neun Hilfeprüfungen erfolgreich. Öffentliche und angemeldete Ansicht bei 1440/1024/768/390/320 px im lokalen Browser geprüft: Gruppenposition, Reihenfolge, fehlender horizontaler Überlauf, Öffnungsattribute und keine Unterstreichung. Alt-URLs, leere Konfiguration und Tastaturwechsel zwischen den Blöcken mit sichtbarem Fokus geprüft. Zwei aktuelle Footer-Aufnahmen in [Webpage und Rechtstexte](Webpage-und-Rechtstexte.md). Reale Übernahme und Nutzerabnahme offen.
+
+## Früherer Auftrag 0.5.13: kurze Einstiegshilfe und Ablaufhilfen
 
 Nutzer beauftragt eine kurze Hilfe auf der Startseite nach erster Anmeldung, später dauerhaft über den Footer erreichbar. Haupthilfe auf das Wichtigste begrenzen und weitere Abläufe auf eigenen Seiten erklären. Englische Quelltexte zuerst; deutsche Übersetzung über die vorhandene persistente Profil-Sprachwahl, ohne diese beim Update zurückzusetzen.
 

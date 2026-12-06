@@ -2,9 +2,16 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.13
+**Aktuelle Version:** 0.5.14
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 6. Dezember 2026 — Version 0.5.14 — Footer in zwei Linkblöcke aufgeteilt
+
+- Frei konfigurierbare Links in einem eigenen Block; Impressum, Datenschutz und Hilfe als zweiter Block ganz rechts. Mobil folgen die Blöcke untereinander. Unterstreichung aller Footer-Links entfernt, Hover-Farbe und sichtbaren Tastaturfokus erhalten.
+- Bestehende Rechtstext-/Ersatzlinks, Öffnungsarten und Sprachwahl erhalten. Zentrale Version auf 0.5.14 gesetzt, Schema unverändert 0014, keine neue Abhängigkeit.
+- Zwölf Webpage- und neun Hilfeprüfungen erfolgreich. Lokaler Browser mit synthetischen Konten auf öffentlicher und angemeldeter Seite bei 1440/1024/768/390/320 px: Gruppenposition, Reihenfolge, Öffnungsattribute, keine Unterstreichung und kein horizontaler Überlauf. Alt-URLs, leere Konfiguration und Tastaturfokus zwischen den Blöcken geprüft. Zwei neue Footer-Aufnahmen visuell kontrolliert und in [Webpage und Rechtstexte](Webpage-und-Rechtstexte.md) eingebunden. Selektoren der vorhandenen Webpage-Browserprüfung an die Gruppierung angepasst.
+- Keine reale Installation oder echten Konten verändert. Reale Übernahme und Nutzerabnahme von 0.5.14 offen.
 
 ## 5. Dezember 2026 — Version 0.5.13 — Kurze Einstiegshilfe und Ablaufhilfen
 

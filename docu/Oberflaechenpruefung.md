@@ -2,9 +2,13 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.13 · **Stand:** 5. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.14 · **Stand:** 6. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.5.14: Footer-Linkblöcke
+
+Zwölf bestehende Webpage- und neun Hilfeprüfungen erfolgreich. Lokaler Chrome mit synthetischen Konten über tools/preview_webpage_content.py: öffentliche Homepage und angemeldetes Portal bei 1440/1024/768/390/320 px. Fünf eigene Links im ersten Block und Impressum/Datenschutz/Hilfe im rechten Block; mobil darunter. Kein horizontaler Überlauf, keine Unterstreichung, Öffnungsattribute erhalten. Vorhandene externe Rechtstext-URLs und leere Konfiguration geprüft; ohne eigene Links/Rechtstexte bleibt nur Hilfe. Tastaturwechsel vom letzten eigenen Link zum Impressum mit sichtbarem Fokus erfolgreich. [Desktop- und Mobilaufnahmen](Webpage-und-Rechtstexte.md#footer-in-zwei-blöcken-ab-0514) visuell kontrolliert. Reale Übernahme und Nutzerabnahme offen.
 
 ## Lokale Prüfung 0.5.13: Hilfe und erste Schritte
 

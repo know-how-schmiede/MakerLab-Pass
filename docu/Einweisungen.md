@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.13 · **Stand:** 5. Dezember 2026 · **Status:** Galerie, Wiederaufnahme und Namensprüfung vom Nutzer bestätigt; weitere fachliche Abnahmen offen
+**Version:** 0.5.14 · **Stand:** 6. Dezember 2026 · **Status:** Galerie, Wiederaufnahme und Namensprüfung vom Nutzer bestätigt; weitere fachliche Abnahmen offen
 
 ## Nutzerbestätigung zur Galerie und Lesebestätigung
 

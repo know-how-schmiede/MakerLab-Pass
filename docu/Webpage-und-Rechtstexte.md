@@ -2,7 +2,17 @@
 
 [README](../README.md) · [Konten](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Updates](Installation-und-Updates.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.13 · **Stand:** 5. Dezember 2026 · **Status:** Lokal umgesetzt und geprüft; reale Übernahme und Betriebsinhalte offen
+**Version:** 0.5.14 · **Stand:** 6. Dezember 2026 · **Status:** Lokal umgesetzt und geprüft; reale Übernahme und Betriebsinhalte offen
+
+## Footer in zwei Blöcken ab 0.5.14
+
+Die frei erstellbaren Links erscheinen in einem eigenen Block in ihrer konfigurierten Reihenfolge. Ganz rechts stehen **Impressum**, **Datenschutz** und **Hilfe**. Alle Footer-Links sind ohne Unterstreichung; Hover-Farbe und Tastaturfokus bleiben sichtbar. Mobil stehen die Blöcke untereinander. Nicht konfigurierte Links und der leere eigene Block entfallen, Hilfe bleibt erreichbar.
+
+Lokale Aufnahmen mit synthetischen Konten und Testlinks, keine Betriebsinhalte:
+
+![Footer mit eigenen Links und rechtem Block für Impressum, Datenschutz und Hilfe](screenshots/footer-blocks-desktop.png)
+
+![Footer mit untereinander angeordneten Linkblöcken auf einem Mobilgerät](screenshots/footer-blocks-mobil.png)
 
 ## Einstellungen öffnen und Links pflegen
 

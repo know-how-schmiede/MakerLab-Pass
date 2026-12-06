@@ -98,13 +98,13 @@ try{
   await user.visit(origin+'/portal');await user.capture('footer');
   const tab=await publicPage.evaluate(`document.querySelectorAll('footer nav a')[1].getAttribute('target')`);
   assert.equal(tab,'_blank');
-  await click(user,'footer nav a:nth-child(1)');await user.waitFor(`location.search==='?mode=same'`);
+  await click(user,'.footer-custom-links a:nth-child(1)');await user.waitFor(`location.search==='?mode=same'`);
   assert.equal(await user.evaluate(`document.querySelector('.signed-in-user').textContent.includes('Alex Example')`),true);
-  await click(publicPage,'footer nav a:nth-child(2)');
+  await click(publicPage,'.footer-custom-links a:nth-child(2)');
   const newTab=await openedPage(publicPage.browserContextId,'/datenschutz?mode=tab');
   assert.equal(await newTab.evaluate(`window.opener===null && document.referrer===''`),true);
   await browser('Target.closeTarget',{targetId:newTab.targetId});
-  await click(publicPage,'footer nav a:nth-child(3)');
+  await click(publicPage,'.footer-custom-links a:nth-child(3)');
   const newWindow=await openedPage(publicPage.browserContextId,'/impressum?mode=window');
   assert.equal(await newWindow.evaluate(`window.opener===null && document.referrer===''`),true);
   const mainBounds=await browser('Browser.getWindowForTarget',{targetId:publicPage.targetId});
@@ -113,7 +113,7 @@ try{
   await browser('Target.closeTarget',{targetId:newWindow.targetId});
   // A blocked requested popup must retain the ordinary protected _blank anchor.
   await publicPage.evaluate(`window.open=()=>null`);
-  await click(publicPage,'footer nav a:nth-child(3)');
+  await click(publicPage,'.footer-custom-links a:nth-child(3)');
   const fallback=await openedPage(publicPage.browserContextId,'/impressum?mode=window');
   assert.equal(await fallback.evaluate(`window.opener===null`),true);
   await browser('Target.closeTarget',{targetId:fallback.targetId});

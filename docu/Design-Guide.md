@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.13 · **Stand:** 5. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.5.14 · **Stand:** 6. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Footer-Linkblöcke ab 0.5.14
+
+Neben der Projektmarke zwei getrennte vertikale Linkblöcke: frei konfigurierbare Links und ganz rechts Impressum, Datenschutz, Hilfe. Ohne Unterstreichung; Hover in Akzentfarbe und sichtbare Fokusumrandung erhalten. Linkflächen mindestens 44 px hoch. Bis 640 px die Blöcke untereinander anordnen. Lange Titel umbrechen, leeren eigenen Block ausblenden. Laufzeitbilder stehen in [Webpage und Rechtstexte](Webpage-und-Rechtstexte.md).
 
 ## Kurze Einstiegshilfe ab 0.5.13
 

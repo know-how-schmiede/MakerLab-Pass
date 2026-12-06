@@ -4,9 +4,11 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.5.13** · **Status: gallery, resumed reading and name validation confirmed by the user; further operational acceptance open; real email tests deferred**
+**Version: 0.5.14** · **Status: gallery, resumed reading and name validation confirmed by the user; further operational acceptance open; real email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
+
+Version 0.5.14 separates the footer into two link blocks: configurable links and, on the far right, legal notice, privacy policy and Help. Footer links have no underline; on mobile the blocks stack. Schema stays at 0014 with no new dependencies. See the [footer guide](docu/Webpage-und-Rechtstexte.md).
 
 Version 0.5.13 adds a short first-steps card on the signed-in overview and permanent **Help** in the footer. English source content has German translations following the existing profile language choice. The main help stays brief; separate guides cover profile/language, instructions and messages. **Continue to overview** hides the card persistently for that account, while Help remains available. Existing accounts also see the card on their next overview visit until dismissed. **Migration 0014** adds only the account-local help preference. See the [help guide](docu/Hilfe-und-Erste-Schritte.md).
 

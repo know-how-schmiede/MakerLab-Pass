@@ -2,9 +2,13 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.5.13 · **Stand** 5. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.5.14 · **Stand** 6. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Erweiterung 0.5.14: Footer-Linkblöcke
+
+Frei konfigurierbare Links bilden einen eigenen Block. Impressum, Datenschutz und Hilfe stehen als zweiter Block ganz rechts; mobil folgen die Blöcke untereinander. Alle Footer-Links ohne Unterstreichung, Hover-Farbe und Tastaturfokus erhalten. Konfiguration, Öffnungsarten und Sprachwahl bleiben erhalten; Schema unverändert 0014. 21 bestehende Fachprüfungen und lokale Browserprüfung bei 1440/1024/768/390/320 px erfolgreich. [Bedienung und aktuelle Bilder](Webpage-und-Rechtstexte.md). Reale Übernahme und Nutzerabnahme offen.
 
 ## Erweiterung 0.5.13: kurze Einstiegshilfe und Ablaufhilfen
 

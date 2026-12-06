@@ -77,11 +77,12 @@ def footer_items(values):
     links = [dict(title=_(row["title"]) if row.get("translate_title") else row["title"],
                   href=row["url"], opening=row["opening"])
              for row in values["links"] if row["title"] and row["url"]]
+    service_links = []
     for key, (title, endpoint) in DOCUMENTS.items():
         href = url_for(endpoint) if values[key + "_markdown"].strip() else values[key + "_url"]
         if href:
-            links.append(dict(title=_(title), href=href, opening="same"))
-    return links
+            service_links.append(dict(title=_(title), href=href, opening="same"))
+    return links, service_links
 
 
 def footer_context():
@@ -93,10 +94,11 @@ def footer_context():
         else:
             with Session(current_app.extensions["makerlab_engine"]) as db:
                 values = load_config(db)
-        links = footer_items(values)
+        links, service_links = footer_items(values)
     except (SQLAlchemyError, ValueError, TypeError, AttributeError, KeyError):
         links = []
-    return {"footer_links": links}
+        service_links = []
+    return {"footer_links": links, "footer_service_links": service_links}
 
 
 def safe_markdown_url(value):

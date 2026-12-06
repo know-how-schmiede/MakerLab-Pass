@@ -57,12 +57,14 @@
 .account-nav .menu-item[aria-current=page]{background:var(--accent);border-color:#795b00;color:var(--ink)}
 .account-nav .menu-item:focus-visible{outline-color:#795b00;outline-offset:2px}
 .account-nav .menu-item[aria-current=page] .chat-nav-indicator{background:var(--ink);color:var(--accent)}
-footer .footer-content{align-items:center;flex-wrap:wrap;gap:20px}
+footer .footer-content{align-items:flex-start;flex-wrap:wrap;gap:20px}
 .footer-brand{display:flex;flex-direction:column;gap:4px}
-.footer-links{display:flex;flex-wrap:wrap;gap:8px 24px}
-.footer-links a{color:#fff;text-underline-offset:4px;overflow-wrap:anywhere;min-height:44px;display:inline-flex;align-items:center}
+.footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 48px;flex:0 1 560px;margin-left:auto}
+.footer-link-block{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.footer-service-links{grid-column:2}
+.footer-links a{color:#fff;text-decoration:none;overflow-wrap:anywhere;max-width:100%;min-height:44px;display:inline-flex;align-items:center}
 .footer-links a:hover{color:var(--accent)}
-@media(max-width:640px){.account-nav .menu-item{flex:1 1 auto;min-width:155px;max-width:100%}.account-nav .menu-item>span:first-of-type{hyphens:auto}footer .footer-content{align-items:flex-start}.footer-links{gap:4px 20px}}
+@media(max-width:640px){.account-nav .menu-item{flex:1 1 auto;min-width:155px;max-width:100%}.account-nav .menu-item>span:first-of-type{hyphens:auto}footer .footer-content{align-items:flex-start}.footer-links{grid-template-columns:1fr;gap:20px;flex:none;width:100%;margin-left:0}.footer-service-links{grid-column:1}}
 
 /* Account pictures share one initials fallback across profile and chat. */
 .avatar{position:relative;display:inline-grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;background:#272726;color:#fff;font-size:.875rem;font-weight:750;line-height:1}
