@@ -8,6 +8,8 @@
 
 ## Erweiterung 0.5.17: Archivierungsgrund und Nutzerhinweise
 
+Meine Einweisungen zeigt jetzt vier unabhängig klappbare Bereiche: Nachweise und verfügbare Module standardmäßig offen, Durchläufe und Archiv standardmäßig geschlossen, in genau dieser Reihenfolge. Direktlinks öffnen das jeweilige Ziel. Keine neue Migration oder gespeicherte Präferenz. 27 bestehende Prüfungen und Desktop-/Mobilbrowser erfolgreich; Übernahme und Nutzerabnahme dieser Anzeigeänderung offen.
+
 Nutzer bestätigt Filter, Modultabelle und Menümarkierung. Archivhinweise auf Titel, Grund und einen kurzen nächsten Schritt gekürzt. Pflichtfeld zusätzlich bei Modul archivieren; Migration 0016 speichert den Modulgrund getrennt von Versionsgründen und zeigt ihn bei ganzen Archivmodulen vorrangig an. Abnahme dieser Korrektur offen, Version weiterhin 0.5.17.
 
 Versionsarchivierung verlangt einen für betroffene Teilnehmende sichtbaren Grund. Meine Einweisungen zeigt bei eigener Historie bzw. früher öffentlicher Zuweisung einen Archivhinweis mit Originalgrund und möglicher aktueller Ersatzfassung. Markierungen und Übersichtshinweis ergänzen die Meldung; offene archivierte Durchläufe bleiben gesperrt. Kein automatischer Widerruf alter Nachweise oder Übernahme von Lesefortschritt, keine unnötige Wiederholungsaufforderung bei gültiger aktueller Fassung. Migration 0015 ergänzt nur den Grund, Altwerte leer/unbekannt. [Bedienung und lokale Bilder](Einweisungen.md). Reales Update und Nutzerabnahme offen.

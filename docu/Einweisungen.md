@@ -4,6 +4,25 @@
 
 **Version:** 0.5.17 · **Stand:** 6. Dezember 2026 · **Status:** Galerie, Wiederaufnahme und Namensprüfung vom Nutzer bestätigt; weitere fachliche Abnahmen offen
 
+## Reihenfolge und aufklappbare Bereiche in Meine Einweisungen
+
+Die vier Bereiche erscheinen in dieser Reihenfolge und lassen sich unabhängig über ihre Überschrift auf- und zuklappen:
+
+| Bereich | Standard beim Laden |
+| --- | --- |
+| Deine Nachweise | Aufgeklappt |
+| Verfügbare Module | Aufgeklappt |
+| Deine Durchläufe | Zugeklappt |
+| Archivierte Einweisungen | Zugeklappt |
+
+Die Überschriften sind auch per Tastatur bedienbar. Es wird keine persönliche Klappeinstellung gespeichert; beim erneuten Laden gelten die obigen Standards. Ein Direktlink zu einer Einweisung, einem Nachweisbereich oder einem Archivhinweis öffnet den zugehörigen Bereich bei Bedarf automatisch. Ein leeres Archiv bleibt als vierter Bereich mit einer Leermeldung verfügbar.
+
+![Meine Einweisungen mit Nachweisen und verfügbaren Modulen geöffnet, synthetischer Desktoptest](screenshots/training-sections-standard-desktop.png)
+
+![Alle vier Bereiche manuell geschlossen, synthetischer Mobiltest](screenshots/training-sections-geschlossen-mobil.png)
+
+Weitere Ansichten: [Standard mobil](screenshots/training-sections-standard-mobil.png), [Alle Bereiche geschlossen Desktop](screenshots/training-sections-geschlossen-desktop.png). Die folgenden Archivbilder erläutern die Archivfunktion und zeigen teilweise die frühere Reihenfolge ohne Klappbereiche. Version bleibt 0.5.17, Schema unverändert 0016; reale Übernahme und Nutzerabnahme dieser Anzeigeänderung offen.
+
 ## Archivierung mit Grund und persönlichem Hinweis ab 0.5.17
 
 Nutzer bestätigt Modulfilter, Modultabelle und die richtige Menümarkierung. Auf seinen Hinweis wurde die Archivmeldung gekürzt. **Modul archivieren** besitzt jetzt ebenfalls ein eigenes Pflichtfeld **Archivierungsgrund** direkt vor dem Button; das zuvor nur bei **Version archivieren** vorhandene Feld deckte diesen Abschnitt nicht ab.
@@ -18,7 +37,7 @@ Im Editor einer Fassung **Version archivieren** öffnen. Direkt vor **Diese Vers
 
 ![Archivierungsgrund im Editor vor dem Speichern, synthetischer Desktoptest](screenshots/archive-grund-eingeben-desktop.png)
 
-Unter **Meine Einweisungen** steht vor den verfügbaren Modulen der Abschnitt **Archivierte Einweisungen**. Für betroffene eigene Durchläufe, Nachweise oder zugewiesene frühere öffentliche Fassungen erscheinen Titel, Sprachkürzel, Version und der gespeicherte Grund. Der zusätzliche Hinweis erklärt, dass Inhalte geändert worden sein können und möglicherweise eine aktuelle Einweisung erforderlich ist. Der Grund ist der Originaltext des Teams und wird bei einem Sprachwechsel nicht automatisch übersetzt.
+Unter **Meine Einweisungen** steht als vierter, standardmäßig zugeklappter Bereich **Archivierte Einweisungen**. Für betroffene eigene Durchläufe, Nachweise oder zugewiesene frühere öffentliche Fassungen erscheinen beim Öffnen Titel, Sprachkürzel, Version und der gespeicherte Grund. Der kurze Hinweis erklärt, dass möglicherweise eine aktuelle Einweisung erforderlich ist. Der Grund ist der Originaltext des Teams und wird bei einem Sprachwechsel nicht automatisch übersetzt.
 
 **Aktuelle Einweisungen ansehen** führt zur verfügbaren Fassung desselben Moduls. Der Nutzer wählt dort die Sprache und startet ausdrücklich einen neuen Durchlauf. Fortschritt und Lesebestätigung werden nicht aus der archivierten Fassung übernommen. Ohne aktuelle Ersatzfassung steht ein Kontakt-Hinweis zum MakerLab-Team; bei pausiertem Zugang wird keine Ersatzaktion angeboten. Besteht bereits ein gültiger Nachweis für eine aktuell verfügbare Fassung, zeigt die Meldung diesen Umstand statt einer erneuten Wiederholungsaufforderung.
 

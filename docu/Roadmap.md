@@ -51,6 +51,8 @@ Die Statusangaben unterscheiden lokale Prüfungen, bestätigten Nutzerbetrieb un
 
 ## Aktueller Stand 0.5.17
 
+Meine Einweisungen mit vier Klappbereichen: Nachweise und Module standardmäßig offen, danach Durchläufe und Archiv geschlossen. Direktlinks öffnen das passende Ziel. 27 bestehende Prüfungen und Desktop-/Mobilbrowser erfolgreich; Abnahme dieser Anzeigeänderung offen. Schema bleibt 0016.
+
 Nutzer bestätigt Modulfilter, Modultabelle und richtige Menümarkierung. Archivhinweise auf Einweisung, Grund und einen kurzen nächsten Schritt gekürzt. Pflichtfeld zusätzlich beim ganzen Modul; dessen gespeicherter Grund hat Vorrang, ohne Versionsgründe zu überschreiben. 281 Pythonprüfungen einschließlich vier neuer Fälle, Desktop-/Mobilbrowser und datenerhaltendes Upgrade auf Schema 0016 erfolgreich. [Bedienung und aktuelle Bilder](Einweisungen.md). Übernahme und Nutzerabnahme der Archivkorrektur offen.
 
 ## Früherer Stand 0.5.16

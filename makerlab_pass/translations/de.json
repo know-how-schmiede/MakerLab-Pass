@@ -1155,5 +1155,6 @@
   "A current instruction is already recorded as valid.": "Eine aktuelle Einweisung ist bereits gültig nachgewiesen.",
   "Access paused. Please contact the MakerLab team.": "Zugang pausiert. Bitte wende dich an das MakerLab-Team.",
   "Content may have changed. Please check whether you need to complete the current instruction.": "Inhalte können geändert sein. Prüfe, ob du die aktuelle Einweisung absolvieren musst.",
-  "No current version available. Please contact the MakerLab team.": "Keine aktuelle Fassung verfügbar. Bitte wende dich an das MakerLab-Team."
+  "No current version available. Please contact the MakerLab team.": "Keine aktuelle Fassung verfügbar. Bitte wende dich an das MakerLab-Team.",
+  "No archived instructions.": "Keine archivierten Einweisungen."
 }

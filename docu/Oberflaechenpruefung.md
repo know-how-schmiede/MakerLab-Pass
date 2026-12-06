@@ -6,6 +6,10 @@
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
 
+## Lokale Anzeigeprüfung 0.5.17: Reihenfolge und Klappbereiche
+
+27 bestehende Prüfungen erfolgreich: vier Nachweis-, acht Archiv-, sechs Portal- und neun Sprachfälle. tools/preview_archive_notices.py mit tools/capture-training-sections.mjs bei 1440/390 px: vier Bereiche in gewünschter Reihenfolge, standardmäßig Nachweise/Module offen und Durchläufe/Archiv geschlossen. Unabhängige native Bedienung per Maus und Enter, alle manuell geschlossen, neue Seitenladung mit Standards, Direktlink auf Archivbereich, wiederholter Archivmarker nach manuellem Schließen, Link zur aktuellen Modulzeile und frischer Aufruf mit Archivfragment. Ohne JavaScript weiter per Überschrift bedienbar. Leeres Archiv mit Hinweis, keine defekten Bilder, fehlenden Formularlabels oder horizontaler Seitenüberlauf. Vier neue Aufnahmen in [Einweisungen](Einweisungen.md), Standard Desktop und geschlossene Mobilansicht visuell kontrolliert. Version/Schema unverändert; reale Übernahme und Nutzerabnahme offen.
+
 ## Nutzerbestätigung und lokale Korrektur 0.5.17: Modulgrund und kürzere Meldungen
 
 Vollständige Pythonregression: 281 Prüfungen erfolgreich. Dokumentationsprüfung mit 98 Dokumenten und 696 lokalen Verweisen sowie git diff --check erfolgreich.

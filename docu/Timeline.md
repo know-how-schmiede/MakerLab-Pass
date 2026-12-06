@@ -6,6 +6,13 @@
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
 
+## 6. Dezember 2026 — Version 0.5.17 — Reihenfolge und Klappbereiche für Meine Einweisungen
+
+- Auf Nutzerwunsch feste Reihenfolge: Deine Nachweise, Verfügbare Module, Deine Durchläufe, Archivierte Einweisungen. Jeden Bereich einzeln auf-/zuklappbar umgesetzt. Standard: Nachweise und Module offen, Durchläufe und Archiv geschlossen; keine gespeicherte Klapppräferenz. Leeres Archiv mit Hinweis anzeigen.
+- Native Details-/Summary-Bedienung mit Tastaturfokus. Direktlinks zu Nachweisen, Modulen und Archivhinweisen öffnen den passenden Bereich automatisch, auch bei erneutem Klick auf denselben Link nach manuellem Zuklappen. Inhalte und Fortschritt unverändert.
+- 27 bestehende Nachweis-, Archiv-, Portal- und Sprachprüfungen erfolgreich. Lokaler Browser bei 1440/390 px: Reihenfolge/Standards, unabhängige Maus-/Tastaturbedienung, Neuladen, direkte/wiederholte Archivlinks, Modulziel, leeres Archiv sowie native Bedienung bei deaktiviertem JavaScript. Vier neue synthetische Aufnahmen in [Einweisungen](Einweisungen.md), Standard Desktop und geschlossene Mobilansicht visuell kontrolliert.
+- Version bleibt 0.5.17, Schema unverändert 0016, keine neue Abhängigkeit. Keine reale Installation oder echten Konten/Nachweise geändert. Übernahme und Nutzerabnahme der Anzeigeänderung offen.
+
 ## 6. Dezember 2026 — Version 0.5.17 — Nutzerbestätigung und Korrektur der Modularchivierung
 
 - Nutzer bestätigt funktionierende Modulfilter, tabellarische Modulverwaltung und richtige Menümarkierung. Archivhinweise als zu ausführlich gemeldet; Screenshot zeigt fehlendes Grundfeld im Abschnitt Modul archivieren. Keine genaue neue Betriebsrevision oder Schemaausgabe mitgeteilt.
