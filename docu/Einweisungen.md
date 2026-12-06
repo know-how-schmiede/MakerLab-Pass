@@ -2,7 +2,25 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.15 · **Stand:** 6. Dezember 2026 · **Status:** Galerie, Wiederaufnahme und Namensprüfung vom Nutzer bestätigt; weitere fachliche Abnahmen offen
+**Version:** 0.5.16 · **Stand:** 6. Dezember 2026 · **Status:** Galerie, Wiederaufnahme und Namensprüfung vom Nutzer bestätigt; weitere fachliche Abnahmen offen
+
+## Module filtern und sortieren ab 0.5.16
+
+Unter **Meine Einweisungen → Module verwalten** stehen über der Tabelle eine Suche und Filter für **Sprache**, **Version** und **Status**. Die Auswahl lässt sich kombinieren: Eine Zeile muss alle gesetzten Filter erfüllen. **Filter anwenden** lädt die passenden Fassungen; die Anzeige darunter nennt Treffer und Gesamtzahl der Versionen.
+
+**Modultitel oder Modulcode suchen** findet beliebige zusammenhängende Textteile in einem der beiden Felder. Groß-/Kleinschreibung wird nicht unterschieden, auch bei Umlauten. Beispielsweise findet `sicher` den Titel „Allgemeine Sicherheit“, `ral-safe` den Code „general-safety“. Die Zeichen `%` und `_` werden als normale Zeichen gesucht.
+
+Sprachkürzel und Versionsnummern stammen aus dem gesamten Bestand und bleiben auch bei einer leeren Treffermenge auswählbar. Der Versionsfilter meint die genaue Versionsnummer. **Entwurf**, **Veröffentlicht** und **Archiviert** beziehen sich auf die Fassung eines aktiven Moduls; **Modul archiviert** zeigt die Fassungen archivierter Module, unabhängig von deren früherem Versionsstatus.
+
+![Suche und Filter über der Modultabelle, synthetischer Desktoptest](screenshots/module-filters-uebersicht-desktop.png)
+
+**Sortieren nach** bietet Modulcode, Modultitel, Sprache, Version, letzte Änderung und Status. **Sortierrichtung** wählt auf- oder absteigend. Versionen werden numerisch sortiert, also 1, 2, 10. Unbekannte Änderungsdaten bleiben in beiden Richtungen am Ende. Standard ist Modulcode aufsteigend, bei gleichem Code Sprachkürzel und Version absteigend innerhalb einer Sprache.
+
+**Filter zurücksetzen** entfernt Suche, Filter und Sortierauswahl. Ohne Treffer erscheint eine passende Meldung; die Auswahl und der Zugang zu **Neues Modul erstellen** bleiben erhalten. Die Einstellungen stehen in der URL und bleiben beim Neuladen erhalten. Filter und Suche schreiben keine Modul- oder Fortschrittsdaten und benötigen kein JavaScript.
+
+![Kombinierte Suche nach englischer veröffentlichter Version 10, synthetischer Mobiltest](screenshots/module-filters-kombiniert-mobil.png)
+
+Weitere lokale Bilder: [Übersicht mobil](screenshots/module-filters-uebersicht-mobil.png), [Kombination Desktop](screenshots/module-filters-kombiniert-desktop.png), [Keine Treffer Desktop](screenshots/module-filters-leer-desktop.png), [Keine Treffer mobil](screenshots/module-filters-leer-mobil.png). Synthetische Konten und Testinhalte, keine reale Installation verändert. Nutzerabnahme von 0.5.16 offen.
 
 ## Module verwalten ab 0.5.15
 

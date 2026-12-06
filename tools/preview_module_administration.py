@@ -10,7 +10,7 @@ from makerlab_pass.models import AuditEvent, Person, UserAccount
 from makerlab_pass.training_models import Training, TrainingVersion
 
 
-def main():
+def main(filters=False):
     fixture = TrainingTest()
     fixture.setUp()
     try:
@@ -25,6 +25,15 @@ def main():
             for course in (published, draft, archived):
                 db.add(AuditEvent(action='training.created', created_at='2026-12-06T09:30:00+00:00',
                     changes_json=json.dumps({'training_id': course['module'], 'version_id': course['version']})))
+            if filters:
+                for number, status, title in ((2, 'draft', 'General safety advanced'),
+                                               (10, 'published', 'General safety revised')):
+                    version = TrainingVersion(training_id=draft['module'], language_code='en',
+                        version_number=number, title=title, validity_days=365, status=status)
+                    db.add(version)
+                    db.flush()
+                    db.add(AuditEvent(action='training.created', created_at='2026-12-05T09:30:00+00:00',
+                        changes_json=json.dumps({'training_id': draft['module'], 'version_id': version.id})))
             for identifier, first, last in ((fixture.admin_id, 'Robin', 'Admin'), (user, 'Alex', 'Example')):
                 account = db.get(UserAccount, identifier)
                 person = db.get(Person, account.person_id)
@@ -38,4 +47,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    main(filters='--filters' in sys.argv)

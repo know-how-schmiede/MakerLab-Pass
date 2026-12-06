@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Konten](Konten-und-Anmeldung.md) · [Einweisungen](Einweisungen.md) · [Webpage](Webpage-und-Rechtstexte.md) · [Updates](Installation-und-Updates.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.15 · **Stand:** 6. Dezember 2026 · **Status:** Lokal umgesetzt und geprüft; reale Übernahme/Abnahme offen
+**Version:** 0.5.16 · **Stand:** 6. Dezember 2026 · **Status:** Lokal umgesetzt und geprüft; reale Übernahme/Abnahme offen
 
 ## Kurzer Einstieg auf der Startseite
 

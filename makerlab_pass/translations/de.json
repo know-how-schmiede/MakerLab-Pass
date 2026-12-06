@@ -1123,5 +1123,15 @@
   "Archived module": "Modul archiviert",
   "Edit %(code)s · %(language)s · v%(number)s": "%(code)s · %(language)s · v%(number)s bearbeiten",
   "No modules yet. Create a new module to begin.": "Noch keine Module vorhanden. Erstelle zuerst ein neues Modul.",
-  "This module code is already in use. Choose another code.": "Dieser Modulcode wird bereits verwendet. Wähle einen anderen Code."
+  "This module code is already in use. Choose another code.": "Dieser Modulcode wird bereits verwendet. Wähle einen anderen Code.",
+  "Search module title or code": "Modultitel oder Modulcode suchen",
+  "All languages": "Alle Sprachen",
+  "All versions": "Alle Versionen",
+  "All statuses": "Alle Status",
+  "Sort by": "Sortieren nach",
+  "Sort direction": "Sortierrichtung",
+  "Ascending": "Aufsteigend",
+  "Descending": "Absteigend",
+  "%(count)s of %(total)s versions": "%(count)s von %(total)s Versionen",
+  "No matching modules. Adjust or reset the filters.": "Keine passenden Module. Passe die Filter an oder setze sie zurück."
 }

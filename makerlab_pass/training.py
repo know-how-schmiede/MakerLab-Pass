@@ -120,6 +120,67 @@ def event(action, version=None, target=None, **changes):
     audit(action, target=target, changes=changes)
 
 
+def module_table(rows):
+    """Filter existing version rows without changing training or audit data."""
+    filters = {key: request.args.get(key, "").strip() for key in ("q", "language", "version", "status")}
+    sort = request.args.get("sort", "code")
+    direction = request.args.get("direction", "asc")
+    statuses = (("draft", "Draft"), ("published", "Published"), ("archived", "Archived"),
+                ("archived_module", "Archived module"))
+    sorts = (("code", "Module code"), ("title", "Module title"), ("language", "Language"),
+             ("version", "Version"), ("changed", "Last changed"), ("status", "Status"))
+    if (len(filters["q"]) > 160
+            or filters["language"] and not re.fullmatch(r"[a-z]{2,3}(?:-[a-z0-9]{2,8})?", filters["language"])
+            or filters["version"] and not re.fullmatch(r"[1-9][0-9]{0,8}", filters["version"])
+            or filters["status"] and filters["status"] not in dict(statuses)
+            or sort not in dict(sorts) or direction not in {"asc", "desc"}):
+        abort(400)
+    languages = sorted({course.language_code for _, course, _ in rows if course}
+                       | ({filters["language"]} if filters["language"] else set()))
+    numbers = sorted({course.version_number for _, course, _ in rows if course}
+                     | ({int(filters["version"])} if filters["version"] else set()))
+
+    def status(module, course):
+        return "archived_module" if module.status == "archived" else course.status if course else module.status
+
+    search = unicodedata.normalize("NFC", filters["q"]).casefold()
+    matches = []
+    for module, course, changed_at in rows:
+        if filters["language"] and (not course or course.language_code != filters["language"]):
+            continue
+        if filters["version"] and (not course or course.version_number != int(filters["version"])):
+            continue
+        if filters["status"] and status(module, course) != filters["status"]:
+            continue
+        if search and not any(search in unicodedata.normalize("NFC", value).casefold()
+                              for value in (module.code, course.title if course else "")):
+            continue
+        matches.append((module, course, changed_at))
+
+    def sort_key(row):
+        module, course, changed_at = row
+        if sort == "code":
+            return module.code.casefold()
+        if sort == "changed":
+            return changed_at
+        if sort == "status":
+            return _("Archived module" if module.status == "archived" else
+                     (course.status if course else module.status).capitalize()).casefold()
+        if not course:
+            return None
+        return {"title": course.title.casefold(), "language": course.language_code,
+                "version": course.version_number}[sort]
+
+    # Keep unknown dates (or missing versions) last in either direction. Stable
+    # sorting preserves the code/language/version order for equal primary keys.
+    known = [row for row in matches if sort_key(row) is not None]
+    unknown = [row for row in matches if sort_key(row) is None]
+    known.sort(key=sort_key, reverse=direction == "desc")
+    return render_template("training/admin.html", rows=known + unknown, filters=filters,
+        languages=languages, version_numbers=numbers, statuses=statuses, sorts=sorts,
+        sort=sort, direction=direction, total=len(rows), match_count=len(matches))
+
+
 @bp.route("/admin/training", methods=["GET", "POST"])
 @require_permission("training.manage")
 def training_administration():
@@ -147,7 +208,7 @@ def training_administration():
         changed_at = max(datetime.fromisoformat(stamp) for stamp in stamps).astimezone(
             ZoneInfo("Europe/Berlin")) if stamps else None
         rows.append((module, course, changed_at))
-    return render_template("training/admin.html", rows=rows)
+    return module_table(rows)
 
 
 @bp.route("/admin/training/new", methods=["GET", "POST"])

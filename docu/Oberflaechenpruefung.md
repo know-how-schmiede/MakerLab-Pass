@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.15 · **Stand:** 6. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.16 · **Stand:** 6. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.5.16: Modulfilter und Suche
+
+Vollständige Pythonregression: 269 Prüfungen erfolgreich. Dokumentationsprüfung mit 96 Dokumenten und 672 lokalen Verweisen sowie git diff --check erfolgreich.
+
+Fünf neue Fälle in tests/test_module_filters.py: Sprache/Version/effektiver Status und Suchtext auf derselben Zeile, Code ODER Titel, Unicode/casefold einschließlich zerlegtem Umlaut, Prozent/Unterstrich wörtlich und HTML-Escaping. Numerische Versionssortierung 1/2/10, beide Richtungen, unbekannte Änderungsdaten zuletzt, stabile Gleichstände und alle Sortierspalten. Optionen und ausgewählte Werte bei null Treffern, Reset/Gesamtmenge sowie unbekannte gültige Sprach-/Versionswerte. Ungültige Parameter 400, GETs verändern weder Versionen noch Audits, deutsche Beschriftung und Teilnehmerzugriff 403. Bestehende Modulverwaltungs- und neun Sprachprüfungen erfolgreich.
+
+tools/preview_module_administration.py --filters und tools/capture-module-filters.mjs: 1440/390 px mit fünf synthetischen Fassungen, ohne Mailversand. Kombination von englischer veröffentlichter Version 10 und Teiltextsuche, URL/Neuladen, Leermenge, unveränderte Optionen, Zurücksetzen, Code-/Titelteiltext, auf-/absteigende Zahlenfolge, effektiver Archivstatus und Englisch/Deutsch. Aktive Menümarkierung, Labels und Bilder korrekt, kein horizontaler Seitenüberlauf; bestehende Tabelle mobil seitlich verschiebbar. Sechs aktuelle Bilder in [Einweisungen](Einweisungen.md), Übersicht Desktop und gefilterte Mobilansicht visuell kontrolliert. Reale Übernahme und Nutzerabnahme offen.
 
 ## Lokale Prüfung 0.5.15: Modulverwaltung
 

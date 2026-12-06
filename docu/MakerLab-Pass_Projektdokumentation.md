@@ -2,9 +2,13 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.5.15 · **Stand** 6. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.5.16 · **Stand** 6. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Erweiterung 0.5.16: Modulfilter und Suche
+
+Modulverwaltung mit kombinierbaren Sprach-/Versions-/Statusfiltern sowie gemeinsamer Teiltextsuche über Titel und Code. Suche ohne Beachtung der Groß-/Kleinschreibung, Unicode-normalisiert und ohne Wildcard-Auswertung. Sortierung nach allen sechs Datenspalten in beiden Richtungen, Version numerisch und unbekannte Daten zuletzt. Auswahl in der URL, Trefferzählung, Leermeldung und Reset; reines GET ohne Datenänderung oder JavaScript-Pflicht. Schema bleibt 0014, keine neue Abhängigkeit. [Bedienung und aktuelle Bilder](Einweisungen.md). Reale Übernahme und Nutzerabnahme offen.
 
 ## Erweiterung 0.5.15: tabellarische Modulverwaltung
 

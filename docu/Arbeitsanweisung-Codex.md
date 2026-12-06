@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.15 · **Stand:** 6. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.16 · **Stand:** 6. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
@@ -10,7 +10,15 @@ Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwes
 
 Nutzer bestätigt am 5. Dezember 2026 die Galerieansicht, das Unterbrechen/Verlassen/Wiederöffnen und die Lesebestätigung mit Benutzernamen nach einer Unterbrechung. Falscher Name verhindert die Bestätigung. Diese Abläufe als bestätigt dokumentieren; keine pauschale Abnahme aller Browser-/Offline-/Sitzungsszenarien daraus ableiten. Genaue neue Betriebsrevision und Schemaausgabe nicht genannt. Version bleibt 0.5.12, keine Codeänderung erforderlich.
 
-## Aktueller Auftrag 0.5.15: tabellarische Modulverwaltung
+## Aktueller Auftrag 0.5.16: Modulfilter, Suche und Sortierung
+
+Nutzer beauftragt Filter nach Sprache, Version und Status sowie Teiltextsuche in Modultitel und Modulcode. Gemeinsames GET-Formular über der Modultabelle, Filter kombinieren, Titel/Code als ODER-Suche mit Unicode-Normalisierung und casefold behandeln. Prozent/Unterstrich wörtlich suchen. Genaue Sprach-/Versionsauswahl aus dem gesamten Bestand; Filteroptionen bei leeren Treffern erhalten. Effektiven Tabellenstatus verwenden: Fassungsstatus eines aktiven Moduls oder Modul archiviert.
+
+Sortierauswahl für alle sechs Datenspalten, auf-/absteigend; Version numerisch, Status nach übersetzter Beschriftung. Unbekannte Änderungsdaten immer zuletzt. Gleichstände behalten die bestehende Code-/Sprach-/Versionsreihenfolge. Standard Code aufsteigend. Treffer/Gesamtzahl, passende Leermeldung und Filter zurücksetzen anbieten. Werte in URL und Formular erhalten; keine zusätzliche Speicherpräferenz, GET-Mutation, Migration, Abhängigkeit oder JavaScript-Pflicht. Rechte und Hauptmenüzuordnung erhalten. Ungültige technische Parameter mit 400 abweisen, Suchtext maximal 160 Zeichen.
+
+269 Pythonprüfungen einschließlich fünf neuer Fälle für Kombination, Unicode-/Literaltextsuche, numerische/stabile Sortierung, Leermenge/Auswahl/Reset sowie Parametergrenzen, Rechte und unveränderte Daten erfolgreich. Browser bei 1440/390 px: Kombination und Neuladen, Teiltext in Titel/Code, Zahlenfolge 1/2/10 in beiden Richtungen, Archivstatus, Rücksetzen, Deutsch/Englisch und Teilnehmerabweisung. Sechs synthetische Bilder in [Einweisungen](Einweisungen.md). Schema bleibt 0014; reale Übernahme und Nutzerabnahme offen.
+
+## Früherer Auftrag 0.5.15: tabellarische Modulverwaltung
 
 Nutzer meldet falsche Konten-Markierung bei Module verwalten. Modulverwaltung, Erstellformular und Editor dem Hauptmenüpunkt Meine Einweisungen zuordnen. Tabelle mit Modulcode als erstem fachlichen Schlüssel, Titel, Sprachkürzel, Version, letzter Änderung, Status und Bearbeiten. Pro Sprach-/Versionsfassung eine Zeile, Code/Sprachkürzel/Version sortiert. Eindeutigen Modulcode und bestehende interne IDs/Nachweise erhalten; keine Änderung des Datenbankschlüssels erforderlich.
 

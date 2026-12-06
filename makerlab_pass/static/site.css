@@ -131,4 +131,5 @@ footer .footer-content{align-items:flex-start;flex-wrap:wrap;gap:20px}
 @media(max-width:640px){.quick-start{grid-template-columns:1fr;gap:16px}.help-actions{align-items:flex-start;flex-direction:column;gap:12px}}
 
 /* Module administration keeps every language/version in one table. */
+.module-filter-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin:12px 0}.module-filter-actions .button{margin-top:0}
 .module-table{min-width:880px}.module-table th,.module-table td{vertical-align:top}.module-table th[scope=row]{max-width:180px;overflow-wrap:anywhere}.module-table td:nth-child(2){min-width:190px;overflow-wrap:anywhere}.module-table time{white-space:nowrap}.module-table .button{margin-top:0;white-space:nowrap}

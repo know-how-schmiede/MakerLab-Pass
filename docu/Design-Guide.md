@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.15 · **Stand:** 6. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.5.16 · **Stand:** 6. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Modulfilter ab 0.5.16
+
+Beschriftetes GET-Formular über der Modultabelle: gemeinsame Titel-/Codesuche, Sprache, Version, Status, Sortierspalte und Richtung. Bestehendes Formularraster verwenden, mobil einspaltig. Filter anwenden als primäre Aktion, Filter zurücksetzen als Link; Treffer/Gesamtzahl unmittelbar vor der Tabelle. Bei keinen Treffern verständliche Meldung in der Tabelle, Auswahl und Erstellzugang erhalten. Bedienelemente ohne JavaScript nutzbar und über Tastatur erreichbar. Laufzeitbilder in [Einweisungen](Einweisungen.md).
 
 ## Modulverwaltung ab 0.5.15
 

@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.15
+**Aktuelle Version:** 0.5.16
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 6. Dezember 2026 — Version 0.5.16 — Modulfilter, Teiltextsuche und Sortierung
+
+- Kombinierbare GET-Filter für Sprache, genaue Version und effektiven Tabellenstatus. Gemeinsame Teiltextsuche über Titel oder Code, ohne Beachtung der Groß-/Kleinschreibung und mit Unicode-Normalisierung; Prozent/Unterstrich bleiben wörtliche Suchzeichen.
+- Sortierung nach allen sechs Datenspalten, auf-/absteigend, Versionsnummer numerisch. Unbekannte Änderungsdaten immer zuletzt, Gleichstände stabil. Standard Code aufsteigend mit bisheriger Sprach-/Versionsreihenfolge.
+- Filterauswahl aus dem gesamten Bestand, ausgewählte Werte und Suchtext in URL/Formular erhalten. Treffer/Gesamtzahl, eigene Meldung bei keinen Treffern und Filter zurücksetzen. Bestehende Menümarkierung, Erstell-/Bearbeitungszugänge und training.manage erhalten; keine GET-Mutation oder JavaScript-Pflicht.
+- 269 Pythonprüfungen einschließlich fünf neuer Fälle erfolgreich: kombinierte Filter, Titel-/Codesuche, Unicode und wörtliche Sonderzeichen, Sortierung einschließlich 1/2/10 und fehlender Daten, Leermenge/Reset sowie Parametergrenzen, Rechte und unveränderte Daten. Browser bei 1440/390 px mit synthetischen Konten: Kombination/Neuladen, Suche, numerische Richtung, Archivstatus, Reset, Deutsch/Englisch und Teilnehmerabweisung. Sechs Bilder in [Einweisungen](Einweisungen.md), Übersicht Desktop und gefilterte Mobilansicht visuell kontrolliert. Dokumentationsprüfung mit 96 Dokumenten und 672 lokalen Verweisen sowie git diff --check erfolgreich.
+- Zentrale Version 0.5.16, Schema unverändert 0014, keine neue Abhängigkeit. Keine reale Installation oder echten Konten verändert. Reale Übernahme und Nutzerabnahme offen.
 
 ## 6. Dezember 2026 — Version 0.5.15 — Tabellarische Modulverwaltung und Menüzuordnung
 
