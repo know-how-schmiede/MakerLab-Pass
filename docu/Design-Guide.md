@@ -6,6 +6,8 @@
 
 ## Archivhinweise ab 0.5.17
 
+Korrektur nach Nutzerfeedback: Pflichtfeld auch im Abschnitt Modul archivieren direkt vor dessen Button. Nutzerhinweis auf Titel/Sprachfassung, Begründung und genau einen kurzen nächsten Schritt begrenzen. Maximal drei Absätze, keine doppelten allgemeinen Erklärungen oder Kontaktaufforderungen. Beide Gründe separat speichern; nach ganzer Modularchivierung den Modulgrund anzeigen. Aktuelle Bilder in [Einweisungen](Einweisungen.md).
+
 Archivierungsgrund als beschriftetes Pflicht-Textfeld unmittelbar vor Diese Version archivieren, mit sichtbarem Hinweis auf die spätere Teilnehmeranzeige. Bei Validierungsfehler Archivabschnitt offen halten und Eingabe erhalten. Persönliche Archivhinweise vor den verfügbaren Einweisungen als gelb hinterlegte, auch textlich erkennbare Meldungen: Titel, Sprache/Version, Grund und passende nächste Aktion. Grund als Klartext mit erhaltenen Zeilenumbrüchen, lange Inhalte umbrechen. Durchläufe/Nachweise mit zusätzlicher Archivmarkierung; bisherige Nachweisgültigkeit separat erhalten. Fehlenden Ersatz und pausierten Zugang ausdrücklich benennen. Laufzeitbilder in [Einweisungen](Einweisungen.md).
 
 ## Modulfilter ab 0.5.16

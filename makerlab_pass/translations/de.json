@@ -1148,5 +1148,12 @@
   "View archived instructions": "Archivierte Einweisungen ansehen",
   "Archived instruction": "Archivierte Einweisung",
 "The module containing this instruction was archived by the team.": "Das Modul dieser Einweisung wurde vom Team archiviert.",
-  "This archived instruction cannot be continued.": "Diese archivierte Einweisung kann nicht fortgesetzt werden."
+  "This archived instruction cannot be continued.": "Diese archivierte Einweisung kann nicht fortgesetzt werden.",
+  "This reason is shown to affected participants.": "Dieser Grund wird den betroffenen Teilnehmenden angezeigt.",
+  "Module archive reason": "Archivierungsgrund des Moduls",
+  "No reason recorded.": "Kein Grund hinterlegt.",
+  "A current instruction is already recorded as valid.": "Eine aktuelle Einweisung ist bereits gültig nachgewiesen.",
+  "Access paused. Please contact the MakerLab team.": "Zugang pausiert. Bitte wende dich an das MakerLab-Team.",
+  "Content may have changed. Please check whether you need to complete the current instruction.": "Inhalte können geändert sein. Prüfe, ob du die aktuelle Einweisung absolvieren musst.",
+  "No current version available. Please contact the MakerLab team.": "Keine aktuelle Fassung verfügbar. Bitte wende dich an das MakerLab-Team."
 }

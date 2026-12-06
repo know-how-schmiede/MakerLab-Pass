@@ -6,7 +6,15 @@
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
 
-## Lokale Prüfung 0.5.17: Archivierungsgrund und persönliche Hinweise
+## Nutzerbestätigung und lokale Korrektur 0.5.17: Modulgrund und kürzere Meldungen
+
+Vollständige Pythonregression: 281 Prüfungen erfolgreich. Dokumentationsprüfung mit 98 Dokumenten und 696 lokalen Verweisen sowie git diff --check erfolgreich.
+
+Nutzer bestätigt Modulfilter, Tabelle und Menümarkierung. Archivhinweis kürzen, fehlendes Grundfeld bei Modul archivieren ergänzen. Keine genaue Betriebsrevision oder Schemaausgabe genannt. Vier neue Fälle in tests/test_module_archive_reason.py prüfen Pflicht-/Längen-/Steuerzeichenvalidierung, offenen Fehlerabschnitt, Zuordnung der Editorfassung, CSRF, richtige Formularziele, Idempotenz, Modulgrund vor Versionsgrund, erhaltene Nachweise, Rechte und atomaren Rollback. Befülltes Upgrade von 0015 auf 0016 erhält Versionsgründe und legt leeren Modulgrund an; wiederholte Migration und Fremdschlüssel geprüft.
+
+tools/capture-archive-notices.mjs mit tools/preview_archive_notices.py bei 1440/390 px erweitert: gekürzter Versionshinweis, weiterhin richtige Altbestands-/Ersatzfälle, sichtbares Modulpflichtfeld, gespeicherter Modulgrund schreibgeschützt und bei betroffenen Nutzern. Modulhinweise bestehen aus höchstens drei Absätzen, ohne unzulässigen Ersatzlink nach ganzer Modularchivierung. Zwölf aktuelle Bilder in [Einweisungen](Einweisungen.md); Modulgrund Desktop und kompakter Nutzerhinweis mobil visuell geprüft. Übernahme und Nutzerabnahme der Korrektur offen.
+
+## Frühere lokale Prüfung 0.5.17: Archivierungsgrund und persönliche Hinweise
 
 Vollständige Pythonregression: 277 Prüfungen erfolgreich. Dokumentationsprüfung mit 98 Dokumenten und 688 lokalen Verweisen sowie git diff --check erfolgreich.
 

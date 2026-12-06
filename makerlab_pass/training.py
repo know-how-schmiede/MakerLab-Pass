@@ -296,7 +296,24 @@ def training_new_version(training_id):
 def training_archive(training_id):
     module = get(Training, training_id)
     if module.status != "archived":
+        version_id = request.form.get("version_id")
+        if version_id:
+            version = get(TrainingVersion, number("version_id", 1, 999999999))
+            if version.training_id != module.id:
+                abort(400)
+        else:
+            version = g.db.scalar(select(TrainingVersion).where(TrainingVersion.training_id == module.id)
+                                  .order_by(TrainingVersion.id))
+        try:
+            reason = archive_reason()
+        except ValueError as error:
+            flash(str(error), "error")
+            if version is None:
+                abort(400)
+            return show_training_editor(version, 400, module_archive_error=True)
+        module.archive_reason = reason
         module.status = "archived"
+        module.settings_revision += 1
         event("training.archived", training_id=module.id)
     flash("Module archived. History remains available; no further progress or assignments are accepted.")
     return redirect(url_for("accounts.training_administration"))
@@ -341,26 +358,17 @@ def training_editor(version_id):
     version = get(TrainingVersion, version_id)
     module = get(Training, version.training_id)
     def show(status=200):
-        pages = pages_for(version.id)
-        document = document_for(version.id)
-        selected = request.args.get("pdf_page", "1")
-        if not selected.isdecimal() or not 1 <= int(selected) <= max(1, len(pages)):
-            abort(400)
-        preview = pages[int(selected) - 1] if pages and document else None
-        return render_template("training/editor.html", module=module, course=version,
-            versions=g.db.scalars(select(TrainingVersion).where(TrainingVersion.training_id == module.id)
-                .order_by(TrainingVersion.language_code, TrainingVersion.version_number.desc())).all(),
-            pages=pages, questions=questions_for(version.id), document=document,
-            preview=preview, preview_number=int(selected), assets_for=assets_for), status
+        return show_training_editor(version, status)
     if request.method == "POST":
         check_revision(version)
         action = request.form.get("action", "")
         if action == "archive":
             if version.status == "archived":
                 return redirect(url_for("accounts.training_editor", version_id=version.id))
-            reason = request.form.get("archive_reason", "").strip()
-            if not reason or len(reason) > 1000 or any(ord(char) < 32 and char not in "\r\n\t" for char in reason):
-                flash("Enter an archive reason (1–1000 characters). It will be shown to affected participants.", "error")
+            try:
+                reason = archive_reason()
+            except ValueError as error:
+                flash(str(error), "error")
                 return show(400)
             version.archive_reason = reason
             version.status = "archived"
@@ -418,6 +426,29 @@ def training_editor(version_id):
 
 def assets_for(page_id):
     return g.db.scalars(select(TrainingAsset).where(TrainingAsset.page_id == page_id).order_by(TrainingAsset.id)).all()
+
+
+def archive_reason():
+    reason = request.form.get("archive_reason", "").strip()
+    if not reason or len(reason) > 1000 or any(ord(char) < 32 and char not in "\r\n\t" for char in reason):
+        raise ValueError("Enter an archive reason (1–1000 characters). It will be shown to affected participants.")
+    return reason
+
+
+def show_training_editor(version, status=200, module_archive_error=False):
+    module = get(Training, version.training_id)
+    pages = pages_for(version.id)
+    document = document_for(version.id)
+    selected = request.args.get("pdf_page", "1")
+    if not selected.isdecimal() or not 1 <= int(selected) <= max(1, len(pages)):
+        abort(400)
+    preview = pages[int(selected) - 1] if pages and document else None
+    return render_template("training/editor.html", module=module, course=version,
+        versions=g.db.scalars(select(TrainingVersion).where(TrainingVersion.training_id == module.id)
+            .order_by(TrainingVersion.language_code, TrainingVersion.version_number.desc())).all(),
+        pages=pages, questions=questions_for(version.id), document=document,
+        preview=preview, preview_number=int(selected), assets_for=assets_for,
+        module_archive_error=module_archive_error), status
 
 
 @bp.post("/admin/training/versions/<int:version_id>/document")
@@ -753,7 +784,9 @@ def archived_instructions(person_id, modules, catalog, attempts, records):
         completed_current = any(record.training_version_id in current_ids and record_status(record) == "Valid"
                                 for record, _ in records)
         notices[course.id] = dict(course=course, module=module, choices=choices, paused=paused,
-            completed_current=completed_current)
+            completed_current=completed_current,
+            reason=(module.archive_reason or course.archive_reason) if module.status == "archived"
+                   else course.archive_reason)
     return notices
 
 

@@ -362,7 +362,7 @@ class TrainingTest(unittest.TestCase):
         self.read(first,old_attempt)
         self.assertIn('Synthetic training',self.client.get(f'/training/attempts/{old_attempt}').text)
         self.login()
-        self.assertEqual(self.post(f"/admin/training/{first['module']}/archive").status_code,302)
+        self.assertEqual(self.post(f"/admin/training/{first['module']}/archive", {'archive_reason':'Module retired'}).status_code,302)
         self.login(participant)
         self.assertIn('Valid record',self.client.get(f'/training/attempts/{old_attempt}').text)
         self.assertEqual(self.post(f'/training/versions/{next_id}/start').status_code,409)

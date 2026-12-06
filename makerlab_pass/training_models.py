@@ -14,6 +14,7 @@ class Training(Base):
     external_certificates_allowed: Mapped[bool] = mapped_column(Boolean, default=False)
     external_requires_practice: Mapped[bool] = mapped_column(Boolean, default=True)
     settings_revision: Mapped[int] = mapped_column(default=1)
+    archive_reason: Mapped[str] = mapped_column(String(1000), default="", server_default="")
     __table_args__ = (CheckConstraint("status IN ('active','archived')"),)
 
 

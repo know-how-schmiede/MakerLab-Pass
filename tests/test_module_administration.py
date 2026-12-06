@@ -70,7 +70,7 @@ class ModuleAdministrationTest(unittest.TestCase):
         self.assertNotIn('2026-03-01', table)
         for identifier in (course['version'], second_id):
             self.assertIn(f'href="/admin/training/versions/{identifier}"', table)
-        self.post(f'/admin/training/{course["module"]}/archive')
+        self.post(f'/admin/training/{course["module"]}/archive', {'archive_reason':'Module retired'})
         page = self.client.get('/admin/training').text
         self.assertEqual(page.count('>Archived module</td>'), 2)
         self.assertNotIn('Add a version or language', self.client.get(

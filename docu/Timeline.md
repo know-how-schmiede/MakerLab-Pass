@@ -6,6 +6,15 @@
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
 
+## 6. Dezember 2026 — Version 0.5.17 — Nutzerbestätigung und Korrektur der Modularchivierung
+
+- Nutzer bestätigt funktionierende Modulfilter, tabellarische Modulverwaltung und richtige Menümarkierung. Archivhinweise als zu ausführlich gemeldet; Screenshot zeigt fehlendes Grundfeld im Abschnitt Modul archivieren. Keine genaue neue Betriebsrevision oder Schemaausgabe mitgeteilt.
+- Archivhinweis auf Einweisung, Grund und einen kurzen nächsten Schritt reduziert. Bereits gültige aktuelle Fassung, Zugangspause und fehlender Ersatz bleiben erkennbar. Grund ist unveränderter Klartext des Teams.
+- Eigenes Pflichtfeld mit 1–1000 Zeichen direkt bei Modul archivieren ergänzt. Serverseitige Prüfung, offener Fehlerabschnitt und erhaltene Eingaben; Version/Modulzuordnung der Rückanzeige prüfen. Modulgrund atomar mit Status und Revisionsschritt speichern. Wiederholte Archivierung überschreibt ihn nicht; Auditfehler rollt alle Werte zurück. Alle Editorformulare haben explizite Zielrouten, damit die Modul-Fehlerseite keine andere Aktion fehlleitet.
+- Migration 0016 ergänzt trainings.archive_reason mit leerem Altwert; bereits vorhandene Versionsgründe aus 0015 bleiben erhalten. Bei archiviertem Modul hat dessen Grund im Nutzerhinweis Vorrang, ohne den Versionsgrund umzuschreiben. Gespeicherten Modulgrund im Editor schreibgeschützt anzeigen.
+- 281 Pythonprüfungen einschließlich vier neuer Fälle für Pflichtfeld/Fehler, Speicherung/Priorität/Nachweiserhalt, Rechte/CSRF/Rollback und befülltes Upgrade von 0015 auf 0016 erfolgreich. Lokaler Browser bei 1440/390 px: gekürzte Hinweise, Versionsgrund, Modulpflichtfeld, Modularchivierung, schreibgeschützter Grund und korrekter Nutzerhinweis. Zwölf aktuelle synthetische Aufnahmen in [Einweisungen](Einweisungen.md); Modulgrund Desktop und kompakter Nutzerhinweis mobil visuell geprüft. Dokumentationsprüfung mit 98 Dokumenten und 696 lokalen Verweisen sowie git diff --check erfolgreich.
+- Version bleibt 0.5.17, Schema jetzt 0016. Keine reale Installation, Konten oder Nachweise geändert. Übernahme und Nutzerabnahme der gekürzten Hinweise und des Modulgrunds offen.
+
 ## 6. Dezember 2026 — Version 0.5.17 — Archivierungsgrund und persönliche Archivhinweise
 
 - Pflichtfeld Archivierungsgrund direkt vor Diese Version archivieren, mit Hinweis auf Anzeige bei betroffenen Teilnehmenden. 1–1000 Zeichen serverseitig validieren, Fehlertext/Entwurf erhalten, gültigen Grund atomar mit Archivstatus/Revision speichern. CSRF, training.manage und Revisionsschutz erhalten. Grund im archivierten Editor schreibgeschützt; Kopien starten ohne alten Grund.

@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.5.17 · **Stand:** 6. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0015 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.5.17 · **Stand:** 6. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0016 implementiert; spätere Erweiterungen im Entwurf
+
+## Korrektur 0.5.17: Modulgrund, Schema 0016
+
+Migration 0016 ergänzt trainings.archive_reason als nicht-null Textfeld mit leerem Standard; vorhandene Versionsgründe in training_versions.archive_reason bleiben unverändert. Serverseitige Länge 1–1000 Zeichen bei neuer Modularchivierung. Grund, Modulstatus, settings_revision und training.archived-Audit werden atomar gespeichert. Wiederholte Archivierung bleibt idempotent. Der Modulgrund wird bei ganzen archivierten Modulen vorrangig angezeigt, ersatzweise ein vorhandener Versionsgrund; gespeicherte Gründe werden nicht überschrieben.
+
+Befülltes Upgrade von 0015 auf 0016 und bestehende Upgradeprüfungen auf den neuen Kopfstand angepasst. Bisherige Tabellenwerte erhalten, neue unbekannte Modulgründe leer; keine pauschale Nachweisentwertung. Version bleibt 0.5.17.
 
 ## Erweiterung 0.5.17: Archivierungsgrund, Schema 0015
 

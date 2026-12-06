@@ -76,7 +76,7 @@ class ArchiveNoticesTest(unittest.TestCase):
         notice = self.notice(page, course)
         self.assertIn('&lt;script&gt;plain text&lt;/script&gt;', notice)
         self.assertNotIn('<script>plain text</script>', notice)
-        self.assertIn('You may need to complete', notice)
+        self.assertIn('Please check whether you need to complete', notice)
         self.assertIn(f'href="/training#training-{course["module"]}"', notice)
         self.assertIn('Archived instruction', page)
         self.assertIn('data-training-status="valid"', page)
@@ -108,7 +108,7 @@ class ArchiveNoticesTest(unittest.TestCase):
         self.archive(course)
         self.login(participant)
         page = self.client.get('/training').text
-        self.assertIn('Instruction moved to the archive', self.notice(page, course))
+        self.assertIn('Archived instruction', self.notice(page, course))
         self.assertIn('data-training-status="archived"',page)
         self.assertEqual(self.post(f'/training/attempts/{attempt}/pages/{course["page"]}', {'read':'yes'}).status_code,409)
         self.assertEqual(self.post(f'/training/versions/{course["version"]}/start').status_code,409)
@@ -139,8 +139,8 @@ class ArchiveNoticesTest(unittest.TestCase):
                 completed_on=today(),expires_on=today()+timedelta(days=365)))
             db.commit()
         notice = self.notice(self.client.get('/training').text, course)
-        self.assertIn('You already have a valid record', notice)
-        self.assertNotIn('You may need to complete', notice)
+        self.assertIn('A current instruction is already recorded as valid', notice)
+        self.assertNotIn('Please check whether you need to complete', notice)
 
     def test_assigned_public_history_module_archive_and_drafts_remain_scoped(self):
         course = self.setup_course()
@@ -149,12 +149,12 @@ class ArchiveNoticesTest(unittest.TestCase):
         draft = self.setup_course(code='private-draft', status='draft')
         self.archive(draft, 'Private draft reason must not leak')
         self.login()
-        self.post(f'/admin/training/{course["module"]}/archive')
+        self.post(f'/admin/training/{course["module"]}/archive', {'archive_reason':'Module retired'})
         self.login(participant)
         page = self.client.get('/training').text
         notice = self.notice(page,course)
-        self.assertIn('module containing this instruction was archived',notice)
-        self.assertIn('No current replacement is available',notice)
+        self.assertIn('Module retired',notice)
+        self.assertIn('No current version available',notice)
         self.assertNotIn('View current instructions',notice)
         self.assertNotIn('Private draft reason',page)
         self.login(self.add_account())
@@ -190,7 +190,7 @@ class ArchiveNoticesTest(unittest.TestCase):
         for participant in (assigned,record_owner):
             self.login(participant)
             page=self.client.get('/training').text
-            self.assertIn('No archive reason was recorded',self.notice(page,course))
+            self.assertIn('No reason recorded',self.notice(page,course))
             self.assertNotIn('Private never-published draft',page)
 
     def test_upgrade_0014_preserves_history_and_leaves_old_reason_unknown(self):
@@ -217,11 +217,11 @@ class ArchiveNoticesTest(unittest.TestCase):
         with engine.connect() as conn:
             before={name:conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all() for name in names}
         migrate(engine);migrate(engine)
-        self.assertEqual(check_database(engine),'0015')
+        self.assertEqual(check_database(engine),'0016')
         with engine.connect() as conn:
             for name in names:
                 after=conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all()
-                if name=='training_versions':
+                if name in {'training_versions','trainings'}:
                     self.assertTrue(all(row[-1]=='' for row in after))
                     after=[tuple(row[:-1]) for row in after]
                 self.assertEqual(after,before[name])

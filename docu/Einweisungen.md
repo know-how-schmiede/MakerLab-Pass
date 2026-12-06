@@ -6,6 +6,14 @@
 
 ## Archivierung mit Grund und persönlichem Hinweis ab 0.5.17
 
+Nutzer bestätigt Modulfilter, Modultabelle und die richtige Menümarkierung. Auf seinen Hinweis wurde die Archivmeldung gekürzt. **Modul archivieren** besitzt jetzt ebenfalls ein eigenes Pflichtfeld **Archivierungsgrund** direkt vor dem Button; das zuvor nur bei **Version archivieren** vorhandene Feld deckte diesen Abschnitt nicht ab.
+
+Für die Archivierung des ganzen Moduls den gleichnamigen Abschnitt aufklappen, einen Grund mit 1–1000 Zeichen eingeben und **Modul archivieren** wählen. Der Modulgrund wird gespeichert und bei betroffenen Einweisungen angezeigt. Er hat bei einem archivierten Modul Vorrang vor früheren Versionsgründen. Alte Versionsgründe bleiben in der Historie erhalten. Auch beim Modul bleibt eine fehlerhafte Eingabe im geöffneten Abschnitt erhalten; nach der Archivierung ist der Grund schreibgeschützt sichtbar.
+
+![Pflichtfeld direkt im Abschnitt Modul archivieren, synthetischer Desktoptest](screenshots/archive-modul-grund-desktop.png)
+
+Der persönliche Hinweis besteht nun aus der betroffenen Einweisung, **Begründung** und genau einem kurzen nächsten Schritt: aktuelle Fassung prüfen, bereits gültig nachgewiesen oder Teamkontakt. Es gibt keine zusätzlichen allgemeinen Erklärungstexte im Hinweis. [Modulhinweis Desktop](screenshots/archive-modul-hinweis-desktop.png) · [Modulhinweis mobil](screenshots/archive-modul-hinweis-mobil.png) · [Modulgrund mobil](screenshots/archive-modul-grund-mobil.png).
+
 Im Editor einer Fassung **Version archivieren** öffnen. Direkt vor **Diese Version archivieren** steht das Pflichtfeld **Archivierungsgrund** mit höchstens 1000 Zeichen. Beschreibe, warum die Fassung archiviert wird und ob eine aktuelle Einweisung absolviert werden soll. Der Hinweis am Feld erklärt ausdrücklich, dass betroffene Teilnehmende diesen Text sehen. Ein leerer, zu langer oder ungültiger Grund verhindert die Archivierung; der Abschnitt bleibt geöffnet und die Eingabe erhalten. Archivierte Fassungen zeigen den gespeicherten Grund schreibgeschützt. Neue Sprach-/Versionskopien übernehmen ihn nicht.
 
 ![Archivierungsgrund im Editor vor dem Speichern, synthetischer Desktoptest](screenshots/archive-grund-eingeben-desktop.png)
@@ -18,11 +26,11 @@ Unter **Meine Einweisungen** steht vor den verfügbaren Modulen der Abschnitt **
 
 Die betroffene Einweisung erhält bei den eigenen Durchläufen und Nachweisen eine sichtbare **Archivierte Einweisung**-Markierung mit Link zum Hinweis. Ein offener archivierter Durchlauf zeigt **Archiviert** statt **In Bearbeitung** und lässt sich nicht fortsetzen. Auch beim Öffnen eines abgeschlossenen Durchlaufs bleibt der Archivhinweis sichtbar. Auf der persönlichen Übersicht verweist eine Meldung zu **Meine Einweisungen**. Unbeteiligte Konten sehen keine fremden Archivgründe oder unveröffentlichten Entwürfe.
 
-Eine Archivierung widerruft keinen bisherigen Nachweis automatisch. Gültigkeit, Ablaufdatum und ein gegebenenfalls bereits erfolgter Widerruf bleiben erhalten. Die fachliche Entscheidung über eine erforderliche Wiederholung trifft das Team. Bei alten archivierten Fassungen ohne gespeicherten Grund erscheint ein entsprechender Hinweis. Wird das ganze Modul archiviert, erscheint ein Modulhinweis; das Pflichtfeld betrifft die einzelne Versionsarchivierung.
+Eine Archivierung widerruft keinen bisherigen Nachweis automatisch. Gültigkeit, Ablaufdatum und ein gegebenenfalls bereits erfolgter Widerruf bleiben erhalten. Die fachliche Entscheidung über eine erforderliche Wiederholung trifft das Team. Bei alten Archivierungen ohne gespeicherten Grund erscheint **Kein Grund hinterlegt**. Sowohl die einzelne Versionsarchivierung als auch die Archivierung des ganzen Moduls verlangen jetzt einen Grund.
 
 ![Archivierte offene Durchläufe und eine ältere Fassung ohne Ersatz, synthetischer Mobiltest](screenshots/archive-ohne-ersatz-mobil.png)
 
-Weitere lokale Bilder: [Grund mobil](screenshots/archive-grund-eingeben-mobil.png), [Meine Einweisungen mobil](screenshots/archive-meine-einweisungen-mobil.png), [Ohne Ersatz Desktop](screenshots/archive-ohne-ersatz-desktop.png), [Englisch Desktop](screenshots/archive-english-desktop.png), [Englisch mobil](screenshots/archive-english-mobil.png). Synthetische Konten und Testinhalte, keine reale Installation verändert. Migration 0015 ergänzt den gespeicherten Grund; reale Übernahme und Nutzerabnahme offen.
+Weitere lokale Bilder: [Grund mobil](screenshots/archive-grund-eingeben-mobil.png), [Meine Einweisungen mobil](screenshots/archive-meine-einweisungen-mobil.png), [Ohne Ersatz Desktop](screenshots/archive-ohne-ersatz-desktop.png), [Englisch Desktop](screenshots/archive-english-desktop.png), [Englisch mobil](screenshots/archive-english-mobil.png). Synthetische Konten und Testinhalte, keine reale Installation verändert. Migration 0015 ergänzt den Versionsgrund, Migration 0016 den Modulgrund; Übernahme und Nutzerabnahme der Korrektur offen.
 
 ## Module filtern und sortieren ab 0.5.16
 

@@ -8,6 +8,12 @@ Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
 
+## Korrektur 0.5.17: Modulgrund, Schema 0016
+
+Der normale Updateweg führt jetzt bis Migration **0016**. Auch eine bereits auf 0.5.17 mit Schema 0015 aktualisierte Installation benötigt für diese Korrektur das neue Update. Migration 0016 ergänzt nur trainings.archive_reason; Versionsgründe und Nachweise bleiben erhalten. Keine neue Bibliothek oder Dienstkonfiguration.
+
+Im Editor Modul archivieren aufklappen: Pflichtgrund direkt vor dem Button. Nach bewusstem Archivieren erscheint der gespeicherte Modulgrund im gekürzten Nutzerhinweis. Bestehende unbekannte Modulgründe bleiben leer. [Bedienung und lokale Bilder](Einweisungen.md). Übernahme und Nutzerabnahme dieser Korrektur offen; Codex hat keine reale Installation verändert.
+
 ## Erweiterung 0.5.17: Archivierungsgrund, Schema 0015
 
 Der normale Updateweg führt vor dem Start Migration **0015** aus. Sie ergänzt nur `training_versions.archive_reason`; bestehende Versionen, bereits archivierte Fassungen ohne Grund, Fortschritte, Nachweise und Kontodaten bleiben erhalten. Keine neue Bibliothek, Mailkonfiguration oder zusätzlicher Dienst erforderlich. Bereits archivierte Fassungen ohne Grund zeigen einen erklärenden Altbestandshinweis; es wird kein Grund erfunden.
