@@ -2,7 +2,15 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.5.16 · **Stand:** 6. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0013 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.5.17 · **Stand:** 6. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0015 implementiert; spätere Erweiterungen im Entwurf
+
+## Erweiterung 0.5.17: Archivierungsgrund, Schema 0015
+
+Migration 0015 ergänzt training_versions.archive_reason als nicht-null Textfeld mit maximal 1000 Zeichen in der Anwendung und leerem Datenbankstandard. Bestehende Versionen behalten ihre Werte; leer bedeutet unbekannter Altgrund. Kein Datum, Fortschritt oder Nachweis wird umgeschrieben. Ein neuer Versionsentwurf erhält den leeren Standard statt des Grunds seiner Vorlage.
+
+Archivierungs-POST mit training.manage, CSRF und passender edit_revision verlangt einen nicht leeren Grund. Grund, Archivstatus, Revisionsschritt und bestehender training_version.archived-Audit werden gemeinsam gespeichert oder zurückgerollt. Audit enthält die Versions-/Modulzuordnung, keinen zusätzlichen Volltext des Grunds. Bereits archivierte Versionen bleiben idempotent und überschreiben ihren Grund nicht. Schema-Rückkehr nur über Sicherung.
+
+Persönliche Archivhinweise werden beim GET aus eigenen Teilnahmen/Nachweisen und zugewiesenen früher veröffentlichten Fassungen abgeleitet. Keine neue Benachrichtigungstabelle, Schreibpräferenz, Mailqueue oder Wiederholungsregel. Ein gültiger Nachweis bleibt gültig bis zu seinem bisherigen Ablauf/Widerruf; Archivierung und Nachweisstatus sind getrennt. Belegter Datenerhalt beim befüllten Upgrade von 0014, wiederholte Migration und Fremdschlüsselintegrität lokal geprüft.
 
 ## Erweiterung 0.5.13: kontobezogene Hilfepräferenz, Schema 0014
 

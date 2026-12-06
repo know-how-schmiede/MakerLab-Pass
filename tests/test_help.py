@@ -165,9 +165,13 @@ class HelpTest(unittest.TestCase):
             names = [row[0] for row in conn.exec_driver_sql("SELECT name FROM sqlite_master WHERE type='table' AND name NOT IN ('alembic_version','sqlite_sequence')")]
             before = {name:conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all() for name in names}
         migrate(engine); migrate(engine)
-        self.assertEqual(check_database(engine),'0014')
+        self.assertEqual(check_database(engine),'0015')
         with engine.connect() as conn:
             for name in names:
-                self.assertEqual(conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all(),before[name])
+                after = conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all()
+                if name == 'training_versions':
+                    self.assertTrue(all(row[-1] == '' for row in after))
+                    after = [tuple(row[:-1]) for row in after]
+                self.assertEqual(after, before[name])
             self.assertEqual(conn.exec_driver_sql('SELECT count(*) FROM account_help_state').scalar(),0)
             self.assertFalse(conn.exec_driver_sql('PRAGMA foreign_key_check').first())

@@ -312,10 +312,14 @@ class ProfileMediaTest(unittest.TestCase):
             before = {name:conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all() for name in tables}
         migrate(engine)
         migrate(engine)
-        self.assertEqual(check_database(engine), '0014')
+        self.assertEqual(check_database(engine), '0015')
         with engine.connect() as conn:
             for name in tables:
-                self.assertEqual(conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all(), before[name])
+                after = conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all()
+                if name == 'training_versions':
+                    self.assertTrue(all(row[-1] == '' for row in after))
+                    after = [tuple(row[:-1]) for row in after]
+                self.assertEqual(after, before[name])
             self.assertEqual(conn.exec_driver_sql('SELECT count(*) FROM account_avatars').scalar(), 0)
             self.assertEqual(conn.exec_driver_sql('SELECT count(*) FROM postal_addresses').scalar(), 0)
             self.assertFalse(conn.exec_driver_sql('PRAGMA foreign_key_check').first())

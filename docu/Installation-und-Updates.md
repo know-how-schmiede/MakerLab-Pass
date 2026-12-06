@@ -2,11 +2,17 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.16 · **Stand:** 6. Dezember 2026
+**Version:** 0.5.17 · **Stand:** 6. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Erweiterung 0.5.17: Archivierungsgrund, Schema 0015
+
+Der normale Updateweg führt vor dem Start Migration **0015** aus. Sie ergänzt nur `training_versions.archive_reason`; bestehende Versionen, bereits archivierte Fassungen ohne Grund, Fortschritte, Nachweise und Kontodaten bleiben erhalten. Keine neue Bibliothek, Mailkonfiguration oder zusätzlicher Dienst erforderlich. Bereits archivierte Fassungen ohne Grund zeigen einen erklärenden Altbestandshinweis; es wird kein Grund erfunden.
+
+Nach Übernahme mit vorgesehenen Testdaten Pflichtgrund im Editor, persönliche Archivmeldung mit Grund, aktuellen Ersatzlink bzw. Hinweis ohne Ersatz und erhaltene Nachweisgültigkeit prüfen. Die fachliche Wiederholungsentscheidung bleibt beim Team. Ein neuer Durchlauf muss ausdrücklich gestartet und gelesen werden. [Bedienung und lokale Bilder](Einweisungen.md). Keine reale Installation wurde durch Codex verändert; Schema-Update und Nutzerabnahme offen.
 
 ## Erweiterung 0.5.16: Filter und Sortierung, Schema unverändert 0014
 

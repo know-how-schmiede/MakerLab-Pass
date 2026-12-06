@@ -1,0 +1,1 @@
+{% if archive_notices is defined and course.id in archive_notices %}<a class="archive-marker" href="#archived-version-{{ course.id }}">{{ _('Archived instruction') }}</a>{% elif course.status == 'archived' %}<span class="archive-marker">{{ _('Archived instruction') }}</span>{% endif %}

@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.16 · **Stand:** 6. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.17 · **Stand:** 6. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
@@ -10,7 +10,15 @@ Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwes
 
 Nutzer bestätigt am 5. Dezember 2026 die Galerieansicht, das Unterbrechen/Verlassen/Wiederöffnen und die Lesebestätigung mit Benutzernamen nach einer Unterbrechung. Falscher Name verhindert die Bestätigung. Diese Abläufe als bestätigt dokumentieren; keine pauschale Abnahme aller Browser-/Offline-/Sitzungsszenarien daraus ableiten. Genaue neue Betriebsrevision und Schemaausgabe nicht genannt. Version bleibt 0.5.12, keine Codeänderung erforderlich.
 
-## Aktueller Auftrag 0.5.16: Modulfilter, Suche und Sortierung
+## Aktueller Auftrag 0.5.17: Archivierungsgrund und Nutzerhinweis
+
+Nutzer beauftragt sichtbare Archivkennzeichnung unter Meine Einweisungen mit Hinweis auf eine möglicherweise notwendige neue Fassung. Ergänzend Pflicht-Textfeld direkt bei Diese Version archivieren, Grund speichern und den betroffenen Nutzern anzeigen. Bestehendes Matrixrecht training.manage, CSRF, Versionsrevision und atomaren Audit erhalten. 1–1000 Zeichen, Leer-/Steuerzeichenfehler abweisen, Fehlerfeld offen und Eingaben erhalten. Gespeicherten Grund schreibgeschützt anzeigen, beim Kopieren einer neuen Version nicht übernehmen. Wiederholte Archivierung ändert den Grund nicht.
+
+Eigene archivierte Durchläufe/Nachweise und zugewiesene zuvor öffentliche Fassungen berücksichtigen, keine fremden Verläufe oder unveröffentlichten Entwürfe offenlegen. Titel, Sprache, Version und Originalgrund als Klartext anzeigen, HTML escapen und Zeilenumbrüche erhalten. Hinweise in Meine Einweisungen, bei der archivierten Teilnahme und auf der persönlichen Übersicht; Markierung bei Durchläufen/Nachweisen. Offene archivierte Durchläufe mit Archiviert statt laufendem Fortschrittsstatus. Aktuelle Fassungen desselben aktiven Moduls verlinken; pausierten Zugang und fehlende Ersatzfassung berücksichtigen. Neue Teilnahme nur ausdrücklich starten, keinen alten Fortschritt übernehmen. Bei gültigem Nachweis einer aktuellen Fassung keine unnötige erneute Aufforderung. Archivierung widerruft keine Nachweise automatisch.
+
+Migration 0015 ergänzt training_versions.archive_reason mit leerem Altwert, keine erfundenen Gründe. Modularchivierung separat allgemein kennzeichnen; Pflichtgrund betrifft Versionsarchivierung. Keine neue Bibliothek, Mailzustellung oder automatische Wiederholungsverpflichtung. 277 Pythonprüfungen einschließlich acht neuer Fälle mit befülltem Upgrade 0014 → 0015, Zugriff, Fehler, atomarem Rollback und eigener Historie erfolgreich. Acht lokale Browserbilder in [Einweisungen](Einweisungen.md). Reale Übernahme und Nutzerabnahme offen.
+
+## Früherer Auftrag 0.5.16: Modulfilter, Suche und Sortierung
 
 Nutzer beauftragt Filter nach Sprache, Version und Status sowie Teiltextsuche in Modultitel und Modulcode. Gemeinsames GET-Formular über der Modultabelle, Filter kombinieren, Titel/Code als ODER-Suche mit Unicode-Normalisierung und casefold behandeln. Prozent/Unterstrich wörtlich suchen. Genaue Sprach-/Versionsauswahl aus dem gesamten Bestand; Filteroptionen bei leeren Treffern erhalten. Effektiven Tabellenstatus verwenden: Fassungsstatus eines aktiven Moduls oder Modul archiviert.
 

@@ -358,6 +358,11 @@ def training_editor(version_id):
         if action == "archive":
             if version.status == "archived":
                 return redirect(url_for("accounts.training_editor", version_id=version.id))
+            reason = request.form.get("archive_reason", "").strip()
+            if not reason or len(reason) > 1000 or any(ord(char) < 32 and char not in "\r\n\t" for char in reason):
+                flash("Enter an archive reason (1–1000 characters). It will be shown to affected participants.", "error")
+                return show(400)
+            version.archive_reason = reason
             version.status = "archived"
             version.edit_revision += 1
             event("training_version.archived", version)
@@ -662,7 +667,7 @@ def progress_badge(attempt, version):
             "detail": _(attempt_status(attempt, version))}
 
 
-def list_badges(catalog, attempts, records):
+def list_badges(catalog, attempts, records, archived_versions=()):
     # Only recognised, currently valid records produce the green OK. They remain
     # valid when another language/version is published or a repeat is in progress.
     module_badges = {}
@@ -670,7 +675,13 @@ def list_badges(catalog, attempts, records):
     by_attempt = {record.attempt_id: record for record, _version in records if record.attempt_id is not None}
     for attempt, version in attempts:
         record = by_attempt.get(attempt.id)
-        attempt_badges[attempt.id] = record_badge(record) if record else progress_badge(attempt, version)
+        if record:
+            attempt_badges[attempt.id] = record_badge(record)
+        elif version.id in archived_versions:
+            attempt_badges[attempt.id] = dict(state="archived", tone="warning", symbol="!",
+                label="Archived", detail=_("This archived instruction cannot be continued."))
+        else:
+            attempt_badges[attempt.id] = progress_badge(attempt, version)
     for module, _versions, _assignment in catalog:
         history = [record for record, _version in records if record.training_id == module.id]
         valid = [record for record in history if record_status(record) == "Valid"]
@@ -678,7 +689,8 @@ def list_badges(catalog, attempts, records):
             module_badges[module.id] = record_badge(max(valid, key=lambda value: (value.expires_on, value.id)))
             continue
         current = next(((attempt, version) for attempt, version in attempts
-                        if version.training_id == module.id and not attempt.completed_at), None)
+                        if version.training_id == module.id and version.status == "published"
+                        and not attempt.completed_at), None)
         if current:
             module_badges[module.id] = progress_badge(*current)
         elif history:
@@ -690,7 +702,8 @@ def list_badges(catalog, attempts, records):
 
 
 def training_overview(person_id):
-    modules = g.db.scalars(select(Training).where(Training.status == "active").order_by(Training.code)).all()
+    all_modules = {module.id: module for module in g.db.scalars(select(Training).order_by(Training.code))}
+    modules = [module for module in all_modules.values() if module.status == "active"]
     versions = g.db.scalars(select(TrainingVersion).where(TrainingVersion.status == "published")
         .order_by(TrainingVersion.language_code, TrainingVersion.version_number.desc())).all()
     # One current version per language; started attempts retain their original version.
@@ -707,13 +720,41 @@ def training_overview(person_id):
         TrainingAttempt.person_id == person_id).order_by(TrainingAttempt.id.desc())).all()
     records = g.db.execute(select(TrainingRecord, TrainingVersion).join(TrainingVersion).where(
         TrainingRecord.person_id == person_id).order_by(TrainingRecord.id.desc())).all()
-    module_badges, attempt_badges = list_badges(catalog, attempts, records)
+    archive_notices = archived_instructions(person_id, all_modules, catalog, attempts, records)
+    module_badges, attempt_badges = list_badges(catalog, attempts, records, archive_notices)
     resumable = {}
     for attempt, version in attempts:
         if not attempt.completed_at and version.status == "published":
             resumable.setdefault(version.training_id, attempt)
     return dict(catalog=catalog, attempts=attempts, records=records,
-                module_badges=module_badges, attempt_badges=attempt_badges, resumable=resumable)
+                module_badges=module_badges, attempt_badges=attempt_badges, resumable=resumable,
+                archive_notices=archive_notices)
+
+
+def archived_instructions(person_id, modules, catalog, attempts, records):
+    # Scope notices to personal history or assigned, previously public content.
+    # An archived draft that the participant never saw must not leak its reason.
+    personal = {course.id: course for _, course in [*attempts, *records]}
+    assigned = g.db.scalars(select(TrainingVersion).join(TrainingAssignment,
+        TrainingAssignment.training_id == TrainingVersion.training_id).where(
+        TrainingAssignment.person_id == person_id,
+        (TrainingVersion.published_at.is_not(None)) | (TrainingVersion.status == "published")))
+    personal.update({course.id: course for course in assigned})
+    current = {module.id: (courses, assignment) for module, courses, assignment in catalog}
+    notices = {}
+    for course in sorted(personal.values(), key=lambda item: (modules[item.training_id].code,
+                                                              item.language_code, -item.version_number)):
+        module = modules[course.training_id]
+        if course.status != "archived" and module.status != "archived":
+            continue
+        choices, assignment = current.get(module.id, ([], None))
+        paused = bool(assignment and not assignment.is_active)
+        current_ids = {version.id for version in choices}
+        completed_current = any(record.training_version_id in current_ids and record_status(record) == "Valid"
+                                for record, _ in records)
+        notices[course.id] = dict(course=course, module=module, choices=choices, paused=paused,
+            completed_current=completed_current)
+    return notices
 
 
 @bp.get("/training")
@@ -769,10 +810,15 @@ def training_attempt(attempt_id):
     visited = progress_for(attempt)
     def show(status=200):
         person = get(Person, attempt.person_id)
+        module = get(Training, version.training_id)
+        archive_notice = None
+        if version.status == "archived" or module.status == "archived":
+            archive_notice = training_overview(attempt.person_id)["archive_notices"].get(version.id)
         record = g.db.scalar(select(TrainingRecord).where(TrainingRecord.attempt_id == attempt.id))
         submissions = g.db.scalars(select(QuizSubmission).where(QuizSubmission.attempt_id == attempt.id)
                                   .order_by(QuizSubmission.id.desc())).all()
         return render_template("training/attempt.html", attempt=attempt, course=version, pages=pages,
+            archive_notice=archive_notice,
             visited=visited, writable=available(attempt, version), record=record, record_status=record_status,
             submissions=submissions, ready=online_ready(attempt, version),
             full_name=f"{person.first_name} {person.last_name}",

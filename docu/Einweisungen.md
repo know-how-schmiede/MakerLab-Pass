@@ -2,7 +2,27 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.16 · **Stand:** 6. Dezember 2026 · **Status:** Galerie, Wiederaufnahme und Namensprüfung vom Nutzer bestätigt; weitere fachliche Abnahmen offen
+**Version:** 0.5.17 · **Stand:** 6. Dezember 2026 · **Status:** Galerie, Wiederaufnahme und Namensprüfung vom Nutzer bestätigt; weitere fachliche Abnahmen offen
+
+## Archivierung mit Grund und persönlichem Hinweis ab 0.5.17
+
+Im Editor einer Fassung **Version archivieren** öffnen. Direkt vor **Diese Version archivieren** steht das Pflichtfeld **Archivierungsgrund** mit höchstens 1000 Zeichen. Beschreibe, warum die Fassung archiviert wird und ob eine aktuelle Einweisung absolviert werden soll. Der Hinweis am Feld erklärt ausdrücklich, dass betroffene Teilnehmende diesen Text sehen. Ein leerer, zu langer oder ungültiger Grund verhindert die Archivierung; der Abschnitt bleibt geöffnet und die Eingabe erhalten. Archivierte Fassungen zeigen den gespeicherten Grund schreibgeschützt. Neue Sprach-/Versionskopien übernehmen ihn nicht.
+
+![Archivierungsgrund im Editor vor dem Speichern, synthetischer Desktoptest](screenshots/archive-grund-eingeben-desktop.png)
+
+Unter **Meine Einweisungen** steht vor den verfügbaren Modulen der Abschnitt **Archivierte Einweisungen**. Für betroffene eigene Durchläufe, Nachweise oder zugewiesene frühere öffentliche Fassungen erscheinen Titel, Sprachkürzel, Version und der gespeicherte Grund. Der zusätzliche Hinweis erklärt, dass Inhalte geändert worden sein können und möglicherweise eine aktuelle Einweisung erforderlich ist. Der Grund ist der Originaltext des Teams und wird bei einem Sprachwechsel nicht automatisch übersetzt.
+
+**Aktuelle Einweisungen ansehen** führt zur verfügbaren Fassung desselben Moduls. Der Nutzer wählt dort die Sprache und startet ausdrücklich einen neuen Durchlauf. Fortschritt und Lesebestätigung werden nicht aus der archivierten Fassung übernommen. Ohne aktuelle Ersatzfassung steht ein Kontakt-Hinweis zum MakerLab-Team; bei pausiertem Zugang wird keine Ersatzaktion angeboten. Besteht bereits ein gültiger Nachweis für eine aktuell verfügbare Fassung, zeigt die Meldung diesen Umstand statt einer erneuten Wiederholungsaufforderung.
+
+![Persönlicher Archivhinweis mit Grund, aktueller Fassung und erhaltenem Nachweis, synthetischer Desktoptest](screenshots/archive-meine-einweisungen-desktop.png)
+
+Die betroffene Einweisung erhält bei den eigenen Durchläufen und Nachweisen eine sichtbare **Archivierte Einweisung**-Markierung mit Link zum Hinweis. Ein offener archivierter Durchlauf zeigt **Archiviert** statt **In Bearbeitung** und lässt sich nicht fortsetzen. Auch beim Öffnen eines abgeschlossenen Durchlaufs bleibt der Archivhinweis sichtbar. Auf der persönlichen Übersicht verweist eine Meldung zu **Meine Einweisungen**. Unbeteiligte Konten sehen keine fremden Archivgründe oder unveröffentlichten Entwürfe.
+
+Eine Archivierung widerruft keinen bisherigen Nachweis automatisch. Gültigkeit, Ablaufdatum und ein gegebenenfalls bereits erfolgter Widerruf bleiben erhalten. Die fachliche Entscheidung über eine erforderliche Wiederholung trifft das Team. Bei alten archivierten Fassungen ohne gespeicherten Grund erscheint ein entsprechender Hinweis. Wird das ganze Modul archiviert, erscheint ein Modulhinweis; das Pflichtfeld betrifft die einzelne Versionsarchivierung.
+
+![Archivierte offene Durchläufe und eine ältere Fassung ohne Ersatz, synthetischer Mobiltest](screenshots/archive-ohne-ersatz-mobil.png)
+
+Weitere lokale Bilder: [Grund mobil](screenshots/archive-grund-eingeben-mobil.png), [Meine Einweisungen mobil](screenshots/archive-meine-einweisungen-mobil.png), [Ohne Ersatz Desktop](screenshots/archive-ohne-ersatz-desktop.png), [Englisch Desktop](screenshots/archive-english-desktop.png), [Englisch mobil](screenshots/archive-english-mobil.png). Synthetische Konten und Testinhalte, keine reale Installation verändert. Migration 0015 ergänzt den gespeicherten Grund; reale Übernahme und Nutzerabnahme offen.
 
 ## Module filtern und sortieren ab 0.5.16
 

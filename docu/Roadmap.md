@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.16 · **Stand:** 6. Dezember 2026
+**Aktuelle Version:** 0.5.17 · **Stand:** 6. Dezember 2026
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der echte SMTP-Test bleibt auf Nutzerwunsch auf später verschoben. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
 
@@ -42,13 +42,18 @@ Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.
 | 0.5.14 | Lokal umgesetzt und geprüft; reale Übernahme offen | Zwei Footer-Linkblöcke: eigene Links und rechts Impressum/Datenschutz/Hilfe; ohne Unterstreichung, mobil untereinander; Schema 0014 | 21 bestehende Fachprüfungen und Browser bei 1440/1024/768/390/320 px erfolgreich; reale Abnahme offen |
 | 0.5.15 | Lokal umgesetzt und geprüft; reale Übernahme offen | Modulverwaltung als Tabelle, eigenes Erstellformular, richtige Menümarkierung, belegte Änderungsdaten; Schema 0014 | 264 Pythonprüfungen, darunter vier neue Fälle, und Desktop-/Mobilbrowser mit Erstellen, Duplikatfehler, Sprachkopie und Rechtegrenzen; Nutzerabnahme offen |
 | 0.5.16 | Lokal umgesetzt und geprüft; reale Übernahme offen | Kombinierte Modulfilter für Sprache/Version/Status, Teiltextsuche nach Titel/Code, Sortierung aller Datenspalten, Trefferzahl und Reset; Schema 0014 | 269 Pythonprüfungen einschließlich fünf neuer Fälle und Desktop-/Mobilbrowser mit Kombination, Unicode, numerischer Richtung, Leermenge, Neuladen, Reset und Rechtegrenzen erfolgreich; Nutzerabnahme offen |
+| 0.5.17 | Lokal umgesetzt und geprüft; reale Übernahme offen | Pflichtgrund für Versionsarchivierung, persönliche Archivhinweise mit Ersatzfassung, erhaltene Nachweisgültigkeit; Schema 0015 | 277 Pythonprüfungen einschließlich acht neuer Fälle, datenerhaltendes Upgrade und Desktop-/Mobilbrowser erfolgreich; reales Update und Nutzerabnahme offen |
 | 0.6.0 | Geplant | Audit-Ansicht mit Filtern; vertiefte Betriebsabnahme auf Basis der frühen Installations-/Updatetests: Skripte, Konsolenübersichten, mehrere Web-Worker und Sicherung/Wiederherstellung | Protokollzugriff geschützt; GitHub-Update ohne Benutzereingriff einschließlich Migration und Bereitschaft geprüft; Fehlerfälle und Wiederherstellung im LXC erprobt |
 | 0.9.0 | Geplant | Pilot mit Grundunterweisung, FDM und CO₂-Laser, einer Station und kleiner Testgruppe | Abnahmekriterien der Projektdokumentation sind geprüft; offene Punkte sind festgehalten |
 | 1.0.0 | Geplant | Für den vereinbarten Betrieb freigegebener Umfang und Betriebsdokumentation | Hochschule hat Inhalte, Zuständigkeiten und Betrieb abgestimmt; Pilotmängel sind behoben |
 
 Die Statusangaben unterscheiden lokale Prüfungen, bestätigten Nutzerbetrieb und noch offene Abnahmen. Die [Arbeitsanweisung für Codex](Arbeitsanweisung-Codex.md) enthält die ergänzenden Anforderungen und Prüfkriterien.
 
-## Aktueller Stand 0.5.16
+## Aktueller Stand 0.5.17
+
+Pflichtgrund beim Archivieren einer Version und persönlicher Hinweis mit Titel, Sprache/Version, Grund und aktueller Ersatzfassung. Eigene Historie bzw. frühere öffentliche Zuweisung, keine privaten Entwürfe oder fremden Daten. Offene Archive gesperrt und deutlich markiert, alte Nachweisgültigkeit erhalten; keine automatische Fortschrittsübernahme. 277 Pythonprüfungen einschließlich acht neuer Fälle und Desktop-/Mobilbrowser erfolgreich, datenerhaltendes Upgrade auf Schema 0015. [Bedienung und aktuelle Bilder](Einweisungen.md). Reales Schema-Update und Nutzerabnahme offen.
+
+## Früherer Stand 0.5.16
 
 Modulverwaltung mit kombinierbaren Sprach-/Versions-/Statusfiltern, Teiltextsuche über Titel/Code, Sortierung aller Datenspalten in beiden Richtungen, Trefferzahl und Reset. Auswahl über GET in der URL, Unicode-Suche und numerische Versionen, kein neues Schema oder neue Abhängigkeit. 269 Pythonprüfungen einschließlich fünf neuer Fälle und Desktop-/Mobilbrowser erfolgreich. [Bedienung und aktuelle Bilder](Einweisungen.md). Reale Übernahme und Nutzerabnahme offen.
 

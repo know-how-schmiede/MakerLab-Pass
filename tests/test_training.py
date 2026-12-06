@@ -227,7 +227,7 @@ class TrainingTest(unittest.TestCase):
         self.assertEqual(self.post(f"/training/attempts/{attempt}/pages/{course['page']}", {"read": "yes"}).status_code, 409)
         self.login()
         self.assertEqual(self.post(path, {"action": "assign", "training_id": str(course['module'])}).status_code, 302)
-        self.assertEqual(self.editor_post(course['version'], "archive").status_code, 302)
+        self.assertEqual(self.editor_post(course['version'], "archive", archive_reason="Instruction content revised").status_code, 302)
         self.login(participant)
         self.assertEqual(self.post(f"/training/versions/{course['version']}/start").status_code, 409)
         self.assertIn("archived", self.client.get(f"/training/attempts/{attempt}").text)

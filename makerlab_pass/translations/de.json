@@ -1133,5 +1133,20 @@
   "Ascending": "Aufsteigend",
   "Descending": "Absteigend",
   "%(count)s of %(total)s versions": "%(count)s von %(total)s Versionen",
-  "No matching modules. Adjust or reset the filters.": "Keine passenden Module. Passe die Filter an oder setze sie zurück."
+  "No matching modules. Adjust or reset the filters.": "Keine passenden Module. Passe die Filter an oder setze sie zurück.",
+  "Archive reason": "Archivierungsgrund",
+  "Enter an archive reason (1–1000 characters). It will be shown to affected participants.": "Gib einen Archivierungsgrund mit 1–1000 Zeichen an. Er wird den betroffenen Teilnehmenden angezeigt.",
+  "This reason will be shown to affected participants. Explain why the instruction was archived and whether a current version should be completed.": "Dieser Grund wird den betroffenen Teilnehmenden angezeigt. Erkläre, warum die Einweisung archiviert wird und ob eine aktuelle Fassung absolviert werden soll.",
+  "No archive reason was recorded for this older instruction.": "Für diese ältere Einweisung wurde kein Archivierungsgrund hinterlegt.",
+  "Instruction moved to the archive": "Einweisung ins Archiv verschoben",
+  "You already have a valid record for a currently available version. Check its validity in your records below.": "Du hast bereits einen gültigen Nachweis für eine aktuell verfügbare Fassung. Prüfe dessen Gültigkeit unter deinen Nachweisen.",
+  "The content may have changed. You may need to complete a current instruction. Ask the MakerLab team which version is required.": "Die Inhalte können sich geändert haben. Möglicherweise musst du eine aktuelle Einweisung absolvieren. Frage das MakerLab-Team, welche Fassung erforderlich ist.",
+  "View current instructions": "Aktuelle Einweisungen ansehen",
+  "No current replacement is available. Contact the MakerLab team about the next steps.": "Derzeit ist keine aktuelle Ersatzfassung verfügbar. Wende dich für die nächsten Schritte an das MakerLab-Team.",
+  "Archived instructions": "Archivierte Einweisungen",
+  "An instruction assigned to you or in your history was archived. Check the reason and any current replacement in My Training.": "Eine dir zugewiesene Einweisung oder eine Einweisung aus deinem Verlauf wurde archiviert. Prüfe unter Meine Einweisungen den Grund und eine mögliche aktuelle Ersatzfassung.",
+  "View archived instructions": "Archivierte Einweisungen ansehen",
+  "Archived instruction": "Archivierte Einweisung",
+"The module containing this instruction was archived by the team.": "Das Modul dieser Einweisung wurde vom Team archiviert.",
+  "This archived instruction cannot be continued.": "Diese archivierte Einweisung kann nicht fortgesetzt werden."
 }

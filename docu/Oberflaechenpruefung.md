@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.16 · **Stand:** 6. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.17 · **Stand:** 6. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.5.17: Archivierungsgrund und persönliche Hinweise
+
+Vollständige Pythonregression: 277 Prüfungen erfolgreich. Dokumentationsprüfung mit 98 Dokumenten und 688 lokalen Verweisen sowie git diff --check erfolgreich.
+
+Acht neue Fälle in tests/test_archive_notices.py: Pflicht-/Längen-/Steuerzeichenvalidierung, offener Fehlerabschnitt, CSRF, alte Revision, Idempotenz und Rechte. Grund nach neuer App/Sitzung erhalten und escaped, aktuelle Fassung verlinkt, alte Nachweise unverändert. Offene archivierte Teilnahme ohne Start/Fortsetzung, pausierter Zugang ohne Ersatzaktion, aktueller gültiger Nachweis ohne erneute Aufforderung. Ganze Modularchivierung, persönliche Isolation, zugewiesene frühere Veröffentlichung, Nachweis ohne Durchlauf und private nie veröffentlichte Entwürfe. Atomarer Rollback von Grund/Status/Revision bei Auditfehler; befülltes Upgrade von 0014 auf 0015 mit Erhalt aller bisherigen Tabellenwerte und leerem Altgrund, zweiter Migrationslauf und Fremdschlüsselprüfung.
+
+tools/preview_archive_notices.py und tools/capture-archive-notices.mjs bei 1440/390 px mit drei synthetischen Konten, ohne Mailversand: Pflichtfeld und mehrzeiliger Grund, Speicherung/schreibgeschützte Anzeige, abgeschlossene/offene Historie, markierte Durchläufe/Nachweise, unverändertes gültiges OK, Übersichtshinweis, Archiv ohne Grund/Ersatz, alter Start mit 409 und neuer Ersatzdurchlauf ohne übernommenen Lesefortschritt. Deutsch/Englisch, Grund bleibt Originaltext. Acht Bilder in [Einweisungen](Einweisungen.md), persönliche Desktopansicht und Mobilansicht ohne Ersatz visuell kontrolliert. Labels/Bilder und Seitenbreite geprüft. Reales Schema-Update und Nutzerabnahme offen.
 
 ## Lokale Prüfung 0.5.16: Modulfilter und Suche
 

@@ -3,6 +3,7 @@
 {% block extra_scripts %}<script src="{{ url_for('static', filename='instruction_gallery.js') }}" defer></script>{% endblock %}
 {% block content %}
 <div data-training-attempt-content>
+{% if archive_notice %}{% set notice = archive_notice %}{% include 'training/archive_notice.html' %}{% endif %}
 <div class="account-heading"><p class="eyebrow">{{ _("My Training ·") }} {{ course.language_code }} {{ _("· v") }}{{ course.version_number }}</p><h1>{{ course.title }}</h1><p>{{ _("Questions?") }} {{ course.contact }}</p><a href="{{ url_for('accounts.training_list') }}">{{ _("All training and records") }}</a></div>
 {% if record %}<aside class="notice">{{ _(record_status(record)) }} {{ _("record · completed") }} {{ record.completed_on }} {{ _("· valid through") }} {{ record.expires_on }}. {% if record.revoked_at %}{{ _("Reason:") }} {{ record.revocation_reason }}{% endif %}</aside>{% elif not writable %}<aside class="notice">{{ _("This attempt is paused or its version has been archived. Contact the team.") }}</aside>{% elif ready and course.requires_practice and not attempt.practice_confirmed_at %}<aside class="notice">{{ _("Online part completed. Personal instruction is still required; please contact the team.") }}</aside>{% endif %}
 <section class="form-card"><h2>{{ _("Read the instruction") }}</h2><p>{{ visited|length }} {{ _("of") }} {{ pages|length }} {{ _("pages opened.") }}</p>

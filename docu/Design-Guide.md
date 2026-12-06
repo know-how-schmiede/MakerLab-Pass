@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.16 · **Stand:** 6. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.5.17 · **Stand:** 6. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Archivhinweise ab 0.5.17
+
+Archivierungsgrund als beschriftetes Pflicht-Textfeld unmittelbar vor Diese Version archivieren, mit sichtbarem Hinweis auf die spätere Teilnehmeranzeige. Bei Validierungsfehler Archivabschnitt offen halten und Eingabe erhalten. Persönliche Archivhinweise vor den verfügbaren Einweisungen als gelb hinterlegte, auch textlich erkennbare Meldungen: Titel, Sprache/Version, Grund und passende nächste Aktion. Grund als Klartext mit erhaltenen Zeilenumbrüchen, lange Inhalte umbrechen. Durchläufe/Nachweise mit zusätzlicher Archivmarkierung; bisherige Nachweisgültigkeit separat erhalten. Fehlenden Ersatz und pausierten Zugang ausdrücklich benennen. Laufzeitbilder in [Einweisungen](Einweisungen.md).
 
 ## Modulfilter ab 0.5.16
 

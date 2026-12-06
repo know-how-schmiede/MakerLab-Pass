@@ -4,9 +4,11 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.5.16** · **Status: gallery, resumed reading and name validation confirmed by the user; further operational acceptance open; real email tests deferred**
+**Version: 0.5.17** · **Status: gallery, resumed reading and name validation confirmed by the user; further operational acceptance open; real email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
+
+Version 0.5.17 requires an archive reason when archiving an instruction version. Affected participants see the reason and any current replacement in My Training, with archive markers on attempts and records and a reminder on the overview. Archiving preserves existing record validity; a replacement starts a fresh attempt. Migration 0015 adds the reason, leaving older reasons unknown. See the [instruction guide](docu/Einweisungen.md).
 
 Version 0.5.16 adds combined language, version and status filters to module administration, with case-insensitive substring search across title and code. Sort any data column in either direction, including numeric version sorting. Filter values stay in the URL; result counts, an empty-state message and Reset filters are included. Schema remains 0014 with no new dependencies. See the [module guide](docu/Einweisungen.md).
 

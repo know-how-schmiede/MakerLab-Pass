@@ -1,0 +1,9 @@
+<aside class="notice archive-notice" id="archived-version-{{ notice.course.id }}" data-archived-version="{{ notice.course.id }}">
+  <p><strong>{{ _('Instruction moved to the archive') }}</strong><br>{{ notice.course.title }} · {{ notice.course.language_code }} {{ _('· v') }}{{ notice.course.version_number }}</p>
+  {% if notice.course.archive_reason %}<p><strong>{{ _('Archive reason') }}:</strong></p><p class="archive-reason">{{ notice.course.archive_reason }}</p>{% elif notice.module.status == 'archived' and notice.course.status != 'archived' %}<p>{{ _('The module containing this instruction was archived by the team.') }}</p>{% else %}<p>{{ _('No archive reason was recorded for this older instruction.') }}</p>{% endif %}
+  {% if notice.completed_current %}<p>{{ _('You already have a valid record for a currently available version. Check its validity in your records below.') }}</p>
+  {% else %}<p>{{ _('The content may have changed. You may need to complete a current instruction. Ask the MakerLab team which version is required.') }}</p>{% endif %}
+  {% if notice.paused %}<p>{{ _('Access paused by the team. Contact the team to continue.') }}</p>
+  {% elif notice.choices %}<p><a href="{{ url_for('accounts.training_list') }}#training-{{ notice.module.id }}">{{ _('View current instructions') }}</a></p>
+  {% else %}<p>{{ _('No current replacement is available. Contact the MakerLab team about the next steps.') }}</p>{% endif %}
+</aside>

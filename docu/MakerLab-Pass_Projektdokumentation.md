@@ -2,9 +2,13 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.5.16 · **Stand** 6. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.5.17 · **Stand** 6. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Erweiterung 0.5.17: Archivierungsgrund und Nutzerhinweise
+
+Versionsarchivierung verlangt einen für betroffene Teilnehmende sichtbaren Grund. Meine Einweisungen zeigt bei eigener Historie bzw. früher öffentlicher Zuweisung einen Archivhinweis mit Originalgrund und möglicher aktueller Ersatzfassung. Markierungen und Übersichtshinweis ergänzen die Meldung; offene archivierte Durchläufe bleiben gesperrt. Kein automatischer Widerruf alter Nachweise oder Übernahme von Lesefortschritt, keine unnötige Wiederholungsaufforderung bei gültiger aktueller Fassung. Migration 0015 ergänzt nur den Grund, Altwerte leer/unbekannt. [Bedienung und lokale Bilder](Einweisungen.md). Reales Update und Nutzerabnahme offen.
 
 ## Erweiterung 0.5.16: Modulfilter und Suche
 

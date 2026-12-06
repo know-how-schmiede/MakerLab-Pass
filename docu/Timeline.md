@@ -2,9 +2,18 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.16
+**Aktuelle Version:** 0.5.17
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 6. Dezember 2026 — Version 0.5.17 — Archivierungsgrund und persönliche Archivhinweise
+
+- Pflichtfeld Archivierungsgrund direkt vor Diese Version archivieren, mit Hinweis auf Anzeige bei betroffenen Teilnehmenden. 1–1000 Zeichen serverseitig validieren, Fehlertext/Entwurf erhalten, gültigen Grund atomar mit Archivstatus/Revision speichern. CSRF, training.manage und Revisionsschutz erhalten. Grund im archivierten Editor schreibgeschützt; Kopien starten ohne alten Grund.
+- Meine Einweisungen zeigt persönliche Archivhinweise mit Titel, Sprache, Version und Originalgrund. Eigene Durchläufe/Nachweise und zugewiesene frühere öffentliche Fassungen berücksichtigen; fremde Historien und private Entwürfe auslassen. Texte escapen, Zeilenumbrüche erhalten. Markierungen in Durchläufen/Nachweisen, Hinweis auf der Übersicht und beim geöffneten archivierten Durchlauf.
+- Mögliche Inhaltsänderung/Wiederholung erklären; Link zu aktuellen Fassungen desselben aktiven Moduls, ohne Ersatz oder bei Zugangspause Kontakt-Hinweis. Gültigen aktuellen Nachweis erkennen. Keine automatische neue Teilnahme, Fortschrittsübernahme, Nachrichtenzustellung oder Entwertung bestehender Nachweise. Offene archivierte Durchläufe zeigen Archiviert; sie bleiben gesperrt.
+- Migration 0015 ergänzt nur training_versions.archive_reason mit leerem Standard für vorhandene Zeilen. Ältere Archivierungen ohne Grund und ganze Modularchivierung passend kennzeichnen. 277 Pythonprüfungen einschließlich acht neuer Fälle für Pflichtgrund, Stale-/CSRF-/Rechteprüfung, Idempotenz, eigene Historie, Ersatzfassung, Zugangspause, gültigen aktuellen Nachweis, Legacy-/Entwurfsisolation, Audit-Rollback und befülltes datenerhaltendes Upgrade erfolgreich.
+- Lokaler Browser bei 1440/390 px mit drei synthetischen Konten: Grund eingeben, speichern und schreibgeschützt ansehen, betroffene abgeschlossene/offene Teilnahme, erhaltenes OK, Übersichtshinweis, alte Fassung ohne Grund/Ersatz, Englisch/Deutsch und neuer Durchlauf ohne gelesene Seiten. Acht Bilder in [Einweisungen](Einweisungen.md), persönliche Desktopansicht und Mobilansicht ohne Ersatz visuell geprüft. Keine fehlenden Labels, defekten Bilder oder horizontaler Seitenüberlauf.
+- Dokumentationsprüfung mit 98 Dokumenten und 688 lokalen Verweisen sowie git diff --check erfolgreich. Zentrale Version 0.5.17, Schema 0015, keine neue Abhängigkeit. Keine reale Installation, echten Konten oder Nachweise verändert. Reales Schema-Update und Nutzerabnahme offen.
 
 ## 6. Dezember 2026 — Version 0.5.16 — Modulfilter, Teiltextsuche und Sortierung
 

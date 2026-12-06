@@ -131,5 +131,8 @@ footer .footer-content{align-items:flex-start;flex-wrap:wrap;gap:20px}
 @media(max-width:640px){.quick-start{grid-template-columns:1fr;gap:16px}.help-actions{align-items:flex-start;flex-direction:column;gap:12px}}
 
 /* Module administration keeps every language/version in one table. */
+.archive-notice{margin:16px 0}.archive-notice p:first-child{margin-top:0}.archive-notice p:last-child{margin-bottom:0}.archive-reason{white-space:pre-wrap;overflow-wrap:anywhere}
 .module-filter-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin:12px 0}.module-filter-actions .button{margin-top:0}
 .module-table{min-width:880px}.module-table th,.module-table td{vertical-align:top}.module-table th[scope=row]{max-width:180px;overflow-wrap:anywhere}.module-table td:nth-child(2){min-width:190px;overflow-wrap:anywhere}.module-table time{white-space:nowrap}.module-table .button{margin-top:0;white-space:nowrap}
+
+.archive-marker{display:inline-block;padding:2px 8px;border:1px solid #795b00;border-radius:4px;background:#fff0bf;color:#604800;font-size:.8rem;font-weight:700}

@@ -157,7 +157,7 @@ class InterfaceLanguageTest(unittest.TestCase):
             accounts = conn.execute(text('SELECT * FROM user_accounts ORDER BY id')).all()
         migrate(self.engine)
         migrate(self.engine)
-        self.assertEqual(check_database(self.engine), '0014')
+        self.assertEqual(check_database(self.engine), '0015')
         with self.engine.connect() as conn:
             for name in tables:
                 self.assertEqual(conn.execute(text(f'SELECT * FROM {name} ORDER BY 1')).all(), before[name])

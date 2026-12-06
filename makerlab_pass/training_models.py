@@ -33,6 +33,7 @@ class TrainingVersion(Base):
     requires_practice: Mapped[bool] = mapped_column(Boolean, default=False)
     requires_staff_confirmation: Mapped[bool] = mapped_column(Boolean, default=False)
     published_at: Mapped[str | None] = mapped_column(String(40))
+    archive_reason: Mapped[str] = mapped_column(String(1000), default="", server_default="")
     edit_revision: Mapped[int] = mapped_column(default=1)
     __table_args__ = (
         UniqueConstraint("training_id", "language_code", "version_number"),
