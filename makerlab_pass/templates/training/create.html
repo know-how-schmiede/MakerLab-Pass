@@ -1,0 +1,8 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ _("Create new module") }}{% endblock %}
+{% block content %}
+<div class="account-heading"><p class="eyebrow">{{ _("Training administration") }}</p><h1>{{ _("Create new module") }}</h1><a href="{{ url_for('accounts.training_administration') }}">{{ _("All modules and versions") }}</a></div>
+<section class="form-card"><h2>{{ _("Create a module") }}</h2><form method="post" action="{{ url_for('accounts.training_create') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="form-grid"><label>{{ _("Module code") }}<input name="code" maxlength="60" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="{{ _("general-safety") }}" value="{{ request.form.get('code', '') }}" required></label><label>{{ _("Language code") }}<input name="language_code" value="{{ request.form.get('language_code', 'en') }}" maxlength="15" required></label></div>
+<label>{{ _("Title") }}<input name="title" maxlength="160" value="{{ request.form.get('title', '') }}" required></label><p class="hint">{{ _("The new draft uses the current training defaults. A draft is visible only to training editors.") }}</p><button class="button">{{ _("Create draft") }}</button></form></section>
+{% endblock %}

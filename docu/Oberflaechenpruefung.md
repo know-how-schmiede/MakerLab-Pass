@@ -2,11 +2,21 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.14 · **Stand:** 6. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.5.15 · **Stand:** 6. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
 
+## Lokale Prüfung 0.5.15: Modulverwaltung
+
+Vollständige Pythonregression: 264 Prüfungen erfolgreich. Dokumentationsprüfung mit 96 Dokumenten und 658 lokalen Verweisen sowie git diff --check erfolgreich.
+
+Vier neue Fachprüfungen in tests/test_module_administration.py: korrekte Menümarkierung bei Tabelle/Erstellung/Editor, unveränderte Markierung bei Konten/Einstellungen, leere Liste ohne Erstellformular, alle Sprach-/Versionszeilen, HTML-Escaping, richtige Editorziele und archivierter Modulstatus. Änderungsdatum berücksichtigt erfolgreiche Authoring-Audits, Veröffentlichungszeit und Modularchivierung, aber weder Teilnehmerstarts noch fehlgeschlagene Änderungen. Neues Formular ohne GET-Mutation, erfolgreicher Entwurf, erhaltene Fehlereingaben, doppelter Code auf Deutsch, Rechte/CSRF, Audit-Rollback und per Matrix berechtigter Staff geprüft.
+
+tools/preview_module_administration.py und tools/capture-module-administration.mjs mit synthetischen Konten, ohne Mailversand, bei 1440/390 px: Zugang aus Meine Einweisungen, sieben Spalten und aktive Navigation; eigene Formularseite, neuer Entwurf/Editor, doppelter Code, Sprachfassung kopieren und englische Tabellenbeschriftung. Teilnehmer ohne Verwaltungslink und mit 403 bei direktem Zugriff. Mobile Tabelle innerhalb ihres Rahmens seitlich verschiebbar; kein Seitenüberlauf, fehlende Labels oder defekte Bilder. Acht Aufnahmen in [Einweisungen](Einweisungen.md), Tabelle Desktop und Erstellformular mobil visuell kontrolliert. Reale Übernahme und Nutzerabnahme offen.
+
 ## Lokale Prüfung 0.5.14: Footer-Linkblöcke
+
+Nach der Nutzerkorrektur kompakte Zeilen mit 26 statt 44 px Mindesthöhe, Abstand zwischen den Blöcken unverändert. Browserprüfung bei 1440/1024/768/390/320 px erneut erfolgreich; Desktop-/Mobilbilder aktualisiert und visuell geprüft. Nutzerabnahme der engeren Zeilen offen.
 
 Zwölf bestehende Webpage- und neun Hilfeprüfungen erfolgreich. Lokaler Chrome mit synthetischen Konten über tools/preview_webpage_content.py: öffentliche Homepage und angemeldetes Portal bei 1440/1024/768/390/320 px. Fünf eigene Links im ersten Block und Impressum/Datenschutz/Hilfe im rechten Block; mobil darunter. Kein horizontaler Überlauf, keine Unterstreichung, Öffnungsattribute erhalten. Vorhandene externe Rechtstext-URLs und leere Konfiguration geprüft; ohne eigene Links/Rechtstexte bleibt nur Hilfe. Tastaturwechsel vom letzten eigenen Link zum Impressum mit sichtbarem Fokus erfolgreich. [Desktop- und Mobilaufnahmen](Webpage-und-Rechtstexte.md#footer-in-zwei-blöcken-ab-0514) visuell kontrolliert. Reale Übernahme und Nutzerabnahme offen.
 

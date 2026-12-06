@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.14 · **Stand:** 6. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.15 · **Stand:** 6. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
 
@@ -10,7 +10,17 @@ Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwes
 
 Nutzer bestätigt am 5. Dezember 2026 die Galerieansicht, das Unterbrechen/Verlassen/Wiederöffnen und die Lesebestätigung mit Benutzernamen nach einer Unterbrechung. Falscher Name verhindert die Bestätigung. Diese Abläufe als bestätigt dokumentieren; keine pauschale Abnahme aller Browser-/Offline-/Sitzungsszenarien daraus ableiten. Genaue neue Betriebsrevision und Schemaausgabe nicht genannt. Version bleibt 0.5.12, keine Codeänderung erforderlich.
 
-## Aktueller Auftrag 0.5.14: zwei Footer-Linkblöcke
+## Aktueller Auftrag 0.5.15: tabellarische Modulverwaltung
+
+Nutzer meldet falsche Konten-Markierung bei Module verwalten. Modulverwaltung, Erstellformular und Editor dem Hauptmenüpunkt Meine Einweisungen zuordnen. Tabelle mit Modulcode als erstem fachlichen Schlüssel, Titel, Sprachkürzel, Version, letzter Änderung, Status und Bearbeiten. Pro Sprach-/Versionsfassung eine Zeile, Code/Sprachkürzel/Version sortiert. Eindeutigen Modulcode und bestehende interne IDs/Nachweise erhalten; keine Änderung des Datenbankschlüssels erforderlich.
+
+Neues Modul erstellen öffnet ein eigenes Formular. GET schreibt nichts, POST mit training.manage und CSRF; vorhandene POST-Route kompatibel erhalten. Validierungsfehler und doppelter Code führen zum Formular mit erhaltenen Eingaben zurück. Neuer Entwurf nutzt vorhandene Standardbedingungen und öffnet den Editor. Sprach-/Versionsanlage und Modularchivierung aus der bisherigen Liste in den Editor verschieben. Veröffentlichte/archivierte Fassungen bleiben schreibgeschützt.
+
+Änderungsdatum aus erfolgreichen Authoring-Audits einschließlich PDF/Anlagen sowie Modularchivierung; Teilnehmeraktionen zählen nicht. Veröffentlichungszeit als belegter Ersatz, sonst —. Anzeige in Europe/Berlin. Keine Migration oder neue Abhängigkeit; Schema 0014. 264 Pythonprüfungen einschließlich vier neuer Fälle erfolgreich; Desktop-/Mobilbrowser und acht synthetische Browserbilder in [Einweisungen](Einweisungen.md). Reale Übernahme und Nutzerabnahme offen.
+
+## Früherer Auftrag 0.5.14: zwei Footer-Linkblöcke
+
+Nachtrag: Nutzer akzeptiert die Aufteilung und den Abstand zwischen den Blöcken, wünscht jedoch deutlich engere Zeilen. Mindesthöhe der Linkzeilen von 44 auf 26 px reduzieren, Zeilenhöhe 1,5. Abstand zwischen den Blöcken unverändert lassen. Version bleibt 0.5.14; keine neue Installationsbestätigung aus der Gestaltungsrückmeldung ableiten.
 
 Frei konfigurierbare Links als eigenen Block anzeigen. Impressum, Datenschutz und Hilfe stehen in dieser Reihenfolge als zweiter Block ganz rechts. Links ohne Unterstreichung; Hover-Farbe und sichtbaren Tastaturfokus erhalten. Mobil beide Blöcke untereinander. Leere eigene Linkblöcke ausblenden; Hilfe auch ohne Rechtstexte weiterhin anbieten. Vorhandene Linkziele, Öffnungsarten und Sprachwahl erhalten. Schema bleibt 0014, keine neue Abhängigkeit.
 

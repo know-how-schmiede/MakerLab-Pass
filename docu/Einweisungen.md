@@ -2,7 +2,25 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.14 · **Stand:** 6. Dezember 2026 · **Status:** Galerie, Wiederaufnahme und Namensprüfung vom Nutzer bestätigt; weitere fachliche Abnahmen offen
+**Version:** 0.5.15 · **Stand:** 6. Dezember 2026 · **Status:** Galerie, Wiederaufnahme und Namensprüfung vom Nutzer bestätigt; weitere fachliche Abnahmen offen
+
+## Module verwalten ab 0.5.15
+
+Unter **Meine Einweisungen → Module verwalten** öffnet sich die Modultabelle. **Meine Einweisungen** bleibt im Hauptmenü aktiv, auch beim Erstellen und Bearbeiten. Der Zugang setzt das Matrixrecht zur Modulverwaltung voraus.
+
+Die Spalten stehen in dieser Reihenfolge: **Modulcode**, **Modultitel**, **Sprache** als Kürzel, **Version**, **Letzte Änderung**, **Status** und **Bearbeiten**. Der Modulcode ist der eindeutige fachliche Schlüssel eines Moduls. Jede Sprach-/Versionsfassung erhält eine eigene Zeile; derselbe Modulcode kann deshalb mehrfach erscheinen. Bestehende interne Datenbank-IDs und Nachweisverknüpfungen bleiben erhalten. Sortierung nach Code, Sprachkürzel und absteigender Versionsnummer.
+
+**Letzte Änderung** zeigt Datum und Uhrzeit in Europe/Berlin aus den erfolgreichen Inhalts-/Versionsänderungen, PDF-/Anlagenänderungen und der Modularchivierung. Starts, Leseschritte und Abschlüsse verändern dieses Datum nicht. Falls für einen Altbestand kein Änderungsprotokoll vorhanden ist, dient ein vorhandenes Veröffentlichungsdatum als Ersatz; ohne belegbares Datum erscheint **—**. Ein archiviertes Modul wird als **Modul archiviert** gekennzeichnet. Auf dem Handy lässt sich die Tabelle innerhalb ihres Rahmens seitlich verschieben.
+
+![Modultabelle mit aktivem Bereich Meine Einweisungen, synthetischer Desktoptest](screenshots/modules-tabelle-desktop.png)
+
+**Neues Modul erstellen** öffnet ein eigenes Formular für Modulcode, Sprachcode und Titel. **Entwurf erstellen** speichert einen Entwurf mit den aktuellen Standardbedingungen und öffnet direkt den Editor. Ein doppelter Modulcode wird abgewiesen; die Eingaben bleiben im Formular erhalten. Zurück zur Liste führt **Alle Module und Versionen**. Das Öffnen oder Verlassen des Formulars speichert kein Modul.
+
+![Separates Formular zum Erstellen eines Moduls, synthetischer Mobiltest](screenshots/modules-neu-mobil.png)
+
+**Bearbeiten** öffnet genau die gewählte Sprach-/Versionsfassung. Veröffentlichte und archivierte Inhalte bleiben schreibgeschützt. **Version oder Sprache hinzufügen** sowie **Modul archivieren** stehen jetzt im Editor des aktiven Moduls. Beim Kopieren ist die geöffnete Fassung vorausgewählt; ein leerer Entwurf bleibt auswählbar. Bestehende Nachweise und Historien bleiben erhalten.
+
+Weitere lokale Aufnahmen: [Tabelle mobil](screenshots/modules-tabelle-mobil.png), [Neues Modul Desktop](screenshots/modules-neu-desktop.png), [Editor Desktop](screenshots/modules-editor-desktop.png), [Editor mobil](screenshots/modules-editor-mobil.png), [Doppelter Code Desktop](screenshots/modules-fehler-desktop.png), [Doppelter Code mobil](screenshots/modules-fehler-mobil.png). Alle Aufnahmen verwenden ausschließlich synthetische Konten und Testinhalte. Reale Übernahme und Nutzerabnahme von 0.5.15 offen.
 
 ## Nutzerbestätigung zur Galerie und Lesebestätigung
 

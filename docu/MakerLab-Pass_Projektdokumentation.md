@@ -2,9 +2,13 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.5.14 · **Stand** 6. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.5.15 · **Stand** 6. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Erweiterung 0.5.15: tabellarische Modulverwaltung
+
+Module verwalten bleibt im Hauptmenü bei Meine Einweisungen aktiv. Tabelle mit Modulcode als fachlichem Schlüssel, Titel, Sprachkürzel, Version, letzter Änderung, Status und Bearbeiten; jede Sprach-/Versionsfassung erhält eine Zeile. Neues Modul erstellen öffnet ein eigenes Formular. Sprach-/Versionsanlage und Modularchivierung liegen im Editor. Änderungsdatum aus vorhandenen erfolgreichen Änderungsprotokollen, ohne Teilnehmerfortschritt; Veröffentlichungsdatum als Ersatz, sonst —. Bestehende IDs und Nachweise bleiben erhalten, Schema weiterhin 0014, keine neue Abhängigkeit. [Bedienung und aktuelle Bilder](Einweisungen.md). Reale Übernahme und Nutzerabnahme offen.
 
 ## Erweiterung 0.5.14: Footer-Linkblöcke
 

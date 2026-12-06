@@ -2,11 +2,15 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.14 · **Stand:** 6. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.5.15 · **Stand:** 6. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Modulverwaltung ab 0.5.15
+
+Tabellarische Übersicht mit Modulcode als Zeilenkopf, Titel, Sprachkürzel, Version, letzter Änderung, Status und eindeutig beschriftetem Bearbeiten-Button. Eine Zeile je Sprach-/Versionsfassung, keine Erstell-/Archivformulare in der Übersicht. Prominente Aktion Neues Modul erstellen führt auf eine eigene Formularseite. Hauptmenü Meine Einweisungen bleibt auf Liste, Formular und Editor aktiv. Tabelle mobil innerhalb eines beschrifteten, tastaturfokussierbaren Bereichs horizontal verschieben; die Seite selbst darf nicht überlaufen. Aktuelle Laufzeitbilder stehen in [Einweisungen](Einweisungen.md).
 
 ## Footer-Linkblöcke ab 0.5.14
 
-Neben der Projektmarke zwei getrennte vertikale Linkblöcke: frei konfigurierbare Links und ganz rechts Impressum, Datenschutz, Hilfe. Ohne Unterstreichung; Hover in Akzentfarbe und sichtbare Fokusumrandung erhalten. Linkflächen mindestens 44 px hoch. Bis 640 px die Blöcke untereinander anordnen. Lange Titel umbrechen, leeren eigenen Block ausblenden. Laufzeitbilder stehen in [Webpage und Rechtstexte](Webpage-und-Rechtstexte.md).
+Neben der Projektmarke zwei getrennte vertikale Linkblöcke: frei konfigurierbare Links und ganz rechts Impressum, Datenschutz, Hilfe. Ohne Unterstreichung; Hover in Akzentfarbe und sichtbare Fokusumrandung erhalten. Auf Nutzerwunsch kompakte Linkzeilen mit mindestens 26 px Höhe und Zeilenhöhe 1,5; Abstand zwischen den Blöcken unverändert. Bis 640 px die Blöcke untereinander anordnen. Lange Titel umbrechen, leeren eigenen Block ausblenden. Laufzeitbilder stehen in [Webpage und Rechtstexte](Webpage-und-Rechtstexte.md).
 
 ## Kurze Einstiegshilfe ab 0.5.13
 

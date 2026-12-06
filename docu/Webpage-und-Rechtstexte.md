@@ -2,9 +2,11 @@
 
 [README](../README.md) · [Konten](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Updates](Installation-und-Updates.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.14 · **Stand:** 6. Dezember 2026 · **Status:** Lokal umgesetzt und geprüft; reale Übernahme und Betriebsinhalte offen
+**Version:** 0.5.15 · **Stand:** 6. Dezember 2026 · **Status:** Lokal umgesetzt und geprüft; reale Übernahme und Betriebsinhalte offen
 
 ## Footer in zwei Blöcken ab 0.5.14
+
+Auf Nutzerwunsch sind die Linkzeilen kompakt: 26 statt bisher 44 px Mindesthöhe. Der Abstand zwischen den beiden Blöcken bleibt gleich.
 
 Die frei erstellbaren Links erscheinen in einem eigenen Block in ihrer konfigurierten Reihenfolge. Ganz rechts stehen **Impressum**, **Datenschutz** und **Hilfe**. Alle Footer-Links sind ohne Unterstreichung; Hover-Farbe und Tastaturfokus bleiben sichtbar. Mobil stehen die Blöcke untereinander. Nicht konfigurierte Links und der leere eigene Block entfallen, Hilfe bleibt erreichbar.
 

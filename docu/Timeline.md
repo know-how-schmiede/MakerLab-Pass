@@ -2,9 +2,24 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.14
+**Aktuelle Version:** 0.5.15
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 6. Dezember 2026 — Version 0.5.15 — Tabellarische Modulverwaltung und Menüzuordnung
+
+- Modulverwaltung, Erstellformular und Editor markieren Meine Einweisungen; Konten bleibt bei der Kontoverwaltung aktiv. Die falsche Zuordnung aller /admin/training-Seiten zu Konten entfernt.
+- Übersicht als Tabelle mit Modulcode, Modultitel, Sprachkürzel, Version, letzter Änderung, Status und Bearbeiten. Eigene Zeile pro Sprach-/Versionsfassung, Code als eindeutiger fachlicher Modulschlüssel; interne IDs/Nachweise unverändert. Archivierte Module erkennbar, leere Liste mit Hinweis, mobile Tabelle seitlich verschiebbar.
+- Neues Modul erstellen öffnet eigenes Formular. training.manage, CSRF, Standardbedingungen und atomarer Audit erhalten; doppelte Codes und ungültige Eingaben mit Fehler und erhaltenen Werten behandeln. POST auf der bisherigen Listenroute weiterhin unterstützt. Neue Version/Sprache und Modularchivierung in den Editor übernommen; geöffnete Version beim Kopieren vorausgewählt.
+- Letzte Änderung aus erfolgreichen Inhalts-/Versions-, PDF-/Anlagen-Audits und Modularchivierung, Anzeige in Europe/Berlin. Keine Fortschrittsaktionen mitzählen. Vorhandenes Veröffentlichungsdatum als Ersatz, sonst —; keine erfundenen Zeitpunkte oder GET-Mutationen.
+- 264 Pythonprüfungen erfolgreich, darunter vier neue Fachprüfungen für Tabelle/Menü, Erstellen/Duplikate, Datums-/Statusdarstellung und Rechte/CSRF/Audit-Rollback. Desktop-/Mobilbrowser bei 1440/390 px: deutscher Tabellenzugang, sieben Spalten, seitliches Scrollen, separates Formular, neuer Entwurf/Editor, doppelter Code, kopierte Sprachfassung, Englisch und Teilnehmerabweisung. Acht Bilder in [Einweisungen](Einweisungen.md), Tabelle Desktop und Erstellformular mobil visuell kontrolliert. Dokumentationsprüfung mit 96 Dokumenten und 658 lokalen Verweisen sowie git diff --check erfolgreich.
+- Zentrale Version 0.5.15, Schema bleibt 0014; keine neue Abhängigkeit. Keine reale Installation oder echten Konten verändert. Reale Übernahme und Nutzerabnahme offen.
+
+## 6. Dezember 2026 — Version 0.5.14 — Kompaktere Zeilen im Footer
+
+- Nutzer akzeptiert die Linkblöcke und ihren gegenseitigen Abstand, wünscht aber deutlich kleinere Zeilenabstände. Mindesthöhe der Linkzeilen von 44 auf 26 px reduziert, Zeilenhöhe auf 1,5 gesetzt. Abstände zwischen den Blöcken unverändert.
+- Öffentliche und angemeldete Ansicht bei 1440/1024/768/390/320 px erneut im lokalen Browser geprüft: kein Überlauf, Linkgruppen und Tastaturfokus erhalten. Desktop-/Mobilbilder aktualisiert und visuell kontrolliert; Dokumentationsprüfung und git diff --check erfolgreich.
+- Version bleibt 0.5.14. Reale Übernahme und Nutzerabnahme der engeren Zeilen offen.
 
 ## 6. Dezember 2026 — Version 0.5.14 — Footer in zwei Linkblöcke aufgeteilt
 

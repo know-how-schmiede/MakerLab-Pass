@@ -62,7 +62,7 @@ footer .footer-content{align-items:flex-start;flex-wrap:wrap;gap:20px}
 .footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 48px;flex:0 1 560px;margin-left:auto}
 .footer-link-block{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 .footer-service-links{grid-column:2}
-.footer-links a{color:#fff;text-decoration:none;overflow-wrap:anywhere;max-width:100%;min-height:44px;display:inline-flex;align-items:center}
+.footer-links a{color:#fff;text-decoration:none;overflow-wrap:anywhere;max-width:100%;min-height:26px;line-height:1.5;display:inline-flex;align-items:center}
 .footer-links a:hover{color:var(--accent)}
 @media(max-width:640px){.account-nav .menu-item{flex:1 1 auto;min-width:155px;max-width:100%}.account-nav .menu-item>span:first-of-type{hyphens:auto}footer .footer-content{align-items:flex-start}.footer-links{grid-template-columns:1fr;gap:20px;flex:none;width:100%;margin-left:0}.footer-service-links{grid-column:1}}
 
@@ -129,3 +129,6 @@ footer .footer-content{align-items:flex-start;flex-wrap:wrap;gap:20px}
 .help-topics{padding-left:24px}.help-topics a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
 .help-guide{max-width:850px;line-height:1.7}.help-guide li{padding-left:4px;margin-bottom:16px}.help-guide a{overflow-wrap:anywhere}
 @media(max-width:640px){.quick-start{grid-template-columns:1fr;gap:16px}.help-actions{align-items:flex-start;flex-direction:column;gap:12px}}
+
+/* Module administration keeps every language/version in one table. */
+.module-table{min-width:880px}.module-table th,.module-table td{vertical-align:top}.module-table th[scope=row]{max-width:180px;overflow-wrap:anywhere}.module-table td:nth-child(2){min-width:190px;overflow-wrap:anywhere}.module-table time{white-space:nowrap}.module-table .button{margin-top:0;white-space:nowrap}

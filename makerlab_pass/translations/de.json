@@ -1114,5 +1114,14 @@
   "Legal notice": "Impressum",
   "Privacy policy": "Datenschutz",
   "Enter the full addresses of your existing pages. Empty fields hide the corresponding footer link.": "Gib die vollständigen Adressen der bestehenden Seiten an. Leere Felder blenden den jeweiligen Footer-Link aus.",
-  "Enter a complete HTTP or HTTPS URL without login credentials.": "Gib eine vollständige HTTP- oder HTTPS-Adresse ohne Zugangsdaten an."
+  "Enter a complete HTTP or HTTPS URL without login credentials.": "Gib eine vollständige HTTP- oder HTTPS-Adresse ohne Zugangsdaten an.",
+  "Create new module": "Neues Modul erstellen",
+  "Actions": "Aktionen",
+  "Edit": "Bearbeiten",
+  "Module title": "Modultitel",
+  "Last changed": "Letzte Änderung",
+  "Archived module": "Modul archiviert",
+  "Edit %(code)s · %(language)s · v%(number)s": "%(code)s · %(language)s · v%(number)s bearbeiten",
+  "No modules yet. Create a new module to begin.": "Noch keine Module vorhanden. Erstelle zuerst ein neues Modul.",
+  "This module code is already in use. Choose another code.": "Dieser Modulcode wird bereits verwendet. Wähle einen anderen Code."
 }

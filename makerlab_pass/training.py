@@ -15,7 +15,7 @@ from werkzeug.utils import secure_filename
 
 from .accounts import (bp, audit, can, ensure_permission, require, require_permission,
                        set_setting, setting, target_account, account_setup_complete, limit, now)
-from .models import Person, UserAccount, utc_now
+from .models import AuditEvent, Person, UserAccount, utc_now
 from .models import AccountSession
 from .permissions import load_policy
 from .pdf_import import render_pdf
@@ -124,15 +124,47 @@ def event(action, version=None, target=None, **changes):
 @require_permission("training.manage")
 def training_administration():
     if request.method == "POST":
+        # Retain existing POST links while creation has its own page.
+        return training_create()
+    versions = g.db.execute(select(Training, TrainingVersion).outerjoin(
+        TrainingVersion, TrainingVersion.training_id == Training.id).order_by(
+        Training.code, TrainingVersion.language_code, TrainingVersion.version_number.desc())).all()
+    # Existing authoring audits supply historical dates without mutating old
+    # versions. Participant progress must never count as a content change.
+    version_id = func.json_extract(AuditEvent.changes_json, "$.version_id")
+    authoring_actions = ("training.created", "training_version.created", "training_version.updated",
+        "training_version.published", "training_version.archived", "training.pdf_uploaded",
+        "training.asset_uploaded", "training.asset_deleted")
+    modified = dict(g.db.execute(select(version_id, func.max(AuditEvent.created_at)).where(
+        AuditEvent.action.in_(authoring_actions), AuditEvent.result == "success").group_by(version_id)).all())
+    module_id = func.json_extract(AuditEvent.changes_json, "$.training_id")
+    archived = dict(g.db.execute(select(module_id, func.max(AuditEvent.created_at)).where(
+        AuditEvent.action == "training.archived", AuditEvent.result == "success").group_by(module_id)).all())
+    rows = []
+    for module, course in versions:
+        stamps = [stamp for stamp in (modified.get(course.id) if course else None,
+            course.published_at if course else None, archived.get(module.id)) if stamp]
+        changed_at = max(datetime.fromisoformat(stamp) for stamp in stamps).astimezone(
+            ZoneInfo("Europe/Berlin")) if stamps else None
+        rows.append((module, course, changed_at))
+    return render_template("training/admin.html", rows=rows)
+
+
+@bp.route("/admin/training/new", methods=["GET", "POST"])
+@require_permission("training.manage")
+def training_create():
+    if request.method == "POST":
         try:
             code = text_value("code", 60).lower()
             if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", code):
                 raise ValueError("Use lowercase letters, numbers and single hyphens for the module code.")
             title = text_value("title", 160)
             lang = language()
+            if g.db.scalar(select(Training.id).where(Training.code == code)) is not None:
+                raise ValueError("This module code is already in use. Choose another code.")
         except ValueError as error:
             flash(str(error), "error")
-            return redirect(url_for("accounts.training_administration"))
+            return render_template("training/create.html"), 400
         module = Training(code=code)
         g.db.add(module)
         g.db.flush()
@@ -142,9 +174,7 @@ def training_administration():
         g.db.flush()
         event("training.created", version)
         return redirect(url_for("accounts.training_editor", version_id=version.id))
-    modules = g.db.scalars(select(Training).order_by(Training.code)).all()
-    versions = g.db.scalars(select(TrainingVersion).order_by(TrainingVersion.version_number.desc())).all()
-    return render_template("training/admin.html", modules=modules, versions=versions)
+    return render_template("training/create.html")
 
 
 @bp.post("/admin/training/<int:training_id>/version")
@@ -257,6 +287,8 @@ def training_editor(version_id):
             abort(400)
         preview = pages[int(selected) - 1] if pages and document else None
         return render_template("training/editor.html", module=module, course=version,
+            versions=g.db.scalars(select(TrainingVersion).where(TrainingVersion.training_id == module.id)
+                .order_by(TrainingVersion.language_code, TrainingVersion.version_number.desc())).all(),
             pages=pages, questions=questions_for(version.id), document=document,
             preview=preview, preview_number=int(selected), assets_for=assets_for), status
     if request.method == "POST":
