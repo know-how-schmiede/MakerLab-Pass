@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.19 · **Stand:** 6. Dezember 2026
+**Version:** 0.5.20 · **Stand:** 8. Dezember 2026
 
 ## Ergänzung: bewusste Chatlöschung, Schema 0012
 
@@ -128,9 +128,11 @@ Im echten Kiosk-LXC noch zu prüfen sind Browser-Autostart nach Containerneustar
 
 ### USB NFC Reader am Testterminal
 
+Aktueller Stand vom 8. Dezember 2026, Version 0.5.20: **CR393** und **CR392AC** sind vorhanden. Der CR393 ist am Windows-11-PC angeschlossen. Direkter PC/SC-Zugriff über den neuen Lesedienst ist mit einem Tag bestätigt (7 Byte UID, bei drei Sekunden Dauerauflage genau ein Scan). NFC Tools wurde vorher geschlossen; Codex hat keinen zusätzlichen Treiber installiert. Der zweite Tag, CR392AC und die vollständige Terminalbuchung sind offen. Für die Entwicklung zunächst den bestehenden Windows-Anschluss verwenden; endgültigen Terminalanschluss weiterhin gesondert klären. [Lesedienst, lokale Diagnose und Prüfplan](NFC-und-Anwesenheit.md#pcsc-reader-unter-windows-und-linux-0520) beschreiben den Ablauf.
+
 Ein echter Reader kann zusätzlich zur UID-Simulation am Terminal-LXC erprobt werden. Vor der Einrichtung sind Proxmox-Version, Reader-Modell, Treiber und physischer Anschlussort festzustellen. Bei Anschluss am Proxmox-Host ist eine gezielte Gerätefreigabe an den Terminal-LXC vorgesehen; Proxmox beschreibt hierfür die Option `dev[n]` mit Gerätepfad und Zugriffsrechten in der [offiziellen Container-Konfiguration](https://github.com/proxmox/pve-docs/blob/master/generated/pct.conf.5-opts.adoc). Die konkrete Konfiguration ist für die eingesetzte Version zu prüfen; keine pauschale Freigabe sämtlicher USB-Geräte vorsehen.
 
-Steckt der Reader am entfernten Arbeitsplatz-PC, verbindet die Fernanzeige ihn nicht automatisch mit dem Container. Dafür wäre ein dortiger Lesedienst oder eine separat einzurichtende Netzwerkweiterleitung erforderlich. [USB/IP](https://www.kernel.org/doc/html/latest/usb/usbip_protocol.html) ist eine mögliche Technik; eine Auswahl oder getestete Einrichtung liegt noch nicht vor.
+Steckt der Reader am entfernten Arbeitsplatz-PC, verbindet die Fernanzeige ihn nicht automatisch mit dem Container. `tools/nfc_reader.py` kann seit 0.5.20 dort direkt lesen und Scans über die vorhandene mTLS-Terminal-API übermitteln. Die reale HTTPS-/Stationszertifikatsverbindung ist noch einzurichten beziehungsweise nachzuweisen. [USB/IP](https://www.kernel.org/doc/html/latest/usb/usbip_protocol.html) ist eine alternative Technik; eine Auswahl oder getestete Einrichtung liegt dafür noch nicht vor.
 
 Für einen passenden PC/SC-/CCID-Reader soll im Terminal-LXC ein Hintergrunddienst die UID auslesen und an die MakerLab-Pass-API übermitteln. Der Browser bleibt die sichtbare Anwendung. Die konkreten Kandidaten aus der Hardwareliste sind weiterhin praktisch zu prüfen; die Möglichkeit der Gerätefreigabe bestätigt noch keine Reader-Kompatibilität.
 

@@ -2,15 +2,25 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.5.19 · **Stand:** 6. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.5.20 · **Stand:** 8. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
+
+## Aktueller Auftrag 0.5.20: reale NFC-Reader anbinden
+
+Nutzer meldet am 8. Dezember 2026 CR393 und CR392AC als vorhanden und priorisiert deren Betrieb als MakerPass-Kernfunktion. CR393 am Windows-11-PC; zwei Tag-IDs mit NFC Tools ohne manuell installierten Spezialtreiber gelesen, URL-Schreiben fehlgeschlagen. Tagtyp und genaue Fehlermeldung bleiben unbekannt; keine Treiberursache behaupten und kein Tag-Schreiben für den UID-basierten Anwesenheitsablauf voraussetzen.
+
+Windows als erster Entwicklungsanschluss empfohlen, endgültige Terminalhardware noch offen. Nutzer hat NFC Tools geschlossen und einen Tag für den Test aufgelegt. `tools/nfc_reader.py` mit optionalem pyscard 2.3.2 erkennt die PC/SC-Schnittstellen. Echter Test an `Generic Contactless Card Reader 0`: Tag mit 7 Byte UID erfolgreich gelesen; über drei Sekunden genau ein Scan des liegenden Tags. Keine UID ausgegeben, keine Serververbindung oder Buchung ausgelöst. CR392AC nicht daraus als geprüft ableiten.
+
+Exakten Schnittstellennamen verlangen; nie erste Schnittstelle automatisch wählen. Diagnose ohne Server; UID nur mit ausdrücklichem `--show-uid` zur lokalen Zuordnung. PC/SC nur GET DATA UID, Status und Länge prüfen, Verbindung freigeben. Dauerauflage deduplizieren, direkt erkannten Tagwechsel zulassen, nur bestätigte Abwesenheit entsperrt denselben Tag; Reader-/Lese-/Netzfehler dürfen keinen automatischen Replay erzeugen. Bestehende mTLS-Schnittstelle verwenden, keine Richtung automatisch senden, keine Offline-Warteschlange. Lokale Readerkonfiguration/Zertifikate aus Git heraushalten. 16 synthetische Readerprüfungen erfolgreich; Details und offener Hardware-/Buchungsprüfplan in [NFC und Anwesenheit](NFC-und-Anwesenheit.md).
+
+Nutzer bestätigt anschließend ausdrücklich: bisher nur HTTP-Testinstallation, noch keine Terminal-HTTPS-/Stationszertifikatsverbindung. Nächste Schritte: zweiter Tag, Kartenzuordnung, getrennte HTTPS-Terminalverbindung und Stationszertifikat vorbereiten/einrichten, danach Windows-Scan bis zur bewussten Kommen-/Gehen-Buchung prüfen. Anschließend CR392AC mit neu aufgelisteten Schnittstellen prüfen; Neustart/Abziehen/Wiederanschließen und späteres Linux-/LXC-Terminal separat abnehmen. Bestehende mTLS-/Netztrennung erhalten; keine echten Installationspfade, Hostnamen oder CA-Werte raten. Insgesamt 39 Pythonprüfungen (16 Reader, 22 Stationen, ein echter lokaler mTLS-Test) sowie 27 Betriebs-/Kioskprüfungen erfolgreich.
 
 ## Nutzerbestätigung zu 0.5.12
 
 Nutzer bestätigt am 5. Dezember 2026 die Galerieansicht, das Unterbrechen/Verlassen/Wiederöffnen und die Lesebestätigung mit Benutzernamen nach einer Unterbrechung. Falscher Name verhindert die Bestätigung. Diese Abläufe als bestätigt dokumentieren; keine pauschale Abnahme aller Browser-/Offline-/Sitzungsszenarien daraus ableiten. Genaue neue Betriebsrevision und Schemaausgabe nicht genannt. Version bleibt 0.5.12, keine Codeänderung erforderlich.
 
-## Aktueller Auftrag 0.5.19: Lesestatus nur bei Admin-Absendern individuell
+## Frueherer Auftrag 0.5.19: Lesestatus nur bei Admin-Absendern individuell
 
 Nutzer beauftragt individuelle Lesebestätigungen, ausdrücklich nur wenn der Absender Admin oder Super-Admin ist und an MakerLab schreibt. Andere Absender behalten den gemeinsamen Team-Lesestatus. Regel serverseitig beim Senden als Nachrichteneigenschaft festhalten, nicht anhand einer später geänderten Rolle neu auswerten. Jeder berechtigte Teamleser erhält seine eigene Bestätigung; Lesen durch A darf weder Zähler, Seitenleiste noch Polling-Anzeige von B pauschal bestätigen. Sender sieht lediglich die erste Team-Lieferbestätigung. Teamantworten an einen persönlichen Empfänger behalten dessen bestehende Bestätigung.
 
@@ -319,7 +329,7 @@ Das Dashboard einschließlich Challenge und Rängen bleibt ein optionaler Ausbau
 |---|---|
 | Umgebung | Proxmox-Version, Host, Container-IDs, Netz, HTTPS-Adressen, Sicherungsziel und erlaubte administrative Zugänge |
 | Kiosk | Chromium, Openbox und Windows-Remotedesktop (xrdp) vom Nutzer gewählt; dauerhafter virtueller Bildschirm mit TigerVNC/systemd implementiert. Ressourcen und reale LXC-Abnahme noch prüfen |
-| Reader | Endgültiges Modell, NFC-/UID-Unterstützung, Anschlussort am Host oder entfernten PC und erforderlicher Treiber |
+| Reader | CR393 und CR392AC vorhanden; CR393 am Windows-11-PC über PC/SC mit einem Tag geprüft. Zweiter Tag, CR392AC, endgültiger Terminalanschluss und vollständige Buchung noch offen |
 | Anwesenheit | Eindeutige Bedienung für Kommen/Gehen, Korrekturrechte und Umgang mit vergessenen Abmeldungen |
 | Öffentlichkeit | Publikum und Zugang zum Dashboard sowie mögliche Anzeige einer Gesamtanzahl |
 | Personenzuordnung | Doppelstatus Studierende/Mitarbeitende, historische Statuswechsel und deren Auswirkung auf Wertungen |

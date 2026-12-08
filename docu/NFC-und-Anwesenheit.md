@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Installation](Installation-und-Updates.md) · [Betrieb](Betrieb.md) · [Kiosk](Kiosk-Testterminal.md) · [E-Mail und Zertifikate](E-Mail-und-Zertifikate.md)
 
-**Version:** 0.5.19 · **Stand:** 6. Dezember 2026
+**Version:** 0.5.20 · **Stand:** 8. Dezember 2026
 
 0.5.0 ergänzt NFC-Kartenzuordnung, Stationszertifikate, eine getrennte Terminalanwendung, explizite Anwesenheitsbuchungen und geschützte Besuchsauswertungen. Die folgenden Aufnahmen verwenden ausschließlich synthetische Personen und Testkarten. Die Browser-Testumgebung setzt eine synthetische Geräteidentität; echte mTLS-Handshakes werden separat mit einer lokalen Test-CA geprüft. Eine produktive LXC-/NGINX-/Reader-Abnahme ist damit nicht erfolgt.
 
@@ -122,6 +122,39 @@ bash /opt/makerlab-pass/current/script/setupMakerLabPassService
 
 Es stoppt die Anwendung, schreibt die Dienste und startet sie mit den neuen Bindeadressen. Dadurch bleibt beim Aktivieren kein zuvor öffentlicher Listener unverändert aktiv. `makerlab-pass-terminal.service` verwendet ausschließlich `wsgi_terminal.py`; der Portalprozess `wsgi.py`. Beim ersten Versionswechsel lädt ein älterer Updater noch seine bisherigen Servicefunktionen; der zusätzliche neue Serviceschritt bleibt deshalb erforderlich. Konfiguration und Dienstwechsel zuerst in der vorgesehenen Testumgebung abnehmen.
 
+## PC/SC-Reader unter Windows und Linux (0.5.20)
+
+Am 8. Dezember 2026 meldet der Nutzer die vorhandenen Reader **CR393** und **CR392AC**. Der CR393 ist am Windows-11-PC angeschlossen. Ohne selbst installierten Spezialtreiber hat der Nutzer mit **NFC Tools** die IDs zweier Tags gelesen. URL-Schreiben scheiterte; Tagtyp und genaue Fehlermeldung sind noch unbekannt. Das belegt keine Treiberursache. Für die bestehende MakerPass-Kartenzuordnung wird ausschließlich die UID gelesen; eine URL oder andere Daten müssen nicht auf die Karte geschrieben werden.
+
+Für die Entwicklung empfiehlt Codex zunächst den bestehenden Windows-Anschluss. Der Nutzer hat den ersten lokalen Test durch Schließen von NFC Tools und Auflegen eines Tags ermöglicht. Der neue Lesedienst hat den Tag erfolgreich mit **7 Byte UID** gelesen, ohne die UID auszugeben oder den Server zu kontaktieren. Die Halteprüfung über drei Sekunden ergab genau einen Scan. Der zweite Tag, der CR392AC und der endgültige Terminalanschluss sind damit noch nicht abgenommen.
+
+Die lokale PC/SC-Auflistung zeigt `Generic Contactless Card Reader 0`, `Generic EMV Smartcard Reader 0` und eine separate YubiKey-Schnittstelle. Für den CR393-Test wurde ausdrücklich die kontaktlose Schnittstelle verwendet; ein generischer Name allein identifiziert das Modell nicht dauerhaft. Beim Wechsel der Hardware die Namen erneut auflisten. Es wird niemals automatisch der erste Reader gewählt.
+
+`tools/nfc_reader.py` ergänzt die direkte PC/SC-Anbindung über [pyscard](https://pyscard.sourceforge.io/user-guide.html). Unterstützte Plattformen der Bibliothek sind Windows, Linux und macOS; praktisch geprüft wurde dieser Projektstand nur unter Windows 11. Die optionale Reader-Abhängigkeit steht getrennt in [tools/requirements-reader.txt](../tools/requirements-reader.txt); der Portalserver benötigt sie nicht. In der vorhandenen lokalen Projektumgebung ist `pyscard==2.3.2` installiert. Keine Treiber oder Windows-Dienste wurden durch Codex verändert.
+
+PowerShell im Projektverzeichnis, mit der bereits vorhandenen Projektumgebung:
+
+```powershell
+.\.venv\Scripts\python.exe tools/nfc_reader.py --list-readers
+.\.venv\Scripts\python.exe tools/nfc_reader.py --diagnose --reader "Generic Contactless Card Reader 0" --once --timeout 30
+```
+
+Auf einem frischen Rechner Python ab 3.11 und eine eigene lokale Umgebung einrichten, beispielsweise `py -3 -m venv .local/reader-venv`, dann `.\.local\reader-venv\Scripts\python.exe -m pip install -r tools/requirements-reader.txt`. Anschließend diesen Interpreter für die Aufrufe verwenden. Unter Linux sind zusätzlich der passende PC/SC-/CCID-Treiber und `pcscd` auf dem Rechner nötig, an dem der Reader tatsächlich angeschlossen ist; USB-Durchreichung in einen LXC bleibt separat einzurichten und zu prüfen.
+
+Andere NFC-Anwendungen vor dem Test schließen. Ohne `--once` läuft die Diagnose bis **Strg+C**. Ein dauerhaft aufgelegter Tag löst nur einen Scan aus; bestätigtes Abheben erlaubt einen neuen Scan. Ein direkt erkannter Tagwechsel wird ebenfalls verarbeitet. Lese-/Readerfehler setzen diese Sperre nicht zurück. Abziehen und Wiederanschließen desselben Readernamens wird im laufenden Dienst erneut versucht, ohne denselben liegen gebliebenen Tag automatisch neu zu senden. Mehrere gleichzeitig aufgelegte Tags sind kein unterstützter Anwendungsfall; einzeln auflegen.
+
+Die Diagnose zeigt standardmäßig nur die UID-Länge. Zur bewussten lokalen Kontozuordnung darf zusätzlich `--show-uid` verwendet werden, ausschließlich zusammen mit `--diagnose`. Diese Ausgabe nicht in Screenshots, Logs oder Git übernehmen. Die UID-Abfrage verwendet nur `FF CA 00 00 00`; Erfolg verlangt Status `9000` und 4, 7 oder 10 Byte UID. Nicht unterstützte Kommandos oder Längen werden abgewiesen. Es gibt keine Schreib- oder Sperrbefehle. Eine UID allein belegt keinen bestimmten Tagchip und ist kein Passwort.
+
+Nach Einrichtung der eigenen Station, HTTPS-/mTLS-Verbindung und Karte dieselbe Anbindung mit der unten beschriebenen lokalen TOML-Konfiguration starten:
+
+```powershell
+.\.venv\Scripts\python.exe tools/nfc_reader.py --config .local/reader.toml --reader "Generic Contactless Card Reader 0"
+```
+
+`--diagnose` und `--config` schließen einander aus. Die Konfigurationsdatei und privaten Zertifikate gehören in einen lokal geschützten, von Git ausgeschlossenen Ort. Die vorhandene [mTLS-Übermittlung](../tools/terminal_reader.py) wird direkt wiederverwendet; keine lokale HTTP-Brücke oder zusätzliche Freigabe am Portal. Der Windows-PC muss den Terminal-HTTPS-Host erreichen und ein registriertes Stationszertifikat besitzen; RDP überträgt den USB-Reader nicht automatisch an den Kiosk-LXC.
+
+Der Lesedienst übermittelt ausschließlich Scans, niemals eine Richtung. **Kommen/Gehen** erfolgt weiterhin bewusst in der Terminaloberfläche; der Browser benötigt dieselbe Stationszuordnung. Eine angenommene Scananfrage ist noch keine Anwesenheitsbuchung. Bei Fehlern gibt es keine Offline-Warteschlange und keine spätere Wiedergabe. Erneut auflegen ist erforderlich; innerhalb einer laufenden Anfrage wiederholt der bestehende Adapter nur dieselbe Request-ID. Die echte Verbindung Windows → Terminal → Buchung ist noch offen. Der Nutzer bestätigt am 8. Dezember ausdrücklich, dass bisher nur die HTTP-Testinstallation läuft. Nächster abhängiger Schritt ist deshalb die getrennte HTTPS-Terminalverbindung mit registriertem Stationszertifikat, vor dem echten Buchungstest; keine mTLS-Umgehung über die HTTP-Testadresse.
+
 ## Reader- und Taster-Schnittstelle
 
 `tools/terminal_reader.py` nimmt lokale JSON-Ereignisse über stdin entgegen und verwendet ein eigenes geprüftes HTTPS-/Client-Zertifikat. Beispielereignisse:
@@ -132,7 +165,7 @@ Es stoppt die Anwendung, schreibt die Dienste und startet sie mit den neuen Bind
 {"action":"out"}
 ```
 
-Ein Scan allein bucht nichts. Die ausdrückliche Tasteraktion verwendet die kurzlebige Scanbindung derselben Station. Eine andere Richtung benötigt nach verarbeiteter Aktion einen neuen Scan. Der Adapter speichert weder UID-Ereignisse noch eine Offline-Warteschlange und gibt keine UIDs oder Passwörter aus. Die konkrete PC/SC-/USB-/GPIO-Anbindung muss nach Auswahl der Hardware diese Ereignisse liefern; sie wird durch Fernanzeige oder diesen Adapter nicht automatisch eingerichtet.
+Ein Scan allein bucht nichts. Die ausdrückliche Tasteraktion verwendet die kurzlebige Scanbindung derselben Station. Eine andere Richtung benötigt nach verarbeiteter Aktion einen neuen Scan. Der Adapter speichert weder UID-Ereignisse noch eine Offline-Warteschlange und gibt keine UIDs oder Passwörter aus. Die PC/SC-Anbindung ist seit 0.5.20 oben beschrieben; physische GPIO-Taster und USB-Durchreichung sind dadurch nicht eingerichtet.
 
 Lokale Readerkonfiguration, außerhalb von Git:
 
@@ -149,6 +182,7 @@ Aufruf: `python3 tools/terminal_reader.py --config /eigener/pfad/reader.toml`. D
 
 | Prüfung | Lokaler Nachweis | Echter LXC / Hardware |
 |---|---|---|
+| Direkte PC/SC-Anbindung 0.5.20 | 16 synthetische Prüfungen für APDU/Status/Länge, Freigabe der Verbindung, Readerwahl, CLI, Datenschutz, Scan-Deduplizierung, Fehler und mTLS-Übergabe | CR393 am Windows-11-PC: PC/SC erkannt, aufgelegter Tag mit 7 Byte UID gelesen, über 3 Sekunden genau ein Scan; zweiter Tag, CR392AC, echte Wiederansteck-/Neustarttests und Ende-zu-Ende-Buchung offen |
 | Kommen/Gehen, Wiederholung, fehlende Ankunft und parallele Buchung | Automatisiert und im Browser; kein Flipflop und höchstens ein offener Besuch | Nutzerabnahme offen |
 | Karten, Sperre, Transfer, fremde Konten und geschützte System-Admins | Serverrechte, HMAC und direkte Aufrufe geprüft | Reader, reale UIDs und organisatorische Kartenausgabe offen |
 | mTLS und Registry | Echter TLS-Handshake mit Test-CA; fehlendes Client-Zertifikat abgewiesen, registriertes zugelassen, nach Widerruf abgewiesen | NGINX-Vorlage nicht im echten LXC abgenommen; eigene CA, Hostnamen und Netze fehlen noch |

@@ -4,9 +4,11 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.5.19** · **Status: gallery, resumed reading and name validation confirmed by the user; further operational acceptance open; real email tests deferred**
+**Version: 0.5.20** · **Status: gallery, resumed reading and name validation confirmed by the user; further operational acceptance open; real email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
+
+Version 0.5.20 adds a direct PC/SC NFC reader service with offline diagnosis and optional scan delivery through the existing mTLS terminal API. The CR393 was successfully tested on Windows 11 with one 7-byte UID tag; a held tag triggered only one scan. The CR392AC, second tag and complete terminal booking path still need hardware acceptance. No tag writing is needed for card assignment or attendance. See the [reader setup and test plan](docu/NFC-und-Anwesenheit.md#pcsc-reader-unter-windows-und-linux-0520).
 
 Version 0.5.19 tracks each team account's own read confirmation for messages sent to MakerLab by an admin or super-admin. Reading such a message no longer clears other team accounts' unread indicators or pending notifications. Messages from other roles keep the shared team read status. Migration 0017 preserves existing messages and credits only known previous readers; reload open chat pages after updating. See the [chat guide](docu/Chat-und-Nachrichten.md).
 

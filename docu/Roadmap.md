@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.19 · **Stand:** 6. Dezember 2026
+**Aktuelle Version:** 0.5.20 · **Stand:** 8. Dezember 2026
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der echte SMTP-Test bleibt auf Nutzerwunsch auf später verschoben. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
 
@@ -45,13 +45,16 @@ Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.
 | 0.5.17 | Filter, Tabelle, Menü und Auf-/Zuklappen der Module vom Nutzer bestätigt; Archivkorrektur lokal geprüft | Pflichtgrund für Versions- und Modularchivierung, gekürzte persönliche Hinweise, erhaltene Nachweise; Schema 0016 | 281 Pythonprüfungen einschließlich vier neuer Fälle, datenerhaltendes Upgrade und Desktop-/Mobilbrowser erfolgreich; Übernahme/Abnahme der Korrektur offen |
 | 0.5.18 | Lokal umgesetzt und geprüft; reale Übernahme offen | Persönliche Menüzeile oben, erlaubte Verwaltung darunter; eigene/Teamansichten und Ungelesen-Zähler getrennt; Schema 0016 | 287 Pythonprüfungen einschließlich sechs neuer Fälle sowie Desktop-/Mobilbrowser mit Rollen, Scope-Markierung, Tastaturfolge und Live-Zählern erfolgreich; Nutzerabnahme offen |
 | 0.5.19 | Lokal umgesetzt und geprüft; reale Übernahme offen | Individueller Team-Lesestatus nur für Admin-/Super-Admin-Nachrichten an MakerLab; andere Absender weiterhin gemeinsam; Schema 0017 | 297 Pythonprüfungen einschließlich zehn neuer Fachfälle sowie Desktop-/Mobilbrowser mit getrennten Konten erfolgreich; Nutzerabnahme offen |
+| 0.5.20 | PC/SC-Lesedienst implementiert; CR393 teilweise an echter Hardware geprüft | Lokale Diagnose, ausdrückliche Readerwahl, UID-Lesen und Scan-Deduplizierung, optionale mTLS-Scanübermittlung ohne automatische Richtung | 16 synthetische Readerprüfungen erfolgreich; CR393 unter Windows 11 liest einen Tag mit 7 Byte UID und löst bei Dauerauflage nur einen Scan aus. Zweiter Tag, CR392AC, echte Ende-zu-Ende-Buchung und Wiederanlauf-/Linux-Abnahme offen |
 | 0.6.0 | Geplant | Audit-Ansicht mit Filtern; vertiefte Betriebsabnahme auf Basis der frühen Installations-/Updatetests: Skripte, Konsolenübersichten, mehrere Web-Worker und Sicherung/Wiederherstellung | Protokollzugriff geschützt; GitHub-Update ohne Benutzereingriff einschließlich Migration und Bereitschaft geprüft; Fehlerfälle und Wiederherstellung im LXC erprobt |
 | 0.9.0 | Geplant | Pilot mit Grundunterweisung, FDM und CO₂-Laser, einer Station und kleiner Testgruppe | Abnahmekriterien der Projektdokumentation sind geprüft; offene Punkte sind festgehalten |
 | 1.0.0 | Geplant | Für den vereinbarten Betrieb freigegebener Umfang und Betriebsdokumentation | Hochschule hat Inhalte, Zuständigkeiten und Betrieb abgestimmt; Pilotmängel sind behoben |
 
 Die Statusangaben unterscheiden lokale Prüfungen, bestätigten Nutzerbetrieb und noch offene Abnahmen. Die [Arbeitsanweisung für Codex](Arbeitsanweisung-Codex.md) enthält die ergänzenden Anforderungen und Prüfkriterien.
 
-## Aktueller Stand 0.5.19
+## Aktueller Stand 0.5.20
+
+Der PC/SC-Lesedienst ist umgesetzt und mit einem Tag am CR393 unter Windows 11 erfolgreich geprueft. Der Nutzer bestaetigt weiterhin ausschliesslich die HTTP-Testinstallation. Vor dem echten Scan-/Buchungsablauf die getrennte HTTPS-Terminalverbindung und das Stationszertifikat einrichten; zweiter Tag, CR392AC und endgueltiges Terminal bleiben im Hardwarepruefplan offen.
 
 Nur Nachrichten von Admins/Super-Admins an MakerLab verlangen je berechtigtem Teamkonto eine eigene Lesebestätigung. Andere Absender behalten den gemeinsamen Team-Lesestatus. Anzeigen, Zähler, Polling und optionale Mailjobs folgen dieser Unterscheidung; Teamantworten an persönliche Empfänger bleiben unverändert. 297 Pythonprüfungen einschließlich zehn neuer Fachfälle und Browser mit getrennten Konten erfolgreich. [Bedienung und acht aktuelle Bilder](Chat-und-Nachrichten.md). Schema 0017 übernimmt nur bekannte bisherige Leser; offene Chatseiten nach dem Update neu laden. Reale Übernahme und Nutzerabnahme offen.
 

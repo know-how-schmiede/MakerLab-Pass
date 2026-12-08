@@ -2,11 +2,15 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.19 · **Stand:** 6. Dezember 2026
+**Version:** 0.5.20 · **Stand:** 8. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Erweiterung 0.5.20: direkter NFC-Lesedienst, Schema unverändert 0017
+
+Der neue PC/SC-Lesedienst läuft auf dem Rechner, an dem der Reader angeschlossen ist. Die optionale Abhängigkeit `pyscard==2.3.2` wird dort separat installiert; der Portalserver braucht sie nicht. Für die lokale Windows-Diagnose ist kein Serverupdate erforderlich. [Reader-Einrichtung und Prüfplan](NFC-und-Anwesenheit.md#pcsc-reader-unter-windows-und-linux-0520) beschreiben Auflistung, gezielte Schnittstellenwahl und UID-Lesen. CR393 mit einem Tag unter Windows geprüft; CR392AC und echte Terminalbuchung offen. Keine automatische Einrichtung von USB-Passthrough, Autostart oder mTLS-Zertifikaten.
 
 ## Erweiterung 0.5.19: Admin-Lesebestätigungen, Schema 0017
 

@@ -1,0 +1,2 @@
+# Optional workstation/terminal dependency; not needed by the portal server.
+pyscard==2.3.2

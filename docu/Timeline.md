@@ -2,9 +2,19 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.19
+**Aktuelle Version:** 0.5.20
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 8. Dezember 2026 — Version 0.5.20 — PC/SC-Lesedienst und erster echter CR393-Test
+
+- Nutzer meldet CR393 und CR392AC als vorhanden und priorisiert deren Betrieb. CR393 am Windows-11-PC, zwei Tag-IDs mit NFC Tools ohne manuell installierten Spezialtreiber gelesen; URL-Schreiben scheiterte. Tagtyp, Fehlertext und Schreibfehlerursache offen. Für den MakerPass-Ablauf ist UID-Lesen ausreichend. Windows als erster Entwicklungsanschluss empfohlen; endgültiger Terminalanschluss bleibt offen.
+- Direkte PC/SC-Anbindung in `tools/nfc_reader.py`, optionale Reader-Abhängigkeit pyscard 2.3.2 separat vom Server. Reader auflisten und exakten kontaktlosen Namen auswählen; keine automatische Wahl der ersten Schnittstelle. Diagnose offline, UID nur bei ausdrücklichem Diagnoseparameter anzeigen. Ausschließlich UID-Abfrage, Status-/Längenprüfung und Freigabe der Kartenverbindung.
+- Dauerauflage deduplizieren, direkt erkannten Tagwechsel verarbeiten, denselben Tag erst nach bestätigtem Abheben wieder melden. Lese-, Reader- und Übermittlungsfehler erzeugen keine Offline-Warteschlange oder automatische spätere Wiedergabe. Bestehenden mTLS-Adapter für Scans verwenden; keine Richtung senden. Kommen/Gehen bleibt ausdrückliche Terminalbedienung. Kein Portal-/Terminaldienst, Treiber oder Taginhalt verändert.
+- Optionale Bibliothek in der lokalen Projektumgebung installiert. PC/SC zeigt kontaktlose und EMV-Schnittstelle sowie die separate YubiKey-Schnittstelle. Nutzer schließt NFC Tools und legt einen Tag auf: `Generic Contactless Card Reader 0` liest erfolgreich 7 Byte UID, Exit-Code 0. Echte Halteprüfung über drei Sekunden: genau ein Scan. Keine UID ausgegeben und keine Serververbindung oder Buchung ausgelöst. Die erfolglose erste Probe ohne erkannten Tag wird dadurch als offener Hardwarefehler nicht fortgeführt.
+- 16 synthetische Readerprüfungen erfolgreich: UID-Kommando, Status/Längen, Freigabe bei Fehler, eindeutige Readerwahl, CLI/Datenschutz, gehaltene/gewechselte Tags, Readerausfall/Wiederkehr, keine Wiederholung fehlgeschlagener Übermittlung, Zeitlimit und mTLS-Scanübergabe. Arbeitsanweisung, NFC-Prüfplan, Betrieb und Installationshinweise fortgeschrieben. Schema bleibt 0017; keine neue Serverabhängigkeit.
+- Zusätzlich 22 bestehende Stationsprüfungen, ein echter lokaler mTLS-Test und 27 Betriebs-/Kioskprüfungen erfolgreich (zusammen 39 Pythonprüfungen einschließlich der neuen Readerfälle). Dokumentationsprüfung und Whitespaceprüfung erfolgreich.
+- Nutzer bestätigt ausdrücklich: bisher nur HTTP-Testinstallation; als nächster abhängiger Schritt getrennte HTTPS-Terminalverbindung mit registriertem Stationszertifikat nötig. Offen: zweiter Tag, CR392AC und Vergleich derselben Tags, reale Kartenzuordnung sowie Windows → registrierte mTLS-Station → bewusste Kommen-/Gehen-Buchung, Abziehen/Wiederanschließen und Rechner-/Dienstneustart an echter Hardware. Endgültiges Linux-/LXC-Terminal separat abnehmen. Kein reales Serverupdate oder produktiver Readerdienst eingerichtet; keine unbelegte Gesamtabnahme ableiten.
 
 ## 6. Dezember 2026 — Version 0.5.19 — Individuelle Team-Lesebestätigung für Admin-Absender
 
