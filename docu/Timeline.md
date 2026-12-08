@@ -6,6 +6,12 @@
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
 
+## 8. Dezember 2026 — Version 0.6.2 — Backendupdate im Server-LXC bestätigt
+
+- Nutzer übermittelt erfolgreiche Update-Zusammenfassung für Server-LXC 130: Version 0.6.2, Exit-Code 0, Webdienst active, zwei Web-Worker, Port 8080 und Portal http://192.168.1.167:8080. Migration, Commit und lokale Bereitschaft laut Updateskript erfolgreich geprüft; vollständige Sicherung unter /var/backups/makerlab-pass/20261208T212736Z-esAjnf gemeldet. Die konkrete Commit-ID und Schemarevision sind in dieser Zusammenfassung nicht ausgegeben.
+- Vorheriger Versuch scheiterte während der Paketinstallation mit Errno 28, bevor Dienststopp oder Datenbankmigration erreicht wurden; dabei lief Version 0.6.0 weiter. Diagnose im Container ergab volle 8-GB-Rootdisk, 4,4 GB Programmstände, 1,7 GB Sicherungen und ausreichend freie Inodes. Proxmox-Konfiguration bestätigt local-lvm mit ausreichend freiem Speicher; Anleitung zur Vergrößerung auf 16 GB und zum geschützten Beiseitelegen ausschließlich des unvollständigen Release-Ordners gegeben. Der nun erfolgreiche Wiederholungsversuch ist bestätigt, eine abschließende Ausgabe zur tatsächlichen Plattengröße liegt nicht vor.
+- Mail- und Erinnerungstimer werden in der Zusammenfassung aufgeführt. Daraus keine bestätigte SMTP-Zustellung oder Freigabe der zurückgestellten Mailtests ableiten. Neue Einweisungs-/Uhrzeitanzeige mit echter Karte, Personenwechsel/Abheben und Zielgerätebetrieb bleiben separat offen; allgemeine App-Abnahme 0.6.0 bleibt erhalten. Keine neue Code-, Paket- oder Versionsänderung aus dieser Betriebsrückmeldung.
+
 ## 8. Dezember 2026 — Version 0.6.2 — Einweisungen und aktuelle Uhrzeit im Desktop-Terminal
 
 - Nutzerwunsch umgesetzt: Name links mittig mit aktueller lokaler Uhrzeit darunter, rechts erfolgte Einweisungen mit grünen Haken und darunter ausstehende mit roten Ausrufezeichen. Lange Titel umbrechen, lange Listen scrollen; Uhraktualisierung baut die Liste nicht neu auf. Symbole direkt gezeichnet für identische Darstellung ohne System-Symbolschrift.
