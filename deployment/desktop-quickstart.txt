@@ -1,4 +1,4 @@
-MakerLab Pass Desktop-Terminal 0.6.1
+MakerLab Pass Desktop-Terminal 0.6.2
 
 Windows: Den gesamten Ordner an einen festen Ort entpacken und
 MakerLabPassTerminal.exe starten. _internal muss daneben bleiben.
@@ -14,7 +14,8 @@ Einmalige Reader-Vorbereitung unter Debian/Ubuntu, im entpackten App-Ordner:
 Danach als normaler Desktop-Benutzer:
   ./MakerLabPassTerminal
 
-Backend 0.6.0 oder neuer verwenden. Vorhandene Karten und Stations-
+Backend zuerst auf 0.6.2 aktualisieren, dann diese App verwenden.
+Nur mit Backend ab 0.6.2 sind Einweisungen verfuegbar. Vorhandene Karten und Stations-
 Anzeigeschluessel bleiben erhalten; keine neue Datenbankmigration.
 App-Einstellungen: Serveradresse, kontaktlose Schnittstelle, Stations-
 Anzeigeschluessel und privaten HTTP-Testbetrieb einstellen. Verbindung pruefen.
@@ -25,6 +26,9 @@ Autostart ist optional und gilt bei Benutzeranmeldung. Nach Verschieben der App
 die Einstellungen erneut speichern, damit der Autostartpfad aktualisiert wird.
 Ohne sicheren Betriebssystem-Schluesselbund nur Sitzungsbetrieb verwenden.
 
-Die App zeigt Logo oder zugeordnete Person. Sie bucht keine Anwesenheit.
+Die App zeigt Logo oder links die zugeordnete Person mit aktueller Ortszeit.
+Rechts: gueltige Einweisungen mit gruenem Haken, darunter ausstehende mit rotem !.
+Fehlende, abgelaufene und widerrufene Nachweise gelten als ausstehend.
+Die App bucht keine Anwesenheit.
 Projekt und ausfuehrliche Anleitung:
 https://github.com/know-how-schmiede/MakerLab-Pass

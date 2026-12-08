@@ -6,10 +6,10 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 
-from PySide6.QtCore import QStandardPaths, QThread, QTimer, Qt, Signal
-from PySide6.QtGui import QFont, QFontDatabase, QIcon, QKeySequence, QPixmap, QShortcut
+from PySide6.QtCore import QStandardPaths, QThread, QTimer, QTime, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QIcon, QKeySequence, QPainter, QPainterPath, QPen, QPixmap, QShortcut
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog,
-    QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QMainWindow,
+    QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLayout, QLineEdit, QMainWindow,
     QMessageBox, QPushButton, QScrollArea, QVBoxLayout, QWidget)
 
 from tools.kiosk_reader import DisplayState, DisplayWorker
@@ -79,7 +79,7 @@ class ReaderThread(QThread):
                         self.message.emit('Verbunden mit Station: ' + station)
                     except (ReaderError, OSError):
                         self.state.server_ready = False
-                        self.message.emit('Serverprüfung fehlgeschlagen. Einstellungen und HTTP-Testfreigabe prüfen; Backend 0.6.0 erforderlich.')
+                        self.message.emit('Serverprüfung fehlgeschlagen. Einstellungen und HTTP-Testfreigabe prüfen; Backend auf den aktuellen App-Stand aktualisieren.')
                 if not self.isInterruptionRequested():
                     worker.step()
                 self.msleep(250)
@@ -258,6 +258,33 @@ class SettingsDialog(QDialog):
             super().closeEvent(event)
 
 
+class TrainingMark(QWidget):
+    """Paint symbols explicitly so they also work without a system symbol font."""
+    def __init__(self, completed, parent=None):
+        super().__init__(parent)
+        self.completed = completed
+        self.setFixedSize(32, 32)
+        self.setAccessibleName('Erfolgt' if completed else 'Ausstehend')
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(QPen(QColor('#218347' if self.completed else '#c13332'), 4,
+                            Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
+                            Qt.PenJoinStyle.RoundJoin))
+        path = QPainterPath()
+        if self.completed:
+            path.moveTo(5, 16)
+            path.lineTo(12, 23)
+            path.lineTo(27, 8)
+        else:
+            path.moveTo(16, 5)
+            path.lineTo(16, 19)
+            path.moveTo(16, 26)
+            path.lineTo(16, 26.2)
+        painter.drawPath(path)
+
+
 class TerminalWindow(QMainWindow):
     def __init__(self, config_path=None, *, backend_store=None, start=True):
         super().__init__()
@@ -298,17 +325,57 @@ class TerminalWindow(QMainWindow):
         self.logo = QLabel()
         self.logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self.logo, 2)
+        self.person_view = QWidget()
+        columns = QHBoxLayout(self.person_view)
+        columns.setContentsMargins(0, 0, 0, 0)
+        columns.setSpacing(50)
+        identity = QWidget()
+        identity_layout = QVBoxLayout(identity)
+        identity_layout.setContentsMargins(0, 0, 0, 0)
+        identity_layout.addStretch()
         self.welcome = QLabel('Willkommen im MakerLab')
-        self.welcome.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.welcome.setStyleSheet('font-size: 25px;')
-        layout.addWidget(self.welcome)
+        self.welcome.setWordWrap(True)
+        self.welcome.setStyleSheet('font-size: 21px;')
+        identity_layout.addWidget(self.welcome)
         self.person = QLabel()
         self.person.setObjectName('personName')
         self.person.setTextFormat(Qt.TextFormat.PlainText)
-        self.person.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.person.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         self.person.setWordWrap(True)
-        self.person.setStyleSheet('font-size: 48px; font-weight: 700;')
-        layout.addWidget(self.person, 2)
+        self.person.setStyleSheet('font-size: 44px; font-weight: 700;')
+        identity_layout.addWidget(self.person)
+        self.clock = QLabel()
+        self.clock.setObjectName('currentTime')
+        self.clock.setStyleSheet('font-size: 32px; color: #66675e;')
+        identity_layout.addWidget(self.clock)
+        identity_layout.addStretch()
+        columns.addWidget(identity, 2)
+        self.training_scroll = QScrollArea()
+        self.training_scroll.setWidgetResizable(True)
+        self.training_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        training_content = QWidget()
+        training_layout = QVBoxLayout(training_content)
+        training_layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
+        training_layout.setContentsMargins(0, 10, 15, 10)
+        self.completed_heading = QLabel('Erfolgte Einweisungen')
+        self.completed_heading.setStyleSheet('font-size: 23px; font-weight: 700;')
+        training_layout.addWidget(self.completed_heading)
+        self.completed_list = QVBoxLayout()
+        training_layout.addLayout(self.completed_list)
+        training_layout.addSpacing(28)
+        self.pending_heading = QLabel('Ausstehende Einweisungen')
+        self.pending_heading.setStyleSheet('font-size: 23px; font-weight: 700;')
+        training_layout.addWidget(self.pending_heading)
+        self.pending_list = QVBoxLayout()
+        training_layout.addLayout(self.pending_list)
+        self.training_notice = QLabel()
+        self.training_notice.setWordWrap(True)
+        training_layout.addWidget(self.training_notice)
+        training_layout.addStretch()
+        self.training_scroll.setWidget(training_content)
+        columns.addWidget(self.training_scroll, 3)
+        layout.addWidget(self.person_view, 5)
+        self.displayed_profile = None
         layout.addStretch()
         self.hint = QLabel('Karte auflegen')
         self.hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -405,8 +472,12 @@ class TerminalWindow(QMainWindow):
         state = self.state.snapshot()
         name = state['name'] if not self.paused else ''
         self.person.setText(name)
-        self.person.setVisible(bool(name))
-        self.welcome.setVisible(bool(name))
+        self.person_view.setVisible(bool(name))
+        self.clock.setText(QTime.currentTime().toString('HH:mm') if name else '')
+        profile = (name, state['trainings'] if name else None)
+        if profile != self.displayed_profile:
+            self.displayed_profile = profile
+            self.show_trainings(profile[1], bool(name))
         self.logo.setVisible(not name)
         self.hint.setText('Willkommen' if name else 'Karte auflegen')
         self.logo.setPixmap(self.logo_source.scaled(max(100, min(self.width() - 90, 650)),
@@ -414,6 +485,40 @@ class TerminalWindow(QMainWindow):
             Qt.TransformationMode.SmoothTransformation))
         self.health.setText('Reader: ' + ('bereit' if self.state.reader_ready else 'nicht bereit') +
                             '   ·   Server: ' + ('zuletzt erreichbar' if self.state.server_ready else 'nicht bestätigt'))
+
+    def show_trainings(self, trainings, visible):
+        for box in (self.completed_list, self.pending_list):
+            while box.count():
+                previous = box.takeAt(0).widget()
+                previous.hide()
+                previous.deleteLater()
+        available = trainings is not None and visible
+        self.completed_heading.setVisible(available)
+        self.pending_heading.setVisible(available)
+        self.training_notice.setText('Einweisungen nicht verfügbar. Server auf V0.6.2 aktualisieren.'
+                                     if visible and not available else '')
+        if available:
+            for key, box, completed in (('completed', self.completed_list, True),
+                                         ('pending', self.pending_list, False)):
+                for title in trainings[key]:
+                    row = QWidget()
+                    line = QHBoxLayout(row)
+                    line.setContentsMargins(0, 3, 0, 3)
+                    line.setSpacing(12)
+                    line.addWidget(TrainingMark(completed), 0, Qt.AlignmentFlag.AlignTop)
+                    label = QLabel(title)
+                    label.setObjectName('trainingTitle')
+                    label.setTextFormat(Qt.TextFormat.PlainText)
+                    label.setWordWrap(True)
+                    label.setStyleSheet('font-size: 21px;')
+                    line.addWidget(label, 1)
+                    box.addWidget(row)
+                if not trainings[key]:
+                    empty = QLabel('Noch keine gültigen Nachweise.' if completed else 'Keine ausstehenden Einweisungen.')
+                    empty.setWordWrap(True)
+                    empty.setObjectName('muted')
+                    box.addWidget(empty)
+        self.training_scroll.verticalScrollBar().setValue(0)
 
     def toggle_fullscreen(self):
         if self.isFullScreen():

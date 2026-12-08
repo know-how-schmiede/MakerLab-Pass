@@ -2,11 +2,17 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [NFC](NFC-und-Anwesenheit.md) · [Kiosk-LXC](Kiosk-Testterminal.md)
 
-**Version:** 0.6.1 · **Stand:** 8. Dezember 2026
+**Version:** 0.6.2 · **Stand:** 8. Dezember 2026
 
-Die Python-/Qt-App läuft auf Windows und Linux mit grafischer Sitzung. Der PC/SC-Reader steckt direkt am jeweiligen Rechner. Bestehende Konten und Karten bleiben im MakerPass-Server. Die App zeigt ohne nutzbare Karte das freigegebene MakerPass-Logo und bei bekannter Karte den Personennamen. Abheben, unbekannte/gesperrte Karte und Verbindungsfehler entfernen den Namen. Es wird keine Anwesenheit gebucht und keine UID dauerhaft gespeichert. Die bisherige Terminal-LXC-Installation kann bestehen bleiben.
+Die Python-/Qt-App läuft auf Windows und Linux mit grafischer Sitzung. Der PC/SC-Reader steckt direkt am jeweiligen Rechner. Bestehende Konten und Karten bleiben im MakerPass-Server. Ohne nutzbare Karte erscheint das freigegebene MakerPass-Logo. Bei bekannter Karte stehen links mittig der Name und darunter die aktuelle lokale Uhrzeit im Format **HH:mm**. Rechts folgen die **erfolgten Einweisungen mit grünem Haken**, darunter die **ausstehenden mit rotem Ausrufezeichen**. Abheben, unbekannte/gesperrte Karte und Verbindungsfehler entfernen Name und Einweisungen gemeinsam. Keine Anwesenheitsbuchung und keine dauerhafte UID-Speicherung. Die bisherige Terminal-LXC-Installation kann bestehen bleiben.
 
-Ab **0.6.1** gibt es zusätzlich ein eigenes [Zorin-OS-18.2-Paket mit DEB-Installation](ZorinOS-Terminal.md), gebaut auf Ubuntu 24.04. Das bestehende Ubuntu-26.04-Paket von 0.6.0 nicht für Zorin verwenden. Die neue App bleibt mit Backend ab 0.6.0 kompatibel und benötigt keine neue Migration oder neuen Schlüssel.
+Ab **0.6.1** gibt es zusätzlich ein eigenes [Zorin-OS-18.2-Paket mit DEB-Installation](ZorinOS-Terminal.md), gebaut auf Ubuntu 24.04. Das bestehende Ubuntu-26.04-Paket von 0.6.0 nicht für Zorin verwenden. **Für die Einweisungsanzeige 0.6.2 zuerst das Backend und anschließend die App aktualisieren.** Kein neuer Schlüssel und keine Migration nötig. Ein älteres Backend kann weiter den Namen liefern; die App zeigt dann ausdrücklich den Updatehinweis statt einer vermeintlich leeren Einweisungsliste.
+
+## Einweisungsanzeige ab 0.6.2
+
+Aufgelistet werden aktive Einweisungsmodule mit mindestens einer veröffentlichten Version, alphabetisch innerhalb beider Gruppen und genau einmal pro Modul. Für den Titel gilt Deutsch vor Englisch vor anderen Sprachen, jeweils die neueste veröffentlichte Version. Ein grüner Haken benötigt einen tatsächlich anerkannten Nachweis der Person: Abschlussdatum erreicht, noch nicht abgelaufen, nicht widerrufen. Ein gültiger Nachweis einer älteren Sprach-/Inhaltsversion bleibt anerkannt; ein neuer Versuch oder widerrufener Zweitnachweis hebt ihn nicht auf. Reine Online-Teilfortschritte reichen nicht. Ohne gültigen Nachweis erscheint das Modul rot als ausstehend, auch wenn noch nicht persönlich zugewiesen. Archivierte Module und reine Entwürfe erscheinen nicht im aktuellen Terminalkatalog.
+
+Leere Gruppen sind ausdrücklich beschriftet. Lange Titel umbrechen und lange Listen sind rechts scrollbar, ohne dass die laufende Uhr die Scrollposition zurücksetzt. Die Uhr verwendet die Zeitzone des App-Rechners. Serverantwort, Personenname und Einweisungen haben gemeinsam die vorhandene kurze Anzeigefrist; ein später Kartenwechsel, Abheben oder Server-/Readerfehler lässt keine alte Liste stehen. Keine Zertifikatsbilder, persönlichen Nachweisdetails oder neuen Stationsrechte erforderlich.
 
 **Nutzerbestätigung vom 8. Dezember 2026:** Die Desktop-App funktioniert. Allgemeine Funktion im Nutzerbetrieb damit bestätigt. Welche Plattform und welche einzelnen Karten-/Schlüsselbund-/Autostartfälle getestet wurden, wurde nicht separat angegeben; die entsprechenden Detailprüfungen unten bleiben gesonderte Nachweise.
 
@@ -16,7 +22,7 @@ Ab **0.6.1** gibt es zusätzlich ein eigenes [Zorin-OS-18.2-Paket mit DEB-Instal
 
 ## Server vorbereiten
 
-Backend regulär auf 0.6.0 aktualisieren. Schema bleibt **0019**, keine neue Migration oder Serverabhängigkeit. Der vorhandene Stations-Anzeigeschlüssel aus 0.5.22 ist weiter verwendbar; bei vorhandenem Schlüssel nicht erneut erzeugen. Falls erforderlich als System-Admin unter Einstellungen → Allgemein den NFC-HTTP-Test freigeben, unter Einstellungen → Stationen eine aktive Station speichern und im Abschnitt Terminalanzeige im HTTP-Testbetrieb einen Anzeigeschlüssel erzeugen. Dieser Schlüssel erlaubt nur Anzeige-/Statusabfragen, keine Kontoänderung oder Anwesenheitsbuchung.
+Backend regulär auf **0.6.2** aktualisieren. Schema bleibt **0019**, keine neue Migration oder Serverabhängigkeit. Der vorhandene Stations-Anzeigeschlüssel aus 0.5.22 ist weiter verwendbar; bei vorhandenem Schlüssel nicht erneut erzeugen. Falls erforderlich als System-Admin unter Einstellungen → Allgemein den NFC-HTTP-Test freigeben, unter Einstellungen → Stationen eine aktive Station speichern und im Abschnitt Terminalanzeige im HTTP-Testbetrieb einen Anzeigeschlüssel erzeugen. Dieser Schlüssel erlaubt Anzeige-/Statusabfragen einschließlich Einweisungstiteln und ihrer Gültigkeitsgruppe, keine Kontoänderung oder Anwesenheitsbuchung.
 
 Die neue schmale Statusabfrage prüft Schlüssel und aktive Station ohne Karte. Sie benötigt denselben privaten HTTP-Testzugang wie die Anzeige; Browser-Cookies und Origin-Header sind abgewiesen. Die erste App-Version ist für diesen ausdrücklich freigegebenen HTTP-Testbetrieb vorgesehen; spätere produktive Stationsaktionen bleiben ein eigener Ausbau.
 
@@ -77,12 +83,13 @@ python -m pip install -r tools/requirements-desktop-build.txt
 python -m PyInstaller --noconfirm deployment/MakerLabPassTerminal.spec
 ```
 
-Ausgabe: Ordner **dist/MakerLabPassTerminal-0.6.0**, auf Windows mit EXE, auf Linux mit ausführbarer Datei **MakerLabPassTerminal**. Gesamten Ordner ausliefern, einschließlich Qt-/Python-Bibliotheken und Lizenzdateien. Die mitgelieferte Noto-Sans-Schrift wird lokal geladen und samt SIL-Open-Font-Lizenz ausgeliefert; kein Online-Fontdienst. Linux benötigt weiterhin die genannten Systembibliotheken und Reader-Unterstützung. Native Linux-Build- und Hardwareabnahme separat ausführen; Windows-Build ersetzt diese Prüfung nicht.
+Ausgabe: Ordner **dist/MakerLabPassTerminal-0.6.2**, auf Windows mit EXE, auf Linux mit ausführbarer Datei **MakerLabPassTerminal**. Gesamten Ordner ausliefern, einschließlich Qt-/Python-Bibliotheken und Lizenzdateien. Die mitgelieferte Noto-Sans-Schrift wird lokal geladen und samt SIL-Open-Font-Lizenz ausgeliefert; kein Online-Fontdienst. Linux benötigt weiterhin die genannten Systembibliotheken und Reader-Unterstützung. Native Linux-Build- und Hardwareabnahme separat ausführen; Windows-Build ersetzt diese Prüfung nicht.
 
 ## Prüfung am Zielrechner
 
 - Erststart, Readerliste ohne automatische Auswahl, falscher/fehlender Schlüssel und gesperrte Station prüfen.
 - Ohne Karte Logo, bekannte Karte richtiger Name, mindestens zehn Sekunden Dauerauflage, abheben Logo; unbekannte/gesperrte Karte ebenfalls Logo.
+- Links Name und aktuelle Uhrzeit, rechts richtige Einweisungen mit grünen Haken und darunter ausstehende mit roten Ausrufezeichen prüfen. Karten zweier Personen wechseln; keine Liste der vorherigen Person darf stehen bleiben. Abgelaufene/widerrufene Nachweise und leere Gruppen prüfen, lange Listen scrollen und Minutenwechsel ohne Scrollsprung beobachten.
 - Reader abziehen und wieder anstecken, Server unterbrechen und wieder starten: Namen entfernen, anschließend ohne gespeicherte Scans wieder aufnehmen.
 - Einstellungen ändern/abbrechen, Vollbild/Fenster, normales Beenden und Neustart prüfen.
 - Schlüssel speichern, App neu starten und anschließend Autostart durch echte Benutzeranmeldung prüfen. Kein echter Autostarteintrag wird allein zum Entwicklungstest angelegt.

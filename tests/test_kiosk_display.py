@@ -1,5 +1,6 @@
 """Read-only HTTP station lookup and local card-presence display; synthetic data."""
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 import json
 from pathlib import Path
 import re
@@ -21,7 +22,9 @@ from makerlab_pass.accounts import now
 from makerlab_pass.models import UserAccount, Person, AuditEvent
 from makerlab_pass.nfc_models import KioskCredential, NfcReaderLink
 from makerlab_pass.station_models import Station, NfcTag, Visit, TerminalScan
-from tools.kiosk_reader import DisplayClient, DisplayState, DisplayWorker, handler_for
+from tools.kiosk_reader import DisplayClient, DisplayPerson, DisplayState, DisplayWorker, handler_for
+from makerlab_pass.training import today
+from makerlab_pass.training_models import Training, TrainingVersion, TrainingRecord, TrainingAttempt
 from tools.nfc_errors import ReaderError
 from tools.proxmox_nfc import binding_plan
 import tools.proxmox_nfc as proxmox
@@ -72,10 +75,11 @@ class KioskDisplayTest(TestCase):
             db.get(Station,station).is_active=False;db.commit()
         self.assertEqual(device.post(path,json={},headers=headers).status_code,403)
 
-    def test_scoped_key_shows_only_name_no_booking_or_persistent_scan(self):
+    def test_scoped_key_shows_name_and_trainings_no_booking_or_persistent_scan(self):
         target=self.add_account();self.card(target);self.enable();station=self.station();token=self.key(station)
         response=self.lookup(token);self.assertEqual(response.status_code,200)
-        self.assertEqual(response.json,{'state':'person','name':'Synthetic User','lease_seconds':3})
+        self.assertEqual(response.json,{'state':'person','name':'Synthetic User','lease_seconds':3,
+                                        'trainings':{'completed':[],'pending':[]}})
         self.assertNotIn('01020304',response.text)
         with Session(self.engine) as db:
             self.assertIsNone(db.scalar(select(Visit)))
@@ -83,6 +87,45 @@ class KioskDisplayTest(TestCase):
             self.assertNotEqual(db.get(KioskCredential,station).secret_digest,token)
             self.assertNotIn(token,''.join(db.scalars(select(AuditEvent.changes_json).where(AuditEvent.changes_json.is_not(None)))))
         self.assertNotIn(token,self.client.get('/admin/settings/stations').text)
+
+    def test_training_catalog_validity_language_history_and_person_scope(self):
+        target=self.add_account(); other=self.add_account(); self.card(target)
+        with Session(self.engine) as db:
+            person=db.get(UserAccount,target).person_id
+            other_person=db.get(UserAccount,other).person_id
+            day=today()
+            def course(code, title, *, language='de', number=1, module=None, status='published'):
+                if module is None:
+                    module=Training(code=code);db.add(module);db.flush()
+                row=TrainingVersion(training_id=module.id,language_code=language,version_number=number,
+                    title=title,status=status,validity_days=365)
+                db.add(row);db.flush();return module,row
+            def record(module,version, *, owner=person, start=-10, end=30, revoked=None):
+                db.add(TrainingRecord(person_id=owner,training_id=module.id,training_version_id=version.id,
+                    completion_type='in_person',completed_on=day+timedelta(days=start),
+                    expires_on=day+timedelta(days=end),revoked_at=revoked))
+            module,old=course('valid','Old German',status='archived')
+            course('valid','English title',module=module,language='en')
+            course('valid','Grundunterweisung',module=module,number=2)
+            record(module,old,end=0)  # Valid through today; previous version still recognised.
+            # A revoked duplicate or an unfinished repeat never overrides the valid record.
+            record(module,old,revoked='synthetic')
+            db.add(TrainingAttempt(person_id=person,training_version_id=old.id))
+            for code,title,options in (
+                ('expired','Abgelaufen',{'end':-1}),
+                ('revoked','Widerrufen',{'revoked':'synthetic'}),
+                ('future','Zukünftig',{'start':1}),
+                ('foreign','Fremder Nachweis',{'owner':other_person})):
+                module,version=course(code,title);record(module,version,**options)
+            course('new','Neu')
+            module,version=course('archived','Nicht anzeigen');module.status='archived';record(module,version)
+            course('draft','Entwurf',status='draft')
+            db.commit()
+        self.enable(); token=self.key(self.station())
+        result=self.lookup(token).json
+        self.assertEqual(result['trainings'],{'completed':['Grundunterweisung'],
+            'pending':['Abgelaufen','Fremder Nachweis','Neu','Widerrufen','Zukünftig']})
+        self.assertEqual(set(result),{'state','name','trainings','lease_seconds'})
 
     def test_unknown_blocked_tag_and_unusable_accounts_return_logo_state(self):
         target=self.add_account();tag=self.card(target);self.enable();station=self.station();token=self.key(station)
@@ -174,8 +217,34 @@ class LocalDisplayTest(TestCase):
             with self.assertRaises(ReaderError):DisplayClient(config)
         client=DisplayClient({'http_test':True,'station_key':'x'*43,'portal_url':'http://192.168.10.20:8080'})
         client.call=Mock(return_value={'state':'person','name':'Synthetic'})
-        self.assertEqual(client.lookup('01020304'),'Synthetic')
+        self.assertEqual(client.lookup('01020304'),DisplayPerson('Synthetic'))
         client.call.assert_called_once_with('/api/kiosk-display/scan',{'uid':'01020304'})
+
+    def test_profile_validation_and_trainings_clear_together_on_swap_expiry_and_failure(self):
+        client=DisplayClient({'http_test':True,'station_key':'x'*43,'portal_url':'http://192.168.10.20:8080'})
+        client.call=Mock(return_value={'state':'person','name':'Synthetic',
+            'trainings':{'completed':['<Laser>'],'pending':['Drucker']}})
+        profile=client.lookup('01020304')
+        self.assertEqual(profile,DisplayPerson('Synthetic',('<Laser>',),('Drucker',)))
+        self.state.offer(profile,0)
+        snapshot=self.state.snapshot()
+        self.assertEqual(snapshot['trainings']['completed'],['<Laser>'])
+        snapshot['trainings']['completed'].clear()
+        self.assertEqual(self.state.snapshot()['trainings']['completed'],['<Laser>'])
+        self.now=3
+        self.assertIsNone(self.state.snapshot()['trainings'])
+        for invalid in ({}, {'completed':[]}, {'completed':'Laser','pending':[]},
+                        {'completed':[{}],'pending':[]}, {'completed':['x'*161],'pending':[]}):
+            client.call.return_value={'state':'person','name':'Synthetic','trainings':invalid}
+            with self.assertRaises(ReaderError):client.lookup('01020304')
+        self.client.lookup.return_value=profile
+        self.backend.read.return_value='01020304';self.worker.step()
+        self.assertEqual(self.state.snapshot()['trainings']['pending'],['Drucker'])
+        self.now=4;self.backend.read.return_value='05060708';self.client.lookup.return_value=None
+        self.worker.step();self.assertIsNone(self.state.snapshot()['trainings'])
+        self.state.offer(profile,4)
+        self.now=5;self.client.lookup.side_effect=ConnectionError();self.worker.step()
+        self.assertIsNone(self.state.snapshot()['trainings'])
 
 
 class ProxmoxPlanTest(TestCase):

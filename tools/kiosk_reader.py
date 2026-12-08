@@ -1,5 +1,6 @@
 """Local-only terminal display and PC/SC worker for the approved private HTTP test."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from dataclasses import dataclass
 import argparse
 import json
 from pathlib import Path
@@ -21,11 +22,19 @@ from version import __version__
 ROOT=Path(__file__).resolve().parents[1]
 
 
+@dataclass(frozen=True)
+class DisplayPerson:
+    name: str
+    completed: tuple[str, ...] | None = None
+    pending: tuple[str, ...] | None = None
+
+
 class DisplayState:
     def __init__(self,clock=time.monotonic):
         self.lock=threading.Lock()
         self.clock=clock
         self.name=None
+        self.trainings=None
         self.deadline=0
         self.reader_ready=False
         self.server_ready=False
@@ -33,10 +42,15 @@ class DisplayState:
     def clear(self):
         with self.lock:
             self.name,self.deadline=None,0
+            self.trainings=None
 
-    def offer(self,name,sampled_at):
+    def offer(self,person,sampled_at):
+        if isinstance(person,str):
+            person=DisplayPerson(person)
         with self.lock:
-            self.name=name
+            self.name=person.name
+            self.trainings=({'completed':list(person.completed),'pending':list(person.pending)}
+                            if person.completed is not None and person.pending is not None else None)
             self.deadline=sampled_at+3
 
     def snapshot(self):
@@ -44,7 +58,10 @@ class DisplayState:
             remaining=max(0,self.deadline-self.clock())
             if not remaining:
                 self.name=None
+                self.trainings=None
             return {'state':'person' if self.name else 'idle','name':self.name or '',
+                    'trainings':({'completed':list(self.trainings['completed']),
+                                  'pending':list(self.trainings['pending'])} if self.trainings else None),
                     'lease_ms':int(remaining*1000) if self.name else 0}
 
 
@@ -61,7 +78,16 @@ class DisplayClient(EnrollmentClient):
             return None
         if response.get('state')!='person' or not isinstance(response.get('name'),str) or not 1<=len(response['name'])<=201:
             raise ReaderError('Ungueltige Terminalantwort; Anzeige bleibt beim Logo.')
-        return response['name']
+        trainings=response.get('trainings')
+        if trainings is None:
+            # Older backends can still show the name, but cannot claim an empty catalog.
+            return DisplayPerson(response['name'])
+        if (not isinstance(trainings,dict) or set(trainings)!={'completed','pending'}
+            or any(not isinstance(trainings[key],list) or any(
+                not isinstance(title,str) or not 1<=len(title)<=160 for title in trainings[key])
+                for key in ('completed','pending'))):
+            raise ReaderError('Ungueltige Einweisungsantwort; Anzeige bleibt beim Logo.')
+        return DisplayPerson(response['name'],tuple(trainings['completed']),tuple(trainings['pending']))
 
 
 class DisplayWorker:

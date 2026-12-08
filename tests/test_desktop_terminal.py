@@ -13,6 +13,7 @@ from unittest.mock import MagicMock, Mock, patch
 from makerlab_terminal.config import Settings, SecretStore
 from makerlab_terminal.autostart import configure, desktop_entry
 from tools.nfc_errors import ReaderError
+from tools.kiosk_reader import DisplayPerson
 
 KEY = 'S' * 43
 
@@ -78,9 +79,9 @@ class ConfigTest(TestCase):
 
 
 try:
-    from PySide6.QtWidgets import QApplication, QDialog
-    from PySide6.QtCore import Qt
-    from makerlab_terminal.gui import TerminalWindow, SettingsDialog, STYLE
+    from PySide6.QtWidgets import QApplication, QDialog, QLabel
+    from PySide6.QtCore import QTime, Qt
+    from makerlab_terminal.gui import TerminalWindow, SettingsDialog, TrainingMark, STYLE
 except ImportError:
     QApplication = None
 
@@ -149,6 +150,60 @@ class GuiTest(TestCase):
             self.assertEqual(dialog.result_settings[0].reader, 'Synthetic Contactless')
             self.assertEqual(store.backend.set_password.call_args.args[-1], KEY)
             dialog.close()
+
+    def test_person_columns_live_clock_training_groups_and_clear(self):
+        with TemporaryDirectory() as directory:
+            window=TerminalWindow(Path(directory)/'settings.json',start=False)
+            window.show()
+            profile=DisplayPerson('Max Mustermann',('Grundunterweisung','<Laser>'),('3D-Druck',))
+            window.state.offer(profile,time.monotonic())
+            with patch('makerlab_terminal.gui.QTime') as clock:
+                clock.currentTime.return_value=QTime(14,15)
+                window.refresh();self.app.processEvents()
+                self.assertEqual(window.clock.text(),'14:15')
+                clock.currentTime.return_value=QTime(14,16)
+                window.refresh()
+                self.assertEqual(window.clock.text(),'14:16')
+            self.assertTrue(window.person_view.isVisible())
+            self.assertLess(window.person.mapTo(window,window.person.rect().topLeft()).x(),
+                            window.training_scroll.mapTo(window,window.training_scroll.rect().topLeft()).x())
+            self.assertLess(window.completed_heading.y(),window.pending_heading.y())
+            self.assertEqual(window.completed_list.count(),2)
+            self.assertEqual(window.pending_list.count(),1)
+            row=window.completed_list.itemAt(1).widget()
+            self.assertEqual(row.findChild(QLabel).text(),'<Laser>')
+            self.assertEqual(row.findChild(QLabel).textFormat(),Qt.TextFormat.PlainText)
+            self.assertTrue(row.findChild(TrainingMark).completed)
+            self.assertFalse(window.pending_list.itemAt(0).widget().findChild(TrainingMark).completed)
+            window.state.offer(DisplayPerson('Next Person',(),()),time.monotonic())
+            window.refresh()
+            self.assertEqual(window.completed_list.itemAt(0).widget().text(),'Noch keine gültigen Nachweise.')
+            self.assertEqual(window.pending_list.itemAt(0).widget().text(),'Keine ausstehenden Einweisungen.')
+            window.state.clear();window.refresh()
+            self.assertFalse(window.person_view.isVisible())
+            self.assertEqual(window.clock.text(),'')
+            self.assertEqual(window.completed_list.count(),0)
+            self.assertEqual(window.pending_list.count(),0)
+            window.state.offer('Older backend',time.monotonic());window.refresh()
+            self.assertIn('Server auf V0.6.2',window.training_notice.text())
+            self.assertFalse(window.completed_heading.isVisible())
+            window.close()
+
+    def test_long_training_list_scrolls_and_is_not_rebuilt_during_refresh(self):
+        with TemporaryDirectory() as directory:
+            window=TerminalWindow(Path(directory)/'settings.json',start=False)
+            window.resize(900,600);window.show()
+            window.state.offer(DisplayPerson('Synthetic Person',tuple('Einweisung '+str(i) for i in range(30)),
+                ('Eine ausstehende Einweisung mit einem langen Titel für einen kleinen Bildschirm',)),time.monotonic())
+            window.refresh();self.app.processEvents()
+            bar=window.training_scroll.verticalScrollBar()
+            self.assertGreater(bar.maximum(),0)
+            bar.setValue(100)
+            first=window.completed_list.itemAt(0).widget()
+            window.refresh()
+            self.assertIs(window.completed_list.itemAt(0).widget(),first)
+            self.assertEqual(bar.value(),100)
+            window.close()
 
     def test_missing_secret_store_allows_session_only_but_not_autostart(self):
         store = SecretStore(Mock())

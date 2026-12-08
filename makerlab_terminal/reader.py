@@ -9,11 +9,11 @@ class DesktopClient(DisplayClient):
             return super().call(endpoint, body)
         except ReaderError as error:
             if str(error).startswith('Readerauftrag abgewiesen.'):
-                raise ReaderError('Server lehnt den Zugriff ab. Stations-Anzeigeschlüssel, aktive Station und HTTP-Testfreigabe prüfen; für die Statusprüfung Backend 0.6.0 verwenden.') from None
+                raise ReaderError('Server lehnt den Zugriff ab. Stations-Anzeigeschlüssel, aktive Station und HTTP-Testfreigabe prüfen; Backend auf den aktuellen App-Stand aktualisieren.') from None
             raise
 
     def status(self):
         result = self.call('/api/kiosk-display/status', {})
         if result.get('status') != 'ready' or not isinstance(result.get('station'), str):
-            raise ReaderError('Unerwartete Serverantwort. Backend auf Version 0.6.0 aktualisieren.')
+            raise ReaderError('Unerwartete Serverantwort. Backend auf den aktuellen App-Stand aktualisieren.')
         return result['station']

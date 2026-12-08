@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Installation](Installation-und-Updates.md) · [Konten](Konten-und-Anmeldung.md) · [Einweisungen](Einweisungen.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.1 · **Stand:** 6. Dezember 2026
+**Version:** 0.6.2 · **Stand:** 6. Dezember 2026
 
 Version 0.4.0 ergänzt SMTP im Backend, externe PDF-Zertifikate, Tätigkeitsregeln und automatische Ablaufmails. Die folgenden Bilder stammen aus einem isolierten lokalen Test mit synthetischen Konten und simuliertem Mailserver. Sie belegen keine echte E-Mail-Zustellung oder Installation von 0.4.0 im LXC. Die englische Anwendungssprache bleibt bestehen.
 

@@ -2,9 +2,13 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.1 · **Stand:** 6. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.6.2 · **Stand:** 6. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Qt-Prüfung 0.6.2: Einweisungen im Desktop-Terminal
+
+Native Qt-Oberfläche mit synthetischer Person geprüft: links mittig Name, darunter aktuelle Ortszeit, rechts gültige Einweisungen mit grünen Haken und ausstehende mit roten Ausrufezeichen. [Aktuelle Personenansicht](screenshots/desktop-terminal-person.png) bei 1100 × 740 und längere Liste bei 900 × 600 visuell kontrolliert. Keine überlagerten Altzeilen beim Personenwechsel; Listen scrollen, Titel umbrechen. Automatisierte GUI-Fälle prüfen Minutenwechsel, Klartextdarstellung, Symbolstatus, leere Gruppen, fehlende Unterstützung im älteren Backend, Kartenwechsel und Löschen der Liste; Scrollposition bleibt bei reiner Uhraktualisierung erhalten. Kein echter Reader, keine echten Zugangsdaten und kein Anmelde-Autostart in dieser Aufnahme.
 
 ## Lokale Prüfung 0.5.19: individuelle Admin-Lesebestätigungen
 

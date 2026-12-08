@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.1
+**Aktuelle Version:** 0.6.2
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 8. Dezember 2026 — Version 0.6.2 — Einweisungen und aktuelle Uhrzeit im Desktop-Terminal
+
+- Nutzerwunsch umgesetzt: Name links mittig mit aktueller lokaler Uhrzeit darunter, rechts erfolgte Einweisungen mit grünen Haken und darunter ausstehende mit roten Ausrufezeichen. Lange Titel umbrechen, lange Listen scrollen; Uhraktualisierung baut die Liste nicht neu auf. Symbole direkt gezeichnet für identische Darstellung ohne System-Symbolschrift.
+- Bestehende schmale Stations-Scanantwort um gruppierte Einweisungstitel ergänzt. Aktive veröffentlichte Module einmal je Modul, aktuelle deutsche Titel bevorzugt. Nur tatsächlich gültige persönliche Nachweise zählen als erfolgt; ältere gültige Versionen bleiben anerkannt. Abgelaufene, widerrufene, zukünftige oder fehlende Nachweise gelten als ausstehend; reiner Online-Fortschritt genügt nicht. Kein Entwurfs-/Archivkatalog und keine fremden Nachweise in der Antwort.
+- Anzeigefrist, Kartenwechsel, Abheben und Fehler entfernen Name und Einweisungen gemeinsam. Unveränderte Stationsschlüssel und Zugriffsgrenzen, Schema 0019, keine neue Migration oder Serverbibliothek. Backend und App auf 0.6.2 aktualisieren; mit altem Backend ausdrücklicher Updatehinweis statt vermeintlich leerer Einweisungsliste.
+- 378 Pythonprüfungen der vollständigen Suite und 55 gezielte Windows-Desktop-/Reader-/Serverprüfungen erfolgreich, darunter vier neue Fach-/GUI-Fälle. Zusätzlich 39 native Ubuntu-24.04-GUI-/Readerprüfungen und 14 Kiosk-/Installationsprüfungen erfolgreich. Synthetische native Qt-Aufnahmen einschließlich langer Liste visuell geprüft. Windows-EXE und Zorin-DEB/TAR.GZ als 0.6.2 gebaut, Paketstart sowie DEB-Installation im isolierten Container und dortiger Start ohne Administratorrechte/Netzwerk erfolgreich. Zorin-ABI maximal GLIBC_2.38 und XCB-Bibliotheken aufgelöst; bestätigte Reader-ID im Basistreiber vorhanden. Pakete samt SHA256 unter dist bereitgestellt, Vorgängerpakete erhalten.
+- Roadmap, Einrichtungsanleitungen, zentrale Version und aktuelle Dokumentationsköpfe fortgeschrieben; Dokumentations- und Whitespaceprüfung erfolgreich. Tatsächlicher Kartenbetrieb mit neuer Anzeige bleibt Zielgeräteabnahme; frühere allgemeine App-Abnahme erhalten. Keine echten Zugangsdaten/Autostarteinträge erzeugt, kein Serverdeployment und keine Veröffentlichung vorgenommen.
 
 ## 8. Dezember 2026 — Version 0.6.1 — eigenes Paket für Zorin OS 18.2
 

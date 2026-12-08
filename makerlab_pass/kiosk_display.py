@@ -13,6 +13,28 @@ from .nfc_cards import private_http_portal, http_test_settings, reader_body
 from .station_models import Station, NfcTag
 from .station_security import uid_digest
 from .attendance import iso_time
+from .training import today
+from .training_models import Training, TrainingVersion, TrainingRecord
+
+
+def display_trainings(person_id):
+    """One title per available module, backed by an actually valid record."""
+    versions = g.db.scalars(select(TrainingVersion).join(Training).where(
+        Training.status == 'active', TrainingVersion.status == 'published')).all()
+    # Prefer the German display title, then English, then another published language.
+    versions.sort(key=lambda row: (row.training_id,
+        {'de': 0, 'en': 1}.get(row.language_code, 2), row.language_code, -row.version_number))
+    titles = {}
+    for version in versions:
+        titles.setdefault(version.training_id, version.title)
+    day = today()
+    valid = set(g.db.scalars(select(TrainingRecord.training_id).where(
+        TrainingRecord.person_id == person_id, TrainingRecord.revoked_at.is_(None),
+        TrainingRecord.completed_on <= day, TrainingRecord.expires_on >= day)))
+    groups = {'completed': [], 'pending': []}
+    for identifier, title in sorted(titles.items(), key=lambda item: (item[1].casefold(), item[0])):
+        groups['completed' if identifier in valid else 'pending'].append(title)
+    return groups
 
 
 def enabled():
@@ -90,4 +112,5 @@ def kiosk_display_scan():
     if not account or account.status!='active' or account.must_change_password or not account_setup_complete(account):
         return jsonify(state='idle',lease_seconds=3)
     person=g.db.get(Person,account.person_id)
-    return jsonify(state='person',name=f'{person.first_name} {person.last_name}',lease_seconds=3)
+    return jsonify(state='person',name=f'{person.first_name} {person.last_name}',
+                   trainings=display_trainings(person.id),lease_seconds=3)
