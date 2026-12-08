@@ -18,6 +18,7 @@ class PcscBackend:
         try:
             from smartcard.System import readers
             from smartcard.Exceptions import NoCardException, SmartcardException
+            from smartcard.pcsc.PCSCExceptions import BaseSCardException
         except ImportError:
             raise ReaderError(
                 'PC/SC-Modul fehlt. Reader-Abhaengigkeiten aus '
@@ -25,12 +26,18 @@ class PcscBackend:
             ) from None
         self._readers = readers
         self._no_card = NoCardException
-        self._error = SmartcardException
+        self._error = (SmartcardException, BaseSCardException)
 
     def readers(self):
         try:
             return self._readers()
-        except self._error:
+        except self._error as error:
+            status = getattr(error, 'hresult', None)
+            if isinstance(status, int) and status & 0xFFFFFFFF == 0x8010006A:
+                raise ReaderError(
+                    'PC/SC-Zugriff verweigert. Unter Linux die Polkit-Regel fuer '
+                    'das Readerkonto und die Protokolle von polkit/pcscd pruefen.'
+                ) from None
             raise ReaderError(
                 'PC/SC nicht verfuegbar. Reader und Smartcard-Dienst pruefen '
                 '(Windows: SCardSvr; Linux: pcscd).'

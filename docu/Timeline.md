@@ -6,6 +6,78 @@
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
 
+## 8. Dezember 2026 — Version 0.5.22 — Linux-Unterstützung als Vorgabe der GUI-App festgehalten
+
+- Nutzer präzisiert die diskutierte lokale Python-GUI-App: Sie soll auch unter Linux laufen. Windows und Linux als Zielplattformen in Roadmap und Arbeitsanweisung festgehalten; Windows-only-Entwurf nicht weiterverfolgen. PySide6/Qt unterstützt beide laut offizieller Deployment-Dokumentation und bleibt Empfehlung, noch keine Frameworkentscheidung des Nutzers unterstellen.
+- Gemeinsame Reader-/Server-/GUI-Logik und getrennte Betriebssystempakete vorsehen. Autostart und geschützte Schlüsselablage betriebsspezifisch umsetzen. Linux benötigt grafische Sitzung und einmalig PC/SC-/CCID-/Polkit-Einrichtung; ein mitgeliefertes Setup kann diese Schritte vereinfachen. Distribution und Paketformat noch offen.
+- Keine App implementiert, keine Abhängigkeiten installiert, keine Autostart-/Systemänderung vorgenommen und keine neue Zielversion festgelegt. Dokumentations- und Whitespaceprüfung erfolgreich.
+
+## 8. Dezember 2026 — Version 0.5.22 — Fernzugang bestätigt, lokale GUI-Testapp erörtert
+
+- Nutzer bestätigt nach Passwortzurücksetzungsanleitung, dass der Zugriff funktioniert. Fernanzeige-Zugang damit wieder möglich; daraus keine separate Abnahme von Logo-/Personenanzeige, Dauerauflage oder Abheben ableiten.
+- Nutzer empfindet Einrichtung des Terminals insbesondere im Test als zu aufwendig und fragt nach lokaler Python-GUI-App mit Vollbild, Autostart und Einstellungen für Serveradresse/Schlüssel. Vorhandene PC/SC- und DisplayClient-/DisplayWorker-Bausteine geprüft: Wiederverwendung des bestehenden HTTP-Testzugangs möglich, Backend/Zuordnungen können bestehen bleiben. Reader für diesen Aufbau direkt am App-PC anschließen; Windows-11-PC und bereits getesteter CR393 bieten sich als erster Zielaufbau an.
+- Möglichkeiten anhand offizieller Dokumentation verglichen: PySide6/Qt für eigenständige Desktop-GUI und Windows-Verteilung, pywebview für Wiederverwendung der vorhandenen HTML-Anzeige mit Webview-Laufzeit, Tkinter für einfache GUI mit Python-Standardmodul. Empfehlung PySide6 für eine dauerhaft weiterverwendbare App, pywebview als Alternative bei Vorrang der bestehenden Weboberfläche. Empfehlung ist noch keine Nutzerentscheidung zum Framework.
+- Diskussionsumfang: Readerauswahl, Serveradresse und HTTP-Testmodus, geschützte lokale Schlüsselablage mit verständlicher Eingabe, Verbindungs-/Readerstatus, Vollbild/Fenster, Autostart bei Anmeldung und bisherige Logo-/Personenanzeige. Kein Code, Installer oder Autostarteintrag erstellt, keine neue Zielversion festgelegt. In Roadmap als Vorschlag aufgenommen; reale Anzeigeabnahme des bestehenden Kiosks bleibt offen. Dokumentations- und Whitespaceprüfung erfolgreich.
+
+## 8. Dezember 2026 — Version 0.5.22 — Wiederzugang zur Terminal-Fernanzeige vorbereitet
+
+- Nutzer fragt nach dem Terminalaufruf und meldet anschließend vergessenes Fernanzeige-Passwort. Bestehende xrdp-Konfiguration geprüft: fester Kioskbildschirm via lokalem VNC, Benutzername na, Sitzung MakerLab Pass Kiosk. Zugang über Windows mstsc zu 192.168.1.199.
+- Anleitung ergänzt für gezielte interaktive Passwortzurücksetzung als makerlab-kiosk mit tigervncpasswd auf die vorhandene Passwortdatei, Modus 0600 und anschließenden Neustart von Kiosk-/xrdp-Dienst. Passwort wird vom Nutzer verdeckt gesetzt; keines erfragt, erzeugt oder aufgezeichnet. Optionen und Längenbegrenzung gegen Debian-Trixie-Handbuch geprüft. Kein erneutes Kiosksetup, keine Änderung des Stationsschlüssels.
+- Zurücksetzung, erfolgreiche RDP-Anmeldung und die eigentliche Logo-/Personenanzeige noch nicht bestätigt. Dokumentations- und Whitespaceprüfung erfolgreich; keine weitere Code-, Versions- oder Schemaänderung.
+
+## 8. Dezember 2026 — Version 0.5.22 — Readerdienst und lokale Terminalanzeige installiert
+
+- Nutzer übermittelt erfolgreichen Konfigurationslauf ohne --prepare im CT131: bestätigter kontaktloser Name, Portal 192.168.1.167:8080, JA und verdeckte Schlüsseleingabe akzeptiert. Paketphase erfolgreich; pcscd 2.3.3-1, libccid 1.6.2-1, Python 3.13.5-1, python3-pyscard 2.2.2-1 und polkitd 126-2 bereits vorhanden. Schlüssel nicht angefordert, ausgegeben oder aufgezeichnet.
+- Readerdienst `makerlab-pass-reader.service` aktiviert; Installer meldet lokale Terminaladresse **http://127.0.0.1:8765** und Sicherung **/etc/makerlab-pass-kiosk/reader-backup-35sbRtUQ**. Konfiguration/Installation auf dem echten Terminal damit bestätigt, unabhängiger Laufzeitstatus und tatsächliche Serverautorisierung noch nicht geprüft. Keine Neuinstallation oder erneute Schlüsselgenerierung nötig.
+- Nächster Schritt im laufenden Container: is-active für Reader- und Kioskdienst, lokales /health, danach sichtbare RDP-Anzeige ohne Karte, mit bereits zugeordneter Karte, bei Dauerauflage und nach Abheben prüfen. server_ready kann vor erster Kartenauflage false sein; nach erfolgreichem Serverkontakt true. Namen-/Logoanzeige und Wiederanlauffälle bleiben offen.
+- Arbeitsanweisung, Terminal-Nachweisstand und lokale Testumgebungsnotiz fortgeschrieben. Dokumentations- und Whitespaceprüfung erfolgreich; keine weitere Code-, Versions- oder Schemaänderung.
+
+## 8. Dezember 2026 — Version 0.5.22 — CR392AC-EU liest reale Karte im Terminal-LXC
+
+- Nutzer übermittelt erfolgreichen lokalen --diagnose --once-Lauf als makerlab-kiosk an **Alcor Link AK9567 [Contactless Card Reader] 01 00**: `Karte erkannt (7 Byte UID). Lokal gelesen; keine Buchung.` Reales UID-Lesen unter Linux im Terminal-LXC 131 damit bestätigt, ohne UID-Aufzeichnung, Serverkontakt oder Anwesenheitsbuchung.
+- Vorangestellter beendeter Lauf meldet beim Freigeben eines pyscard-Objekts `PCSCCardConnection.__del__` / fehlendes Attribut `hcontext`. Genauer Auslöser nicht nachgewiesen; der anschließende einmalige Scan endet erfolgreich ohne diesen Fehler. Als separaten offenen Nachtest für Abbruch/Wiederanlauf führen, keinen erfolgreichen Dauertest daraus ableiten und nicht ungeprüft System-Python oder Debian-Pakete ersetzen.
+- Read-only Bereitschaftsprüfung des echten Portals unter 192.168.1.167:8080 erfolgreich, Antwortrevision **4dc1cc6f858f3518b27e6b71787cebd5d96e4726**. Versionsdatei dieser Revision bestätigt **0.5.22**. Keine Backend-Einstellung verändert und kein Schlüssel durch Codex erzeugt.
+- Nächster Schritt ist Stations-Anzeigeschlüssel im vorhandenen HTTP-Testbetrieb und Konfiguration des Readers ohne --prepare mit dem jetzt bestätigten vollständigen Linux-Namen. Schlüssel nur verdeckt im Containerdialog eingeben. Lokaler Dienst und Bildschirm werden gestartet/neu geladen; Logo ohne Karte und Person bei bekannter Karte sowie Abheben anschließend prüfen. Diese Schritte und der reale Dauerbetrieb bleiben offen.
+- Arbeitsanweisung, Terminal-Nachweisstand und lokale Testumgebungsnotiz fortgeschrieben. Dokumentations- und Whitespaceprüfung erfolgreich; keine weitere Code-, Versions- oder Schemaänderung.
+
+## 8. Dezember 2026 — Version 0.5.22 — Polkit-Reparatur und Linux-Readererkennung bestätigt
+
+- Nutzer übermittelt Terminalausgabe als Anhang: Regel vor der Reparatur **0640 root:root**, korrekter Inhalt für makerlab-kiosk. Journal zeigt zunächst Fehler beim Laden dieser Regel und drei geladene Regeln, danach Abweisung des Kioskkontos. Nach chmod 0644 und Dienstneustarts lädt Polkit um 18:05 vier Regeln ohne erneuten Fehler für die MakerLab-Regel. Readerliste als makerlab-kiosk und anschließend als root erfolgreich; Zugriffsblockade damit behoben. Der bereits lokal ergänzte explizite Dateimodus 0644 adressiert diese reale Ursache.
+- Tatsächliche Linux-Namen: `Alcor Link AK9567 00 00` und **`Alcor Link AK9567 [Contactless Card Reader] 01 00`**. Für den CR392AC-EU ausschließlich den vollständigen kontaktlosen Namen verwenden. USB-/PC/SC-Erkennung im Container bestätigt; separate Ausgabe des Host-Apply-Laufs und Konfigurationssicherung weiterhin nicht übermittelt. USB-Freigabe nicht erneut anlegen.
+- Nächster Schritt: lokaler UID-Lesetest als makerlab-kiosk mit --diagnose --once am bestätigten kontaktlosen Reader. Keine UID-Anzeige ohne --show-uid, keine Serververbindung oder Buchung. Kartenlesen, Stationsschlüsselkonfiguration und Logo-/Namensanzeige bleiben offen. Frühere Journalfehler nicht als weiterhin aktive Blockade behandeln.
+- Arbeitsanweisung, Terminal-Nachweisstand und lokale Testumgebungsnotiz fortgeschrieben. Dokumentations- und Whitespaceprüfung erfolgreich; keine weitere Code-, Versions- oder Schemaänderung.
+
+## 8. Dezember 2026 — Version 0.5.22 — PC/SC-Zugriffsfehler im Terminalbetrieb untersuchen
+
+- Nutzer übermittelt aus dem laufenden CT131 eine fehlgeschlagene Readerliste als makerlab-kiosk: `EstablishContextException`, Access denied, 0x8010006A. PC/SC-Kontext wird abgewiesen; erfolgreiche USB-Anwendung und tatsächlicher Readername daraus nicht ableiten. Polkit-Regel, Dateirechte und Dienstprotokolle prüfen; genaue Ursache im echten Container noch nicht belegt.
+- Eigenständige Low-Level-Fehlerhierarchie `BaseSCardException` von pyscard wird nun zusätzlich zu `SmartcardException` behandelt. Zugriffsablehnung mit vorzeichenbehaftetem/positivem Fehlercode ergibt gezielten Hinweis auf Readerkonto/Polkit statt Traceback; keine privaten Providerdetails. Nach anderen Kontextfehlern ist erneute Readerabfrage möglich.
+- Installer setzt öffentliche Polkit-Regel explizit auf 0644, unabhängig von restriktiver Root-umask. Das beseitigt einen möglichen Grund für eine ungelesene Regel, ist noch kein Ursachen- oder Lösungsnachweis im Container. Vorbereitungsprüfung läuft mit umask 0077; Modusprüfung ist für Linux hinterlegt und unter dem lokalen Windows-Testsystem nicht ausgeführt.
+- 40 gezielte Reader-/Client-/Kiosk-Pythonprüfungen und 34 Betriebs-/Kioskprüfungen erfolgreich, ebenso Dokumentation und Whitespace. Bestehende Regel im echten Container anzeigen, lesbare Rechte sicherstellen, polkit/pcscd neu starten und Readerliste wiederholen; bei weiterem Fehler Rootvergleich und Journal auswerten. Version und Schema unverändert, erfolgreiche Wiederholung offen.
+
+## 8. Dezember 2026 — Version 0.5.22 — USB-Freigabevorschau am echten Proxmox-Host bestätigt
+
+- Nutzer kopiert den Helper mit `pct pull` aus CT131 auf proxmox01. Erneutes `lsusb` bestätigt CR392AC-EU als 2ce3:9567 unter Bus 001, Device 003. Echte schreibfreie Vorschau erfolgreich: physischer Port `1-1`, freier/passender Slot `dev0`, Zuordnung `path=/dev/bus/usb/001/003,uid=0,gid=0,mode=0660`. Der Helper liefert Gruppen-ID 0 (Fallback ohne separate pcscd-Gruppe); daraus keine neue Gruppe oder Benutzerrechte ableiten.
+- Nächster konkreter Schritt: CT131 kontrolliert stoppen, gestoppten Zustand prüfen, denselben geprüften Helper mit `--device-gid 0 --apply` und JA ausführen, anschließend Container starten und Reader als makerlab-kiosk auflisten. Vorschau hat noch keine USB-Zuordnung geändert. Tatsächliche Anwendung, PC/SC-Readername und Anzeigeabnahme bleiben offen.
+- Nachweis in Arbeitsanweisung, Terminalanleitung und lokaler Testumgebungsnotiz erfasst. Keine Code-, Versions- oder Schemaänderung; Dokumentations- und Whitespaceprüfung erfolgreich.
+
+## 8. Dezember 2026 — Version 0.5.22 — Reader-Vorbereitung im Terminal-LXC bestätigt
+
+- Nutzer übermittelt nach den beiden gezielten Reparaturen erfolgreiche Paketinstallation einschließlich polkitd 126-2 und pcscd 2.3.3-1 sowie **Vorbereitung abgeschlossen** im Terminal-LXC 131. Der Vorbereitungsmodus hat die Readerdateien installiert und `pcscd.socket` aktiviert. Die Paketmeldung zur deaktivierten/statischen `pcscd.service` ist bei Socket-Aktivierung kein Installationsfehler.
+- Nutzer bestätigt anschließend den separaten Importtest im Terminal-LXC mit `PC/SC-Python OK`. Python-PC/SC-Anbindung damit verfügbar; daraus keine Readererkennung ableiten. Nächster Schritt ist die schreibfreie USB-Freigabevorschau auf proxmox01: Helper aus dem vorhandenen Container-Checkout kopieren, aktuellen USB-Knoten prüfen und Gruppen-ID/Geräteslot aus der Vorschau verwenden. Container für diese Vorschau weiterlaufen lassen. USB-Durchreichung, Linux-Readererkennung, Stationskonfiguration und Hardwareabnahme bleiben offen.
+- Arbeitsanweisung, Terminal-Nachweisstand und lokale Testumgebungsnotiz fortgeschrieben. Dokumentations- und Whitespaceprüfung erfolgreich; keine weitere Code-, Versions- oder Schemaänderung.
+
+## 8. Dezember 2026 — Version 0.5.22 — Debian-Paketname für den Terminalreader korrigiert
+
+- Nutzer bestätigt durch echte Ausgabe: Nach der Dialogreparatur funktioniert JA und `apt-get update` ist erfolgreich. Anschließend scheitert die Paketauflösung an `Unable to locate package python3-smartcard`. Noch keine Readerdateien oder Stationskonfiguration aus diesem Lauf installiert.
+- Paketname in `setupMakerLabPassTerminalReader` auf **python3-pyscard** korrigiert; Verfügbarkeit in Debian 13/Trixie anhand der [offiziellen Paketliste](https://packages.debian.org/trixie/python3-pyscard) geprüft. Auch pcscd, libccid und polkitd im Trixie-Paketbestand geprüft. Version 0.5.22 und Schema 0019 unverändert.
+- Zusätzlicher Prüffall bestätigt den Abbruch bei fehlgeschlagener Paketinstallation vor Readerdateien, Polkit-Regel, Dienstaktionen oder Änderung der Kioskadresse. Alle 34 Betriebs-/Kioskprüfungen, Dokumentation und Whitespace erfolgreich. Gezielte Reparatur des vorhandenen Container-Checkouts dokumentiert; echte Wiederholung der Paketinstallation und Hardwareabnahme offen.
+
+## 8. Dezember 2026 — Version 0.5.22 — Bestätigungsdialog des Terminalinstallers korrigiert
+
+- Nutzer meldet zweimal `answer: unbound variable` unmittelbar nach **JA** im Terminal-LXC 131. Der Lauf erreicht weder Paketinstallation noch Readerkonfiguration. Ursache: Die gemeinsame Bash-Funktion `prompt` verwendet selbst eine lokale Variable `answer` und schreibt dadurch bei gleichnamigem Aufruferziel in die falsche Variable. Interne Eingabevariable eindeutig benannt; Bestätigung bleibt verpflichtend, Version und Schema unverändert.
+- Terminaltests verwenden jetzt die echte Eingabefunktion statt eines Ersatzes. Fehler vor der Korrektur reproduziert; danach alle 33 Betriebs-/Kioskprüfungen erfolgreich, darunter sechs Terminalfälle mit JA-Vorbereitung, vollständiger Konfiguration, leerer/ablehnender Eingabe und Eingabeende. Vorbereitung erhält Browseradresse und legt noch keinen Stationsschlüssel oder Readerdienst an. Dokumentation und Whitespace geprüft.
+- Anleitung um gezielte Reparatur des vorhandenen Checkouts und Wiederholung der Vorbereitung ergänzt. Korrektur lokal umgesetzt; erfolgreicher erneuter Lauf im echten Container, USB-Freigabe und Hardwareabnahme bleiben offen.
+
 ## 8. Dezember 2026 — Version 0.5.22 — Reader-Modell am Proxmox-Host bestätigt
 
 - Nutzer präzisiert das angeschlossene Modell als **CR392AC-EU**. Die bisherige Host-Ausgabe führt dasselbe ausgewählte USB-Gerät unter **2ce3:9567 / Generic EMV Smartcard Reader**, im übermittelten Stand Bus 001, Device 003. Modell in Arbeitsanweisung, Terminalanleitung, README und lokaler Testumgebungsnotiz ergänzt.

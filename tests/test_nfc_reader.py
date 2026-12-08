@@ -2,7 +2,9 @@
 from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
+from types import ModuleType
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
@@ -20,6 +22,43 @@ class SmartcardError(Exception):
 
 class NoCardError(SmartcardError):
     pass
+
+
+class PcscContextError(Exception):
+    def __init__(self, hresult):
+        super().__init__('private provider context detail')
+        self.hresult = hresult
+
+
+class ContextTest(TestCase):
+    def backend(self, events):
+        # PC/SC exceptions have a separate hierarchy from SmartcardException.
+        modules = {name: ModuleType(name) for name in (
+            'smartcard', 'smartcard.System', 'smartcard.Exceptions',
+            'smartcard.pcsc', 'smartcard.pcsc.PCSCExceptions')}
+        modules['smartcard.System'].readers = Mock(side_effect=events)
+        modules['smartcard.Exceptions'].SmartcardException = SmartcardError
+        modules['smartcard.Exceptions'].NoCardException = NoCardError
+        modules['smartcard.pcsc.PCSCExceptions'].BaseSCardException = PcscContextError
+        with patch.dict(sys.modules, modules):
+            return nfc.PcscBackend()
+
+    def test_denied_context_has_actionable_message_and_cli_returns_failure(self):
+        for status in (0x8010006A, 0x8010006A - 0x100000000):
+            backend = self.backend([PcscContextError(status)])
+            output = StringIO()
+            with patch.object(nfc, 'PcscBackend', return_value=backend), redirect_stderr(output):
+                self.assertEqual(nfc.main(['--list-readers']), 1)
+            self.assertIn('Polkit', output.getvalue())
+            self.assertNotIn('private provider', output.getvalue())
+            self.assertNotIn('Traceback', output.getvalue())
+
+    def test_other_context_error_is_recoverable_without_provider_details(self):
+        backend = self.backend([PcscContextError(0x8010001D), [NAME]])
+        with self.assertRaisesRegex(nfc.ReaderError, 'Smartcard-Dienst') as caught:
+            backend.readers()
+        self.assertNotIn('private provider', str(caught.exception))
+        self.assertEqual(backend.readers(), [NAME])
 
 
 class BackendTest(TestCase):

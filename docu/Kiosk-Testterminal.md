@@ -43,6 +43,29 @@ bash script/setupMakerLabPassTerminalReader --apply --prepare --server-url http:
 
 Der schreibende Lauf verlangt **JA**. Er installiert PC/SC, CCID, Python-Smartcard-Anbindung und die Readerdateien samt auf das Kioskkonto begrenzter PC/SC-Polkit-Regel. Vorhandene xrdp-/VNC-Einstellungen bleiben erhalten. Im Vorbereitungsmodus werden noch kein Schlüssel und kein Readername geraten, die Browseradresse bleibt unverändert. Mit `exit` zurück zur Proxmox-Konsole wechseln.
 
+**Echter Teilnachweis vom 8. Dezember 2026:** Nach den nachfolgenden Reparaturen meldet der Nutzer erfolgreiche Paketinstallation und **Vorbereitung abgeschlossen** in CT131. Vorbereitung damit bestätigt. Die Ausgabe `pcscd.service is a disabled or a static unit, not starting it` ist hier kein Fehler: Der Installer aktiviert den Socket `pcscd.socket`, der den Dienst bei Bedarf startet. USB-Freigabe und tatsächliche Readererkennung folgen erst danach.
+
+**Abbruch `answer: unbound variable` nach JA:** Der erste bereitgestellte Stand 0.5.22 hatte eine Namenskollision in `script/common.sh`. Diese ist lokal korrigiert; die beiden gemeldeten Läufe endeten vor der Paketinstallation. Falls der vorhandene Checkout noch betroffen ist, kann genau diese Funktion im Terminal-LXC repariert werden, ohne auf eine Veröffentlichung zu warten:
+
+```bash
+cd /root/MakerLab-Pass
+sed -i '/^prompt() {$/,/^}$/s/answer/_makerlab_prompt_input/g' script/common.sh
+bash -n script/common.sh
+bash script/setupMakerLabPassTerminalReader --apply --prepare --server-url http://192.168.1.167:8080
+```
+
+Erneut **JA** eingeben. Die Reparatur umgeht keine Bestätigung. Sie ändert nur den internen Variablennamen der Eingabefunktion; `git diff -- script/common.sh` zeigt diese lokale Änderung. Nutzer hat den reparierten Dialog inzwischen bestätigt: Der folgende Lauf erreicht erfolgreich die Paketphase, scheitert dann jedoch am nachfolgend beschriebenen Paketnamen. Erst nach **Vorbereitung abgeschlossen** mit der USB-Freigabe fortfahren.
+
+**Abbruch `Unable to locate package python3-smartcard`:** Der ursprüngliche Installer verwendete einen falschen Paketnamen. In Debian 13/Trixie heißt die Python-PC/SC-Anbindung [python3-pyscard](https://packages.debian.org/trixie/python3-pyscard). Im vorhandenen Checkout von Terminal-LXC 131 gezielt ersetzen und Vorbereitung wiederholen:
+
+```bash
+cd /root/MakerLab-Pass
+sed -i 's/python3-smartcard/python3-pyscard/g' script/setupMakerLabPassTerminalReader
+bash script/setupMakerLabPassTerminalReader --apply --prepare --server-url http://192.168.1.167:8080
+```
+
+Mit **JA** bestätigen. Der gemeldete Paketfehler tritt vor dem Kopieren der Readerdateien und vor Änderungen der Kioskadresse auf; die Vorbereitung kann nach der Korrektur wiederholt werden. Nach erfolgreichem Abschluss lässt sich der Import ohne Karte prüfen: `python3 -c "import smartcard; print('PC/SC-Python OK')"`. Ein erfolgreicher Import bestätigt noch keine USB-Freigabe oder Hardwareerkennung. Die gezielten Reparaturen sind lokale Änderungen im Container-Checkout und mit `git diff` sichtbar.
+
 ### 3. Genau den Reader am Proxmox-Host freigeben
 
 Auf **proxmox01**, im aktualisierten Checkout:
@@ -53,6 +76,8 @@ python3 tools/proxmox_nfc.py --ctid 131 --device /dev/bus/usb/001/003 --usb-id 2
 ```
 
 Die Vorschau prüft den realen USB-Zeichengeräteknoten, Vendor/Product, den belegten Proxmox-Geräteslot und die PC/SC-Gruppen-ID im laufenden Container. Falls sich Bus/Device geändert hat, den aktuellen Knoten aus lsusb verwenden. Sie schreibt nichts. Den gedruckten Gruppenwert notieren; **nicht** ungeprüft einen Wert aus einem anderen Rechner verwenden. Ist `dev0` belegt, einen freien Slot ausdrücklich mit `--slot N` auswählen. Vorhandene manuelle breite USB-Freigaben werden zur Klärung abgewiesen.
+
+**Echte Vorschau vom 8. Dezember 2026 bestätigt:** Helper unter `/root/makerlab-pass-0.5.22/proxmox_nfc.py`, aktueller USB-Knoten `/dev/bus/usb/001/003`, Port `1-1`, Slot `dev0`, Gruppen-ID **0**, Modus **0660**. Die 0 ist der Helper-Fallback, wenn keine eigene pcscd-Gruppe vorhanden ist; kein zusätzlicher Gruppenbeitritt für makerlab-kiosk nötig. Für genau diese bestätigte Umgebung `GID_AUS_VORSCHAU` unten durch **0** ersetzen. Nicht auf andere Installationen übertragen. Die schreibende Anwendung ist noch nicht bestätigt.
 
 Die Freigabe erfordert einen gestoppten Zielcontainer; das trennt auch eine bestehende RDP-Anzeige. Anschließend den tatsächlich von der Vorschau gemeldeten Gruppenwert für `GID_AUS_VORSCHAU` einsetzen:
 
@@ -77,14 +102,45 @@ runuser -u makerlab-kiosk -- python3 /opt/makerlab-pass-kiosk/reader/tools/nfc_r
 
 Den **vollständigen kontaktlosen PC/SC-Namen aus dieser Ausgabe** verwenden. Der Windows-Name ist kein bestätigter Linux-Name. Ein Kombireader kann Kontakt- und Kontaktlos-Schnittstelle anbieten; der erste Eintrag wird nicht automatisch gewählt. Wird keine Schnittstelle angezeigt, noch nicht konfigurieren: USB-Freigabe, Gerätetreiber und `pcscd` prüfen. Bei Konkurrenz durch einen PC/SC-Dienst auf dem Host dessen Nutzung für dieses Gerät gezielt klären, keine anderen Hostdienste pauschal abschalten.
 
-Im aktualisierten Checkout des Terminalcontainers, `EXAKTER_KONTAKTLOSER_NAME` ersetzen:
+**Access denied beim PC/SC-Kontext (0x8010006A):** Am 8. Dezember 2026 vom Nutzer für makerlab-kiosk gemeldet und anschließend behoben bestätigt. Regel war 0640 root:root und für polkitd nicht lesbar; nach chmod 0644 und Dienstneustarts lädt Polkit vier statt drei Regeln und das Kioskkonto kann beide Reader auflisten. Die Regel ist auf genau dieses Konto und die beiden PC/SC-Aktionen begrenzt; [PC/SC dokumentiert diese Freigaben](https://raw.githubusercontent.com/LudovicRousseau/PCSC/2.3.3/doc/README.polkit). Reparaturweg bei demselben Fehler:
 
 ```bash
-bash script/setupMakerLabPassTerminalReader --plan --server-url http://192.168.1.167:8080 --reader "EXAKTER_KONTAKTLOSER_NAME"
-bash script/setupMakerLabPassTerminalReader --apply --server-url http://192.168.1.167:8080 --reader "EXAKTER_KONTAKTLOSER_NAME"
+ls -l /etc/polkit-1/rules.d/49-makerlab-reader.rules
+cat /etc/polkit-1/rules.d/49-makerlab-reader.rules
+chmod 0644 /etc/polkit-1/rules.d/49-makerlab-reader.rules
+systemctl restart polkit.service
+systemctl restart pcscd.service
+runuser -u makerlab-kiosk -- python3 /opt/makerlab-pass-kiosk/reader/tools/nfc_reader.py --list-readers
+```
+
+Wenn weiterhin abgewiesen, als root dieselbe Readerliste ausführen und Journal prüfen:
+
+```bash
+python3 /opt/makerlab-pass-kiosk/reader/tools/nfc_reader.py --list-readers
+journalctl -u polkit.service -u pcscd.service -n 60 --no-pager
+```
+
+Fehlt die Regel oder passt ihr Inhalt nicht zum Installer, diesen Befund auswerten, bevor die Freigabe erweitert wird. Lokaler Installer setzt die Regel inzwischen explizit auf 0644; Diagnosecode behandelt auch die separate PC/SC-Kontextfehlerklasse ohne Traceback. Der ältere installierte Diagnosecode kann bis zur gezielten Aktualisierung weiter den Traceback zeigen.
+
+**Bestätigter Linux-Readername:** `Alcor Link AK9567 [Contactless Card Reader] 01 00`. Die andere Schnittstelle `Alcor Link AK9567 00 00` nicht für den NFC-Test auswählen. Nächster lokaler Lesetest innerhalb von CT131: Tag auflegen und als makerlab-kiosk genau die kontaktlose Schnittstelle testen:
+
+```bash
+runuser -u makerlab-kiosk -- python3 /opt/makerlab-pass-kiosk/reader/tools/nfc_reader.py --diagnose --once --reader 'Alcor Link AK9567 [Contactless Card Reader] 01 00'
+```
+
+Erwartet wird `Karte erkannt` mit UID-Länge; ohne --show-uid keine vollständige UID ausgeben. Keine Serververbindung oder Buchung. **Echter Test bestätigt:** Nutzer übermittelt `Karte erkannt (7 Byte UID). Lokal gelesen; keine Buchung.` aus genau diesem einmaligen Lauf als makerlab-kiosk. Damit ist das reale UID-Lesen am CR392AC-EU nachgewiesen. Vorangestellter beendeter Lauf meldet beim pyscard-Destruktor ein fehlendes Attribut hcontext; genauer Auslöser offen, erneuter Einzeltest erfolgreich. Abbruch/Wiederanlauf gesondert nachprüfen, keine ungeprüfte Paket-/System-Python-Änderung vornehmen.
+
+Im bestehenden Checkout des bestätigten Terminalcontainers jetzt ohne --prepare konfigurieren. Anzeigeschlüssel gemäß Schritt 1 bereithalten; für diese Umgebung den bereits bestätigten vollständigen Readernamen verwenden:
+
+```bash
+cd /root/MakerLab-Pass
+bash script/setupMakerLabPassTerminalReader --plan --server-url http://192.168.1.167:8080 --reader 'Alcor Link AK9567 [Contactless Card Reader] 01 00'
+bash script/setupMakerLabPassTerminalReader --apply --server-url http://192.168.1.167:8080 --reader 'Alcor Link AK9567 [Contactless Card Reader] 01 00'
 ```
 
 Nach **JA** wird der eigene Stationsschlüssel verdeckt eingelesen, ohne ihn in Kommandozeile/Prozessliste auszugeben. Konfiguration unter `/etc/makerlab-pass-kiosk/reader.toml`, nur root und Kioskkonto lesbar. Vorherige Readerkonfiguration und `kiosk.env` werden lokal gesichert. Der Installer startet `makerlab-pass-reader.service` sowie den bestehenden Bildschirm neu und ändert ausschließlich dessen URL auf die lokale Anzeige; Bildschirmgröße und übrige Kioskeinstellungen bleiben erhalten.
+
+**Echte Installation bestätigt:** Nutzer übermittelt erfolgreichen Konfigurationslauf vom 8. Dezember 2026 mit akzeptierter verdeckter Schlüsseleingabe, aktiviertem Readerdienst und Abschlussadresse http://127.0.0.1:8765. Sicherung **/etc/makerlab-pass-kiosk/reader-backup-35sbRtUQ**. Die unsichtbare Schlüsseleingabe ist beabsichtigt; keine Zeichen oder Sternchen erscheinen. Installerabschluss bestätigt noch keine erfolgreiche Namensabfrage oder sichtbare Anzeige. Für die folgenden Prüfungen vorhandene Konfiguration verwenden; nicht erneut installieren oder einen weiteren Schlüssel erzeugen.
 
 ### 5. Tatsächlichen Betrieb prüfen
 
@@ -97,7 +153,7 @@ curl --fail http://127.0.0.1:8765/health
 
 `reader_ready` meldet die PC/SC-Schnittstelle. `server_ready` wird erst nach einer Kartenauflage geprüft; ein anfängliches false ohne Karte ist kein Nachweis eines Serverfehlers. Im RDP-Bildschirm ohne Karte Logo prüfen, bekannte Karte auflegen (richtiger Name), liegen lassen, abheben (Logo), andere bekannte/gesperrte/unbekannte Karte prüfen. Reader-/Serverausfall muss Namen entfernen. Anzeige hat ein kurzes Drei-Sekunden-Kontrollfenster; Personeninformationen bleiben bei ausbleibender Erneuerung nicht unbegrenzt stehen. Es wird keine Anwesenheit gebucht. Neustart von Container/Host und Abziehen/Wiederanschließen separat prüfen und Ergebnisse dokumentieren.
 
-**Nachweisstand:** lokal synthetische Backend-/Reader-/Installationsprüfungen und Desktop-/Mobilbrowser erfolgreich. Die konkrete Proxmox-Ausgabe des Nutzers ist dokumentiert; die echte Installation, Linux-Readererkennung und Hardwareabnahme von 0.5.22 sind noch offen. Direkter SSH-Zugang war mangels bereits verifiziertem Hostschlüssel nicht nutzbar; kein Hostschlüssel ungeprüft übernommen und keine echte Host-/Containerkonfiguration geändert.
+**Nachweisstand:** lokal synthetische Backend-/Reader-/Installationsprüfungen und Desktop-/Mobilbrowser erfolgreich. Nutzer bestätigt echte Vorbereitung im Terminal-LXC 131, Python-Importtest, nach Regelreparatur Linux-Readererkennung und Kartenlesen mit 7 Byte UID als makerlab-kiosk. Anschließende echte Readerkonfiguration mit Stations-Anzeigeschlüssel und aktiviertem Dienst durch erfolgreichen Installerabschluss bestätigt. USB-Helper-Vorschau liegt vor, separate Host-Apply-Ausgabe/Sicherung nicht übermittelt. Serverbereitschaft read-only mit Revision 4dc1cc6 und zugehöriger Version 0.5.22 bestätigt. Unabhängiger Dienst-/Healthstatus, tatsächliche Namensabfrage, sichtbare Logo-/Namensanzeige und Wiederanlauffälle einschließlich der einmaligen pyscard-hcontext-Meldung beim Beenden bleiben offen. Direkter SSH-Zugang war mangels bereits verifiziertem Hostschlüssel nicht nutzbar; keine echten Host-/Containeränderungen durch Codex. Die bestätigten Installations-/Hardware-Schritte hat der Nutzer über die Konsole ausgeführt.
 
 ## Terminalanwendung ab 0.5.0
 
@@ -169,6 +225,20 @@ Das Setup erstellt ein eigenes, selbstsigniertes TLS-Zertifikat für RDP und zei
 Die IPv4-Adresse des **Kiosk-Containers** in dessen Konsole mit `ip -brief -4 address` ermitteln. Unter Windows die Anwendung **Remotedesktopverbindung** öffnen, beispielsweise mit `mstsc`. Als Computer die Kiosk-IP eingeben. Falls Windows nach einem Benutzernamen fragt, `na` verwenden; das Kennwort ist das gerade gewählte Fernanzeige-Passwort. Bei einer zusätzlichen xrdp-Anmeldemaske die Sitzung **MakerLab Pass Kiosk** wählen und dasselbe Passwort eingeben. Die Anmeldung verbindet mit dem festen lokalen Bildschirm; sie ist keine MakerLab-Pass-Kontoanmeldung.
 
 Die Zertifikatsmeldung mit dem lokal angezeigten Fingerabdruck abgleichen. Nach dem Verbinden soll Chromium die Server-Statusseite im Vollbild zeigen. Auflösung ist die beim Setup gewählte Bildschirmgröße; automatische Anpassung an die Größe des Windows-Fensters ist nicht zugesagt.
+
+## Fernanzeige-Passwort vergessen
+
+Im bestehenden Terminal-LXC **131**, als root an der Proxmox-Konsole, das Fernanzeige-Passwort für den festen Kioskbildschirm neu setzen:
+
+```bash
+runuser -u makerlab-kiosk -- tigervncpasswd /var/lib/makerlab-pass-kiosk/vnc.passwd
+chmod 0600 /var/lib/makerlab-pass-kiosk/vnc.passwd
+systemctl restart makerlab-pass-kiosk.service xrdp.service
+```
+
+Der erste Befehl fragt das neue Passwort und die Wiederholung verdeckt ab. Ein eigenes Passwort wählen; mindestens sechs Zeichen, nur die ersten acht sind wirksam ([Debian-Handbuch](https://manpages.debian.org/trixie/tigervnc-tools/tigervncpasswd.1.en.html)). Ein zusätzliches View-only-Passwort mit **n** ablehnen. Nach erfolgreicher Passwortänderung die beiden folgenden Befehle ausführen. Der Neustart trennt gegebenenfalls eine vorhandene Fernanzeige und lädt Bildschirm/Browser neu. Kein Kiosk-Erstsetup wiederholen oder den Stations-Anzeigeschlüssel neu erzeugen.
+
+Danach unter Windows `mstsc /v:192.168.1.199` öffnen, bei Bedarf Benutzername **na** und das neu gewählte Fernanzeige-Passwort eingeben. Bei zusätzlicher xrdp-Maske die Sitzung **MakerLab Pass Kiosk** verwenden. Dieses Passwort ist das Fernanzeige-Passwort; Portalzugang und Stationsschlüssel haben andere Aufgaben. Nutzer meldet am 8. Dezember 2026 vergessenes Fernanzeige-Passwort und bestätigt anschließend, dass der Zugang wieder funktioniert. Separate Abnahme der Logo-/Personenanzeige daraus nicht ableiten. Keine Passwörter im Chat oder Repository dokumentieren. Eine lokale Desktop-App zur Vereinfachung künftiger Tests wird anschließend als [Vorschlag diskutiert](Roadmap.md#vorschlag-lokale-desktop-app-für-terminaltests), noch nicht als umgesetzt behandeln.
 
 ## Status und Fehler prüfen
 

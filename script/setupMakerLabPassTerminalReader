@@ -43,7 +43,7 @@ main() {
     [[ $key =~ ^[A-Za-z0-9_-]{43}$ ]] || die 'Gueltiger Stationsschluessel erforderlich; keine Installation ausgefuehrt.'
   fi
   apt-get update
-  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends pcscd libccid python3 python3-smartcard polkitd
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends pcscd libccid python3 python3-pyscard polkitd
   install -d -m 0755 "$READER_DIR/tools" "$READER_DIR/kiosk" "$READER_DIR/images" "$POLKIT_DIR"
   local file
   for file in kiosk_reader.py nfc_reader.py nfc_errors.py nfc_enrollment.py terminal_reader.py; do
@@ -60,6 +60,7 @@ polkit.addRule(function(action, subject) {
   }
 });
 EOF
+  chmod 0644 "$POLKIT_DIR/49-makerlab-reader.rules"
   systemctl enable --now pcscd.socket
   if [[ $prepare == yes ]]; then
     printf 'Vorbereitung abgeschlossen. USB gezielt vom Proxmox-Host durchreichen, danach Reader auflisten:\n'

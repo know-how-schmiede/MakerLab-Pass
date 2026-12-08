@@ -21,9 +21,9 @@ export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false SSH_ASKPASS=/bin/false
 
 die() { printf 'FEHLER: %s\n' "$*" >&2; return 1; }
 prompt() {
-  local answer
-  read -r -p "$2 [${3:-}]: " answer || die 'Eingabe abgebrochen.'
-  printf -v "$1" '%s' "${answer:-${3:-}}"
+  local _makerlab_prompt_input
+  read -r -p "$2 [${3:-}]: " _makerlab_prompt_input || die 'Eingabe abgebrochen.'
+  printf -v "$1" '%s' "${_makerlab_prompt_input:-${3:-}}"
 }
 summary() {
   local status=$?

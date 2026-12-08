@@ -6,6 +6,18 @@
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der echte SMTP-Test bleibt auf Nutzerwunsch auf später verschoben. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
 
+## Vorschlag: lokale Desktop-App für Terminaltests
+
+Nutzerwunsch vom 8. Dezember 2026 nach erfolgreicher Readerinstallation: Einrichtung ohne wiederholte Proxmox-/Fernanzeigeschritte vereinfachen. Lokale Python-App mit Einstellungsdialog für Serveradresse und Anzeigeschlüssel, Readerauswahl, Vollbild und Autostart. Framework und Zielversion noch nicht vom Nutzer festgelegt; noch keine Umsetzung oder Installation.
+
+Nutzer präzisiert anschließend: Die Lösung soll **auch unter Linux** laufen. Windows und Linux daher als Zielplattformen berücksichtigen; keine reine Windows-App entwerfen. PySide6/Qt bleibt geeignete Empfehlung. Gemeinsame Reader-/Server-/GUI-Logik, getrennte Anwendungspakete sowie betriebsspezifische Umsetzung von Autostart und geschützter Schlüsselablage. Unter Linux grafische Sitzung und einmalige PC/SC-/CCID-/Polkit-Einrichtung vorsehen; diese lässt sich durch ein mitgeliefertes Setup vereinfachen. Konkrete Linux-Distribution und Paketformat noch offen.
+
+- Zunächst bekannten Windows-11-PC verwenden und Reader direkt dort anschließen. Bestehenden MakerPass-Server und Karten-/Benutzerzuordnungen weiterverwenden. Autostart meint Start bei Anmeldung an der grafischen Sitzung.
+- Empfehlung [PySide6/Qt](https://doc.qt.io/qtforpython-6/deployment/deployment-pyside6-deploy.html) für eine erweiterbare Desktop-GUI und spätere Windows-EXE. Alternative [pywebview](https://pywebview.flowrl.com/guide/installation.html) zur Wiederverwendung der HTML-Anzeige, abhängig von Webview-Laufzeit; [Tkinter](https://docs.python.org/3/library/tkinter.html) als einfache GUI-Option.
+- Vorhandene PC/SC-Readerlogik und HTTP-Test-Serverabfrage wiederverwenden. GUI-Einstellungen: Serveradresse, Stations-Anzeigeschlüssel mit nachvollziehbarer verdeckter Eingabe/optionalem Einblenden, kontaktlose Schnittstelle, HTTP-Testmodus, Verbindungsstatus, Vollbild und Autostart. Lokale Schlüssel geschützt speichern; keine Schlüssel/UIDs in Logs.
+- Erster Funktionsumfang entsprechend vorhandener Anzeige: Logo ohne erkannte Karte, passende Person bei zugeordneter nutzbarer Karte, Logo nach Abheben/Fehler. Keine automatische Anwesenheitsbuchung. Spätere weitergehende Terminalaktionen gesondert planen.
+- Bei Umsetzung als App-Paket ausliefern, damit auf Test-PCs kein manuelles Python-/Abhängigkeitensetup nötig ist. Reader-/Smartcard-Unterstützung des jeweiligen Betriebssystems bleibt erforderlich. Einstellungen, lokales Lesen, Netzwerkfehler, Vollbild/Fenster und Autostart auf realem Ziel-PC prüfen.
+
 ## Versionsübersicht
 
 | Zielversion | Status | Umfang | Abschlusskriterium |
