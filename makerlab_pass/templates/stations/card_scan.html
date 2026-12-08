@@ -1,0 +1,14 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ _("Scan NFC card") }}{% endblock %}
+{% block extra_scripts %}<script src="{{ url_for('static', filename='nfc_cards.js') }}" defer></script>{% endblock %}
+{% block content %}
+<div class="account-heading"><p class="eyebrow">{{ _("NFC cards") }}</p><h1>{{ _("Scan NFC card") }}</h1><p>{{ person.first_name }} {{ person.last_name }} · {{ target.email_normalized }}</p></div>
+<section class="form-card" data-nfc-scan data-state="{{ job.state }}" data-expires="{{ job.expires_at }}" data-status-url="{{ url_for('accounts.nfc_scan_status', account_id=target.id, job_id=job.id) }}" data-review-url="{{ url_for('accounts.nfc_scan_review', account_id=target.id, job_id=job.id) }}">
+{% if job.state == 'pending' %}<h2>{{ _("Please place the card on the reader.") }}</h2><p>{{ _("Lift any card already on the reader, then place the desired card on it. The scan expires after 60 seconds.") }}</p><p role="status" data-nfc-status>{{ _("Waiting for card…") }}</p><noscript><p>{{ _("After scanning, reload this page to review the card.") }}</p></noscript>
+{% elif uid %}<h2>{{ _("Review card assignment") }}</h2><p>{{ _("Scanned UID") }}: <code data-nfc-uid>{{ uid }}</code></p><p>{{ _("The full UID is shown only in this scan dialog. The saved card uses a non-reversible identifier.") }}</p>
+{% if replaced %}<p class="notice">{{ _("Card %(id)s will be blocked only when you save the new assignment.", id=replaced.id) }}</p>{% endif %}
+<form method="post" data-nfc-save><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="save"><label>{{ _("Card label") }}<input name="label" maxlength="100" autocomplete="off"></label><label class="check"><input type="checkbox" name="transfer" value="yes">{{ _("If this card belongs to another account, explicitly transfer it after it has been blocked there.") }}</label><label class="check"><input type="checkbox" name="confirm_save" value="yes" required>{{ _("I have checked the person and card and confirm this assignment.") }}</label><button class="button">{{ _("Save card assignment") }}</button></form>
+{% else %}<h2>{{ _("Scan ended") }}</h2><p>{{ _("No pending card assignment was saved. Return to the account to check its current cards.") }}</p>{% endif %}
+<p class="notice error" data-nfc-error role="alert" hidden>{{ _("Scan expired or connection unavailable. No new assignment is confirmed. Return to the account and start again.") }}</p>
+<form method="post" data-nfc-cancel><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="cancel"><button class="quiet">{{ _("Cancel and return to account") }}</button></form>
+</section>{% endblock %}

@@ -312,7 +312,7 @@ class ProfileMediaTest(unittest.TestCase):
             before = {name:conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all() for name in tables}
         migrate(engine)
         migrate(engine)
-        self.assertEqual(check_database(engine), '0017')
+        self.assertEqual(check_database(engine), '0018')
         with engine.connect() as conn:
             for name in tables:
                 after = conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all()

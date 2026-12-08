@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Installation](Installation-und-Updates.md) · [Betrieb](Betrieb.md) · [Kiosk](Kiosk-Testterminal.md) · [E-Mail und Zertifikate](E-Mail-und-Zertifikate.md)
 
-**Version:** 0.5.20 · **Stand:** 8. Dezember 2026
+**Version:** 0.5.21 · **Stand:** 8. Dezember 2026
 
 0.5.0 ergänzt NFC-Kartenzuordnung, Stationszertifikate, eine getrennte Terminalanwendung, explizite Anwesenheitsbuchungen und geschützte Besuchsauswertungen. Die folgenden Aufnahmen verwenden ausschließlich synthetische Personen und Testkarten. Die Browser-Testumgebung setzt eine synthetische Geräteidentität; echte mTLS-Handshakes werden separat mit einer lokalen Test-CA geprüft. Eine produktive LXC-/NGINX-/Reader-Abnahme ist damit nicht erfolgt.
 
@@ -30,6 +30,55 @@ Unter **Client certificates** ein öffentliches PEM-Zertifikat mit `clientAuth` 
 Ein gültiges TLS-Zertifikat allein reicht nicht: Bei jedem Aufruf müssen Zertifikat, registrierte Station, Gültigkeit und Sperrstatus stimmen. Eine gesperrte Station oder ein widerrufenes Zertifikat sperrt auch bestehende Mitarbeitersitzungen. Der Gerätezugang enthält keine allgemeinen Verwaltungsrechte.
 
 ## Karten zuordnen und sperren
+
+### Scan im Benutzerkonto ab 0.5.21
+
+**Konten → Suche/Filter → Konto öffnen → NFC-Karte scannen** öffnet die Kartenseite des ausgewählten Kontos. Dort zeigt **Aktive Karten** die derzeitige Anzahl und das Limit: eine aktive Karte für Studierende/Externe, bis zu drei für die Personengruppe Mitarbeitende. Die Kontorolle ist dafür unerheblich. Gesperrte Karten bleiben sichtbar und zählen nicht zum Limit.
+
+Bei vorhandenen Karten erscheint vor einem neuen Scan eine Sicherheitsabfrage. Mitarbeitende können unterhalb von drei aktiven Karten **Weitere Karte hinzufügen** oder **Karte ersetzen** wählen. An der Grenze muss eine zu ersetzende aktive Karte ausgewählt werden. Ein Altbestand oberhalb des Limits wird beim Update nicht verändert; vor weiteren Aktivierungen/Zuordnungen zusätzliche Karten sperren. Auch ein Wechsel in eine Personengruppe mit Ein-Karten-Limit verlangt vorher die Reduzierung auf höchstens eine aktive Karte.
+
+![Kontogebundener Scan und Ersatzwahl, synthetische Karten](screenshots/nfc-enroll-account-desktop.png)
+
+Nach **NFC-Karte scannen** die gewünschte Karte auflegen. Eine bereits liegende Karte zuerst abheben. Der Auftrag gilt 60 Sekunden und zeigt Namen und E-Mail-Adresse. **Abbrechen** erhält die bisherigen Karten. Ein zweiter offener Auftrag für denselben Reader wird abgewiesen, auch aus einem anderen Browser-Tab.
+
+![Warten auf den kontogebundenen Scan](screenshots/nfc-enroll-waiting-desktop.png)
+
+Nach dem Lesen zeigt der Bestätigungsdialog die vollständige UID vorübergehend an. Person und Karte prüfen, optional eine Bezeichnung vergeben, Bestätigung anhaken und **Kartenzuordnung speichern** wählen. Erst dieses Speichern ordnet die neue Karte zu und sperrt bei Ersetzen die alte Karte. Gleiche Karte erneut einlesen erzeugt keine zweite Zuordnung. Fremde aktive Karten werden abgewiesen; Übertragung einer fremden gesperrten Karte benötigt zusätzlich ausdrückliche Transferbestätigung und Zugriff auf beide Konten. Bei verändertem Kartenbestand, abgelaufenem Auftrag, abgelaufener Sitzung oder entzogenen Rechten neu beginnen.
+
+![Kurzzeitige UID-Vorschau und Bestätigung, synthetische UID](screenshots/nfc-enroll-review-mobil.png)
+
+![Erfolgreicher Ersatz mit gesperrter alter Karte](screenshots/nfc-enroll-saved-desktop.png)
+
+![Mitarbeitendenkonto mit drei aktiven Karten](screenshots/nfc-enroll-employee-desktop.png)
+
+Das dauerhafte Kartenregister enthält weiterhin nur den HMAC-Prüfwert. Für die mehrprozessfähige Scanvorschau wird die UID kurzzeitig zweckgetrennt verschlüsselt im Auftrag abgelegt; nach Speichern/Abbruch entfernt und bei Zugriff nach Ablauf bereinigt. Abgelaufene Vorschauen sind nicht mehr abrufbar. Beim Ende der zugehörigen Anmeldung entfernt ein Fremdschlüssel Readerkopplung und Aufträge. UID, Reader-Bearer und Kopplungscode erscheinen weder in URLs noch Auditdaten. Der Kopplungscode erscheint im lokalen Readerfenster und bei seiner bewussten Eingabe. Bei Offlinefehlern entfernt der Browser UID und Speicherformular; bei Rückkehr über den Browser-Verlauf lädt er den aktuellen Zustand neu. Eine spätere, gesondert beschlossene Speicherung vollständiger UIDs könnte diese bei normalen Besuchsscans nacherfassen; sie ist in 0.5.21 nicht aktiviert.
+
+### Reader für die Verwaltungszuordnung verbinden
+
+Die Kopplung gehört zur **Arbeitsplatzverwaltung**, getrennt von der mTLS-Terminalstation für Anwesenheitsbuchungen. Sie benötigt das bestehende NFC-Verwaltungsrecht und den jeweiligen Kontozugriff. Das Portal muss per **HTTPS** erreichbar sein. Die vom Nutzer bestätigte LAN-HTTP-Testinstallation unterstützt manuelle Zuordnung und Kartenübersicht; automatischer Readerbetrieb wird dort erkennbar abgewiesen. Ein HTTP-Test ist ausschließlich in einer isolierten Loopback-Testumgebung möglich. Kein Browser-Flag oder Abschalten der Zertifikatsprüfung ist erforderlich.
+
+Auf dem Windows-PC NFC Tools schließen und den Reader starten. Den folgenden Platzhalter durch den tatsächlich eingerichteten Portal-HTTPS-Ursprung ersetzen; es ist keine bestätigte Betriebsadresse:
+
+```powershell
+.\.venv\Scripts\python.exe tools/nfc_reader.py --list-readers
+.\.venv\Scripts\python.exe tools/nfc_reader.py --enroll --portal-url https://portal.example.edu --reader "Generic Contactless Card Reader 0"
+```
+
+Bei eigener CA zusätzlich `--ca-bundle .local/portal-ca.pem` verwenden. Der exakte PC/SC-Name stammt aus der lokalen Auflistung. Das Readerprogramm zeigt einen fünf Minuten gültigen Code. In MakerPass **NFC-Karten verwalten → Reader verbinden** öffnen und den Code eingeben. Anschließend zurück ins gewünschte Benutzerkonto. Der Reader hält nur ausgehende Portalverbindungen; kein lokaler HTTP-Listener, keine allgemeine Portal-Anmeldung im Skript und kein Terminalbuchungszugriff. HTTP-Weiterleitungen werden nicht verfolgt.
+
+![Reader mit der Verwaltungssitzung gekoppelt, synthetischer Test](screenshots/nfc-enroll-reader-desktop.png)
+
+Die Kopplung gilt für genau diese Verwaltungssitzung, maximal eine Stunde und höchstens bis zum Sitzungsende. Polling verlängert keine Inaktivitätsgrenze. Nach Abmeldung oder Ablauf Reader neu starten und neu koppeln. Passwort-/Rechteentzug beendet die Nutzbarkeit ebenfalls. **Reader trennen** entfernt die Kopplung samt offenen Aufträgen. Der Reader übermittelt nur eine frisch erkannte Karte bei einem offenen Auftrag; Karten vor Auftragsbeginn werden nicht nachträglich eingespielt. Dauerauflage und unklare Netzwerkantworten lösen keine wiederholte oder spätere Zuordnung aus. Der Bestätigungsdialog bleibt zum Speichern erforderlich.
+
+### Zentrale Kartenübersicht
+
+**Verwaltung → NFC-Karten verwalten** zeigt alle Karten innerhalb des eigenen Kontozugriffs, einschließlich gesperrter Karten. Suche über Name, E-Mail, interne Kartennummer und Bezeichnung; Filter nach Konto und Aktiv/Gesperrt, höchstens 50 Treffer je Seite mit Blättern. Vollständige Tag-IDs sind kein Suchfeld. Die Übersicht bietet Sperren/Aktivieren und den Zugang zu den Karten eines Kontos; dort lässt sich die Bezeichnung ändern. Jede Änderung prüft Rechte, Kontozugriff und Revision erneut. Aktivierung umgeht das Kartenlimit nicht. Keine automatische Löschung früherer Karten oder Besuche.
+
+![Zentrale Kartenübersicht, synthetische Daten](screenshots/nfc-enroll-register-desktop.png)
+
+![Kartenübersicht mobil mit horizontal bedienbarer Tabelle](screenshots/nfc-enroll-register-mobil.png)
+
+Die manuelle Zuordnung bleibt unter **Karte manuell zuordnen** verfügbar und verwendet dieselben Sicherheitsabfragen, Ersatzregeln, Limits und Transferrechte wie der Scan.
 
 Unter **Accounts → Open account → Manage NFC cards** die 4, 7 oder 10 Byte lange UID in Hexadezimalform eingeben und eine verständliche Kartenbezeichnung vergeben. Leerzeichen, Doppelpunkte und Bindestriche sind als Formatierung zulässig. Die UID wird zweckgetrennt per HMAC gespeichert und nach dem Speichern nicht mehr angezeigt. Der lokale Anwendungsschlüssel muss deshalb ebenso wie für die verschlüsselten Mailsettings mitgesichert werden.
 
@@ -182,6 +231,7 @@ Aufruf: `python3 tools/terminal_reader.py --config /eigener/pfad/reader.toml`. D
 
 | Prüfung | Lokaler Nachweis | Echter LXC / Hardware |
 |---|---|---|
+| Kartenausgabe und Übersicht 0.5.21 | 339 Pythonprüfungen einschließlich 19 neuer Fach-/Migrations-/Konkurrenzfälle und sieben Readerclientfälle, 27 Betriebs-/Kioskprüfungen; Browser bei 1440/390 px: Kopplung, Abbruch/Bestätigung, Ersatz, drei Mitarbeitendenkarten, Offline-Entfernung der UID, native Bestätigung ohne JavaScript, Suche | HTTPS-Einrichtung, Kopplung des echten Windows-Readers und Nutzerabnahme des vollständigen Zuordnungswegs offen; tatsächlicher Server bleibt laut Nutzer HTTP |
 | Direkte PC/SC-Anbindung 0.5.20 | 16 synthetische Prüfungen für APDU/Status/Länge, Freigabe der Verbindung, Readerwahl, CLI, Datenschutz, Scan-Deduplizierung, Fehler und mTLS-Übergabe | CR393 am Windows-11-PC: PC/SC erkannt, aufgelegter Tag mit 7 Byte UID gelesen, über 3 Sekunden genau ein Scan; zweiter Tag, CR392AC, echte Wiederansteck-/Neustarttests und Ende-zu-Ende-Buchung offen |
 | Kommen/Gehen, Wiederholung, fehlende Ankunft und parallele Buchung | Automatisiert und im Browser; kein Flipflop und höchstens ein offener Besuch | Nutzerabnahme offen |
 | Karten, Sperre, Transfer, fremde Konten und geschützte System-Admins | Serverrechte, HMAC und direkte Aufrufe geprüft | Reader, reale UIDs und organisatorische Kartenausgabe offen |

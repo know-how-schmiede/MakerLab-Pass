@@ -2,11 +2,19 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.20 · **Stand:** 8. Dezember 2026
+**Version:** 0.5.21 · **Stand:** 8. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Erweiterung 0.5.21: NFC-Zuordnung per Scan, Schema 0018
+
+Normaler Updateweg einschließlich Migration **0018**. Sie ergänzt kurzlebige Readerkopplungen und Zuordnungsaufträge. Vorhandene Konten, Kartenprüfwerte, aktive/gesperrte Karten, Besuche, Nachweise und Nachrichten bleiben erhalten. Altbestand oberhalb des neuen Limits wird nicht automatisch gesperrt: vor weiterer Aktivierung/Zuordnung die Zahl aktiver Karten korrigieren. Ab jetzt höchstens eine aktive Karte je Person, bei der Personengruppe Mitarbeitende drei.
+
+Nach dem Update stehen Scanbutton im Konto, zentrale Kartenübersicht und manuelle Ersatzzuordnung zur Verfügung. Für die automatische Readerübernahme zuerst **HTTPS am Verwaltungsportal** einrichten und auf dem Windows-PC vertrauen. Die bisherige LAN-HTTP-Installation erlaubt manuelle Verwaltung; der neue Readerclient lehnt ihre Verwendung ab. Die mTLS-Terminalstation für Anwesenheitsbuchungen ist davon getrennt. Es wurde kein echtes Serverupdate, Zertifikat oder Readerautostart durch Codex eingerichtet.
+
+Auf dem Reader-PC Version 0.5.21 des Checkouts verwenden und den optionalen Readerclient mit `--enroll` starten. Neue Serverabhängigkeiten gibt es nicht; pyscard bleibt eine separate Readerabhängigkeit. Pro Verwaltungssitzung den angezeigten Code unter **NFC-Karten verwalten → Reader verbinden** eingeben, danach Karten im Konto scannen und ausdrücklich speichern. Schritte und offene Abnahme im [NFC-Leitfaden](NFC-und-Anwesenheit.md#reader-für-die-verwaltungszuordnung-verbinden). Vorhandene Browserseiten nach dem Update neu laden. Rückkehr zu Schema 0017 nur über die vorherige vollständige Sicherung.
 
 ## Erweiterung 0.5.20: direkter NFC-Lesedienst, Schema unverändert 0017
 

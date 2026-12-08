@@ -173,3 +173,4 @@ from . import training_models  # noqa: E402,F401
 from . import certificate_models  # noqa: E402,F401
 from . import station_models  # noqa: E402,F401
 from . import chat_models  # noqa: E402,F401
+from . import nfc_models  # noqa: E402,F401

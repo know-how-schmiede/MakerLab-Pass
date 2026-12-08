@@ -2,7 +2,15 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.5.20 · **Stand:** 6. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0017 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.5.21 · **Stand:** 8. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0018 implementiert; spätere Erweiterungen im Entwurf
+
+## Erweiterung 0.5.21: Readerkopplung und Zuordnungsauftrag, Schema 0018
+
+Migration 0018 ergänzt `nfc_reader_links` und `nfc_enrollments`, ohne bestehende Karten zu ändern. Kopplung: eindeutige Hashes für Reader-Bearer und zehnstelligen Kopplungscode, Readername, optionale Kontozuordnung, vollständiger Sitzungsprüfwert als Fremdschlüssel auf `sessions.session_digest` mit Löschkaskade sowie Ablauf und letzter Readerkontakt. Unbestätigte Kopplung fünf Minuten, bestätigte höchstens eine Stunde beziehungsweise bis zum Ende der ursprünglichen Anmeldung. Keine Bindung an wiederverwendbare Sitzungsnummern; Maschinenaufrufe verlängern die Sitzung nicht.
+
+Auftrag: zufällige 48-stellige ID, Fremdschlüssel auf Kopplung und Zielkonto, 60-Sekunden-Ablauf, Karten-/Revisions-/Personengruppen-Snapshot, optionale zu ersetzende Karte, Zustand, UID-Prüfwert und kurzzeitige verschlüsselte UID-Vorschau sowie optional die gespeicherte Kartennummer für idempotente Bestätigung. Kaskade von Kopplung zu Aufträgen. Vorschau mit eigener HMAC-abgeleiteter Fernet-Schlüsselverwendung, entfernt nach Speichern/Abbrechen und bei Zugriff nach Ablauf bereinigt. Das dauerhafte `nfc_tags`-Register bleibt bei `uid_digest`; keine Klartext-UID oder automatische spätere Voll-ID-Speicherung.
+
+Limits unter der vorhandenen serialisierten SQLite-Schreibtransaktion prüfen: eine aktive Karte beziehungsweise drei bei `people.person_group = employee`, auch bei manueller Zuordnung, Reaktivierung und Personengruppenwechsel. Bestehende Mehrfachkarten beim Upgrade erhalten. Ersatz sperrt die alte Karte und invalidiert ihre Terminalscans/-sitzungen erst atomar mit erfolgreicher neuer Zuordnung und Audit. Aktuelle Kontorechte und Snapshot erneut beim Speichern prüfen; kein Reader-Bearer kann eine Karte selbständig zuordnen. Audit enthält interne Kennungen, keine UID, Vorschau oder Readergeheimnisse. Aufgabeneindeutigkeit pro Reader und Karten-UID-Eindeutigkeit bleiben auch bei konkurrierenden Prozessen erhalten.
 
 ## Erweiterung 0.5.19: individuelle Admin-Lesungen, Schema 0017
 

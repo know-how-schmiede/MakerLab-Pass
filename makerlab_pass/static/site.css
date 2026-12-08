@@ -142,3 +142,6 @@ footer .footer-content{align-items:flex-start;flex-wrap:wrap;gap:20px}
 
 /* Separate personal navigation from permission-controlled administration. */
 .account-nav{flex-direction:column;gap:12px}.account-menu-row{width:100%;min-width:0}.account-menu-items{display:flex;flex-wrap:wrap;gap:8px}.menu-row-label{display:block;margin-bottom:8px;color:var(--muted);font-size:.75rem;font-weight:700;letter-spacing:.04em}.account-menu-admin{border-top:1px solid var(--line);padding-top:12px}.account-menu-admin .menu-item{padding-inline:8px;gap:6px}
+
+/* NFC card administration and explicit enrollment. */
+.nfc-card-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}.nfc-card-actions{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px}.nfc-card-actions details{max-width:320px}.nfc-card-table{min-width:800px}.nfc-card-table td{overflow-wrap:anywhere;vertical-align:top}.nfc-card-table .quiet{white-space:nowrap}code[data-nfc-uid]{overflow-wrap:anywhere}.form-card>summary{cursor:pointer;min-height:44px;font-weight:700}[data-nfc-enrollment] [hidden]{display:none}

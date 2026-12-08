@@ -114,4 +114,4 @@ class NavigationGroupsTest(unittest.TestCase):
         self.assertIn('>Verwaltung</span>',page)
         self.assertIn('>Team-Postfach</span>',page)
         self.assertEqual(len(self.groups(page)['personal']),6)
-        self.assertEqual(len(self.groups(page)['admin']),7)
+        self.assertEqual(len(self.groups(page)['admin']),8)

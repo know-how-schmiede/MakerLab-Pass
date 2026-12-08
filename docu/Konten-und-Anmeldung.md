@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.20 · **Stand:** 6. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.5.21 · **Stand:** 8. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+
+## NFC-Kartenzuordnung ab 0.5.21
+
+Nach Kontosuche und **Konto öffnen** bietet der Abschnitt **NFC-Karten** zusätzlich **NFC-Karte scannen** an. Sicherheitsabfrage bei bestehenden Karten; Ersatz erfolgt erst nach Scan, Prüfung und ausdrücklichem Speichern. Mitarbeitende dürfen bis zu drei aktive Karten haben, andere Personen eine. Maßgeblich ist die Personengruppe, nicht die Rolle. Der neue Verwaltungseintrag **NFC-Karten verwalten** zeigt Karten mit Konto-/Statusfilter, Suche und Sperren/Aktivieren; Bezeichnungen werden auf der jeweiligen Kontokartenseite bearbeitet. Das vorhandene NFC-Matrixrecht und der Kontozugriff gelten weiterhin. [Einrichtung, Readerkopplung, Browserbilder und offener Hardwareprüfplan](NFC-und-Anwesenheit.md#scan-im-benutzerkonto-ab-0521).
 
 ## Persönliche und Verwaltungsmenüs ab 0.5.18
 

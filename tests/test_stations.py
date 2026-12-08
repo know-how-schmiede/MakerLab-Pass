@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone, date
 import json
+import re
 from pathlib import Path
 import unittest
 from urllib.parse import quote
@@ -228,7 +229,12 @@ class StationTest(unittest.TestCase):
 
     def test_portal_cards_hash_uid_enforce_scope_and_no_self_service(self):
         self.login()
-        response=self.post(f'/admin/accounts/{self.participant}/cards',{'action':'assign','uid':'A1 B2 C3 D4','label':'Spare'})
+        page=self.client.get(f'/admin/accounts/{self.participant}/cards')
+        ticket=re.search(r'name="cards_ticket" value="([^"]+)"',page.text)[1]
+        with Session(self.engine) as db:
+            old=db.scalar(select(NfcTag.id).where(NfcTag.person_id==db.get(UserAccount,self.participant).person_id))
+        response=self.post(f'/admin/accounts/{self.participant}/cards',{'action':'assign','uid':'A1 B2 C3 D4','label':'Spare',
+            'mode':'replace','replace_tag_id':str(old),'confirm_existing':'yes','cards_ticket':ticket})
         self.assertEqual(response.status_code,302)
         page=self.client.get(f'/admin/accounts/{self.participant}/cards')
         self.assertIn('Spare',page.text);self.assertNotIn('A1B2C3D4',page.text)

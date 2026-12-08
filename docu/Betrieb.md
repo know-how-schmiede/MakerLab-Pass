@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.20 · **Stand:** 8. Dezember 2026
+**Version:** 0.5.21 · **Stand:** 8. Dezember 2026
 
 ## Ergänzung: bewusste Chatlöschung, Schema 0012
 
@@ -127,6 +127,8 @@ Für den Testbetrieb ist in 0.1.1 das Erstsetup `script/setupMakerLabPassKiosk` 
 Im echten Kiosk-LXC noch zu prüfen sind Browser-Autostart nach Containerneustart, sichtbare Vollbildanzeige, Erreichbarkeit des Servers, Browser-Wiederanlauf, Verbindungsfehler und RDP-Passwort-/TLS-Prüfung. mTLS-Stationsidentität, simulierte NFC-UIDs und reale Hardware folgen nach ihrer Implementierung separat. Die lokale Simulation ersetzt keine LXC- oder Hardwareabnahme. Betriebssystem-Updates beider Container und Anwendungsupdates des Servers werden getrennt dokumentiert. Der Nutzer hat den Setupabschluss im Kiosk-LXC `makerLab-Pass01T` mit Version 0.1.1 und Exit-Code 0 übermittelt. Die nachfolgende Vorschau war ebenfalls erfolgreich. Die Nutzeraufnahme bestätigt inzwischen die sichtbare RDP-Anzeige unter 192.168.1.199. Auf der Server-Startseite sind Version 0.1.0 und „Setup needs attention“ sichtbar; die Serverbereitschaft ist erneut zu prüfen. Separate Status-/Listenerprüfung, TLS-Prüfung und Wiederanlauf stehen noch aus; Codex hat den Container nicht selbst bedient.
 
 ### USB NFC Reader am Testterminal
+
+Version 0.5.21 ergänzt einen getrennten Zuordnungsmodus des Arbeitsplatzreaders: einmal mit der angemeldeten Verwaltungssitzung koppeln, dann im Benutzerkonto einen Scanauftrag starten und ausdrücklich speichern. Die Kartenübersicht/manuelle Zuordnung funktioniert auf der bisherigen HTTP-Testinstallation; automatische Readerkopplung verlangt Portal-HTTPS. Die Kopplung ersetzt keine mTLS-Station und bucht keine Anwesenheit. [Einrichtung und Abnahmeplan](NFC-und-Anwesenheit.md#reader-für-die-verwaltungszuordnung-verbinden). Kein realer Dienst, Autostart oder Zertifikatsbestand verändert.
 
 Aktueller Stand vom 8. Dezember 2026, Version 0.5.20: **CR393** und **CR392AC** sind vorhanden. Der CR393 ist am Windows-11-PC angeschlossen. Direkter PC/SC-Zugriff über den neuen Lesedienst ist mit einem Tag bestätigt (7 Byte UID, bei drei Sekunden Dauerauflage genau ein Scan). NFC Tools wurde vorher geschlossen; Codex hat keinen zusätzlichen Treiber installiert. Der zweite Tag, CR392AC und die vollständige Terminalbuchung sind offen. Für die Entwicklung zunächst den bestehenden Windows-Anschluss verwenden; endgültigen Terminalanschluss weiterhin gesondert klären. [Lesedienst, lokale Diagnose und Prüfplan](NFC-und-Anwesenheit.md#pcsc-reader-unter-windows-und-linux-0520) beschreiben den Ablauf.
 

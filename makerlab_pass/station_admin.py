@@ -73,60 +73,6 @@ def station_settings():
         terminal_enabled=current_app.config["MAKERLAB_CONFIG"]["terminal"]["enabled"])
 
 
-@bp.route("/admin/accounts/<int:account_id>/cards", methods=["GET", "POST"])
-@require_permission("nfc.manage")
-def account_cards(account_id):
-    target = target_account(account_id)
-    if request.method == "POST":
-        try:
-            if request.form.get("action") == "assign":
-                digest = uid_digest(current_app.config["MAKERLAB_CONFIG"], request.form.get("uid", ""))
-                tag = g.db.scalar(select(NfcTag).where(NfcTag.uid_digest == digest))
-                if tag:
-                    if tag.person_id != target.person_id:
-                        old_owner = g.db.scalar(select(UserAccount).where(UserAccount.person_id == tag.person_id))
-                        if old_owner:
-                            target_account(old_owner.id)
-                        if tag.is_active or request.form.get("transfer") != "yes":
-                            raise ValueError("Block the card at its current account first, then explicitly confirm transfer.")
-                        old_person_id = tag.person_id
-                        tag.person_id, tag.is_active, tag.label = target.person_id, True, text_value("label", 100, False)
-                        tag.revision += 1
-                        for scan in g.db.scalars(select(TerminalScan).where(TerminalScan.tag_id == tag.id)):
-                            scan.expires_at = 0
-                        audit("nfc.transferred", target.id, changes={"tag_id": tag.id, "old_person_id": old_person_id, "new_person_id": target.person_id})
-                    else:
-                        raise ValueError("This card is already assigned. Use its explicit activation control.")
-                else:
-                    tag = NfcTag(person_id=target.person_id, uid_digest=digest, label=text_value("label", 100, False))
-                    g.db.add(tag)
-                    g.db.flush()
-                    audit("nfc.assigned", target.id, changes={"tag_id": tag.id})
-            elif request.form.get("action") == "toggle":
-                tag = get(NfcTag, number("tag_id", 1, 999999999))
-                if tag.person_id != target.person_id:
-                    abort(404)
-                if number("revision", 1, 999999999) != tag.revision:
-                    abort(409)
-                tag.is_active = not tag.is_active
-                tag.revision += 1
-                if not tag.is_active:
-                    for session in g.db.scalars(select(TerminalSession).where(TerminalSession.tag_id == tag.id)):
-                        g.db.delete(session)
-                audit("nfc.activated" if tag.is_active else "nfc.blocked", target.id, changes={"tag_id": tag.id})
-                for scan in g.db.scalars(select(TerminalScan).where(TerminalScan.tag_id == tag.id)):
-                    scan.expires_at = 0
-            else:
-                abort(400)
-        except ValueError as error:
-            flash(str(error), "error")
-        else:
-            flash("Card assignment updated. Card scans alone do not authenticate staff.")
-        return redirect(url_for("accounts.account_cards", account_id=target.id))
-    return render_template("stations/cards.html", target=target, person=get(Person, target.person_id),
-        cards=g.db.scalars(select(NfcTag).where(NfcTag.person_id == target.person_id).order_by(NfcTag.id)).all())
-
-
 @bp.route("/attendance", methods=["GET", "POST"])
 @require_permission("attendance.own")
 def attendance_overview():

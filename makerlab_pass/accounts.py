@@ -224,6 +224,11 @@ def profile_values(existing=None):
     result["person_group"] = request.form.get("person_group", "")
     if result["person_group"] not in {"student", "employee", "external"}:
         raise ValueError("Select a person group.")
+    if existing and existing.person_group != result['person_group'] and result['person_group'] != 'employee':
+        from .station_models import NfcTag
+        active_cards = g.db.scalars(select(NfcTag.id).where(NfcTag.person_id == existing.id, NfcTag.is_active.is_(True))).all()
+        if len(active_cards) > 1:
+            raise ValueError("Block additional cards before changing to a person group with a one-card limit.")
     birthday = request.form.get("date_of_birth", "")
     try:
         result["date_of_birth"] = date.fromisoformat(birthday) if birthday else None
@@ -275,6 +280,10 @@ def begin_request():
     # last-admin checks remain atomic with multiple SQLite/Gunicorn workers.
     g.db.connection()
     g.permission_revision, g.permission_policy = load_policy(g.db)
+    from .nfc_cards import READER_API
+    if request.endpoint in READER_API:
+        # Narrow machine endpoints authenticate their own ephemeral bearer and reject cookies/origins.
+        return
     if "csrf" not in cookie:
         cookie["csrf"] = secrets.token_urlsafe(32)
     raw = cookie.get("account_session")
@@ -289,7 +298,7 @@ def begin_request():
                 cookie.pop("account_session", None)
             else:
                 g.account, g.auth_session = account, row
-                if request.endpoint not in {"accounts.chat_updates", "accounts.chat_unread", "accounts.avatar_image"}:
+                if request.endpoint not in {"accounts.chat_updates", "accounts.chat_unread", "accounts.avatar_image", "accounts.nfc_scan_status"}:
                     row.last_seen_at = now()
     if request.method == "POST":
         form = request.form

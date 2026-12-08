@@ -11,7 +11,7 @@
 {% set team_chat = ready_account and account.role != 'participant' and can('chat.contact') %}
 {% set messages_page = request.path == '/messages' or request.path.startswith('/messages/') %}
 {% set team_messages_page = messages_page and team_chat and (team if team is defined else (request.args.get('team') == '1' or (request.endpoint == 'accounts.chat_inbox' and request.args.get('scope') != 'own'))) %}
-{% set admin_menu = ready_account and (accounts_menu or settings_menu or can('training.manage') or can('certificates.review') or can('expiry.view') or can('attendance.view') or team_chat) %}
+{% set admin_menu = ready_account and (accounts_menu or settings_menu or can('training.manage') or can('certificates.review') or can('expiry.view') or can('attendance.view') or can('nfc.manage') or team_chat) %}
 <nav class="wrap account-nav" aria-label="{{ _('Main') }}">
   <div class="account-menu-row"{% if account %} role="group" aria-labelledby="personal-menu-heading"{% endif %}>
     {% if account %}<span class="menu-row-label" id="personal-menu-heading">{{ _('Personal') }}</span>{% endif %}
@@ -35,6 +35,7 @@
     <span class="menu-row-label" id="admin-menu-heading">{{ _('Administration') }}</span>
     <div class="account-menu-items" data-menu-admin>
 {% if accounts_menu %}{{ item('accounts.administration', 'Accounts', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M18 4a4 4 0 0 1 0 7 M22 21v-2a4 4 0 0 0-3-4', request.path == '/admin' or request.path.startswith('/admin/accounts/')) }}{% endif %}
+{% if can('nfc.manage') %}{{ item('accounts.nfc_cards_overview', 'Manage NFC cards', 'M3 5h18v14H3Z M6 9h4v4H6Z M14 9h4 M14 13h4', request.path.startswith('/admin/nfc-')) }}{% endif %}
 {% if can('training.manage') %}{{ item('accounts.training_administration', 'Manage modules', 'M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3Z M12 6v16', request.path.startswith('/admin/training')) }}{% endif %}
 {% if can('certificates.review') %}{{ item('accounts.certificate_review_list', 'Certificate review', 'M9 3H5v18h14V3h-4 M9 2h6v4H9Z M8 13l3 3 5-6', request.path == '/admin/certificates' or request.path.startswith('/admin/certificates/')) }}{% endif %}
 {% if can('expiry.view') %}{{ item('accounts.expiry_overview', 'Participant validity', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 7v5l3 2', request.endpoint == 'accounts.expiry_overview' and request.args.get('scope', 'own') != 'own', scope='team') }}{% endif %}
