@@ -1,7 +1,9 @@
 {% extends 'accounts/base.html' %}{% block title %}{{ _("Connect reader") }}{% endblock %}{% block content %}
 <div class="account-heading"><p class="eyebrow">{{ _("NFC cards") }}</p><h1>{{ _("Connect reader") }}</h1><a href="{{ url_for('accounts.nfc_cards_overview') }}">{{ _("Manage NFC cards") }}</a></div>
 <section class="form-card">
-{% if not transport %}<p class="notice">{{ _("Reader enrollment needs portal HTTPS. The current LAN HTTP installation supports manual assignment only.") }}</p>{% endif %}
+{% if not transport %}<p class="notice">{{ _("Use HTTPS or enable NFC reader HTTP test mode in Settings > General.") }}</p>{% endif %}
+{% if http_test_active %}<p class="notice">{{ _("HTTP reader test mode is active. Start the local reader with --http-test.") }}</p>{% endif %}
+{% if can('settings.system') %}<p><a href="{{ url_for('accounts.settings') }}#nfc-reader-test">{{ _("Configure reader test mode") }}</a></p>{% endif %}
 {% if reader %}<h2>{{ _("Connected reader") }}</h2><p>{{ reader.name }}</p><p>{{ _("The connection belongs to this signed-in session and expires after at most one hour. Reconnect after signing in again.") }}</p><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="disconnect"><button class="quiet">{{ _("Disconnect reader") }}</button></form>
 {% else %}<h2>{{ _("Pair your local reader") }}</h2><ol><li>{{ _("Start the local reader in enrollment mode using the setup guide.") }}</li><li>{{ _("Enter the pairing code shown by the reader. It is valid for five minutes.") }}</li><li>{{ _("Open the required account and choose Scan NFC card.") }}</li></ol><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="pair"><label>{{ _("Reader pairing code") }}<input name="code" maxlength="10" minlength="10" autocomplete="off" required></label><button class="button" {{ 'disabled' if not transport }}>{{ _("Connect reader") }}</button></form>{% endif %}
 </section>{% endblock %}

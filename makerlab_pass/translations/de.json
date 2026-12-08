@@ -1219,5 +1219,17 @@
   "Scan expired or card assignments changed. Start a new scan.": "Der Scan ist abgelaufen oder die Kartenzuordnungen wurden geändert. Starte einen neuen Scan.",
   "Block additional cards before changing to a person group with a one-card limit.": "Sperre zusätzliche Karten vor dem Wechsel zu einer Personengruppe mit nur einer erlaubten aktiven Karte.",
   "Previous": "Zurück",
-  "Next": "Weiter"
+  "Next": "Weiter",
+  "NFC reader HTTP test mode": "NFC-Reader im HTTP-Testbetrieb",
+  "Allow card enrollment without a certificate in the private homeoffice test network. Later, switch this off and use HTTPS.": "Kartenzuordnung ohne Zertifikat im privaten Homeoffice-Testnetz zulassen. Später ausschalten und HTTPS verwenden.",
+  "Changing this setting disconnects paired readers and cancels pending scans. Saved cards remain assigned.": "Eine Änderung trennt gekoppelte Reader und beendet offene Scans. Gespeicherte Kartenzuordnungen bleiben erhalten.",
+  "HTTP reader testing is available only in homeoffice mode with a private IPv4 portal address.": "Der HTTP-Readertest ist im Homeoffice-Modus mit privater IPv4-Portaladresse verfügbar.",
+  "Allow NFC readers in HTTP test mode": "NFC-Reader im HTTP-Testbetrieb zulassen",
+  "Save reader test mode": "Reader-Testbetrieb speichern",
+  "Use HTTPS or enable NFC reader HTTP test mode in Settings > General.": "HTTPS verwenden oder unter Einstellungen → Allgemein den NFC-Reader im HTTP-Testbetrieb freigeben.",
+  "HTTP reader test mode is active. Start the local reader with --http-test.": "Der HTTP-Readertest ist aktiv. Den lokalen Reader mit --http-test starten.",
+  "Configure reader test mode": "Reader-Testbetrieb einstellen",
+  "Settings changed. Reload the page and try again.": "Die Einstellungen wurden geändert. Seite neu laden und erneut versuchen.",
+  "HTTP reader testing requires homeoffice mode and a private IPv4 portal address.": "Der HTTP-Readertest benötigt den Homeoffice-Modus und eine private IPv4-Portaladresse.",
+  "NFC reader test settings saved. Reconnect readers after changing this setting.": "NFC-Reader-Testbetrieb gespeichert. Nach einer Änderung die Reader neu verbinden."
 }

@@ -23,6 +23,16 @@ class EnrollmentClientTest(TestCase):
         with self.assertRaises(ReaderError):
             NoRedirect().redirect_request(None, None, 302, '', {}, 'https://foreign.example')
 
+    def test_private_http_opt_in_header_on_all_machine_calls_and_https_not_downgraded(self):
+        client=EnrollmentClient('http://192.168.1.167:8080',http_test=True)
+        response=Mock(); response.__enter__=Mock(return_value=response); response.__exit__=Mock()
+        response.read.return_value=b'{"paired":true,"job_id":null}'
+        client.opener.open=Mock(return_value=response)
+        client.call('/api/nfc-reader/poll',{})
+        request=client.opener.open.call_args.args[0]
+        self.assertEqual(request.get_header('X-makerlab-http-test'),'1')
+        self.assertFalse(EnrollmentClient('https://portal.example.edu',http_test=True).http_test)
+
     def test_identical_immediate_retry_without_cookie_or_credentials_in_url(self):
         client=EnrollmentClient('https://portal.example.edu'); client.token='x'*43
         response=Mock(); response.__enter__=Mock(return_value=response); response.__exit__=Mock()

@@ -205,7 +205,7 @@ class NfcEnrollmentTest(TestCase):
     def test_http_lan_is_rejected_without_affecting_manual_assignment(self):
         self.app.config['MAKERLAB_CONFIG']['public_url']='http://192.168.1.167:8080'
         self.login(); target=self.add_account()
-        self.assertIn('Reader enrollment needs portal HTTPS',self.client.get(f'/admin/accounts/{target}/cards').text)
+        self.assertIn('Use HTTPS or enable NFC reader HTTP test mode',self.client.get(f'/admin/accounts/{target}/cards').text)
         self.assertEqual(self.device_call('pair',{'name':'x'}).status_code,403)
         self.manual(target); self.assertEqual(len(self.active(target)),1)
 

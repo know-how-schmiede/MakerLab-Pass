@@ -13,7 +13,7 @@ from flask import abort, current_app, flash, g, jsonify, redirect, render_templa
 from sqlalchemy import delete, select
 
 from .accounts import (bp, audit, can, digest, ensure_permission, require_permission,
-                       target_account, now, limit, setting, account_setup_complete)
+                       target_account, now, limit, setting, set_setting, account_setup_complete)
 from .certificate_routes import visible_accounts
 from .models import AccountSession, Person, UserAccount
 from .nfc_models import NfcReaderLink, NfcEnrollment
@@ -23,17 +23,60 @@ from .training import text_value
 from .i18n import gettext as _
 
 READER_API = {'accounts.nfc_reader_pair', 'accounts.nfc_reader_poll', 'accounts.nfc_reader_capture'}
+HTTP_TEST_KEY = 'nfc_reader_http_test'
+
+
+def http_test_settings():
+    value = setting(HTTP_TEST_KEY) or {}
+    return {'revision': value.get('revision', 0), 'enabled': value.get('enabled') is True}
+
+
+def private_http_portal():
+    config = current_app.config['MAKERLAB_CONFIG']
+    url = urlsplit(config['public_url'])
+    try:
+        address = ipaddress.IPv4Address(url.hostname)
+    except ipaddress.AddressValueError:
+        return False
+    return config['mode'] == 'homeoffice' and url.scheme == 'http' and any(
+        address in ipaddress.IPv4Network(network)
+        for network in ('10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '127.0.0.0/8'))
 
 
 def enrollment_transport():
     config = current_app.config['MAKERLAB_CONFIG']
     url = urlsplit(config['public_url'])
-    # Loopback is exclusively for isolated synthetic tests, not LAN HTTP deployment.
     try:
         loopback = ipaddress.ip_address(url.hostname).is_loopback
     except ValueError:
         loopback = False
-    return config['mode'] == 'production' or (config['mode'] == 'homeoffice' and loopback)
+    return (config['mode'] == 'production' and url.scheme == 'https') or (
+        private_http_portal() and (loopback or http_test_settings()['enabled']))
+
+
+@bp.post('/admin/settings/nfc-reader-http-test')
+@require_permission('settings.system')
+def nfc_http_test_settings():
+    current = http_test_settings()
+    revision = request.form.get('revision', '')
+    if len(request.form.getlist('revision')) != 1 or not re.fullmatch(r'[0-9]{1,12}', revision):
+        abort(400)
+    if int(revision) != current['revision']:
+        abort(409, _('Settings changed. Reload the page and try again.'))
+    values = request.form.getlist('enabled')
+    if values not in ([], ['yes']):
+        abort(400)
+    enabled = values == ['yes']
+    if enabled and not private_http_portal():
+        abort(400, _('HTTP reader testing requires homeoffice mode and a private IPv4 portal address.'))
+    if current['enabled'] != enabled:
+        with g.db.begin_nested():
+            set_setting(HTTP_TEST_KEY, {'revision': current['revision']+1, 'enabled': enabled})
+            # Switching transport policy discards ephemeral credentials and pending previews.
+            g.db.execute(delete(NfcReaderLink))
+            audit('nfc.http_test_changed', changes={'enabled': enabled, 'revision': current['revision']+1})
+    flash('NFC reader test settings saved. Reconnect readers after changing this setting.')
+    return redirect(url_for('accounts.settings')+'#nfc-reader-test')
 
 
 def cleanup():
@@ -186,7 +229,8 @@ def account_cards(account_id):
     cards = cards_for(target)
     return render_template('stations/cards.html', target=target, person=g.db.get(Person, target.person_id),
         cards=cards, active_cards=[card for card in cards if card.is_active], card_limit=card_limit(target),
-        cards_ticket=cards_ticket(target), reader=linked_reader(), transport=enrollment_transport())
+        cards_ticket=cards_ticket(target), reader=linked_reader(), transport=enrollment_transport(),
+        http_test_active=private_http_portal() and http_test_settings()['enabled'])
 
 
 @bp.get('/admin/nfc-cards')
@@ -242,12 +286,17 @@ def nfc_reader_settings():
         else:
             abort(400)
         return redirect(url_for('accounts.nfc_reader_settings'))
-    return render_template('stations/reader.html', reader=reader, transport=enrollment_transport())
+    return render_template('stations/reader.html', reader=reader, transport=enrollment_transport(),
+        http_test_active=private_http_portal() and http_test_settings()['enabled'])
 
 
 def reader_body():
     if not enrollment_transport():
         abort(403)
+    url = urlsplit(current_app.config['MAKERLAB_CONFIG']['public_url'])
+    if url.scheme == 'http' and not ipaddress.ip_address(url.hostname).is_loopback:
+        if request.headers.get('X-MakerLab-HTTP-Test') != '1':
+            abort(403)
     if (request.headers.get('X-MakerLab-Enrollment') != '1' or request.headers.get('Origin')
             or request.headers.get('Cookie') or not request.is_json):
         abort(403)

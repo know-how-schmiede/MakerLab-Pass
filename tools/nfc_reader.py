@@ -134,9 +134,10 @@ def main(argv=None):
     mode.add_argument('--diagnose', action='store_true', help='Nur lokal lesen; keine Serververbindung')
     mode.add_argument('--config', help='Lokale TOML-Datei fuer mTLS-Scanuebermittlung')
     mode.add_argument('--enroll', action='store_true', help='Karten im Benutzerkonto zuordnen; getrennt von Terminalbuchungen')
-    parser.add_argument('--portal-url', help='HTTPS-Ursprung des Verwaltungsportals fuer --enroll')
+    parser.add_argument('--portal-url', help='Ursprung des Verwaltungsportals fuer --enroll')
     parser.add_argument('--ca-bundle', help='Lokale CA-Datei fuer die Portal-HTTPS-Verbindung')
     parser.add_argument('--local-test', action='store_true', help='Isolierter Loopback-HTTP-Test fuer --enroll')
+    parser.add_argument('--http-test', action='store_true', help='Privater HTTP-Testbetrieb; zusaetzlich im Backend freigeben')
     parser.add_argument('--reader', help='Vollstaendiger PC/SC-Name der kontaktlosen Schnittstelle')
     parser.add_argument('--show-uid', action='store_true', help='UID nur zur lokalen Kartenzuordnung anzeigen')
     parser.add_argument('--once', action='store_true', help='Nach einem erfolgreichen Scan beenden')
@@ -150,7 +151,7 @@ def main(argv=None):
         parser.error('--timeout muss groesser als null sein')
     if args.enroll and (not args.portal_url or args.once):
         parser.error('--enroll benoetigt --portal-url und laeuft ohne --once')
-    if not args.enroll and (args.portal_url or args.ca_bundle or args.local_test):
+    if not args.enroll and (args.portal_url or args.ca_bundle or args.local_test or args.http_test):
         parser.error('Portaloptionen sind nur mit --enroll erlaubt')
 
     try:
@@ -166,7 +167,7 @@ def main(argv=None):
         if args.enroll:
             from tools.nfc_enrollment import EnrollmentClient, run_enrollment
             return run_enrollment(backend, args.reader,
-                EnrollmentClient(args.portal_url, args.ca_bundle, args.local_test),
+                EnrollmentClient(args.portal_url, args.ca_bundle, args.local_test, args.http_test),
                 lambda message: print(message, flush=True))
         if args.config:
             with open(args.config, 'rb') as source:

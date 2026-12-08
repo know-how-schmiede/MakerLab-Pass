@@ -26,8 +26,9 @@ def main():
                 account.ui_language='de'
             db.commit()
         fixture.app.config['MAKERLAB_CONFIG']['account_mail']['transport']='disabled'
-        # Metadata never gets forwarded to a network host; only this fixture accepts loopback HTTP.
-        fixture.app.config['MAKERLAB_CONFIG']['public_url']='http://127.0.0.1:8772'
+        # A synthetic LAN origin exercises HTTP policy; the fixture still listens only on loopback.
+        fixture.app.config['MAKERLAB_CONFIG']['public_url']=(
+            'http://192.168.10.20:8080' if '--http-test-fixture' in sys.argv else 'http://127.0.0.1:8772')
         fixture.app.run(host='127.0.0.1',port=8772,debug=False,use_reloader=False)
     finally:
         fixture.doCleanups()

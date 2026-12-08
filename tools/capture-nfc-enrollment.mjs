@@ -6,6 +6,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 const version=(await readFile('version.py','utf8')).match(/__version__ = "([^"]+)"/)[1];
 const origin='http://127.0.0.1:8772';
+const httpTest=process.argv.includes('--http-test');
 const profile=await mkdtemp(path.join(os.tmpdir(),'makerlab-nfc-enroll-'));
 const chrome=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',[
   '--headless=new','--disable-gpu','--no-first-run','--disable-extensions',
@@ -55,11 +56,21 @@ try{
   const page=await newPage();
   const machine=async(endpoint,body={},token)=>{
     const response=await fetch(origin+'/api/nfc-reader/'+endpoint,{method:'POST',
-      headers:{'Content-Type':'application/json','X-MakerLab-Enrollment':'1',...(token?{'Authorization':'Bearer '+token}:{})},body:JSON.stringify(body)});
+      headers:{'Content-Type':'application/json','X-MakerLab-Enrollment':'1',...(httpTest?{'X-MakerLab-HTTP-Test':'1'}:{}),...(token?{'Authorization':'Bearer '+token}:{})},body:JSON.stringify(body)});
     assert.ok(response.ok,`Machine endpoint ${endpoint}: ${response.status}`);
     return response.json();
   };
   await page.login(1);
+  if(httpTest){
+    const denied=await fetch(origin+'/api/nfc-reader/pair',{method:'POST',headers:{'Content-Type':'application/json','X-MakerLab-Enrollment':'1','X-MakerLab-HTTP-Test':'1'},body:JSON.stringify({name:'Disabled test reader'})});
+    assert.equal(denied.status,403);
+    await page.visit(origin+'/admin/settings');
+    assert.equal(await page.evaluate(`document.querySelector('#nfc-reader-test [name=enabled]').checked`),false);
+    await page.capture('http-off');
+    await page.submit('#nfc-reader-test form',{enabled:true});
+    await page.waitFor(`document.querySelector('#nfc-reader-test [name=enabled]').checked`);
+    await page.capture('http-on');
+  }
   await page.visit(origin+'/admin/nfc-cards');await page.capture('register');
   assert.equal(await page.evaluate(`document.querySelector('nav [aria-current="page"]').textContent.includes('NFC-Karten verwalten')`),true);
   const paired=await machine('pair',{name:'Synthetic Contactless Reader'});
@@ -120,6 +131,16 @@ try{
   await page.command('Emulation.setScriptExecutionDisabled',{value:false});
   await page.visit(origin+'/admin/nfc-cards?q=Neue');
   assert.ok(await page.evaluate(`document.querySelector('main').textContent.includes('Gefundene Karten: 1')`));
+  if(httpTest){
+    await page.visit(origin+'/admin/settings');
+    await page.submit('#nfc-reader-test form',{enabled:false});
+    await page.waitFor(`!document.querySelector('#nfc-reader-test [name=enabled]').checked`);
+    const revoked=await fetch(origin+'/api/nfc-reader/poll',{method:'POST',headers:{'Content-Type':'application/json','X-MakerLab-Enrollment':'1','X-MakerLab-HTTP-Test':'1','Authorization':'Bearer '+paired.token},body:'{}'});
+    assert.equal(revoked.status,403);
+    await page.visit(origin+'/admin/accounts/3/cards');
+    assert.ok(await page.evaluate(`document.querySelector('main').textContent.includes('Aktive Karten: 3 von 3')`));
+    console.log('Verified HTTP backend switch: default off, explicit enable, full enrollment flow and revoke on disable with saved cards preserved.');
+  }
   console.log('Verified: pairing, confirmation cancel/accept, explicit replacement, three employee cards, offline UID removal, native fallback and register filter.');
 } finally {
   for(const socket of sockets)socket.close();

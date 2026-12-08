@@ -975,9 +975,11 @@ def settings():
     counts = {}
     for status in ("queued", "sending", "failed"):
         counts[status] = len(g.db.scalars(select(AccountMail.id).where(AccountMail.status == status)).all())
+    from .nfc_cards import http_test_settings, private_http_portal
     return render_profile("accounts/settings.html", domains=", ".join(hosts),
         idle_minutes=setting("idle_minutes"), session_hours=setting("session_hours"),
-        mail_enabled=mail_available(), mail_counts=counts)
+        mail_enabled=mail_available(), mail_counts=counts,
+        nfc_http_test=http_test_settings(), nfc_http_available=private_http_portal())
 
 
 @bp.route("/admin/settings/permissions", methods=["GET", "POST"])

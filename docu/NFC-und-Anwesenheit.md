@@ -55,9 +55,21 @@ Das dauerhafte Kartenregister enthält weiterhin nur den HMAC-Prüfwert. Für di
 
 ### Reader für die Verwaltungszuordnung verbinden
 
-Die Kopplung gehört zur **Arbeitsplatzverwaltung**, getrennt von der mTLS-Terminalstation für Anwesenheitsbuchungen. Sie benötigt das bestehende NFC-Verwaltungsrecht und den jeweiligen Kontozugriff. Das Portal muss per **HTTPS** erreichbar sein. Die vom Nutzer bestätigte LAN-HTTP-Testinstallation unterstützt manuelle Zuordnung und Kartenübersicht; automatischer Readerbetrieb wird dort erkennbar abgewiesen. Ein HTTP-Test ist ausschließlich in einer isolierten Loopback-Testumgebung möglich. Kein Browser-Flag oder Abschalten der Zertifikatsprüfung ist erforderlich.
+Die Kopplung gehört zur **Arbeitsplatzverwaltung**, getrennt von der mTLS-Terminalstation für Anwesenheitsbuchungen. Sie benötigt das bestehende NFC-Verwaltungsrecht und den jeweiligen Kontozugriff. Der Nutzer legt für den ersten Testbetrieb ausdrücklich **HTTP ohne Zertifikat** fest. Dafür unter **Einstellungen → Allgemein → NFC-Reader im HTTP-Testbetrieb** als System-Admin **NFC-Reader im HTTP-Testbetrieb zulassen** aktivieren und speichern. Danach den Reader mit `--http-test` starten. Ein Zertifikat ist für diesen Test nicht erforderlich. Der Schalter beginnt ausgeschaltet und gilt im vorhandenen `homeoffice`-Modus für explizite private IPv4-Adressen (10/8, 172.16/12, 192.168/16 oder Loopback); öffentliche Adressen und Hostnamen werden nicht als HTTP-Testziel akzeptiert.
 
-Auf dem Windows-PC NFC Tools schließen und den Reader starten. Den folgenden Platzhalter durch den tatsächlich eingerichteten Portal-HTTPS-Ursprung ersetzen; es ist keine bestätigte Betriebsadresse:
+![HTTP-Testbetrieb im Backend eingeschaltet, synthetische Testumgebung](screenshots/nfc-enroll-http-on-desktop.png)
+
+Für die bisher im Projekt bestätigte Testadresse im PowerShell-Projektverzeichnis, nach Aktualisierung von Server und Readercheckout auf den korrigierten Stand 0.5.21:
+
+```powershell
+.\.venv\Scripts\python.exe tools/nfc_reader.py --enroll --http-test --portal-url http://192.168.1.167:8080 --reader "Generic Contactless Card Reader 0"
+```
+
+Die Adresse ist der dokumentierte Homeoffice-Testserver dieses Projekts; bei abweichender Installation die tatsächlich eingerichtete private IPv4-Adresse verwenden. Auch der kontaktlose Readername muss der lokalen Auflistung entsprechen. Das Readerprogramm sendet bei dieser Startoption zusätzlich die ausdrückliche HTTP-Testkennzeichnung. Serverfreigabe und Readeroption müssen beide passen. Nach dem Start den Code wie unten beschrieben im Backend eingeben und die Karte im Konto zuordnen.
+
+Änderungen am HTTP-Schalter benötigen `settings.system`, CSRF und den aktuellen Einstellungsstand. Sie werden mit Audit gespeichert und trennen bestehende Readerkopplungen samt offenen Scanaufträgen; gespeicherte Karten bleiben erhalten. Unverändertes Speichern trennt nichts. Beim späteren Wechsel zu HTTPS den Testschalter ausschalten, Reader neu koppeln und `--http-test` aus dem Aufruf entfernen. Der Produktionsmodus erhält keine HTTP-Freigabe. Schema bleibt 0018; die Einstellung liegt in der vorhandenen `system_settings`-Tabelle. Ein isolierter Loopback-Fixturetest ist weiterhin separat über `--local-test` möglich.
+
+Auf dem Windows-PC NFC Tools schließen und den Reader starten. Für den späteren HTTPS-Betrieb den folgenden Platzhalter durch den tatsächlich eingerichteten Portal-HTTPS-Ursprung ersetzen; es ist keine bestätigte Betriebsadresse:
 
 ```powershell
 .\.venv\Scripts\python.exe tools/nfc_reader.py --list-readers
@@ -231,7 +243,7 @@ Aufruf: `python3 tools/terminal_reader.py --config /eigener/pfad/reader.toml`. D
 
 | Prüfung | Lokaler Nachweis | Echter LXC / Hardware |
 |---|---|---|
-| Kartenausgabe und Übersicht 0.5.21 | 339 Pythonprüfungen einschließlich 19 neuer Fach-/Migrations-/Konkurrenzfälle und sieben Readerclientfälle, 27 Betriebs-/Kioskprüfungen; Browser bei 1440/390 px: Kopplung, Abbruch/Bestätigung, Ersatz, drei Mitarbeitendenkarten, Offline-Entfernung der UID, native Bestätigung ohne JavaScript, Suche | HTTPS-Einrichtung, Kopplung des echten Windows-Readers und Nutzerabnahme des vollständigen Zuordnungswegs offen; tatsächlicher Server bleibt laut Nutzer HTTP |
+| Kartenausgabe und Übersicht 0.5.21 | Vor HTTP-Korrektur vollständige 339 Pythonprüfungen und 27 Betriebs-/Kioskprüfungen; Korrektur mit gezielten NFC-/Client-/Konten-/Sprachprüfungen und HTTP-Browser bei 1440/390 px: Schalter aus/an, Kopplung, vollständige Zuordnung, Sperre beim Ausschalten, gespeicherte Karten erhalten | Reales Update auf korrigierten Stand, Aktivierung des HTTP-Schalters, echte Readerkopplung und Nutzerabnahme offen; HTTPS ist für den ersten freigegebenen HTTP-Test nicht erforderlich |
 | Direkte PC/SC-Anbindung 0.5.20 | 16 synthetische Prüfungen für APDU/Status/Länge, Freigabe der Verbindung, Readerwahl, CLI, Datenschutz, Scan-Deduplizierung, Fehler und mTLS-Übergabe | CR393 am Windows-11-PC: PC/SC erkannt, aufgelegter Tag mit 7 Byte UID gelesen, über 3 Sekunden genau ein Scan; zweiter Tag, CR392AC, echte Wiederansteck-/Neustarttests und Ende-zu-Ende-Buchung offen |
 | Kommen/Gehen, Wiederholung, fehlende Ankunft und parallele Buchung | Automatisiert und im Browser; kein Flipflop und höchstens ein offener Besuch | Nutzerabnahme offen |
 | Karten, Sperre, Transfer, fremde Konten und geschützte System-Admins | Serverrechte, HMAC und direkte Aufrufe geprüft | Reader, reale UIDs und organisatorische Kartenausgabe offen |
