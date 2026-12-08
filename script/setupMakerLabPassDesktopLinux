@@ -19,7 +19,7 @@ printf 'Keine Portalfunktionen oder Autostarteintraege werden dabei eingerichtet
 [[ $mode == --apply ]] || { printf 'Vorschau; keine Aenderung.\n'; exit 0; }
 [[ $EUID -eq 0 ]] || { printf 'Schreibenden Lauf mit sudo ausfuehren.\n' >&2; exit 1; }
 source /etc/os-release
-[[ $ID == debian || $ID == ubuntu || ${ID_LIKE:-} == *debian* ]] || { printf 'Dieses Setup unterstuetzt Debian/Ubuntu.\n' >&2; exit 1; }
+[[ $ID == debian || $ID == ubuntu || $ID == zorin || ${ID_LIKE:-} == *debian* || ${ID_LIKE:-} == *ubuntu* ]] || { printf 'Dieses Setup unterstuetzt Debian/Ubuntu/Zorin OS.\n' >&2; exit 1; }
 rule=/etc/polkit-1/rules.d/49-makerlab-desktop-reader.rules
 [[ ! -L $rule ]] || { printf 'Symbolische Regeldatei abgewiesen.\n' >&2; exit 1; }
 read -r -p 'Reader-Unterstuetzung fuer dieses Desktop-Konto einrichten? JA/nein: ' confirmation

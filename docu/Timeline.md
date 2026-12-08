@@ -2,9 +2,23 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.0
+**Aktuelle Version:** 0.6.1
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 8. Dezember 2026 — Version 0.6.1 — eigenes Paket für Zorin OS 18.2
+
+- Nutzer beauftragt zusätzliche Zorin-App als 0.6.1. [Zorin dokumentiert Ubuntu 24.04 als Basis von OS 18](https://help.zorin.com/docs/apps-games/install-apps/); eigenen x86_64-Build auf Python 3.12/glibc 2.39 erstellt. Das ältere Ubuntu-26.04-Paket wird nicht umbenannt und bleibt unverändert erhalten. Docker Desktop für isolierten Paketbau gestartet; keine globalen App-/Readerpakete auf dem Nutzerrechner installiert.
+- DEB-Installation unter /opt/makerlab-pass-terminal mit validiertem Menüeintrag, ergänzter Qt-Desktop-ID/WM_CLASS und passendem Grafik-/Reader-Abhängigkeitssatz. Zusätzlich TAR.GZ und SHA256-Prüfsummen; reproduzierbares Docker-Buildrezept und Paketierungstool ergänzt, private Projektdateien vom Buildkontext ausgeschlossen. Reader-Setup erkennt Zorin explizit. Keine Benutzer-Schlüssel, Autostarteinträge oder Kontodaten im Paket.
+- 37 GUI-/Readerprüfungen auf der Ubuntu-24.04-Basis und 51 gezielte Windows-Desktop-/Reader-/Serverprüfungen erfolgreich. Native Paketprüfung, tatsächliche DEB-Probeinstallation ausschließlich im Buildcontainer und unprivilegierter App-Start ohne Netzwerk/Readerzugriff erfolgreich. Alle enthaltenen ELF-Dateien auf glibc geprüft: maximal GLIBC_2.38, keine neueren Ubuntu-26.04-Abhängigkeiten; XCB-Bibliotheken vollständig aufgelöst. Bestätigte Reader-ID 2ce3:9567 im Basistreiber vorhanden.
+- Backend 0.6.0 oder neuer genügt; Schema 0019 und bestehende Karten/Anzeigeschlüssel unverändert. Keine neue Backend-API oder Migration. Allgemeine Nutzerabnahme von 0.6.0 erhalten; tatsächliche Zorin-Installation, Menü-/Readerbetrieb, Schlüsselbund und Anmelde-Autostart noch offen.
+- Zentrale Version und aktuelle Dokumentationsköpfe auf 0.6.1 gesetzt, Zorin-Anleitung und Roadmap ergänzt. Dokumentations-, Syntax- und Whitespaceprüfung erfolgreich; keine Veröffentlichung oder Installation auf dem echten Zorin-System vorgenommen.
+
+## 8. Dezember 2026 — Version 0.6.0 — Desktop-App im Nutzerbetrieb bestätigt
+
+- Nutzer bestätigt ausdrücklich: **„ok, die Desktop-App funktioniert“**. Allgemeine Funktion der ausgelieferten Desktop-App als erfolgreich im Nutzerbetrieb festgehalten; App nicht weiter pauschal als unabgenommen führen oder denselben Start erneut bestätigen lassen.
+- Konkrete Testplattform, Reader, Karten-/Namensanzeige, Dauerauflage/Abheben, gespeicherter Schlüssel nach Neustart und Anmelde-Autostart wurden in dieser Rückmeldung nicht einzeln genannt. Diese Nachweise und die genaue Backendrevision nicht daraus ableiten. Vorhandene Linux-Zielvorgabe bleibt Ubuntu 26.04 LTS.
+- Roadmap, Desktop-Anleitung, Arbeitsanweisung, README und lokale Testumgebungsnotiz fortgeschrieben. Keine Code-, Versions-, Paket- oder Schemaänderung erforderlich; Dokumentations- und Whitespaceprüfung erfolgreich.
 
 ## 8. Dezember 2026 — Version 0.6.0 — Desktop-Terminal für Windows und Linux umgesetzt
 

@@ -1,0 +1,69 @@
+# Desktop-Terminal für Zorin OS 18.2
+
+[README](../README.md) · [Desktop-App](Desktop-Terminal.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
+
+**Version:** 0.6.1 · **Stand:** 8. Dezember 2026
+
+Eigenes x86_64-Paket für das vom Nutzer gewünschte **Zorin OS 18.2**. Die offizielle [Zorin-Anleitung](https://help.zorin.com/docs/apps-games/install-apps/) nennt Ubuntu 24.04 als Basis von Zorin OS 18 und empfiehlt dafür gebaute DEB-Pakete. Dieser Build verwendet deshalb Ubuntu 24.04 mit glibc 2.39 und Python 3.12, nicht die neuere Ubuntu-26.04-Basis des bisherigen Pakets.
+
+## Installation mit Software
+
+1. **makerlab-pass-terminal_0.6.1_zorinos18.2_amd64.deb** auf den Zorin-Rechner kopieren.
+2. Datei doppelt anklicken und über Software installieren. Das normale Zorin-Benutzerpasswort wird für die Installation benötigt.
+3. Im Zorin-Menü **MakerLab Pass Terminal** öffnen, als normaler Benutzer.
+4. Reader direkt an diesem Rechner anschließen. Unter Einstellungen den Server, die kontaktlose Schnittstelle und den Stations-Anzeigeschlüssel wählen und Verbindung prüfen.
+
+Alternativ im Ordner der heruntergeladenen Datei:
+
+```bash
+sudo apt install ./makerlab-pass-terminal_0.6.1_zorinos18.2_amd64.deb
+```
+
+APT installiert die benötigten PC/SC-/CCID-, Schlüsselbund- und Grafikbibliotheken. Python und Qt sind im App-Paket enthalten. Das Paket startet die App nicht als root und legt keine Benutzer-Schlüssel oder Autostarteinträge während der Installation an.
+
+## Entpackbares Paket
+
+Das zugehörige **MakerLabPassTerminal-0.6.1-zorinos18.2-x64.tar.gz** vollständig entpacken und im App-Ordner starten:
+
+```bash
+./MakerLabPassTerminal
+```
+
+Bei fehlender Reader-Unterstützung oder Berechtigungsfehlern einmalig die enthaltene Vorbereitung verwenden. Im DEB-Paket liegt dasselbe Setup unter **/opt/makerlab-pass-terminal/_internal/setup/**:
+
+```bash
+bash _internal/setup/setupMakerLabPassDesktopLinux --plan --user "$USER"
+sudo bash _internal/setup/setupMakerLabPassDesktopLinux --apply --user "$USER"
+```
+
+Den schreibenden Lauf bewusst mit JA bestätigen. Die Polkit-Regel gilt nur für das gewählte Desktop-Konto und ist ausdrücklich lesbar. Keine pauschale USB-Freigabe oder Rootgruppenmitgliedschaft erforderlich. Unter einem bereits vollständig eingerichteten Zorin-Desktop ist diese zusätzliche Vorbereitung möglicherweise nicht nötig; zuerst Reader suchen.
+
+Für eine DEB-Installation bei Bedarf den absoluten Pfad verwenden:
+
+```bash
+sudo bash /opt/makerlab-pass-terminal/_internal/setup/setupMakerLabPassDesktopLinux --apply --user "$USER"
+```
+
+## Einstellungen und Kompatibilität
+
+Bedienung entspricht der allgemein vom Nutzer bestätigten Desktop-App 0.6.0: F10 Einstellungen, F11 Fenster/Vollbild, Escape verlässt Vollbild. Anzeigeschlüssel im Desktop-Schlüsselbund speichern oder ohne Speicherung nur für diese Sitzung starten. Autostart ausdrücklich in der App aktivieren; er gilt bei Benutzeranmeldung. Kein Klartext-Fallback.
+
+Vorhandene Karten, Benutzer, Einstellungen und Anzeigeschlüssel bleiben nutzbar. Backend **0.6.0 oder neuer** reicht aus; diese Ergänzung benötigt kein neues Backend-API und keine Migration. Schema bleibt 0019. Die App zeigt Logo/Personenname und bucht keine Anwesenheit.
+
+Die DEB-Installation liegt unter **/opt/makerlab-pass-terminal** und stellt einen Zorin-Menüeintrag bereit. Konfiguration und Schlüssel liegen weiterhin im Benutzerprofil. Beim Wechsel von einer entpackten App auf DEB-Installation Autostart in den Einstellungen erneut speichern, damit der Pfad zur installierten App aktualisiert wird. Windows-/Ubuntu-26.04-Pakete von 0.6.0 werden nicht umbenannt oder überschrieben.
+
+## Paket reproduzieren
+
+Der Paketbau erfolgt isoliert mit Docker. Die Buildumgebung installiert ihre Abhängigkeiten ausschließlich im Ubuntu-24.04-Image. Projektgeheimnisse, virtuelle Umgebungen und bestehende Pakete sind vom Buildkontext ausgeschlossen.
+
+```bash
+docker build --file deployment/Dockerfile.desktop-zorin --target export --output type=local,dest=dist/zorin-0.6.1 .
+```
+
+Der Export enthält DEB, TAR.GZ und SHA256-Prüfsummen. Der Build führt GUI-/Readerprüfungen, Paketstart ohne Readerzugriff, Desktop-Dateivalidierung und eine Probeinstallation ausschließlich im Buildcontainer aus. Änderungen am echten Zorin-Rechner erfolgen erst bei dessen Installation.
+
+## Abnahme auf Zorin
+
+Installation und Menüstart, Readerliste, Schlüsselbund, Anzeige mit/ohne Karte, Abheben, USB-/Serverausfall und Anmeldung mit aktiviertem Autostart prüfen. Build-/Containerprüfungen auf der identischen Ubuntu-Basis sind keine reale Hardware- oder Desktop-Abnahme von Zorin OS 18.2. Die bestehende allgemeine Nutzerbestätigung von 0.6.0 bleibt erhalten.
+
+Lokaler Nachweis: 37 GUI-/Readerprüfungen auf Ubuntu 24.04 und 51 gezielte Prüfungen unter Windows erfolgreich. DEB-Probeinstallation im Buildcontainer und Paketstart auch als unprivilegierter Benutzer ohne Netzwerk erfolgreich. ELF-Abhängigkeiten maximal GLIBC_2.38, XCB-Bibliotheken aufgelöst, bestätigte Reader-ID 2ce3:9567 im Basistreiber enthalten. Keine gespeicherten App-Zugangsdaten im Archiv. Keine Installation oder Hardwareabnahme auf dem echten Zorin-Rechner ausgeführt.

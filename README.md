@@ -4,9 +4,11 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.6.0** · **Status: Windows/Linux desktop terminal implemented and locally checked; real app and operational acceptance open; email tests deferred**
+**Version: 0.6.1** · **Status: desktop 0.6.0 functionality confirmed; separate Zorin OS 18.2 package added, target-device acceptance open; email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
+
+Version **0.6.1** adds a dedicated **Zorin OS 18.2 x64** desktop build based on Ubuntu 24.04/glibc 2.39, with a DEB installer/menu entry and portable archive. Existing backend **0.6.0 or newer**, cards and display keys remain compatible; schema is still 0019. See the [Zorin installation guide](docu/ZorinOS-Terminal.md). Earlier Windows/Ubuntu-26.04 packages are preserved.
 
 Version **0.6.0** adds a native Python/PySide6 desktop terminal for **Windows and Linux**. Connect the reader directly to the app PC, select its contactless interface, and configure the server and display key in the GUI. Includes connection checks, OS-backed secret storage, full-screen/window modes and opt-in login autostart. The existing HTTP-test station API and card assignments are reused; the new status endpoint requires backend 0.6.0. Schema remains **0019**, with no new server dependency. Read-only card display does not book attendance. See the [desktop setup, packages and acceptance checklist](docu/Desktop-Terminal.md). The previously planned 0.6.0 audit/operations milestone moves to provisional 0.7.0 in the [Roadmap](docu/Roadmap.md).
 

@@ -2,13 +2,15 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.0 · **Stand:** 8. Dezember 2026
+**Aktuelle Version:** 0.6.1 · **Stand:** 8. Dezember 2026
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der echte SMTP-Test bleibt auf Nutzerwunsch auf später verschoben. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
 
-## Desktop-Terminal 0.6.0
+## Desktop-Terminal 0.6.x
 
 Nutzer beauftragt am 8. Dezember 2026 die plattformübergreifende Desktop-App ausdrücklich als **0.6.0**. Implementiert mit Python/PySide6: vorhandene Reader-/Serverlogik, native Einstellungen und Logo-/Personenanzeige. [Einrichtung, Pakete und Prüfplan](Desktop-Terminal.md). Das bisher unter 0.6.0 geplante Audit-/Betriebsmodul wird als vorläufiges Folgevorhaben **0.7.0** weitergeführt.
+
+**0.6.1** ergänzt auf ausdrücklichen Nutzerauftrag ein eigenes Paket für **Zorin OS 18.2 x64**. Bau auf Ubuntu 24.04/glibc 2.39 statt Ubuntu 26.04, DEB-Installation mit Menüeintrag und entpackbare Alternative. Bestehende Backend-Version 0.6.0, Karten und Stationsschlüssel bleiben kompatibel; Schema 0019 unverändert. [Zorin-Einrichtung](ZorinOS-Terminal.md). Allgemeine Nutzerbestätigung von 0.6.0 bleibt erhalten, Zorin-Installation und Hardwaretest sind getrennt abzunehmen.
 
 Windows und das vom Nutzer bestätigte **Ubuntu 26.04 LTS** sind Zielplattformen mit gemeinsamem App-Code und eigenen x86_64-Paketen. Native GUI-/Readerprüfungen laufen unter Windows und Ubuntu/WSL; unabhängige Hardware-, Schlüsselbund- und Anmelde-Autostartabnahme am späteren Linux-Kioskrechner bleibt erforderlich. Linux benötigt eine grafische Sitzung und einmalig PC/SC/CCID/Polkit, vorbereitet durch das mitgelieferte Debian-/Ubuntu-Setup.
 
@@ -60,14 +62,19 @@ Windows und das vom Nutzer bestätigte **Ubuntu 26.04 LTS** sind Zielplattformen
 | 0.5.20 | PC/SC-Lesedienst implementiert; CR393 teilweise an echter Hardware geprüft | Lokale Diagnose, ausdrückliche Readerwahl, UID-Lesen und Scan-Deduplizierung, optionale mTLS-Scanübermittlung ohne automatische Richtung | 16 synthetische Readerprüfungen erfolgreich; CR393 unter Windows 11 liest einen Tag mit 7 Byte UID und löst bei Dauerauflage nur einen Scan aus. Zweiter Tag, CR392AC, echte Ende-zu-Ende-Buchung und Wiederanlauf-/Linux-Abnahme offen |
 | 0.5.21 | NFC-Scan und persönliche Zuordnung einschließlich drei Karten am getesteten Admin-Konto vom Nutzer bestätigt; weitere Abnahme offen | Scan im Benutzerkonto mit Sicherheitsabfrage, ausdrücklichem Speichern und atomarem Ersatz; eine aktive Karte, bei Mitarbeitenden drei; zentrale Kartenübersicht; sitzungsgebundene Readerkopplung; Schema 0018 | Nutzer bestätigt echten HTTP-Test mit Scannen und gespeicherter Zuordnung sowie drei Karten am getesteten Admin-Konto. Ersatz/Sperre/Transfer, Grenzabweisung und Wiederanlauf separat offen; genaue Betriebsrevision/Schemaausgabe fehlen |
 | 0.5.22 | Terminal installiert; Linux-Reader und UID-Lesen bestätigt; sichtbare Anzeigeabnahme offen | Lokaler PC/SC-Dienst und Präsenzanzeige im Kiosk: Name bei bekannter Karte, Logo bei Abheben/Unbekannt/Fehler; read-only HTTP-Stationsschlüssel, gezielte USB-Freigabe und Kiosk-Erweiterung; Schema 0019 | Ursprüngliche lokale Suite 359 Pythonprüfungen plus ergänzte Fälle. Nutzer bestätigt CT131-Vorbereitung, Polkit-Reparatur, CR392AC-EU als Alcor-Link-Kontaktlosreader, 7-Byte-UID, erfolgreiche Readerkonfiguration und RDP-Zugang. Logo-/Personenanzeige und Wiederanlauffälle getrennt offen |
-| 0.6.0 | Desktop-App umgesetzt und lokal geprüft; reale App-Abnahme offen | Python/PySide6-Terminal für Windows/Linux, Einstellungen und Reader-/Serverprüfung, OS-Schlüsselbund, Vollbild und Anmelde-Autostart, nativer Paketbau; Anzeigezugang ohne Buchungen, Schema 0019 unverändert | Gemeinsame Logik und native GUI auf Windows/Ubuntu geprüft; Pakete und Setup gemäß Desktop-Anleitung. Reale Reader-/Schlüsselbund-/Autostartabnahme und gewünschte Linux-Zielumgebung gesondert bestätigen |
+| 0.6.0 | Allgemeine Desktop-App-Funktion vom Nutzer bestätigt; einzelne Betriebsnachweise offen | Python/PySide6-Terminal für Windows/Linux, Einstellungen und Reader-/Serverprüfung, OS-Schlüsselbund, Vollbild und Anmelde-Autostart, nativer Paketbau; Anzeigezugang ohne Buchungen, Schema 0019 unverändert | Gemeinsame Logik und native GUI auf Windows/Ubuntu geprüft; Nutzer bestätigt funktionierende Desktop-App. Testplattform und einzelne Karten-/Schlüsselbund-/Autostartfälle nicht separat benannt. Linux-Ziel Ubuntu 26.04 LTS bestätigt |
+| 0.6.1 | Eigenes Zorin-Zielpaket; reale Abnahme offen | Zorin OS 18.2 x64 auf Ubuntu-24.04-Basis, DEB mit Menüeintrag und TAR.GZ, vorhandene GUI-/Readerfunktionen; Backend ab 0.6.0, Schema 0019 | Paketbau, GUI-/Readerprüfungen, Desktop-Datei und isolierte Probeinstallation auf Ubuntu-Basis prüfen; echten Zorin-Menüstart, Reader, Schlüsselbund und Anmelde-Autostart gesondert bestätigen |
 | 0.7.0 | Geplant; bisher unter 0.6.0 vorgesehen | Audit-Ansicht mit Filtern; vertiefte Betriebsabnahme auf Basis der frühen Installations-/Updatetests: Skripte, Konsolenübersichten, mehrere Web-Worker und Sicherung/Wiederherstellung | Protokollzugriff geschützt; GitHub-Update ohne Benutzereingriff einschließlich Migration und Bereitschaft geprüft; Fehlerfälle und Wiederherstellung im LXC erprobt |
 | 0.9.0 | Geplant | Pilot mit Grundunterweisung, FDM und CO₂-Laser, einer Station und kleiner Testgruppe | Abnahmekriterien der Projektdokumentation sind geprüft; offene Punkte sind festgehalten |
 | 1.0.0 | Geplant | Für den vereinbarten Betrieb freigegebener Umfang und Betriebsdokumentation | Hochschule hat Inhalte, Zuständigkeiten und Betrieb abgestimmt; Pilotmängel sind behoben |
 
 Die Statusangaben unterscheiden lokale Prüfungen, bestätigten Nutzerbetrieb und noch offene Abnahmen. Die [Arbeitsanweisung für Codex](Arbeitsanweisung-Codex.md) enthält die ergänzenden Anforderungen und Prüfkriterien.
 
-## Aktueller Stand 0.6.0
+## Aktueller Stand 0.6.1
+
+Zorin OS 18.2 wird als zusätzliches Linux-Ziel mit eigener älterer Ubuntu-24.04-Buildbasis aufgenommen. Das bisherige Ubuntu-26.04-Binary wird nicht umbenannt oder als Zorin-kompatibel ausgegeben. Anleitung und reproduzierbares Docker-Buildrezept einschließlich DEB-Paketierung und Probeinstallation sind enthalten. Keine Backend-API-/Schemaänderung; tatsächliche Zorin-Abnahme separat offen.
+
+## Früherer Stand 0.6.0
 
 Native Desktop-App und eigene optionale Abhängigkeiten sind vom Server getrennt. Bestehende PC/SC-/Kartenanzeigelogik wiederverwendet; `/api/kiosk-display/status` prüft den eng begrenzten Stationsschlüssel ohne Karte. Keine neue Migration oder Serverbibliothek. Serverupdate 0.6.0 vor der App-Verbindungsprüfung vornehmen; bestehende Karten und Anzeigeschlüssel erhalten. Windows-/Linux-Start, Speicherung, Paketbau und noch offene reale Abnahmen in der [Desktop-Anleitung](Desktop-Terminal.md).
 

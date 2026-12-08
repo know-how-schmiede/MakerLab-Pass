@@ -443,6 +443,7 @@ def main(argv=None):
     app = QApplication.instance() or QApplication(sys.argv[:1])
     app.setOrganizationName('MakerLabPass')
     app.setApplicationName('MakerLabPassTerminal')
+    app.setDesktopFileName('makerlab-pass-terminal')
     app.setStyleSheet(STYLE)
     if args.smoke_test:
         # Import native PC/SC dependencies, but do not open a reader or key store.

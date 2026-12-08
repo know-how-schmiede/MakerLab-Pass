@@ -2,9 +2,13 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [NFC](NFC-und-Anwesenheit.md) · [Kiosk-LXC](Kiosk-Testterminal.md)
 
-**Version:** 0.6.0 · **Stand:** 8. Dezember 2026
+**Version:** 0.6.1 · **Stand:** 8. Dezember 2026
 
 Die Python-/Qt-App läuft auf Windows und Linux mit grafischer Sitzung. Der PC/SC-Reader steckt direkt am jeweiligen Rechner. Bestehende Konten und Karten bleiben im MakerPass-Server. Die App zeigt ohne nutzbare Karte das freigegebene MakerPass-Logo und bei bekannter Karte den Personennamen. Abheben, unbekannte/gesperrte Karte und Verbindungsfehler entfernen den Namen. Es wird keine Anwesenheit gebucht und keine UID dauerhaft gespeichert. Die bisherige Terminal-LXC-Installation kann bestehen bleiben.
+
+Ab **0.6.1** gibt es zusätzlich ein eigenes [Zorin-OS-18.2-Paket mit DEB-Installation](ZorinOS-Terminal.md), gebaut auf Ubuntu 24.04. Das bestehende Ubuntu-26.04-Paket von 0.6.0 nicht für Zorin verwenden. Die neue App bleibt mit Backend ab 0.6.0 kompatibel und benötigt keine neue Migration oder neuen Schlüssel.
+
+**Nutzerbestätigung vom 8. Dezember 2026:** Die Desktop-App funktioniert. Allgemeine Funktion im Nutzerbetrieb damit bestätigt. Welche Plattform und welche einzelnen Karten-/Schlüsselbund-/Autostartfälle getestet wurden, wurde nicht separat angegeben; die entsprechenden Detailprüfungen unten bleiben gesonderte Nachweise.
 
 ![Native Einstellungen mit synthetischem Reader und ohne Schlüssel](screenshots/desktop-terminal-settings.png)
 

@@ -36,11 +36,14 @@ for package in ('PySide6-Essentials', 'shiboken6', 'keyring', 'pyscard'):
             source = distribution(package).locate_file(file)
             if source.is_file():
                 datas.append((str(source), 'licenses/' + package + '/' + str(file.parent)))
-guide = Path(CONF['workpath']) / 'desktop-guide' / 'Desktop-Terminal.md'
-guide.parent.mkdir(parents=True, exist_ok=True)
-guide.write_text(''.join(line for line in (root / 'docu/Desktop-Terminal.md').read_text(encoding='utf-8').splitlines(keepends=True)
-                         if not line.startswith('[README]')), encoding='utf-8')
-datas.append((str(guide), 'documentation'))
+for name in ('Desktop-Terminal.md', 'ZorinOS-Terminal.md'):
+    source = root / 'docu' / name
+    if source.is_file():
+        guide = Path(CONF['workpath']) / 'desktop-guide' / name
+        guide.parent.mkdir(parents=True, exist_ok=True)
+        guide.write_text(''.join(line for line in source.read_text(encoding='utf-8').splitlines(keepends=True)
+                                 if not line.startswith('[README]')), encoding='utf-8')
+        datas.append((str(guide), 'documentation'))
 datas += [(str(source), 'documentation/screenshots') for source in (root / 'docu/screenshots').glob('desktop-terminal-*.png')]
 for source in (root / 'LICENSE',):
     if source.is_file():

@@ -1,18 +1,20 @@
-MakerLab Pass Desktop-Terminal 0.6.0
+MakerLab Pass Desktop-Terminal 0.6.1
 
 Windows: Den gesamten Ordner an einen festen Ort entpacken und
 MakerLabPassTerminal.exe starten. _internal muss daneben bleiben.
 
-Linux: Grafischen Desktop und lokalen USB-Reader verwenden. Das beigefuegte
-Linux-Binaerpaket ist auf Ubuntu 26.04 x86_64 / glibc 2.43 gebaut und geprueft.
-Fuer aeltere Distributionen aus Quellen starten oder dort neu bauen.
+Zorin OS 18.2: Das eigene Zorin-Paket ist auf Ubuntu 24.04 / glibc 2.39 gebaut.
+Die .deb-Datei per Doppelklick installieren und im Menue "MakerLab Pass Terminal"
+starten. Alternativ das passende Zorin-TAR.GZ vollstaendig entpacken und die
+ausfuehrbare Datei starten. Reader direkt am App-PC anschliessen.
+Das aeltere Ubuntu-26.04-Paket 0.6.0 ist nicht fuer Zorin bestimmt.
 Einmalige Reader-Vorbereitung unter Debian/Ubuntu, im entpackten App-Ordner:
   bash _internal/setup/setupMakerLabPassDesktopLinux --plan --user "$USER"
   sudo bash _internal/setup/setupMakerLabPassDesktopLinux --apply --user "$USER"
 Danach als normaler Desktop-Benutzer:
   ./MakerLabPassTerminal
 
-Backend regulär auf 0.6.0 aktualisieren. Vorhandene Karten und Stations-
+Backend 0.6.0 oder neuer verwenden. Vorhandene Karten und Stations-
 Anzeigeschluessel bleiben erhalten; keine neue Datenbankmigration.
 App-Einstellungen: Serveradresse, kontaktlose Schnittstelle, Stations-
 Anzeigeschluessel und privaten HTTP-Testbetrieb einstellen. Verbindung pruefen.
