@@ -6,6 +6,16 @@
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
 
+## 8. Dezember 2026 — Version 0.6.2 — nächster Schritt 0.6.3 festgelegt
+
+- Nutzer wählt für den nächsten Schritt ausdrücklich Variante 2: dauerhaft registrierte Erfassungsstation, zentral über die MakerPass-Webseite bedient; vorgesehene Umsetzungsversion 0.6.3. Entscheidung in Roadmap und Arbeitsanweisung gespeichert. Aktuell nur Planung, kein Beginn der Implementierung und keine Änderung der zentralen Version 0.6.2.
+- Stationsauswahl und Scanauftrag aus dem Benutzerkonto, ausdrückliche Zuordnungsbestätigung und Beibehaltung bestehender Kartenregeln als Planungsgrundlage festgehalten. Detailausgestaltung einschließlich reinem oder kombiniertem Stationsmodus bleibt vor Umsetzung zu konkretisieren.
+
+## 8. Dezember 2026 — Version 0.6.2 — neue Desktop-Anzeige im Nutzerbetrieb bestätigt
+
+- Nutzer bestätigt nach Backendupdate und Aufforderung zum Test der neuen App-Anzeige ausdrücklich: „ok das funktioniert.“ Die neue Einweisungs-/Uhrzeitanzeige damit allgemein im echten Nutzerbetrieb bestätigt; keine erneute pauschale Abnahme derselben Anzeige verlangen. Einzelne Grenzfälle wie abgelaufene/widerrufene Nachweise, lange Listen, Mehrstationenbetrieb, Desktop-Schlüsselbund und Anmelde-Autostart wurden nicht separat bestätigt.
+- Nutzer fragt nach mehreren Stationen. Quellprüfung bestätigt vorhandene eigenständige Stationen mit jeweils eigenem Anzeigeschlüssel, gemeinsamer zentraler Karten-/Personenverwaltung und gleicher Serveradresse. Eine App-Instanz bedient aktuell genau einen ausgewählten Reader; mehrere Reader innerhalb derselben App sind eine eigene Erweiterung. Einrichtung mehrerer eigenständiger Terminal-PCs in der Desktop-Anleitung erläutert. Keine neue Code-, Versions- oder Paketänderung und kein realer Mehrstationentest aus dieser Rückmeldung.
+
 ## 8. Dezember 2026 — Version 0.6.2 — Backendupdate im Server-LXC bestätigt
 
 - Nutzer übermittelt erfolgreiche Update-Zusammenfassung für Server-LXC 130: Version 0.6.2, Exit-Code 0, Webdienst active, zwei Web-Worker, Port 8080 und Portal http://192.168.1.167:8080. Migration, Commit und lokale Bereitschaft laut Updateskript erfolgreich geprüft; vollständige Sicherung unter /var/backups/makerlab-pass/20261208T212736Z-esAjnf gemeldet. Die konkrete Commit-ID und Schemarevision sind in dieser Zusammenfassung nicht ausgegeben.

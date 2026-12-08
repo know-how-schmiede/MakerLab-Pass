@@ -14,7 +14,7 @@ Aufgelistet werden aktive Einweisungsmodule mit mindestens einer veröffentlicht
 
 Leere Gruppen sind ausdrücklich beschriftet. Lange Titel umbrechen und lange Listen sind rechts scrollbar, ohne dass die laufende Uhr die Scrollposition zurücksetzt. Die Uhr verwendet die Zeitzone des App-Rechners. Serverantwort, Personenname und Einweisungen haben gemeinsam die vorhandene kurze Anzeigefrist; ein später Kartenwechsel, Abheben oder Server-/Readerfehler lässt keine alte Liste stehen. Keine Zertifikatsbilder, persönlichen Nachweisdetails oder neuen Stationsrechte erforderlich.
 
-**Nutzerbestätigung vom 8. Dezember 2026:** Die Desktop-App funktioniert. Allgemeine Funktion im Nutzerbetrieb damit bestätigt. Welche Plattform und welche einzelnen Karten-/Schlüsselbund-/Autostartfälle getestet wurden, wurde nicht separat angegeben; die entsprechenden Detailprüfungen unten bleiben gesonderte Nachweise.
+**Nutzerbestätigungen vom 8. Dezember 2026:** Allgemeine Desktop-App-Funktion 0.6.0 und nach erfolgreichem Backendupdate auch die neue Einweisungs-/Uhrzeitanzeige 0.6.2 mit „ok das funktioniert“ im Nutzerbetrieb bestätigt. Konkrete Plattform und einzelne Grenz-/Schlüsselbund-/Autostartfälle nicht separat angegeben; diese Detailprüfungen bleiben gesonderte Nachweise.
 
 ![Native Einstellungen mit synthetischem Reader und ohne Schlüssel](screenshots/desktop-terminal-settings.png)
 
@@ -39,6 +39,14 @@ Beim ersten Start erscheinen die Einstellungen:
 5. **Verbindung prüfen** kontrolliert Reader, Server und Schlüssel. Danach **Speichern und starten**.
 
 Optional Vollbild und Autostart bei Anmeldung aktivieren. F11 wechselt Fenster/Vollbild, Escape verlässt Vollbild, F10 öffnet Einstellungen. Das ist eine Test-/Desktop-App, keine Sperre des Betriebssystem-Desktops. Für Autostart das Anwendungspaket an einem festen Pfad belassen; nach Verschieben Einstellungen erneut speichern.
+
+## Mehrere Stationen
+
+Mehrere eigenständige Terminal-PCs können dasselbe Backend verwenden. Jeder PC erhält seine eigene App-Installation und einen direkt angeschlossenen Reader. Im Backend unter Einstellungen → Stationen pro Terminal eine eigene aktive Station mit eindeutigem Code/Namen anlegen, beispielsweise Eingang, Werkstatt und Schulungsraum, und für jede Station ihren eigenen Anzeigeschlüssel erzeugen. In jeder App dieselbe Serveradresse, aber den Schlüssel der zugehörigen Station sowie ihren lokalen kontaktlosen Reader wählen.
+
+Die Karten-/Personenzuordnung bleibt zentral: Eine bereits zugewiesene aktive Karte kann an jeder dieser Stationen verwendet werden. Alle Stationen zeigen derzeit dieselben persönlichen Einweisungsgruppen; stationsbezogene Maschinenfilter oder Zutrittsfreigaben sind damit nicht implementiert. Pro Station besteht ein aktueller Anzeigeschlüssel; erneutes Erzeugen ersetzt ihren vorherigen Schlüssel. Für weitere Terminals deshalb jeweils eine weitere Station verwenden.
+
+Eine App-Instanz bedient aktuell genau einen Reader. Mehrere gleichzeitig aktive Reader innerhalb derselben App sowie getrennte App-Profile unter demselben Betriebssystemkonto sind noch keine angebotene Funktion. Der reale gleichzeitige Betrieb mehrerer Terminal-PCs wurde vom Nutzer noch nicht bestätigt.
 
 ## Linux einmalig vorbereiten
 
