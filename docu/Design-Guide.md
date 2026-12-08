@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.22 · **Stand:** 6. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.6.0 · **Stand:** 6. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
 
 ## Individuelle Admin-Lesungen ab 0.5.19
 
@@ -104,6 +104,8 @@ Dieser Guide enthält Gestaltungsregeln und ausschließlich Bilder, die als Desi
 Gelb erhält dunkle Schrift; weiße Schrift auf Gelb ist nicht vorgesehen. Status wird immer mit verständlichem Text erklärt. Rot und Grün allein dürfen keine Bedeutung tragen. Ziel sind mindestens 4,5:1 Kontrast für normalen Text und 3:1 für große Schrift beziehungsweise wichtige Bedienelemente; Kontraste beim späteren Ausbau erneut prüfen.
 
 Die Schriftfamilie ist `system-ui, -apple-system, "Segoe UI", sans-serif`, ohne externe Font-Dienste. Fließtext ist 16 px, wichtige Einführungen 18 px, Beschriftungen und sekundäre Angaben mindestens 14 px. Hauptüberschriften skalieren bis etwa 75 px auf der öffentlichen Desktop-Startseite und werden mobil kleiner. Überschriften erhalten kompakte Zeilenhöhen; Fließtext bleibt mit etwa 1,6 gut lesbar.
+
+Die native Desktop-App ab 0.6.0 liefert für plattformübergreifend zuverlässige Textdarstellung **Noto Sans** samt SIL-Open-Font-Lizenz offline mit. Farben und freigegebenes MakerLab-Pass-Logo bleiben übernommen. Native Einstellungen haben Readerwahl, verdeckte Schlüsseleingabe mit Zeichenzähler/Einblenden, Status und feste Speichern-/Abbrechen-Aktionen; der Inhaltsbereich kann bei geringer Höhe scrollen. Namen und Serverstatus werden als einfacher Text gesetzt. Aktuelle synthetische Ansichten: [Einstellungen](screenshots/desktop-terminal-settings.png), [Logo](screenshots/desktop-terminal-logo.png), [Person](screenshots/desktop-terminal-person.png).
 
 ## Layout und Komponenten
 

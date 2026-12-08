@@ -49,11 +49,9 @@ def kiosk_display_key(station_id):
                            expires=iso_time(credential.expires_at))
 
 
-@bp.post('/api/kiosk-display/scan')
-def kiosk_display_scan():
+def display_station():
     if not enabled():
         abort(403)
-    body=reader_body()
     bearer=request.headers.get('Authorization','')
     if not re.fullmatch(r'Bearer [a-zA-Z0-9_-]{43}',bearer):
         abort(403)
@@ -61,6 +59,24 @@ def kiosk_display_scan():
     station=g.db.get(Station,credential.station_id) if credential else None
     if not credential or credential.expires_at<=now() or not station or not station.is_active:
         abort(403)
+    return credential, station
+
+
+@bp.post('/api/kiosk-display/status')
+def kiosk_display_status():
+    body=reader_body()
+    credential, station=display_station()
+    if body:
+        abort(400)
+    limit('kiosk_status',str(station.id),120)
+    credential.last_seen_at=now()
+    return jsonify(status='ready',station=station.name)
+
+
+@bp.post('/api/kiosk-display/scan')
+def kiosk_display_scan():
+    body=reader_body()
+    credential, station=display_station()
     if set(body)!={'uid'}:
         abort(400)
     try:

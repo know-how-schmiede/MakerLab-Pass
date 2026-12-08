@@ -4,9 +4,11 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.5.22** · **Status: gallery, resumed reading and name validation confirmed by the user; further operational acceptance open; real email tests deferred**
+**Version: 0.6.0** · **Status: Windows/Linux desktop terminal implemented and locally checked; real app and operational acceptance open; email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
+
+Version **0.6.0** adds a native Python/PySide6 desktop terminal for **Windows and Linux**. Connect the reader directly to the app PC, select its contactless interface, and configure the server and display key in the GUI. Includes connection checks, OS-backed secret storage, full-screen/window modes and opt-in login autostart. The existing HTTP-test station API and card assignments are reused; the new status endpoint requires backend 0.6.0. Schema remains **0019**, with no new server dependency. Read-only card display does not book attendance. See the [desktop setup, packages and acceptance checklist](docu/Desktop-Terminal.md). The previously planned 0.6.0 audit/operations milestone moves to provisional 0.7.0 in the [Roadmap](docu/Roadmap.md).
 
 Version 0.5.22 adds the local NFC terminal display for the existing kiosk: an assigned card shows its person's name while present; removal, unknown/blocked cards and reader/server errors show the approved MakerLab Pass logo. A separate read-only station key supports the private HTTP test without account login or attendance booking. Migration 0019 preserves existing accounts, cards and visits. Preparation and device-binding scripts target one explicit USB device; the user's confirmed environment is Proxmox 8.4.21, server CT 130, terminal CT 131, CR392AC-EU reader (USB 2ce3:9567). Software and browser checks passed locally; actual Proxmox/container deployment and hardware acceptance remain open. See the [step-by-step terminal setup](docu/Kiosk-Testterminal.md#nfc-anzeige-auf-dem-vorhandenen-terminal-ab-0522).
 

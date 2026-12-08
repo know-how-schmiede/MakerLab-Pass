@@ -2,9 +2,18 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.5.22
+**Aktuelle Version:** 0.6.0
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 8. Dezember 2026 — Version 0.6.0 — Desktop-Terminal für Windows und Linux umgesetzt
+
+- Nutzer beauftragt die lokale GUI-App ausdrücklich als 0.6.0 und verlangt Roadmapanpassung. Native PySide6-App umgesetzt: Serveradresse, kontaktlose Readerauswahl, verdeckter Stationsschlüssel mit Zeichenzähler/Einblenden, HTTP-Testbetrieb, Verbindungsprüfung, Fenster/Vollbild und opt-in Autostart bei Benutzeranmeldung. Vorhandenes freigegebenes Logo und Offline-Schrift Noto Sans mit SIL-Lizenz. GUI-/Reader-/Netzwerkarbeit getrennt; Namen verfallen, verschwinden bei Abheben/Fehler/Einstellungswechsel und werden beim Beenden sofort entfernt, laufender Thread sauber beendet.
+- PcscBackend, DisplayClient/-Worker und Karten-/Benutzerzuordnungen wiederverwendet. Neue schmale Statusroute prüft Stationsschlüssel ohne Karte mit denselben HTTP-/Bearer-/Cookie-/Origin-Grenzen, begrenzter Rate und ohne Buchung. Backend 0.6.0 vor Verbindungsprüfung aktualisieren; bestehende Stationsschlüssel bleiben gültig. Schema bleibt 0019, keine neue Migration oder Serverabhängigkeit.
+- Konfiguration enthält keine Schlüssel. Expliziter Windows-WinVault-/Linux-Secret-Service-Zugriff ohne Klartext-Fallback; Sitzungsbetrieb ohne Speicherung möglich, Autostart erfordert sichere Speicherung. Windows eigener Benutzer-Run-Eintrag, Linux eigene XDG-Datei, keine echten Autostarteinträge im Entwicklungstest angelegt. Einmaliges Debian-/Ubuntu-Setup mit Vorschau, JA und benutzergebundener lesbarer Polkit-Regel; Quellstart in eigener Desktop-Umgebung.
+- Native Windows- und Ubuntu-26.04-Pakete mit PyInstaller gebaut; Paketprüfung ohne Reader-/Serverzugriff. Nutzer bestätigt **Ubuntu 26.04 LTS** als Linux-Ziel. Ubuntu-Build verwendet Python 3.14/glibc 2.43; Kompatibilität mit älteren Distributionen nicht behaupten. Dynamisch geladene PC/SC-Laufzeit explizit ins Linux-Paket aufgenommen. Keine globalen Pakete in der vorhandenen WSL-Umgebung installiert; Setup-Vorschau und expliziter Nein-Abbruch geprüft. Windows-Vault mit einem synthetischen Testeintrag real geschrieben/gelesen und wieder bereinigt. Echte Hardware-, Linux-Desktop-Schlüsselbund- und Anmelde-Autostartabnahme bleibt offen.
+- Vollständige Suite mit 372 Pythonprüfungen erfolgreich, anschließend zwei zusätzliche Threadfälle und final 51 gezielte Windows- sowie 37 native Linux-Desktop-/Readerprüfungen erfolgreich. Zusätzlich 34 Betriebs-/Kioskprüfungen. Drei synthetische Qt-Aufnahmen, Einstellungen und Personenansicht visuell kontrolliert; Dokumentation, Syntax und Whitespace geprüft. Frühere reale CR393-/CR392AC-EU-Lesetests ersetzen keine neue App-Abnahme.
+- Zentrale Version und aktuelle Dokumentationsköpfe auf 0.6.0 gesetzt. Desktop-Anleitung ergänzt, Roadmap weist 0.6.0 der App zu und erhält das frühere Audit-/Betriebsziel unter vorläufig 0.7.0. Keine Veröffentlichung, Serverinstallation oder Änderung bestehender Karten durch Codex.
 
 ## 8. Dezember 2026 — Version 0.5.22 — Linux-Unterstützung als Vorgabe der GUI-App festgehalten
 

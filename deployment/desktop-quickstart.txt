@@ -1,0 +1,28 @@
+MakerLab Pass Desktop-Terminal 0.6.0
+
+Windows: Den gesamten Ordner an einen festen Ort entpacken und
+MakerLabPassTerminal.exe starten. _internal muss daneben bleiben.
+
+Linux: Grafischen Desktop und lokalen USB-Reader verwenden. Das beigefuegte
+Linux-Binaerpaket ist auf Ubuntu 26.04 x86_64 / glibc 2.43 gebaut und geprueft.
+Fuer aeltere Distributionen aus Quellen starten oder dort neu bauen.
+Einmalige Reader-Vorbereitung unter Debian/Ubuntu, im entpackten App-Ordner:
+  bash _internal/setup/setupMakerLabPassDesktopLinux --plan --user "$USER"
+  sudo bash _internal/setup/setupMakerLabPassDesktopLinux --apply --user "$USER"
+Danach als normaler Desktop-Benutzer:
+  ./MakerLabPassTerminal
+
+Backend regulär auf 0.6.0 aktualisieren. Vorhandene Karten und Stations-
+Anzeigeschluessel bleiben erhalten; keine neue Datenbankmigration.
+App-Einstellungen: Serveradresse, kontaktlose Schnittstelle, Stations-
+Anzeigeschluessel und privaten HTTP-Testbetrieb einstellen. Verbindung pruefen.
+Schluessel bei Bedarf im Backend unter Einstellungen / Stationen erzeugen.
+
+F10: Einstellungen. F11: Fenster/Vollbild. Escape: Vollbild verlassen.
+Autostart ist optional und gilt bei Benutzeranmeldung. Nach Verschieben der App
+die Einstellungen erneut speichern, damit der Autostartpfad aktualisiert wird.
+Ohne sicheren Betriebssystem-Schluesselbund nur Sitzungsbetrieb verwenden.
+
+Die App zeigt Logo oder zugeordnete Person. Sie bucht keine Anwesenheit.
+Projekt und ausfuehrliche Anleitung:
+https://github.com/know-how-schmiede/MakerLab-Pass

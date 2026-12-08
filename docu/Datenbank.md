@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.5.22 · **Stand:** 8. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0019 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.6.0 · **Stand:** 8. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0019 implementiert; spätere Erweiterungen im Entwurf
 
 ## Erweiterung 0.5.22: Leseschlüssel der Terminalanzeige, Schema 0019
 

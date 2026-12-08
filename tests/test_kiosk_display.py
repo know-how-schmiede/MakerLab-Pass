@@ -54,6 +54,24 @@ class KioskDisplayTest(TestCase):
         return self.app.test_client(use_cookies=False).post('/api/kiosk-display/scan',json={'uid':uid},headers={
             'X-MakerLab-Enrollment':'1','X-MakerLab-HTTP-Test':'1','Authorization':'Bearer '+token,**headers})
 
+    def test_desktop_status_checks_key_without_cards_and_preserves_scope(self):
+        self.enable();station=self.station();token=self.key(station)
+        device=self.app.test_client(use_cookies=False)
+        headers={'X-MakerLab-Enrollment':'1','X-MakerLab-HTTP-Test':'1','Authorization':'Bearer '+token}
+        path='/api/kiosk-display/status'
+        response=device.post(path,json={},headers=headers)
+        self.assertEqual(response.status_code,200)
+        self.assertEqual(response.json,{'status':'ready','station':'Synthetic terminal'})
+        for extra in ({'Origin':'http://foreign.example'},{'Cookie':'session=anything'},
+                      {'Authorization':'Bearer '+('S'*43)}):
+            self.assertEqual(device.post(path,json={},headers={**headers,**extra}).status_code,403)
+        self.assertEqual(device.post(path,json={'uid':'01020304'},headers=headers).status_code,400)
+        with Session(self.engine) as db:
+            self.assertFalse(list(db.scalars(select(Visit))))
+            self.assertFalse(list(db.scalars(select(TerminalScan))))
+            db.get(Station,station).is_active=False;db.commit()
+        self.assertEqual(device.post(path,json={},headers=headers).status_code,403)
+
     def test_scoped_key_shows_only_name_no_booking_or_persistent_scan(self):
         target=self.add_account();self.card(target);self.enable();station=self.station();token=self.key(station)
         response=self.lookup(token);self.assertEqual(response.status_code,200)

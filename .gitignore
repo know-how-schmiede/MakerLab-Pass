@@ -224,3 +224,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Optional desktop client environment and tracked packaging recipe.
+.venv-desktop/
+!deployment/MakerLabPassTerminal.spec

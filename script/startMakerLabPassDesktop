@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Source launcher for a Linux desktop, with an isolated optional client venv.
+set -Eeuo pipefail
+project=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+[[ $EUID -ne 0 ]] || { printf 'Als Desktop-Benutzer starten, nicht als root.\n' >&2; exit 1; }
+python_bin="$project/.venv-desktop/bin/python"
+if [[ ! -x $python_bin ]]; then
+  printf 'Desktop-Umgebung wird einmalig im Projekt eingerichtet.\n'
+  python3 -m venv "$project/.venv-desktop"
+fi
+if ! "$python_bin" -c 'import PySide6.QtWidgets, keyring, smartcard.System' >/dev/null 2>&1; then
+  "$python_bin" -m pip install -r "$project/tools/requirements-desktop.txt"
+fi
+exec "$python_bin" "$project/tools/desktop_terminal.py" "$@"

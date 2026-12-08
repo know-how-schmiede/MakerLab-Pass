@@ -1,0 +1,225 @@
+"""Desktop settings, secret boundaries, autostart and native Qt interaction."""
+import json
+import os
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import time
+import threading
+from unittest import TestCase
+from unittest.mock import MagicMock, Mock, patch
+
+from makerlab_terminal.config import Settings, SecretStore
+from makerlab_terminal.autostart import configure, desktop_entry
+from tools.nfc_errors import ReaderError
+
+KEY = 'S' * 43
+
+
+class ConfigTest(TestCase):
+    def test_roundtrip_contains_no_secret_and_malformed_settings_rejected(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'settings.json'
+            settings = Settings('http://192.168.10.20:8080', 'Synthetic contactless')
+            settings.validate(KEY)
+            settings.save(path)
+            self.assertEqual(Settings.load(path), settings)
+            self.assertNotIn(KEY, path.read_text())
+            for body in ({'station_key': KEY}, {'autostart': 'yes'}, [], {'reader': 3}):
+                path.write_text(json.dumps(body))
+                with self.assertRaises(ReaderError):
+                    Settings.load(path)
+
+    def test_public_http_or_incomplete_key_never_accepted(self):
+        for settings, key in ((Settings('http://8.8.8.8', 'reader'), KEY),
+                              (Settings('http://192.168.1.1', 'reader', False), KEY),
+                              (Settings('http://192.168.1.1', ''), KEY),
+                              (Settings('http://192.168.1.1', 'reader'), 'short')):
+            with self.assertRaises(ReaderError):
+                settings.validate(key)
+
+    def test_secrets_are_origin_scoped_and_errors_do_not_leak_backend_data(self):
+        backend = Mock()
+        store = SecretStore(backend)
+        store.put('http://192.168.1.1', KEY)
+        store.get('http://192.168.1.2')
+        first = backend.set_password.call_args.args
+        second = backend.get_password.call_args.args
+        self.assertNotEqual(first[1], second[1])
+        backend.set_password.side_effect = RuntimeError(KEY)
+        with self.assertRaises(ReaderError) as caught:
+            store.put('http://192.168.1.1', KEY)
+        self.assertNotIn(KEY, str(caught.exception))
+
+    def test_linux_autostart_roundtrip_in_isolated_directory_and_exec_escaping(self):
+        with TemporaryDirectory() as directory:
+            argv = ['/tmp/My App/terminal%1', '--autostart']
+            configure(True, platform='linux', config_home=directory, argv=argv)
+            target = Path(directory) / 'autostart' / 'makerlab-pass-terminal.desktop'
+            self.assertIn('"/tmp/My App/terminal%%1"', target.read_text())
+            self.assertNotIn(KEY, target.read_text())
+            configure(False, platform='linux', config_home=directory, argv=argv)
+            self.assertFalse(target.exists())
+        with self.assertRaises(ValueError):
+            desktop_entry(['bad\npath'])
+        self.assertIn(r'Exec="/tmp/has\\$\\"slash\\\\name" "--autostart"',
+                      desktop_entry([r'/tmp/has$"slash\name', '--autostart']))
+
+    def test_windows_autostart_only_changes_own_value_without_shell(self):
+        registry = MagicMock()
+        with patch.dict(sys.modules, {'winreg': registry}):
+            configure(True, platform='win32', argv=[r'C:\Test Folder\app.exe', '--autostart'])
+            arguments = registry.SetValueEx.call_args.args
+            self.assertEqual(arguments[1], 'MakerLabPassTerminal')
+            self.assertEqual(arguments[-1], '"C:\\Test Folder\\app.exe" --autostart')
+            configure(False, platform='win32', argv=['ignored'])
+            self.assertEqual(registry.DeleteValue.call_args.args[1], 'MakerLabPassTerminal')
+
+
+try:
+    from PySide6.QtWidgets import QApplication, QDialog
+    from PySide6.QtCore import Qt
+    from makerlab_terminal.gui import TerminalWindow, SettingsDialog, STYLE
+except ImportError:
+    QApplication = None
+
+
+class GuiTest(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if QApplication is None:
+            from unittest import SkipTest
+            raise SkipTest('Optional desktop dependencies not installed')
+        cls.app = QApplication.instance() or QApplication([])
+        cls.app.setStyleSheet(STYLE)
+
+    def pump(self, predicate, timeout=3):
+        until = time.monotonic() + timeout
+        while time.monotonic() < until:
+            self.app.processEvents()
+            if predicate():
+                return
+            time.sleep(.01)
+        self.fail('GUI operation did not finish')
+
+    def test_logo_person_removal_and_expired_lease(self):
+        with TemporaryDirectory() as directory:
+            window = TerminalWindow(Path(directory) / 'settings.json', start=False)
+            window.show()
+            self.app.processEvents()
+            self.assertFalse(window.logo_source.isNull())
+            self.assertTrue(window.logo.isVisible())
+            window.state.offer('<Synthetic User>', time.monotonic())
+            window.refresh()
+            self.assertEqual(window.person.text(), '<Synthetic User>')
+            self.assertEqual(window.person.textFormat(), Qt.TextFormat.PlainText)
+            self.assertFalse(window.logo.isVisible())
+            window.state.clear()
+            window.refresh()
+            self.assertTrue(window.logo.isVisible())
+            window.state.offer('Expired person', time.monotonic() - 4)
+            window.refresh()
+            self.assertEqual(window.person.text(), '')
+            window.toggle_fullscreen()
+            self.assertTrue(window.isFullScreen())
+            window.leave_fullscreen()
+            self.assertFalse(window.isFullScreen())
+            window.close()
+
+    def test_reader_selection_connection_validation_and_key_not_in_json(self):
+        settings = Settings('http://192.168.10.20:8080')
+        store = SecretStore(Mock())
+        with patch('makerlab_terminal.gui.PcscBackend') as backend, patch('makerlab_terminal.gui.DesktopClient') as client:
+            backend.return_value.readers.return_value = ['Synthetic EMV', 'Synthetic Contactless']
+            client.return_value.status.return_value = 'Synthetic Station'
+            dialog = SettingsDialog(settings, KEY, store, None)
+            dialog.show()
+            self.pump(lambda: dialog.reader.count() == 3 and not dialog.jobs)
+            self.assertEqual(dialog.reader.currentData(), '')
+            dialog.reader.setCurrentIndex(2)
+            self.assertNotEqual(dialog.key.echoMode(), dialog.key.EchoMode.Normal)
+            dialog.show_key.setChecked(True)
+            self.assertEqual(dialog.key.echoMode(), dialog.key.EchoMode.Normal)
+            dialog.check_connection()
+            self.pump(lambda: not dialog.jobs)
+            self.assertIn('gültig', dialog.status.text())
+            dialog.validate_input()
+            self.assertEqual(dialog.result(), QDialog.DialogCode.Accepted)
+            self.assertEqual(dialog.result_settings[0].reader, 'Synthetic Contactless')
+            self.assertEqual(store.backend.set_password.call_args.args[-1], KEY)
+            dialog.close()
+
+    def test_missing_secret_store_allows_session_only_but_not_autostart(self):
+        store = SecretStore(Mock())
+        store.backend = None
+        settings = Settings('http://192.168.10.20:8080', 'Synthetic Contactless')
+        with patch('makerlab_terminal.gui.PcscBackend') as backend:
+            backend.return_value.readers.return_value = ['Synthetic Contactless']
+            dialog = SettingsDialog(settings, KEY, store, None)
+            dialog.show()
+            self.pump(lambda: not dialog.jobs and dialog.find.isEnabled())
+            dialog.validate_input()
+            self.assertIn('Schlüsselbund', dialog.status.text())
+            dialog.remember.setChecked(False)
+            dialog.startup.setChecked(True)
+            dialog.validate_input()
+            self.assertIsNone(dialog.result_settings)
+            dialog.startup.setChecked(False)
+            dialog.validate_input()
+            self.assertEqual(dialog.result(), QDialog.DialogCode.Accepted)
+            dialog.close()
+
+    def test_native_worker_shows_person_removes_on_error_and_recovers(self):
+        present = {'value': True, 'error': False}
+        def read(_):
+            if present['error']:
+                raise ReaderError('Synthetic disconnect')
+            return '01020304' if present['value'] else None
+        with TemporaryDirectory() as directory, patch('makerlab_terminal.gui.PcscBackend') as backend, patch('makerlab_terminal.gui.DesktopClient') as client:
+            backend.return_value.readers.return_value = ['Synthetic Contactless']
+            backend.return_value.read.side_effect = read
+            client.return_value.lookup.return_value = 'Synthetic Person'
+            client.return_value.status.return_value = 'Synthetic Station'
+            window = TerminalWindow(Path(directory) / 'settings.json', start=False)
+            window.settings = Settings('http://192.168.10.20:8080', 'Synthetic Contactless')
+            window.key = KEY
+            window.show()
+            window.begin()
+            try:
+                self.pump(lambda: window.person.text() == 'Synthetic Person')
+                present['error'] = True
+                self.pump(lambda: not window.state.reader_ready and window.person.text() == '')
+                present['error'] = False
+                self.pump(lambda: window.person.text() == 'Synthetic Person')
+                present['value'] = False
+                self.pump(lambda: window.person.text() == '')
+            finally:
+                window.close()
+                self.pump(lambda: window.worker is None)
+
+    def test_closing_during_late_reply_clears_name_and_waits_for_worker(self):
+        entered, release = threading.Event(), threading.Event()
+        def lookup(_):
+            entered.set()
+            release.wait(3)
+            return 'Late Person'
+        with TemporaryDirectory() as directory, patch('makerlab_terminal.gui.PcscBackend') as backend, patch('makerlab_terminal.gui.DesktopClient') as client:
+            backend.return_value.readers.return_value = ['Synthetic Contactless']
+            backend.return_value.read.return_value = '01020304'
+            client.return_value.lookup.side_effect = lookup
+            client.return_value.status.return_value = 'Synthetic Station'
+            window = TerminalWindow(Path(directory) / 'settings.json', start=False)
+            window.settings = Settings('http://192.168.10.20:8080', 'Synthetic Contactless')
+            window.key = KEY
+            window.show()
+            window.begin()
+            try:
+                self.pump(entered.is_set)
+                window.close()
+                self.assertEqual(window.person.text(), '')
+            finally:
+                release.set()
+                window.close()
+                self.pump(lambda: window.worker is None)
+            self.assertFalse(window.isVisible())

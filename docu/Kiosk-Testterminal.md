@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Betrieb](Betrieb.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.22 · **Stand:** 8. Dezember 2026 · **Status:** Kiosk-Setup 0.1.1, RDP-Anzeige und Browser-Wiederanlauf bestätigt; einzelne Nachtests offen
+**Version:** 0.6.0 · **Stand:** 8. Dezember 2026 · **Status:** Kiosk-Setup 0.1.1, RDP-Anzeige und Browser-Wiederanlauf bestätigt; einzelne Nachtests offen
 
 Der Nutzer hat Chromium, Openbox und Windows-Remotedesktop (xrdp) ausgewählt. Der separate Debian-13-LXC bekommt einen virtuellen Bildschirm mit TigerVNC. Ein systemd-Dienst startet Bildschirm, Openbox und Chromium bereits beim Containerstart. xrdp verbindet Windows mit dieser laufenden Sitzung. Das Schließen der Remotedesktop-Verbindung beendet den Browser nicht. Sichtbar startet nur Chromium; ein Desktop-Panel oder Dateimanager wird nicht gestartet.
 
@@ -238,7 +238,7 @@ systemctl restart makerlab-pass-kiosk.service xrdp.service
 
 Der erste Befehl fragt das neue Passwort und die Wiederholung verdeckt ab. Ein eigenes Passwort wählen; mindestens sechs Zeichen, nur die ersten acht sind wirksam ([Debian-Handbuch](https://manpages.debian.org/trixie/tigervnc-tools/tigervncpasswd.1.en.html)). Ein zusätzliches View-only-Passwort mit **n** ablehnen. Nach erfolgreicher Passwortänderung die beiden folgenden Befehle ausführen. Der Neustart trennt gegebenenfalls eine vorhandene Fernanzeige und lädt Bildschirm/Browser neu. Kein Kiosk-Erstsetup wiederholen oder den Stations-Anzeigeschlüssel neu erzeugen.
 
-Danach unter Windows `mstsc /v:192.168.1.199` öffnen, bei Bedarf Benutzername **na** und das neu gewählte Fernanzeige-Passwort eingeben. Bei zusätzlicher xrdp-Maske die Sitzung **MakerLab Pass Kiosk** verwenden. Dieses Passwort ist das Fernanzeige-Passwort; Portalzugang und Stationsschlüssel haben andere Aufgaben. Nutzer meldet am 8. Dezember 2026 vergessenes Fernanzeige-Passwort und bestätigt anschließend, dass der Zugang wieder funktioniert. Separate Abnahme der Logo-/Personenanzeige daraus nicht ableiten. Keine Passwörter im Chat oder Repository dokumentieren. Eine lokale Desktop-App zur Vereinfachung künftiger Tests wird anschließend als [Vorschlag diskutiert](Roadmap.md#vorschlag-lokale-desktop-app-für-terminaltests), noch nicht als umgesetzt behandeln.
+Danach unter Windows `mstsc /v:192.168.1.199` öffnen, bei Bedarf Benutzername **na** und das neu gewählte Fernanzeige-Passwort eingeben. Bei zusätzlicher xrdp-Maske die Sitzung **MakerLab Pass Kiosk** verwenden. Dieses Passwort ist das Fernanzeige-Passwort; Portalzugang und Stationsschlüssel haben andere Aufgaben. Nutzer meldet am 8. Dezember 2026 vergessenes Fernanzeige-Passwort und bestätigt anschließend, dass der Zugang wieder funktioniert. Separate Abnahme der Logo-/Personenanzeige daraus nicht ableiten. Keine Passwörter im Chat oder Repository dokumentieren. Als vereinfachter Testaufbau ist ab 0.6.0 die [Desktop-App für Windows und Linux](Desktop-Terminal.md) umgesetzt; Reader dort direkt am App-Rechner anschließen. Bestehenden LXC nicht ungefragt entfernen oder neu einrichten.
 
 ## Status und Fehler prüfen
 

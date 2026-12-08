@@ -1,0 +1,4 @@
+# Optional desktop client; never install in the portal's server environment.
+PySide6-Essentials==6.12.1
+keyring==25.7.0
+pyscard==2.3.2

@@ -11,7 +11,7 @@ assert.ok(currentVersion, 'Missing central semantic project version');
 const files = [];
 async function collect(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
-    if (['.git', '.local', '.test-artifacts', 'node_modules', '.venv'].includes(entry.name)) continue;
+    if (['.git', '.local', '.test-artifacts', 'node_modules', '.venv', '.venv-desktop', 'dist', 'build'].includes(entry.name)) continue;
     const filename = path.join(directory, entry.name);
     if (entry.isDirectory()) await collect(filename);
     else if (/\.(md|html)$/.test(entry.name)) files.push(filename);

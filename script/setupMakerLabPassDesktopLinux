@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# One-time PC/SC support for an existing Debian/Ubuntu desktop session.
+set -Eeuo pipefail
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+mode=--plan
+desktop_user=''
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    --plan|--apply) mode=$1; shift ;;
+    --user) [[ $# -ge 2 ]] || exit 1; desktop_user=$2; shift 2 ;;
+    *) printf 'Aufruf: setupMakerLabPassDesktopLinux [--plan|--apply] --user DESKTOP_BENUTZER\n' >&2; exit 1 ;;
+  esac
+done
+[[ $desktop_user =~ ^[a-z_][a-z0-9_-]{0,31}$ && $desktop_user != root ]] || { printf 'Bestehenden Desktop-Benutzer mit --user angeben.\n' >&2; exit 1; }
+id "$desktop_user" >/dev/null
+printf 'MakerLab Pass Desktop %s | Benutzer: %s\n' "$(sed -n 's/^__version__ = "\([^"]*\)"/\1/p' "$script_dir/../version.py")" "$desktop_user"
+printf 'Einmalig PC/SC, CCID, Polkit und Desktop-Schluesselbund; eigene Regel nur fuer dieses Konto.\n'
+printf 'Keine Portalfunktionen oder Autostarteintraege werden dabei eingerichtet.\n'
+[[ $mode == --apply ]] || { printf 'Vorschau; keine Aenderung.\n'; exit 0; }
+[[ $EUID -eq 0 ]] || { printf 'Schreibenden Lauf mit sudo ausfuehren.\n' >&2; exit 1; }
+source /etc/os-release
+[[ $ID == debian || $ID == ubuntu || ${ID_LIKE:-} == *debian* ]] || { printf 'Dieses Setup unterstuetzt Debian/Ubuntu.\n' >&2; exit 1; }
+rule=/etc/polkit-1/rules.d/49-makerlab-desktop-reader.rules
+[[ ! -L $rule ]] || { printf 'Symbolische Regeldatei abgewiesen.\n' >&2; exit 1; }
+read -r -p 'Reader-Unterstuetzung fuer dieses Desktop-Konto einrichten? JA/nein: ' confirmation
+[[ $confirmation == JA ]] || { printf 'Abgebrochen; keine Aenderung.\n'; exit 0; }
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends pcscd libccid polkitd gnome-keyring python3-venv python3-dev build-essential swig pkg-config libpcsclite-dev libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-util1 libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0 libegl1 libgl1
+install -d -m 0755 /etc/polkit-1/rules.d
+if [[ -f $rule ]]; then
+  cp -p "$rule" "$(mktemp /etc/polkit-1/rules.d/makerlab-desktop-backup-XXXXXXXX)"
+fi
+cat > "$rule" <<EOF
+polkit.addRule(function(action, subject) {
+  if (subject.user === "$desktop_user" &&
+      (action.id === "org.debian.pcsc-lite.access_pcsc" || action.id === "org.debian.pcsc-lite.access_card")) {
+    return polkit.Result.YES;
+  }
+});
+EOF
+chmod 0644 "$rule"
+systemctl enable --now pcscd.socket
+systemctl restart polkit.service
+printf 'Reader vorbereitet. App als %s in der grafischen Sitzung starten.\n' "$desktop_user"
+printf 'Desktop-Schluesselbund bei Bedarf entsperren; kein root-Start der App.\n'

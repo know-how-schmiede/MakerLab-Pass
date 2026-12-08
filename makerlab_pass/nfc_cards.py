@@ -22,7 +22,7 @@ from .station_security import uid_digest
 from .training import text_value
 from .i18n import gettext as _
 
-READER_API = {'accounts.nfc_reader_pair', 'accounts.nfc_reader_poll', 'accounts.nfc_reader_capture', 'accounts.kiosk_display_scan'}
+READER_API = {'accounts.nfc_reader_pair', 'accounts.nfc_reader_poll', 'accounts.nfc_reader_capture', 'accounts.kiosk_display_scan', 'accounts.kiosk_display_status'}
 HTTP_TEST_KEY = 'nfc_reader_http_test'
 
 

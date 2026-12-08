@@ -2,9 +2,13 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.5.22 · **Stand** 6. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.6.0 · **Stand** 8. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Erweiterung 0.6.0: Desktop-Terminal für Windows und Ubuntu
+
+Der Nutzer beauftragt eine einfachere lokale Testeinrichtung mit GUI, Vollbild und Autostart und bestätigt Ubuntu 26.04 LTS als Linux-Ziel neben Windows. Native PySide6-App wiederverwendet PC/SC- und Stationsanzeigelogik. Reader am App-PC anschließen, Serveradresse und read-only Stationsschlüssel im GUI hinterlegen, Verbindung prüfen und optional bei Anmeldung im Vollbild starten. Schlüssel in Windows WinVault oder Linux Secret Service, keine Klartextablage; ohne Schlüsselbund nur Sitzungsbetrieb. Logo/Personenanzeige entspricht dem bisherigen Testterminal und bucht keine Anwesenheit. Schema 0019 bleibt bestehen. [Einrichtung, Pakete und Nachweisstand](Desktop-Terminal.md). Das frühere Audit-/Betriebsziel von 0.6.0 bleibt in der Roadmap als vorläufiges Folgevorhaben 0.7.0 erhalten.
 
 ## Erweiterung 0.5.19: individuelle Lesungen für Admin-Absender
 
