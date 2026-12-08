@@ -11,6 +11,13 @@ for service in makerlab-pass-kiosk.service xrdp.service; do
   printf '%s: ' "$service"
   systemctl is-active "$service" || result=1
 done
+if [[ -f /etc/makerlab-pass-kiosk/reader.toml ]]; then
+  printf 'makerlab-pass-reader.service: '
+  systemctl is-active makerlab-pass-reader.service || result=1
+  printf 'Lokaler Readerstatus (keine Personendaten): '
+  curl --fail --silent --max-time 3 http://127.0.0.1:8765/health || result=1
+  printf '\nServerkontakt wird erst nach einer Kartenauflage bestaetigt.\n'
+fi
 printf 'Verbindung zum Server: '
 if curl --fail --silent --output /dev/null --max-time 5 "$KIOSK_URL"; then
   printf 'OK\n'

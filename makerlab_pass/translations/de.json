@@ -1231,5 +1231,17 @@
   "Configure reader test mode": "Reader-Testbetrieb einstellen",
   "Settings changed. Reload the page and try again.": "Die Einstellungen wurden geändert. Seite neu laden und erneut versuchen.",
   "HTTP reader testing requires homeoffice mode and a private IPv4 portal address.": "Der HTTP-Readertest benötigt den Homeoffice-Modus und eine private IPv4-Portaladresse.",
-  "NFC reader test settings saved. Reconnect readers after changing this setting.": "NFC-Reader-Testbetrieb gespeichert. Nach einer Änderung die Reader neu verbinden."
+  "NFC reader test settings saved. Reconnect readers after changing this setting.": "NFC-Reader-Testbetrieb gespeichert. Nach einer Änderung die Reader neu verbinden.",
+  "Terminal display key": "Terminal-Anzeigeschlüssel",
+  "Copy this key into the terminal reader configuration. It is shown only once and permits card display for this station. It grants no account management or attendance booking.": "Diesen Schlüssel in die Readerkonfiguration des Terminals übernehmen. Er wird nur einmal angezeigt und erlaubt die Kartenanzeige für diese Station. Er erteilt keine Kontoverwaltung oder Anwesenheitsbuchung.",
+  "A newly issued key replaces the previous key. Keep it out of screenshots and logs.": "Ein neu erzeugter Schlüssel ersetzt den bisherigen. Nicht in Bildschirmaufnahmen oder Protokolle übernehmen.",
+  "HTTP test terminal display": "Terminalanzeige im HTTP-Testbetrieb",
+  "The local terminal reads its USB reader and shows the assigned person while the card is present. Without a recognized card it shows the MakerLab Pass logo.": "Das lokale Terminal liest seinen USB-Reader und zeigt die zugeordnete Person, solange die Karte aufliegt. Ohne erkannte Karte erscheint das MakerLab-Pass-Logo.",
+  "Display key registered": "Anzeigeschlüssel hinterlegt",
+  "Revoke display key": "Anzeigeschlüssel sperren",
+  "Issue a new display key and replace any previous key for this station.": "Neuen Anzeigeschlüssel erzeugen und einen bisherigen Schlüssel dieser Station ersetzen.",
+  "Create display key": "Anzeigeschlüssel erzeugen",
+  "Enable HTTP reader test mode in General settings and activate this station first.": "Zuerst den HTTP-Readertest unter Allgemein freigeben und diese Station aktivieren.",
+  "HTTP test display is enabled. Create a display key for the terminal container; no certificate is required for this test.": "Die HTTP-Testanzeige ist freigegeben. Für den Terminal-Container einen Anzeigeschlüssel erzeugen; für diesen Test ist kein Zertifikat erforderlich.",
+  "Valid until": "Gültig bis"
 }

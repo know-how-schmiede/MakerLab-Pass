@@ -1,0 +1,213 @@
+"""Read-only HTTP station lookup and local card-presence display; synthetic data."""
+from concurrent.futures import ThreadPoolExecutor
+import json
+from pathlib import Path
+import re
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from unittest.mock import Mock, patch
+from contextlib import redirect_stdout
+from io import StringIO
+from http.server import ThreadingHTTPServer
+import threading
+from urllib.request import Request,urlopen
+from urllib.error import HTTPError
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+import test_nfc_enrollment as enrollment
+from makerlab_pass.accounts import now
+from makerlab_pass.models import UserAccount, Person, AuditEvent
+from makerlab_pass.nfc_models import KioskCredential, NfcReaderLink
+from makerlab_pass.station_models import Station, NfcTag, Visit, TerminalScan
+from tools.kiosk_reader import DisplayClient, DisplayState, DisplayWorker, handler_for
+from tools.nfc_errors import ReaderError
+from tools.proxmox_nfc import binding_plan
+import tools.proxmox_nfc as proxmox
+
+
+class KioskDisplayTest(TestCase):
+    setUp=enrollment.NfcEnrollmentTest.setUp
+    add_account=enrollment.NfcEnrollmentTest.add_account
+    login=enrollment.NfcEnrollmentTest.login
+    post=enrollment.NfcEnrollmentTest.post
+    card=enrollment.NfcEnrollmentTest.card
+
+    def station(self):
+        with Session(self.engine) as db:
+            row=Station(code='test-display',name='Synthetic terminal')
+            db.add(row);db.commit();return row.id
+
+    def key(self,station_id):
+        with Session(self.engine) as db:revision=db.get(Station,station_id).revision
+        response=self.post(f'/admin/settings/stations/{station_id}/display-key',
+                           {'action':'issue','revision':str(revision),'confirm':'yes'})
+        self.assertEqual(response.status_code,200)
+        return re.search(r'data-display-key>([^<]+)',response.text)[1]
+
+    def enable(self):
+        self.login()
+        self.post('/admin/settings/nfc-reader-http-test',{'revision':'0','enabled':'yes'})
+
+    def lookup(self,token,uid='01020304',**headers):
+        return self.app.test_client(use_cookies=False).post('/api/kiosk-display/scan',json={'uid':uid},headers={
+            'X-MakerLab-Enrollment':'1','X-MakerLab-HTTP-Test':'1','Authorization':'Bearer '+token,**headers})
+
+    def test_scoped_key_shows_only_name_no_booking_or_persistent_scan(self):
+        target=self.add_account();self.card(target);self.enable();station=self.station();token=self.key(station)
+        response=self.lookup(token);self.assertEqual(response.status_code,200)
+        self.assertEqual(response.json,{'state':'person','name':'Synthetic User','lease_seconds':3})
+        self.assertNotIn('01020304',response.text)
+        with Session(self.engine) as db:
+            self.assertIsNone(db.scalar(select(Visit)))
+            self.assertIsNone(db.scalar(select(TerminalScan)))
+            self.assertNotEqual(db.get(KioskCredential,station).secret_digest,token)
+            self.assertNotIn(token,''.join(db.scalars(select(AuditEvent.changes_json).where(AuditEvent.changes_json.is_not(None)))))
+        self.assertNotIn(token,self.client.get('/admin/settings/stations').text)
+
+    def test_unknown_blocked_tag_and_unusable_accounts_return_logo_state(self):
+        target=self.add_account();tag=self.card(target);self.enable();station=self.station();token=self.key(station)
+        self.assertEqual(self.lookup(token,'FFFFFFFF').json['state'],'idle')
+        for field,value in (('status','blocked'),('must_change_password',True)):
+            with Session(self.engine) as db:
+                row=db.get(UserAccount,target);setattr(row,field,value);db.commit()
+            self.assertEqual(self.lookup(token).json['state'],'idle')
+            with Session(self.engine) as db:
+                row=db.get(UserAccount,target);row.status='active';row.must_change_password=False;db.commit()
+        with Session(self.engine) as db:db.get(NfcTag,tag).is_active=False;db.commit()
+        self.assertEqual(self.lookup(token).json['state'],'idle')
+
+    def test_key_rotation_revocation_station_block_and_http_disable(self):
+        self.enable();station=self.station();old=self.key(station);new=self.key(station)
+        self.assertEqual(self.lookup(old).status_code,403)
+        self.assertEqual(self.lookup(new).status_code,200)
+        with Session(self.engine) as db:db.get(Station,station).is_active=False;db.commit()
+        self.assertEqual(self.lookup(new).status_code,403)
+        with Session(self.engine) as db:db.get(Station,station).is_active=True;db.commit()
+        self.post('/admin/settings/nfc-reader-http-test',{'revision':'1'})
+        self.assertEqual(self.lookup(new).status_code,403)
+        with Session(self.engine) as db:self.assertIsNone(db.get(KioskCredential,station))
+
+    def test_key_issue_requires_permission_confirmation_revision_and_test_mode(self):
+        self.login();station=self.station()
+        path=f'/admin/settings/stations/{station}/display-key'
+        self.assertEqual(self.post(path,{'revision':'1','action':'issue','confirm':'yes'}).status_code,400)
+        self.enable()
+        self.assertEqual(self.post(path,{'revision':'1','action':'issue'}).status_code,400)
+        self.key(station)
+        self.assertEqual(self.post(path,{'revision':'1','action':'issue','confirm':'yes'}).status_code,409)
+        self.login(self.add_account('admin'))
+        self.assertEqual(self.post(path,{'revision':'2','action':'issue','confirm':'yes'}).status_code,403)
+
+    def test_machine_cookie_origin_key_scope_and_expiry(self):
+        self.enable();station=self.station();token=self.key(station)
+        for headers in ({'Origin':'http://foreign.example'},{'Cookie':'session=anything'}):
+            self.assertEqual(self.lookup(token,**headers).status_code,403)
+        device=self.app.test_client(use_cookies=False)
+        headers={'X-MakerLab-Enrollment':'1','X-MakerLab-HTTP-Test':'1','Authorization':'Bearer '+token}
+        self.assertEqual(device.post('/api/nfc-reader/poll',json={},headers=headers).status_code,403)
+        self.assertEqual(self.lookup(token,'not-a-uid').status_code,400)
+        with Session(self.engine) as db:db.get(KioskCredential,station).expires_at=now()-1;db.commit()
+        self.assertEqual(self.lookup(token).status_code,403)
+
+
+class LocalDisplayTest(TestCase):
+    def setUp(self):
+        self.now=0
+        self.state=DisplayState(clock=lambda:self.now)
+        self.backend=Mock();self.backend.readers.return_value=['Synthetic reader']
+        self.client=Mock();self.client.lookup.return_value='Synthetic Person'
+        self.worker=DisplayWorker(self.backend,'Synthetic reader',self.client,self.state,Mock(),clock=lambda:self.now)
+
+    def test_held_card_refreshes_then_removal_clears(self):
+        self.backend.read.return_value='01020304'
+        self.worker.step();self.assertEqual(self.state.snapshot()['state'],'person')
+        self.now=5;self.worker.step();self.assertEqual(self.state.snapshot()['state'],'person')
+        self.assertEqual(self.client.lookup.call_count,2)
+        self.backend.read.return_value=None;self.worker.step()
+        self.assertEqual(self.state.snapshot()['state'],'idle')
+
+    def test_unknown_reader_error_and_network_failure_clear_previous_name(self):
+        self.backend.read.return_value='01020304';self.worker.step()
+        self.now=1;self.client.lookup.side_effect=ConnectionError();self.worker.step()
+        self.assertEqual(self.state.snapshot()['name'],'')
+        self.client.lookup.side_effect=None;self.client.lookup.return_value=None
+        self.now=2;self.worker.step();self.assertEqual(self.state.snapshot()['state'],'idle')
+        self.state.offer('Previous',2)
+        self.backend.read.side_effect=ReaderError('UID-Abfrage abgewiesen (Status 6300)')
+        self.worker.step();self.assertEqual(self.state.snapshot()['name'],'')
+
+    def test_late_response_and_card_swap_in_flight_do_not_display_old_person(self):
+        self.backend.read.side_effect=['01020304',None]
+        self.worker.step();self.assertEqual(self.state.snapshot()['state'],'idle')
+        self.backend.read.side_effect=None;self.backend.read.return_value='01020304'
+        def delayed(_):self.now+=4;return 'Old person'
+        self.client.lookup.side_effect=delayed
+        self.worker.step();self.assertEqual(self.state.snapshot()['state'],'idle')
+
+    def test_local_lease_expiry_and_html_name_remain_plain_data(self):
+        self.state.offer('<img src=x onerror=alert(1)>',0)
+        self.assertEqual(self.state.snapshot()['name'],'<img src=x onerror=alert(1)>')
+        self.now=3;self.assertEqual(self.state.snapshot()['state'],'idle')
+
+    def test_service_requires_own_key_and_explicit_test_config(self):
+        for config in ({'http_test':False,'station_key':'x'*43}, {'http_test':True,'station_key':'bad'}):
+            with self.assertRaises(ReaderError):DisplayClient(config)
+        client=DisplayClient({'http_test':True,'station_key':'x'*43,'portal_url':'http://192.168.10.20:8080'})
+        client.call=Mock(return_value={'state':'person','name':'Synthetic'})
+        self.assertEqual(client.lookup('01020304'),'Synthetic')
+        client.call.assert_called_once_with('/api/kiosk-display/scan',{'uid':'01020304'})
+
+
+class ProxmoxPlanTest(TestCase):
+    def test_preview_and_declined_apply_do_not_write_or_modify_proxmox(self):
+        identity={'node':'/dev/bus/usb/001/003','vendor':'2ce3','product':'9567','kernel':'1-2','selector':'KERNEL=="1-2"'}
+        def result(*args):
+            if args[:2]==('pct','config'):return 'unprivileged: 1'
+            if args[:2]==('pct','status'):return 'status: stopped'
+            if args==('pveversion',):return 'pve-manager/8.4.21/test'
+            raise AssertionError(f'Unexpected command: {args}')
+        for apply in (False,True):
+            arguments=['--ctid','131','--device','/dev/bus/usb/001/003','--usb-id','2ce3:9567','--device-gid','0']
+            if apply:arguments+=['--apply']
+            with patch.object(proxmox,'usb_identity',return_value=identity),patch.object(proxmox,'command',side_effect=result), \
+                 patch.object(proxmox.os,'geteuid',return_value=0,create=True),patch('builtins.input',return_value='nein'), \
+                 patch.object(Path,'is_symlink',return_value=False),patch.object(Path,'exists',return_value=False), \
+                 patch.object(Path,'mkdir') as mkdir,patch.object(Path,'write_text') as write,redirect_stdout(StringIO()):
+                proxmox.main(arguments)
+                mkdir.assert_not_called();write.assert_not_called()
+
+    def test_specific_device_rule_and_slot_ownership(self):
+        identity={'node':'/dev/bus/usb/001/003','vendor':'2ce3','product':'9567','kernel':'1-2','selector':'KERNEL=="1-2"'}
+        plan=binding_plan(131,0,105,identity,'unprivileged: 1\n')
+        self.assertEqual(plan['value'],'path=/dev/bus/usb/001/003,uid=0,gid=105,mode=0660')
+        self.assertIn('2ce3',plan['rule']);self.assertIn('9567',plan['rule'])
+        self.assertNotIn('189:*',plan['rule'])
+        with self.assertRaises(ValueError):binding_plan(131,0,105,identity,'dev0: /dev/other\n')
+        with self.assertRaises(ValueError):binding_plan(131,0,105,identity,'lxc.cgroup2.devices.allow: c 189:* rwm\n')
+        with self.assertRaises(ValueError):binding_plan(0,0,105,identity,'')
+        moved={**identity,'node':'/dev/bus/usb/001/007'}
+        previous={**identity,'slot':0,'gid':105}
+        updated=binding_plan(131,0,105,moved,'dev0: path=/dev/bus/usb/001/003,gid=105\n',previous)
+        self.assertIn('/dev/bus/usb/001/007',updated['value'])
+        with self.assertRaises(ValueError):binding_plan(131,0,105,moved,'dev0: path=/dev/bus/usb/001/003\n')
+
+
+class LocalHttpDisplayTest(TestCase):
+    def test_local_handler_version_state_host_and_static_path_boundaries(self):
+        state=DisplayState(clock=lambda:0);state.offer('Synthetic <script>person</script>',0)
+        server=ThreadingHTTPServer(('127.0.0.1',0),handler_for(state,0))
+        port=server.server_address[1];server.RequestHandlerClass=handler_for(state,port)
+        worker=threading.Thread(target=server.serve_forever,daemon=True);worker.start()
+        try:
+            origin=f'http://127.0.0.1:{port}'
+            with urlopen(origin+'/state') as response:
+                body=json.load(response);self.assertEqual(body['name'],'Synthetic <script>person</script>')
+                self.assertEqual(response.headers['Cache-Control'],'no-store')
+            with urlopen(origin+'/') as response:
+                self.assertIn(b'Version 0.',response.read());self.assertNotIn('Synthetic',response.headers.get('Content-Type',''))
+            for request in (Request(origin+'/state',headers={'Host':'foreign.example'}),Request(origin+'/../version.py')):
+                with self.assertRaises(HTTPError):urlopen(request)
+        finally:
+            server.shutdown();server.server_close();worker.join(timeout=3)

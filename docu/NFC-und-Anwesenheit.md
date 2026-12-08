@@ -2,11 +2,13 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Installation](Installation-und-Updates.md) · [Betrieb](Betrieb.md) · [Kiosk](Kiosk-Testterminal.md) · [E-Mail und Zertifikate](E-Mail-und-Zertifikate.md)
 
-**Version:** 0.5.21 · **Stand:** 8. Dezember 2026
+**Version:** 0.5.22 · **Stand:** 8. Dezember 2026
 
 0.5.0 ergänzt NFC-Kartenzuordnung, Stationszertifikate, eine getrennte Terminalanwendung, explizite Anwesenheitsbuchungen und geschützte Besuchsauswertungen. Die folgenden Aufnahmen verwenden ausschließlich synthetische Personen und Testkarten. Die Browser-Testumgebung setzt eine synthetische Geräteidentität; echte mTLS-Handshakes werden separat mit einer lokalen Test-CA geprüft. Eine produktive LXC-/NGINX-/Reader-Abnahme ist damit nicht erfolgt.
 
 ## Festgelegter Ablauf
+
+Erweiterung **0.5.22**: Der vorhandene Terminal-LXC **131** bekommt eine eigene lokale PC/SC-Anzeige für den am Proxmox-Host angeschlossenen Reader **2ce3:9567**. Während eine bekannte nutzbare Karte aufliegt, erscheint der Name; bei Abheben, unbekannter/gesperrter Karte oder Reader-/Serverfehler das vorhandene Logo. Der read-only HTTP-Testschlüssel wird unter Einstellungen → Stationen erzeugt und erlaubt ausschließlich diese Anzeige. Die Anzeige bucht keine Anwesenheit. Die [Terminalanleitung mit den bestätigten Proxmox-Daten und Einrichtungsschritten](Kiosk-Testterminal.md#nfc-anzeige-auf-dem-vorhandenen-terminal-ab-0522) beschreibt Serverupdate, Vorbereitung im Container, gezielte USB-Freigabe, exakte Readerwahl und Abnahme. Reale Proxmox-/Containerinstallation noch offen; lokale synthetische Browser- und Softwareprüfung erfolgreich.
 
 Der Nutzer hat ausdrücklich gewählt:
 
@@ -32,6 +34,8 @@ Ein gültiges TLS-Zertifikat allein reicht nicht: Bei jedem Aufruf müssen Zerti
 ## Karten zuordnen und sperren
 
 ### Scan im Benutzerkonto ab 0.5.21
+
+**Nutzerbestätigung vom 8. Dezember 2026:** Scannen von NFC-Tags und Zuordnen zu einer Person funktioniert im echten HTTP-Testbetrieb. Auch drei Karten an einem getesteten Admin-Konto wurden erfolgreich zugeordnet. Damit ist der zuvor offene Nachweis der tatsächlichen Speicherung erbracht. Die Personengruppe dieses Kontos wurde nicht neu genannt; die Drei-Karten-Regel bleibt an Mitarbeitende gebunden, nicht an die Admin-Rolle. Genaue Betriebsrevision und Schemaausgabe wurden nicht übermittelt. Ersatz-/Sperr-/Transferfälle, Grenzabweisungen, Wiederanlauf und CR392AC bleiben separat abzunehmen.
 
 **Konten → Suche/Filter → Konto öffnen → NFC-Karte scannen** öffnet die Kartenseite des ausgewählten Kontos. Dort zeigt **Aktive Karten** die derzeitige Anzahl und das Limit: eine aktive Karte für Studierende/Externe, bis zu drei für die Personengruppe Mitarbeitende. Die Kontorolle ist dafür unerheblich. Gesperrte Karten bleiben sichtbar und zählen nicht zum Limit.
 
@@ -83,6 +87,8 @@ Bei eigener CA zusätzlich `--ca-bundle .local/portal-ca.pem` verwenden. Der exa
 Die Kopplung gilt für genau diese Verwaltungssitzung, maximal eine Stunde und höchstens bis zum Sitzungsende. Polling verlängert keine Inaktivitätsgrenze. Nach Abmeldung oder Ablauf Reader neu starten und neu koppeln. Passwort-/Rechteentzug beendet die Nutzbarkeit ebenfalls. **Reader trennen** entfernt die Kopplung samt offenen Aufträgen. Der Reader übermittelt nur eine frisch erkannte Karte bei einem offenen Auftrag; Karten vor Auftragsbeginn werden nicht nachträglich eingespielt. Dauerauflage und unklare Netzwerkantworten lösen keine wiederholte oder spätere Zuordnung aus. Der Bestätigungsdialog bleibt zum Speichern erforderlich.
 
 ### Zentrale Kartenübersicht
+
+Realer Teststand 0.5.21: aktiver HTTP-Testbetrieb durch Nutzeraufnahme bestätigt. Das Readerprotokoll belegte zunächst erfolgreiche Kopplung und drei an die Scanvorschau übergebene Scans. Ein UID-Fehler mit Status 6300 beendete danach den direkten Skriptstart wegen zweier unterschiedlicher Fehlerklassen. Die Korrektur verwendet eine gemeinsame Fehlerklasse für Skript und Paketmodule; 25 gezielte Reader-/Clientprüfungen einschließlich des direkten Startwegs erfolgreich. Nach Neustart und erneuter Kopplung bestätigt der Nutzer nun das erfolgreiche Scannen und Zuordnen einschließlich drei Karten am getesteten Admin-Konto. Die gezielte Wiederholung des Status-6300-Falls ist damit nicht gesondert nachgewiesen.
 
 **Verwaltung → NFC-Karten verwalten** zeigt alle Karten innerhalb des eigenen Kontozugriffs, einschließlich gesperrter Karten. Suche über Name, E-Mail, interne Kartennummer und Bezeichnung; Filter nach Konto und Aktiv/Gesperrt, höchstens 50 Treffer je Seite mit Blättern. Vollständige Tag-IDs sind kein Suchfeld. Die Übersicht bietet Sperren/Aktivieren und den Zugang zu den Karten eines Kontos; dort lässt sich die Bezeichnung ändern. Jede Änderung prüft Rechte, Kontozugriff und Revision erneut. Aktivierung umgeht das Kartenlimit nicht. Keine automatische Löschung früherer Karten oder Besuche.
 
@@ -243,7 +249,8 @@ Aufruf: `python3 tools/terminal_reader.py --config /eigener/pfad/reader.toml`. D
 
 | Prüfung | Lokaler Nachweis | Echter LXC / Hardware |
 |---|---|---|
-| Kartenausgabe und Übersicht 0.5.21 | Vor HTTP-Korrektur vollständige 339 Pythonprüfungen und 27 Betriebs-/Kioskprüfungen; Korrektur mit gezielten NFC-/Client-/Konten-/Sprachprüfungen und HTTP-Browser bei 1440/390 px: Schalter aus/an, Kopplung, vollständige Zuordnung, Sperre beim Ausschalten, gespeicherte Karten erhalten | Reales Update auf korrigierten Stand, Aktivierung des HTTP-Schalters, echte Readerkopplung und Nutzerabnahme offen; HTTPS ist für den ersten freigegebenen HTTP-Test nicht erforderlich |
+| Lokale Präsenzanzeige und USB-Einrichtung 0.5.22 | Backend-/Worker-/Hostplanprüfungen, Installer-Vorschau/Abbruch/Simulation und Browser: Logo, bekannter Tag, Halten, Abheben, unbekannter Tag, Reader-/Netzausfall | Proxmox 8.4.21, CT 130/131 und USB 2ce3:9567 vom Nutzer belegt; tatsächliche Durchreichung, Linux-PC/SC, Namensanzeige und Neustart/Replug offen |
+| Kartenausgabe und Übersicht 0.5.21 | Vor HTTP-Korrektur vollständige 339 Pythonprüfungen und 27 Betriebs-/Kioskprüfungen; Korrektur mit gezielten NFC-/Client-/Konten-/Sprachprüfungen und HTTP-Browser bei 1440/390 px: Schalter aus/an, Kopplung, vollständige Zuordnung, Sperre beim Ausschalten, gespeicherte Karten erhalten | HTTP-Schalter, Readerkopplung sowie NFC-Scannen und persönliche Zuordnung einschließlich drei Karten am getesteten Admin-Konto durch Nutzer bestätigt. Ersatz/Sperre/Transfer, Grenzabweisung und übrige Übersichtsfälle offen; genaue Revision/Schemaausgabe fehlen |
 | Direkte PC/SC-Anbindung 0.5.20 | 16 synthetische Prüfungen für APDU/Status/Länge, Freigabe der Verbindung, Readerwahl, CLI, Datenschutz, Scan-Deduplizierung, Fehler und mTLS-Übergabe | CR393 am Windows-11-PC: PC/SC erkannt, aufgelegter Tag mit 7 Byte UID gelesen, über 3 Sekunden genau ein Scan; zweiter Tag, CR392AC, echte Wiederansteck-/Neustarttests und Ende-zu-Ende-Buchung offen |
 | Kommen/Gehen, Wiederholung, fehlende Ankunft und parallele Buchung | Automatisiert und im Browser; kein Flipflop und höchstens ein offener Besuch | Nutzerabnahme offen |
 | Karten, Sperre, Transfer, fremde Konten und geschützte System-Admins | Serverrechte, HMAC und direkte Aufrufe geprüft | Reader, reale UIDs und organisatorische Kartenausgabe offen |

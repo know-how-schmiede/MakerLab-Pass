@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.5.21 · **Stand:** 8. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0018 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.5.22 · **Stand:** 8. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0019 implementiert; spätere Erweiterungen im Entwurf
+
+## Erweiterung 0.5.22: Leseschlüssel der Terminalanzeige, Schema 0019
+
+Migration 0019 ergänzt `kiosk_credentials` mit `station_id` als Primär-/Fremdschlüssel auf stations, eindeutigem SHA-256-Prüfwert des 32-Byte-Zufallsschlüssels, Erzeugungszeit, Ablauf und letztem Kontakt. Ein Schlüssel je Station; Ausgabe nur beim ausdrücklichen Erzeugen, 90 Tage gültig. Ersetzen, Sperren, Stationssperre, Ablauf und Abschalten/Ändern des HTTP-Testmodus verhindern weitere Nutzung. Änderung des HTTP-Testschalters entfernt Anzeigeschlüssel neben flüchtigen Verwaltungskopplungen. Nur stations.manage mit CSRF und aktueller Stationsrevision darf ausgeben/sperren; Änderung und Audit atomar.
+
+Eng begrenzte HTTP-Test-API prüft explizite Freigabe, privaten Homeoffice-Modus, Bearer, aktive Station, Ablauf und aktuelle Karten-/Kontofreigabe. Antwort ausschließlich Zustand und Name mit kurzer Frist, keine UID, E-Mail, Kontonummer, Nachweise oder Verwaltungsrechte. Keine Portal-Anmeldung oder Anwesenheitsbuchung mit diesem Schlüssel. Abfragen erzeugen weder TerminalScan noch Visit und speichern keine UID-/Namenshistorie. Die lokale Anzeige kontrolliert die physische Kartenpräsenz, verwirft verspätete Antworten und entfernt Namen nach ausbleibender Erneuerung. Bestehende Daten und mTLS-Terminalmodelle bleiben erhalten.
 
 ## Erweiterung 0.5.21: Readerkopplung und Zuordnungsauftrag, Schema 0018
 

@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# Extend the existing dedicated kiosk; never reinstall xrdp or the screen.
+set -Eeuo pipefail
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+source "$SCRIPT_DIR/common.sh"
+source "$SCRIPT_DIR/kiosk-common.sh"
+READER_NAME=''
+READER_DIR=$KIOSK_DIR/reader
+READER_CONFIG=$KIOSK_CONFIG/reader.toml
+POLKIT_DIR=/etc/polkit-1/rules.d
+
+main() {
+  local mode=--plan prepare=no answer key backup target
+  while [[ $# -gt 0 ]]; do
+    case $1 in
+      --plan|--apply) mode=$1; shift ;;
+      --prepare) prepare=yes; shift ;;
+      --server-url) [[ $# -ge 2 ]] || die 'Serveradresse fehlt.'; KIOSK_URL=$2; shift 2 ;;
+      --reader) [[ $# -ge 2 ]] || die 'Readername fehlt.'; READER_NAME=$2; shift 2 ;;
+      *) die 'setupMakerLabPassTerminalReader [--plan|--apply] [--prepare] --server-url URL [--reader NAME]' ;;
+    esac
+  done
+  validate_kiosk
+  [[ $KIOSK_URL == http://* ]] || die 'Diese Anzeigeversion verwendet den freigegebenen privaten HTTP-Testbetrieb.'
+  [[ $prepare == yes || -n $READER_NAME ]] || die 'Exakten kontaktlosen Namen angeben oder zuerst --prepare verwenden.'
+  [[ ! $READER_NAME =~ [[:cntrl:]] ]] || die 'Readername enthaelt Steuerzeichen.'
+  printf 'MakerLab Pass %s | Terminalreader\n' "$(sed -n 's/^__version__ = "\([^"]*\)"/\1/p' "$SCRIPT_DIR/../version.py")"
+  printf 'Portal: %s | Reader: %s | Vorbereitung: %s\n' "$KIOSK_URL" "${READER_NAME:-nach USB-Freigabe auswaehlen}" "$prepare"
+  printf 'Ziele: %s | %s | %s/makerlab-pass-reader.service\n' "$READER_DIR" "$READER_CONFIG" "$KIOSK_UNITS"
+  printf 'PC/SC und CCID im Kiosk-LXC; bestehende Fernanzeige bleibt installiert.\n'
+  [[ $mode == --apply ]] || { printf 'Vorschau; keine Aenderung.\n'; return; }
+  require_host
+  [[ -f $KIOSK_CONFIG/kiosk.env ]] && id "$KIOSK_USER" >/dev/null 2>&1 || die 'Bestehenden dedizierten Kiosk verwenden.'
+  [[ ! -e $APP_DIR && ! -e $CONFIG_DIR ]] || die 'Nicht im Server-Container ausfuehren.'
+  for target in "$READER_DIR" "$READER_CONFIG" "$KIOSK_CONFIG/kiosk.env" "$KIOSK_UNITS/makerlab-pass-reader.service" "$POLKIT_DIR/49-makerlab-reader.rules"; do
+    [[ ! -L $target ]] || die "Symbolisches Installationsziel abgewiesen: $target"
+  done
+  prompt answer 'Diesen Terminalreader-Stand installieren und bei Konfiguration die Anzeige neu starten? JA/nein' nein
+  [[ $answer == JA ]] || { printf 'Abgebrochen; keine Aenderung.\n'; return; }
+  if [[ $prepare == no ]]; then
+    read -r -s -p 'Eigenen Anzeigeschluessel aus Einstellungen / Stationen eingeben: ' key
+    printf '\n'
+    [[ $key =~ ^[A-Za-z0-9_-]{43}$ ]] || die 'Gueltiger Stationsschluessel erforderlich; keine Installation ausgefuehrt.'
+  fi
+  apt-get update
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends pcscd libccid python3 python3-smartcard polkitd
+  install -d -m 0755 "$READER_DIR/tools" "$READER_DIR/kiosk" "$READER_DIR/images" "$POLKIT_DIR"
+  local file
+  for file in kiosk_reader.py nfc_reader.py nfc_errors.py nfc_enrollment.py terminal_reader.py; do
+    install -m 0644 "$SCRIPT_DIR/../tools/$file" "$READER_DIR/tools/"
+  done
+  install -m 0644 "$SCRIPT_DIR/../version.py" "$READER_DIR/version.py"
+  for file in display.html display.js display.css; do install -m 0644 "$SCRIPT_DIR/../kiosk/$file" "$READER_DIR/kiosk/"; done
+  install -m 0644 "$SCRIPT_DIR/../images/MakerLab Pass mit NFC-Hexagon-1.png" "$READER_DIR/images/"
+  cat > "$POLKIT_DIR/49-makerlab-reader.rules" <<EOF
+polkit.addRule(function(action, subject) {
+  if (subject.user === "$KIOSK_USER" &&
+      (action.id === "org.debian.pcsc-lite.access_pcsc" || action.id === "org.debian.pcsc-lite.access_card")) {
+    return polkit.Result.YES;
+  }
+});
+EOF
+  systemctl enable --now pcscd.socket
+  if [[ $prepare == yes ]]; then
+    printf 'Vorbereitung abgeschlossen. USB gezielt vom Proxmox-Host durchreichen, danach Reader auflisten:\n'
+    printf 'runuser -u %s -- python3 %s/tools/nfc_reader.py --list-readers\n' "$KIOSK_USER" "$READER_DIR"
+    printf 'Anschliessend erneut ohne --prepare und mit --reader aufrufen.\n'
+    return
+  fi
+  backup=$(mktemp -d "$KIOSK_CONFIG/reader-backup-XXXXXXXX")
+  chmod 0700 "$backup"
+  cp -p "$KIOSK_CONFIG/kiosk.env" "$backup/"
+  [[ ! -f $READER_CONFIG ]] || cp -p "$READER_CONFIG" "$backup/"
+  printf '%s' "$key" | python3 -c 'import json,sys; from pathlib import Path; key=sys.stdin.read(); body={"portal_url":sys.argv[1],"http_test":True,"reader":sys.argv[2],"station_key":key,"display_port":8765}; Path(sys.argv[3]).write_text("\n".join(k+" = "+json.dumps(v,ensure_ascii=True) for k,v in body.items())+"\n")' "$KIOSK_URL" "$READER_NAME" "$READER_CONFIG"
+  unset key
+  chown root:"$KIOSK_USER" "$READER_CONFIG"
+  chmod 0640 "$READER_CONFIG"
+  cat > "$KIOSK_UNITS/makerlab-pass-reader.service" <<EOF
+[Unit]
+Description=MakerLab Pass local NFC terminal display
+Wants=network-online.target pcscd.socket
+After=network-online.target pcscd.socket
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=$KIOSK_USER
+Group=$KIOSK_USER
+ExecStart=/usr/bin/python3 -u $READER_DIR/tools/kiosk_reader.py --config $READER_CONFIG
+Restart=always
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+RestrictAddressFamilies=AF_UNIX AF_INET
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  # Keep all other screen, certificate and browser settings exactly as installed.
+  python3 -c 'from pathlib import Path; import sys; p=Path(sys.argv[1]); lines=p.read_text().splitlines(); lines=[line for line in lines if not line.startswith("KIOSK_URL=")]; p.write_text("\n".join(lines)+"\nKIOSK_URL=http://127.0.0.1:8765\n")' "$KIOSK_CONFIG/kiosk.env"
+  install -m 0755 "$SCRIPT_DIR/statusMakerLabPassKiosk" "$KIOSK_DIR/"
+  systemd-analyze verify "$KIOSK_UNITS/makerlab-pass-reader.service"
+  systemctl daemon-reload
+  systemctl enable --now makerlab-pass-reader.service
+  systemctl restart makerlab-pass-reader.service makerlab-pass-kiosk.service
+  printf 'Terminalanzeige: http://127.0.0.1:8765 | Sicherung: %s\n' "$backup"
+  printf 'Dienste, USB-Erkennung, Logo, Tagauflage und Abheben jetzt nach Pruefplan abnehmen.\n'
+}
+main "$@"

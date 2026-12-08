@@ -1,0 +1,3 @@
+{% extends 'accounts/base.html' %}{% block title %}{{ _("Terminal display key") }}{% endblock %}{% block content %}
+<div class="account-heading"><h1>{{ _("Terminal display key") }}</h1><p>{{ station.name }}</p></div>
+<section class="form-card"><p>{{ _("Copy this key into the terminal reader configuration. It is shown only once and permits card display for this station. It grants no account management or attendance booking.") }}</p><p><code data-display-key>{{ token }}</code></p><p>{{ _("Valid until") }}: {{ expires }}</p><p>{{ _("A newly issued key replaces the previous key. Keep it out of screenshots and logs.") }}</p><a href="{{ url_for('accounts.station_settings') }}">{{ _("Stations") }}</a></section>{% endblock %}

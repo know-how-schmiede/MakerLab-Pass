@@ -7,7 +7,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import build_opener, HTTPSHandler, HTTPRedirectHandler, Request
 
-from tools.nfc_reader import ReaderError, select_reader
+from tools.nfc_errors import ReaderError
+from tools.nfc_reader import select_reader
 
 
 class NoRedirect(HTTPRedirectHandler):

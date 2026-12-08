@@ -1,0 +1,7 @@
+# Copy outside Git to /etc/makerlab-pass-kiosk/reader.toml with restricted permissions.
+# Use the confirmed private server address and exact reader name from --list-readers.
+portal_url = "http://192.168.10.20:8080"
+http_test = true
+reader = "REPLACE_WITH_EXACT_CONTACTLESS_PCSC_NAME"
+station_key = "REPLACE_WITH_ONCE_DISPLAYED_STATION_KEY"
+display_port = 8765

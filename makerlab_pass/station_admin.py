@@ -68,9 +68,12 @@ def station_settings():
         else:
             flash("Station settings saved. Existing sessions and device access are checked again on every request.")
         return redirect(url_for("accounts.station_settings"))
+    from .nfc_models import KioskCredential
+    from .kiosk_display import enabled as display_enabled
     return render_template("stations/settings.html", stations=g.db.scalars(select(Station).order_by(Station.name)).all(),
         certificates=g.db.scalars(select(StationCertificate).order_by(StationCertificate.id.desc())).all(), iso_time=iso_time,
-        terminal_enabled=current_app.config["MAKERLAB_CONFIG"]["terminal"]["enabled"])
+        terminal_enabled=current_app.config["MAKERLAB_CONFIG"]["terminal"]["enabled"],
+        display_credentials={row.station_id:row for row in g.db.scalars(select(KioskCredential))},display_enabled=display_enabled())
 
 
 @bp.route("/attendance", methods=["GET", "POST"])

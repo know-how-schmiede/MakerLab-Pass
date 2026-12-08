@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.21 · **Stand:** 8. Dezember 2026
+**Version:** 0.5.22 · **Stand:** 8. Dezember 2026
 
 ## Ergänzung: bewusste Chatlöschung, Schema 0012
 
@@ -127,6 +127,8 @@ Für den Testbetrieb ist in 0.1.1 das Erstsetup `script/setupMakerLabPassKiosk` 
 Im echten Kiosk-LXC noch zu prüfen sind Browser-Autostart nach Containerneustart, sichtbare Vollbildanzeige, Erreichbarkeit des Servers, Browser-Wiederanlauf, Verbindungsfehler und RDP-Passwort-/TLS-Prüfung. mTLS-Stationsidentität, simulierte NFC-UIDs und reale Hardware folgen nach ihrer Implementierung separat. Die lokale Simulation ersetzt keine LXC- oder Hardwareabnahme. Betriebssystem-Updates beider Container und Anwendungsupdates des Servers werden getrennt dokumentiert. Der Nutzer hat den Setupabschluss im Kiosk-LXC `makerLab-Pass01T` mit Version 0.1.1 und Exit-Code 0 übermittelt. Die nachfolgende Vorschau war ebenfalls erfolgreich. Die Nutzeraufnahme bestätigt inzwischen die sichtbare RDP-Anzeige unter 192.168.1.199. Auf der Server-Startseite sind Version 0.1.0 und „Setup needs attention“ sichtbar; die Serverbereitschaft ist erneut zu prüfen. Separate Status-/Listenerprüfung, TLS-Prüfung und Wiederanlauf stehen noch aus; Codex hat den Container nicht selbst bedient.
 
 ### USB NFC Reader am Testterminal
+
+Ab **0.5.22** liegt die konkrete [Anleitung für den vorhandenen Terminal-LXC 131](Kiosk-Testterminal.md#nfc-anzeige-auf-dem-vorhandenen-terminal-ab-0522) vor. Bestätigt sind Proxmox 8.4.21 auf proxmox01, Server-LXC 130, Terminal-LXC 131 und USB-ID 2ce3:9567 (zum Zeitpunkt der Ausgabe Bus 001, Device 003). Gezielte Proxmox-devN-Freigabe mit portgebundenem udev-Namen vorbereiten, Container-PC/SC einrichten und den tatsächlichen kontaktlosen Linux-Namen verwenden. Eigener read-only HTTP-Test-Stationsschlüssel für die Namensanzeige, lokale Browserseite und Readerdienst mit systemd-Wiederanlauf. Personenanzeige nur bei gültiger Kartenpräsenz, sonst Logo. Tatsächliche Installation und Hardwareabnahme offen; kein unbestätigter SSH-Hostschlüssel übernommen.
 
 Version 0.5.21 ergänzt einen getrennten Zuordnungsmodus des Arbeitsplatzreaders: einmal mit der angemeldeten Verwaltungssitzung koppeln, dann im Benutzerkonto einen Scanauftrag starten und ausdrücklich speichern. Auf Nutzerwunsch läuft die Kartenzuordnung im ersten privaten Homeoffice-Test über HTTP: unter Einstellungen → Allgemein den NFC-HTTP-Testschalter aktivieren und den Reader mit --http-test starten. Zertifikate folgen später. Der Produktionszugang bleibt HTTPS; die Zuordnungskopplung bucht keine Anwesenheit. [Einrichtung und Abnahmeplan](NFC-und-Anwesenheit.md#reader-für-die-verwaltungszuordnung-verbinden). Kein realer Dienst, Autostart oder Zertifikatsbestand verändert.
 

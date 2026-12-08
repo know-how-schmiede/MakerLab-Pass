@@ -4,9 +4,13 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.5.21** · **Status: gallery, resumed reading and name validation confirmed by the user; further operational acceptance open; real email tests deferred**
+**Version: 0.5.22** · **Status: gallery, resumed reading and name validation confirmed by the user; further operational acceptance open; real email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
+
+Version 0.5.22 adds the local NFC terminal display for the existing kiosk: an assigned card shows its person's name while present; removal, unknown/blocked cards and reader/server errors show the approved MakerLab Pass logo. A separate read-only station key supports the private HTTP test without account login or attendance booking. Migration 0019 preserves existing accounts, cards and visits. Preparation and device-binding scripts target one explicit USB device; the user's confirmed environment is Proxmox 8.4.21, server CT 130, terminal CT 131, CR392AC-EU reader (USB 2ce3:9567). Software and browser checks passed locally; actual Proxmox/container deployment and hardware acceptance remain open. See the [step-by-step terminal setup](docu/Kiosk-Testterminal.md#nfc-anzeige-auf-dem-vorhandenen-terminal-ab-0522).
+
+On 8 December 2026, the user confirmed real NFC tag scanning and assignment to a person in HTTP test mode, including three cards assigned to the tested admin account. The three-card limit remains based on the employee person group. Replacement, blocking/transfer, rejection above the limits, reader restart/reconnect and attendance booking still have separate acceptance checks. The exact deployed revision was not supplied.
 
 Version 0.5.21 adds account-bound NFC enrollment: search an account, start a confirmed reader scan, review the card and explicitly save its assignment. Replacement blocks the previous card only after the new assignment succeeds. Employees may have three active cards; other people may have one. A central card register provides scoped search, filters, blocking, activation and access to label editing. Reader pairing belongs to the signed-in administration session. For the initial private HTTP test deployment, a system administrator enables **Settings → General → Allow NFC readers in HTTP test mode**, and the local reader uses `--http-test`. HTTPS remains available for later production use. Migration 0018 preserves existing cards and visits; the HTTP correction needs no additional migration. See the [enrollment guide and local browser evidence](docu/NFC-und-Anwesenheit.md#scan-im-benutzerkonto-ab-0521).
 

@@ -1,5 +1,7 @@
 """Enrollment client transport and fresh-card gating; no external connections."""
 from io import BytesIO
+from pathlib import Path
+import runpy
 from unittest import TestCase
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError, URLError
@@ -9,6 +11,41 @@ from tools.nfc_reader import ReaderError
 
 
 class EnrollmentClientTest(TestCase):
+    def test_direct_script_backend_uid_rejection_does_not_stop_enrollment(self):
+        # A direct script defines its classes outside tools.nfc_reader. Errors
+        # must still have the same identity as the enrollment client's handler.
+        script=runpy.run_path(str(Path(__file__).resolve().parents[1]/'tools'/'nfc_reader.py'))
+        backend=script['PcscBackend'].__new__(script['PcscBackend'])
+
+        class SmartcardError(Exception):
+            pass
+
+        class NoCardError(SmartcardError):
+            pass
+
+        connection=Mock()
+        connection.transmit.side_effect=[([],0x63,0x00),([1,2,3,4],0x90,0)]
+        reader=Mock(); reader.__str__=Mock(return_value='Synthetic reader')
+        reader.createConnection.return_value=connection
+        backend._readers=lambda:[reader]
+        backend._error,backend._no_card=SmartcardError,NoCardError
+        client=Mock(); client.pair.return_value='SYNTHETIC0'
+        client.call.return_value={'paired':True,'job_id':None}
+        reports=[]
+        ticks=0
+
+        def sleep(_):
+            nonlocal ticks
+            ticks+=1
+            if ticks==2:
+                raise KeyboardInterrupt()
+
+        with self.assertRaises(KeyboardInterrupt):
+            run_enrollment(backend,'Synthetic reader',client,reports.append,sleep=sleep)
+        self.assertEqual(connection.transmit.call_count,2)
+        self.assertTrue(any('6300' in message for message in reports))
+        self.assertNotIn('01020304',''.join(reports))
+
     def test_https_origin_required_and_loopback_exception_is_explicit(self):
         for origin in ('http://192.168.1.167:8080', 'https://user:pass@example.edu',
                        'https://example.edu/path', 'https://example.edu?token=x', 'file:///local'):

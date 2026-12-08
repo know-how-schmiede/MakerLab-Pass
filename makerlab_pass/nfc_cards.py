@@ -22,7 +22,7 @@ from .station_security import uid_digest
 from .training import text_value
 from .i18n import gettext as _
 
-READER_API = {'accounts.nfc_reader_pair', 'accounts.nfc_reader_poll', 'accounts.nfc_reader_capture'}
+READER_API = {'accounts.nfc_reader_pair', 'accounts.nfc_reader_poll', 'accounts.nfc_reader_capture', 'accounts.kiosk_display_scan'}
 HTTP_TEST_KEY = 'nfc_reader_http_test'
 
 
@@ -74,6 +74,8 @@ def nfc_http_test_settings():
             set_setting(HTTP_TEST_KEY, {'revision': current['revision']+1, 'enabled': enabled})
             # Switching transport policy discards ephemeral credentials and pending previews.
             g.db.execute(delete(NfcReaderLink))
+            from .nfc_models import KioskCredential
+            g.db.execute(delete(KioskCredential))
             audit('nfc.http_test_changed', changes={'enabled': enabled, 'revision': current['revision']+1})
     flash('NFC reader test settings saved. Reconnect readers after changing this setting.')
     return redirect(url_for('accounts.settings')+'#nfc-reader-test')

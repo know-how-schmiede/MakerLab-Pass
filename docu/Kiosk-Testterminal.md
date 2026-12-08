@@ -2,11 +2,102 @@
 
 [README](../README.md) · [Betrieb](Betrieb.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.21 · **Stand:** 6. Dezember 2026 · **Status:** Kiosk-Setup 0.1.1, RDP-Anzeige und Browser-Wiederanlauf bestätigt; einzelne Nachtests offen
+**Version:** 0.5.22 · **Stand:** 8. Dezember 2026 · **Status:** Kiosk-Setup 0.1.1, RDP-Anzeige und Browser-Wiederanlauf bestätigt; einzelne Nachtests offen
 
 Der Nutzer hat Chromium, Openbox und Windows-Remotedesktop (xrdp) ausgewählt. Der separate Debian-13-LXC bekommt einen virtuellen Bildschirm mit TigerVNC. Ein systemd-Dienst startet Bildschirm, Openbox und Chromium bereits beim Containerstart. xrdp verbindet Windows mit dieser laufenden Sitzung. Das Schließen der Remotedesktop-Verbindung beendet den Browser nicht. Sichtbar startet nur Chromium; ein Desktop-Panel oder Dateimanager wird nicht gestartet.
 
 Version 0.1.1 öffnet die vorhandene Statusseite des separaten MakerLab-Pass-Servers. Das ist die Vorbereitung des Testterminals. Stationsregistrierung, mTLS, NFC, Mitarbeiteranmeldung und die eigentliche Terminaloberfläche folgen später. Es werden noch keine geschützten Terminalfunktionen freigeschaltet. Die ausgewählte RDP-Fernanzeige ersetzt die verbindliche spätere mTLS-Stationsidentität nicht.
+
+## NFC-Anzeige auf dem vorhandenen Terminal ab 0.5.22
+
+Bestätigte Umgebung vom 8. Dezember 2026: Host **proxmox01**, Proxmox **8.4.21** (Kernel **6.8.12-43-pve**), Server-LXC **130 / MakerLab-Pass01**, Terminal-LXC **131 / makerLab-Pass01T**. Bisherige Serveradresse **http://192.168.1.167:8080**, Terminaladresse **192.168.1.199**. USB am Host: **2ce3:9567 Generic EMV Smartcard Reader**, im übermittelten lsusb-Stand **/dev/bus/usb/001/003**. Das Modell des am Proxmox-Host angeschlossenen Readers hat der Nutzer anschließend ausdrücklich als **CR392AC-EU** bestätigt. Die Geräteadresse vor der Einrichtung erneut prüfen; bei Umstecken kann sie wechseln.
+
+Die Erweiterung verwendet den vorhandenen Kiosk mit Chromium, Openbox, TigerVNC und xrdp weiter. Ein zusätzlicher Dienst liest im Terminal-LXC den durchgereichten Reader. Die lokale Browseranzeige unter **http://127.0.0.1:8765** zeigt das vorhandene MakerLab-Pass-Logo, solange keine zugeordnete nutzbare Karte erkannt wird. Bei aufgelegter bekannter Karte zeigt sie den Namen der Person; beim Abheben, unbekannter/gesperrter Karte, Readerfehler oder Verbindungsfehler wieder das Logo. Auch eine liegen bleibende Karte wird regelmäßig neu geprüft. Verspätete Antworten dürfen keinen bereits abgehobenen oder ausgetauschten Tag anzeigen.
+
+![Logo ohne erkannte Karte, lokale synthetische Prüfung](screenshots/terminal-live-idle-desktop.png)
+
+![Benutzeranzeige bei aufgelegter Karte, synthetische Person](screenshots/terminal-live-person-mobil.png)
+
+Die Anzeige ist ein eigener, eng begrenzter **HTTP-Test-Stationszugang**. Sie benötigt keine Portal-Anmeldung auf dem Kiosk und bucht keine Anwesenheit. Der System-Admin erstellt für eine aktive Station einen eigenen 90 Tage gültigen Anzeigeschlüssel. Der Server speichert nur dessen Hash. Station sperren, Schlüssel sperren/ersetzen oder den HTTP-Testmodus ändern beendet seine Nutzbarkeit. Der Schlüssel erlaubt ausschließlich die Namensabfrage für aktuelle UIDs, keine Verwaltung, Mitarbeitersitzung oder Kommen-/Gehen-Buchung. UID und Name werden in dieser Anzeige nicht dauerhaft gespeichert; keine vollständige UID erscheint am Bildschirm oder in URLs/Protokollen. Das vorhandene mTLS-Terminal für spätere geschützte Vorgänge bleibt getrennt.
+
+### 1. Serverstand und Stationsschlüssel vorbereiten
+
+Zuerst den **Server-LXC 130** über den bestehenden Updateweg auf den bereitgestellten Stand **0.5.22 / Schema 0019** bringen. Die Migration ergänzt lediglich die Stations-Anzeigeschlüssel; Konten, Karten und Besuche bleiben erhalten. Bereits bestätigten HTTP-Testbetrieb unter **Einstellungen → Allgemein** eingeschaltet lassen. Unter **Einstellungen → Stationen** eine aktive Station verwenden oder anlegen, beispielsweise Code `terminal-131` und Anzeigename `MakerLab Terminal`. Im Abschnitt **Terminalanzeige im HTTP-Testbetrieb** die Erzeugung bestätigen und **Anzeigeschlüssel erzeugen** wählen. Er wird nur einmal angezeigt; lokal für den späteren Einrichtungsdialog bereithalten. Nicht hier im Chat, in Git oder in Screenshots ablegen.
+
+Diese Anleitung setzt voraus, dass der aktualisierte Projektcheckout mit den neuen Skripten auf Host und Terminal verfügbar ist. Pfade zu einem vorhandenen Checkout vor Ort prüfen; nachfolgende Befehle gelten **im jeweiligen Projektverzeichnis**. Kein bereits installiertes Kiosk-Erstsetup erneut ausführen.
+
+### 2. Bestehenden Terminal-LXC vorbereiten
+
+Auf dem Proxmox-Host in den vorhandenen Terminalcontainer wechseln:
+
+```bash
+pct enter 131
+```
+
+Im aktualisierten Projektcheckout innerhalb von **131**, zuerst Vorschau und danach bewusste Installation bestätigen:
+
+```bash
+bash script/setupMakerLabPassTerminalReader --plan --prepare --server-url http://192.168.1.167:8080
+bash script/setupMakerLabPassTerminalReader --apply --prepare --server-url http://192.168.1.167:8080
+```
+
+Der schreibende Lauf verlangt **JA**. Er installiert PC/SC, CCID, Python-Smartcard-Anbindung und die Readerdateien samt auf das Kioskkonto begrenzter PC/SC-Polkit-Regel. Vorhandene xrdp-/VNC-Einstellungen bleiben erhalten. Im Vorbereitungsmodus werden noch kein Schlüssel und kein Readername geraten, die Browseradresse bleibt unverändert. Mit `exit` zurück zur Proxmox-Konsole wechseln.
+
+### 3. Genau den Reader am Proxmox-Host freigeben
+
+Auf **proxmox01**, im aktualisierten Checkout:
+
+```bash
+lsusb
+python3 tools/proxmox_nfc.py --ctid 131 --device /dev/bus/usb/001/003 --usb-id 2ce3:9567
+```
+
+Die Vorschau prüft den realen USB-Zeichengeräteknoten, Vendor/Product, den belegten Proxmox-Geräteslot und die PC/SC-Gruppen-ID im laufenden Container. Falls sich Bus/Device geändert hat, den aktuellen Knoten aus lsusb verwenden. Sie schreibt nichts. Den gedruckten Gruppenwert notieren; **nicht** ungeprüft einen Wert aus einem anderen Rechner verwenden. Ist `dev0` belegt, einen freien Slot ausdrücklich mit `--slot N` auswählen. Vorhandene manuelle breite USB-Freigaben werden zur Klärung abgewiesen.
+
+Die Freigabe erfordert einen gestoppten Zielcontainer; das trennt auch eine bestehende RDP-Anzeige. Anschließend den tatsächlich von der Vorschau gemeldeten Gruppenwert für `GID_AUS_VORSCHAU` einsetzen:
+
+```bash
+pct shutdown 131 --timeout 60
+python3 tools/proxmox_nfc.py --ctid 131 --device /dev/bus/usb/001/003 --usb-id 2ce3:9567 --device-gid GID_AUS_VORSCHAU --apply
+pct start 131
+```
+
+Der konkrete schreibende Lauf fragt **JA** und sichert die bisherige Containerkonfiguration. Er legt eine gezielte udev-Zuordnung für Vendor/Product und physischen USB-Port an, zusätzlich Seriennummer, sofern verwendbar. Der Name `/dev/makerlab-nfc-131` dient nur zum Wiederfinden des Hostgeräts. Proxmox erhält den **echten aktuellen USB-Pfad**, beispielsweise **devN: path=/dev/bus/usb/001/003,uid=0,gid=…,mode=0660**, damit libusb/PCSC den Standardpfad im Container öffnen kann. Ein bloßer Alias im Container reicht dafür nicht. Die zuletzt verwaltete Zuordnung wird lokal unter `/etc/makerlab-pass-nfc/131.json` festgehalten; fremde Geräteslots bleiben geschützt.
+
+Keine Freigabe von `/dev/bus/usb` insgesamt, keine `189:*`-Freigabe, keine Privilegien-/AppArmor-/Chromium-Sandbox-Abschaltung. Reader am selben physischen USB-Port lassen. Nach Abziehen/Wiederanschließen oder Hostneustart kann sich die USB-Gerätenummer ändern: Terminal stoppen, `readlink -f /dev/makerlab-nfc-131` und lsusb prüfen, den Helper mit dem aktuellen echten Knoten zunächst als Vorschau und dann mit --apply/JA erneut ausführen, anschließend Container starten. Eine bereits gespeicherte Zuordnung erlaubt nur die Aktualisierung desselben verwalteten Geräteslots und passenden Vendor/Product/Port. Eine Live-Hotplug- oder automatische Hostboot-Reparatur wird nicht zugesagt. Diese Wiederanlauffälle sind an der echten Hardware separat zu prüfen. Grundlage: [Proxmox-Geräteoptionen](https://github.com/proxmox/pve-docs/blob/master/generated/pct.conf.5-opts.adoc), [Proxmox-Passthrough-Pfad im Container](https://github.com/proxmox/pve-container/blob/master/src/PVE/LXC.pm) und [PC/SC-Zugriff über Polkit](https://github.com/LudovicRousseau/PCSC/blob/master/doc/README.polkit).
+
+### 4. Kontaktlose Schnittstelle auswählen und Anzeige starten
+
+Wieder innerhalb von **131**:
+
+```bash
+pct enter 131
+runuser -u makerlab-kiosk -- python3 /opt/makerlab-pass-kiosk/reader/tools/nfc_reader.py --list-readers
+```
+
+Den **vollständigen kontaktlosen PC/SC-Namen aus dieser Ausgabe** verwenden. Der Windows-Name ist kein bestätigter Linux-Name. Ein Kombireader kann Kontakt- und Kontaktlos-Schnittstelle anbieten; der erste Eintrag wird nicht automatisch gewählt. Wird keine Schnittstelle angezeigt, noch nicht konfigurieren: USB-Freigabe, Gerätetreiber und `pcscd` prüfen. Bei Konkurrenz durch einen PC/SC-Dienst auf dem Host dessen Nutzung für dieses Gerät gezielt klären, keine anderen Hostdienste pauschal abschalten.
+
+Im aktualisierten Checkout des Terminalcontainers, `EXAKTER_KONTAKTLOSER_NAME` ersetzen:
+
+```bash
+bash script/setupMakerLabPassTerminalReader --plan --server-url http://192.168.1.167:8080 --reader "EXAKTER_KONTAKTLOSER_NAME"
+bash script/setupMakerLabPassTerminalReader --apply --server-url http://192.168.1.167:8080 --reader "EXAKTER_KONTAKTLOSER_NAME"
+```
+
+Nach **JA** wird der eigene Stationsschlüssel verdeckt eingelesen, ohne ihn in Kommandozeile/Prozessliste auszugeben. Konfiguration unter `/etc/makerlab-pass-kiosk/reader.toml`, nur root und Kioskkonto lesbar. Vorherige Readerkonfiguration und `kiosk.env` werden lokal gesichert. Der Installer startet `makerlab-pass-reader.service` sowie den bestehenden Bildschirm neu und ändert ausschließlich dessen URL auf die lokale Anzeige; Bildschirmgröße und übrige Kioskeinstellungen bleiben erhalten.
+
+### 5. Tatsächlichen Betrieb prüfen
+
+```bash
+bash /opt/makerlab-pass-kiosk/statusMakerLabPassKiosk
+systemctl status makerlab-pass-reader.service pcscd.socket --no-pager
+journalctl -u makerlab-pass-reader.service -n 40 --no-pager
+curl --fail http://127.0.0.1:8765/health
+```
+
+`reader_ready` meldet die PC/SC-Schnittstelle. `server_ready` wird erst nach einer Kartenauflage geprüft; ein anfängliches false ohne Karte ist kein Nachweis eines Serverfehlers. Im RDP-Bildschirm ohne Karte Logo prüfen, bekannte Karte auflegen (richtiger Name), liegen lassen, abheben (Logo), andere bekannte/gesperrte/unbekannte Karte prüfen. Reader-/Serverausfall muss Namen entfernen. Anzeige hat ein kurzes Drei-Sekunden-Kontrollfenster; Personeninformationen bleiben bei ausbleibender Erneuerung nicht unbegrenzt stehen. Es wird keine Anwesenheit gebucht. Neustart von Container/Host und Abziehen/Wiederanschließen separat prüfen und Ergebnisse dokumentieren.
+
+**Nachweisstand:** lokal synthetische Backend-/Reader-/Installationsprüfungen und Desktop-/Mobilbrowser erfolgreich. Die konkrete Proxmox-Ausgabe des Nutzers ist dokumentiert; die echte Installation, Linux-Readererkennung und Hardwareabnahme von 0.5.22 sind noch offen. Direkter SSH-Zugang war mangels bereits verifiziertem Hostschlüssel nicht nutzbar; kein Hostschlüssel ungeprüft übernommen und keine echte Host-/Containerkonfiguration geändert.
 
 ## Terminalanwendung ab 0.5.0
 

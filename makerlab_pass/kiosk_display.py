@@ -1,0 +1,77 @@
+"""Read-only private HTTP test station: card lookup without portal or visit rights."""
+import hmac
+import re
+import secrets
+
+from flask import abort, current_app, g, jsonify, render_template, request, redirect, url_for
+from sqlalchemy import select
+
+from .accounts import bp, audit, digest, now, require_permission, account_setup_complete, limit
+from .models import UserAccount, Person, utc_now
+from .nfc_models import KioskCredential
+from .nfc_cards import private_http_portal, http_test_settings, reader_body
+from .station_models import Station, NfcTag
+from .station_security import uid_digest
+from .attendance import iso_time
+
+
+def enabled():
+    return private_http_portal() and http_test_settings()['enabled']
+
+
+@bp.post('/admin/settings/stations/<int:station_id>/display-key')
+@require_permission('stations.manage')
+def kiosk_display_key(station_id):
+    station=g.db.get(Station,station_id)
+    if not station:
+        abort(404)
+    if request.form.get('revision') != str(station.revision) or len(request.form.getlist('revision')) != 1:
+        abort(409)
+    action=request.form.get('action')
+    credential=g.db.get(KioskCredential,station.id)
+    if action=='revoke':
+        if credential:
+            g.db.delete(credential)
+            station.revision+=1
+            audit('kiosk.key_revoked',changes={'station_id':station.id})
+        return redirect(url_for('accounts.station_settings'))
+    if action!='issue' or not enabled() or not station.is_active or request.form.get('confirm')!='yes':
+        abort(400)
+    token=secrets.token_urlsafe(32)
+    if not credential:
+        credential=KioskCredential(station_id=station.id)
+        g.db.add(credential)
+    credential.secret_digest=digest(token)
+    credential.created_at,credential.expires_at,credential.last_seen_at=utc_now(),now()+90*86400,0
+    station.revision+=1
+    audit('kiosk.key_issued',changes={'station_id':station.id})
+    return render_template('stations/display_key.html',station=station,token=token,
+                           expires=iso_time(credential.expires_at))
+
+
+@bp.post('/api/kiosk-display/scan')
+def kiosk_display_scan():
+    if not enabled():
+        abort(403)
+    body=reader_body()
+    bearer=request.headers.get('Authorization','')
+    if not re.fullmatch(r'Bearer [a-zA-Z0-9_-]{43}',bearer):
+        abort(403)
+    credential=g.db.scalar(select(KioskCredential).where(KioskCredential.secret_digest==digest(bearer[7:])))
+    station=g.db.get(Station,credential.station_id) if credential else None
+    if not credential or credential.expires_at<=now() or not station or not station.is_active:
+        abort(403)
+    if set(body)!={'uid'}:
+        abort(400)
+    try:
+        value=uid_digest(current_app.config['MAKERLAB_CONFIG'],body['uid'])
+    except ValueError:
+        abort(400)
+    limit('kiosk_display',str(station.id),1800)
+    credential.last_seen_at=now()
+    tag=g.db.scalar(select(NfcTag).where(NfcTag.uid_digest==value,NfcTag.is_active.is_(True)))
+    account=g.db.scalar(select(UserAccount).where(UserAccount.person_id==tag.person_id)) if tag else None
+    if not account or account.status!='active' or account.must_change_password or not account_setup_complete(account):
+        return jsonify(state='idle',lease_seconds=3)
+    person=g.db.get(Person,account.person_id)
+    return jsonify(state='person',name=f'{person.first_name} {person.last_name}',lease_seconds=3)

@@ -9,11 +9,8 @@ if __package__ in (None, ''):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from tools.terminal_reader import Reader
+from tools.nfc_errors import ReaderError
 from version import __version__
-
-
-class ReaderError(ValueError):
-    """An actionable reader error without raw card data or provider messages."""
 
 
 class PcscBackend:

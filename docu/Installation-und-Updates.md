@@ -2,11 +2,19 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.5.21 · **Stand:** 8. Dezember 2026
+**Version:** 0.5.22 · **Stand:** 8. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Erweiterung 0.5.22: NFC-Anzeige auf Terminal-LXC 131, Schema 0019
+
+Zwei getrennte Schritte: **Server-LXC 130** über den vorhandenen Updateweg auf den bereitgestellten Stand 0.5.22 bringen; Migration **0019** ergänzt nur die Stations-Anzeigeschlüssel und erhält Karten/Besuche. Danach unter Einstellungen → Stationen für die aktive Station den eigenen Anzeigeschlüssel erzeugen. Der bestehende HTTP-Testschalter muss eingeschaltet bleiben. Schlüssel nur einmal angezeigt, nicht in Kommandozeilen oder Chat übernehmen.
+
+**Terminal-LXC 131** mit dem neuen Skript `setupMakerLabPassTerminalReader` erweitern, nicht das ursprüngliche Kiosk-Erstsetup wiederholen. Zuerst --prepare, dann genau das bestätigte USB-Gerät vom Proxmox-Host durchreichen, danach den vollständigen kontaktlosen Linux-Readernamen wählen und den Schlüssel verdeckt im Einrichtungsdialog eingeben. Lokaler Dienst und Browser starten anschließend gemeinsam. Die bestehende Bildschirmgröße und RDP-/VNC-Konfiguration bleiben erhalten; die Browseradresse wird auf die lokale Anzeige gesetzt. Auflage zeigt Namen, Abheben oder Fehler zeigt Logo. Keine automatische Anwesenheit.
+
+Die [vollständige phasenweise Anleitung](Kiosk-Testterminal.md#nfc-anzeige-auf-dem-vorhandenen-terminal-ab-0522) trennt Host-, Server- und Terminalbefehle und enthält die bestätigten IDs und Adressen. Jeder neue Installer beginnt mit einer schreibfreien Vorschau und verlangt vor tatsächlichen Änderungen JA. Gerätefreigabe nur bei gestopptem Container, keine breite USB-Freigabe; nach physischem Wiederanschluss beziehungsweise USB-Nummernwechsel die spezifische Gerätezuordnung bei gestopptem Container aktualisieren und anschließend starten. Die reale 0.5.22-Installation und Abnahme sind noch offen.
 
 ## Erweiterung 0.5.21: NFC-Zuordnung per Scan, Schema 0018
 

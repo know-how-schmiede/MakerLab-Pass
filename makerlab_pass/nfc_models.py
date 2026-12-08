@@ -28,3 +28,12 @@ class NfcEnrollment(Base):
     uid_digest: Mapped[str | None] = mapped_column(String(64))
     uid_ciphertext: Mapped[str | None] = mapped_column(Text)
     saved_tag_id: Mapped[int | None] = mapped_column(ForeignKey('nfc_tags.id'))
+
+
+class KioskCredential(Base):
+    __tablename__ = 'kiosk_credentials'
+    station_id: Mapped[int] = mapped_column(ForeignKey('stations.id', ondelete='CASCADE'), primary_key=True)
+    secret_digest: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[str] = mapped_column(String(40))
+    expires_at: Mapped[int]
+    last_seen_at: Mapped[int] = mapped_column(default=0)
