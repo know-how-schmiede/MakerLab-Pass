@@ -2,11 +2,51 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [NFC](NFC-und-Anwesenheit.md) · [Kiosk-LXC](Kiosk-Testterminal.md)
 
-**Version:** 0.6.2 · **Stand:** 8. Dezember 2026
+**Version:** 0.6.3 · **Stand:** 9. Dezember 2026
 
 Die Python-/Qt-App läuft auf Windows und Linux mit grafischer Sitzung. Der PC/SC-Reader steckt direkt am jeweiligen Rechner. Bestehende Konten und Karten bleiben im MakerPass-Server. Ohne nutzbare Karte erscheint das freigegebene MakerPass-Logo. Bei bekannter Karte stehen links mittig der Name und darunter die aktuelle lokale Uhrzeit im Format **HH:mm**. Rechts folgen die **erfolgten Einweisungen mit grünem Haken**, darunter die **ausstehenden mit rotem Ausrufezeichen**. Abheben, unbekannte/gesperrte Karte und Verbindungsfehler entfernen Name und Einweisungen gemeinsam. Keine Anwesenheitsbuchung und keine dauerhafte UID-Speicherung. Die bisherige Terminal-LXC-Installation kann bestehen bleiben.
 
-Ab **0.6.1** gibt es zusätzlich ein eigenes [Zorin-OS-18.2-Paket mit DEB-Installation](ZorinOS-Terminal.md), gebaut auf Ubuntu 24.04. Das bestehende Ubuntu-26.04-Paket von 0.6.0 nicht für Zorin verwenden. **Für die Einweisungsanzeige 0.6.2 zuerst das Backend und anschließend die App aktualisieren.** Kein neuer Schlüssel und keine Migration nötig. Ein älteres Backend kann weiter den Namen liefern; die App zeigt dann ausdrücklich den Updatehinweis statt einer vermeintlich leeren Einweisungsliste.
+Ab **0.6.1** gibt es zusätzlich ein eigenes [Zorin-OS-18.2-Paket mit DEB-Installation](ZorinOS-Terminal.md), gebaut auf Ubuntu 24.04. Das bestehende Ubuntu-26.04-Paket von 0.6.0 nicht für Zorin verwenden. **Für die neue Kartenaufnahme Backend und App auf 0.6.3 aktualisieren**, anschließend den separaten Aufnahmeschlüssel derselben Station ergänzen. Vorhandener Anzeigeschlüssel und Kartenzuordnungen bleiben erhalten.
+
+## Dauerhaft registrierte Erfassungsstation ab 0.6.3
+
+Die Desktop-App bietet unter **F10 → Betriebsmodus** drei auswählbare Betriebsarten. Die ursprünglich gewählte Kombination bleibt verfügbar; pro Terminal lässt sich der gewünschte Modus speichern:
+
+| Betriebsmodus | Benötigte Schlüssel | Verhalten |
+|---|---|---|
+| Nur Anzeige | Anzeigeschlüssel | Name, Uhrzeit und Einweisungen bei bekannter Karte; keine Aufträge zur Kartenaufnahme |
+| Nur Kartenaufnahme | Aufnahmeschlüssel | Aufträge aus dem Portal, Logo und Aufnahmehinweise; keine Abfrage oder Anzeige persönlicher Daten |
+| Anzeige und Kartenaufnahme | Beide Schlüssel derselben Station | Normalerweise Personenanzeige, während eines Auftrags Kartenaufnahme |
+
+Nur die zum Modus gehörenden Schlüsselfelder sind aktiv und erforderlich. **Verbindung prüfen** verwendet die zugehörigen Dienste; im kombinierten Modus müssen beide Schlüssel dieselbe Station identifizieren. Die Auswahl wird ohne Schlüssel im Einstellungs-JSON gespeichert. Alte Konfigurationen ohne Modus bleiben reine Anzeige, bisheriges `enrollment_enabled=true` wird beim Laden zu kombiniertem Betrieb übernommen. Speichern schreibt anschließend den ausgewählten Modus. Kein neuer Backendstand oder weiteres Schema über 0.6.3/0020 hinaus erforderlich.
+
+Ein PC, eine Station und ein ausdrücklich gewählter Reader gehören zusammen. Keine zusätzliche Stations-Weboberfläche oder eingehende Verbindung erforderlich.
+
+1. Backend und Desktop-App auf **0.6.3** aktualisieren; das reguläre Backendupdate migriert auf **Schema 0020**. Vorhandene Konten, Karten, Besuche, Anzeigeschlüssel und vorübergehende Readerkopplungen bleiben erhalten.
+2. Als System-Admin **Einstellungen → Stationen → Dauerhafte Kartenaufnahme** öffnen. Für die bestehende aktive Station einen **Aufnahmeschlüssel** erzeugen. Er wird einmal angezeigt, ist 90 Tage gültig und serverseitig nur als Hash gespeichert. Erneutes Erzeugen ersetzt diesen Aufnahmeschlüssel und beendet offene Aufträge; der bestehende Anzeigeschlüssel bleibt erhalten.
+3. In der Desktop-App F10 öffnen und unter **Betriebsmodus** entweder **Nur Kartenaufnahme** oder **Anzeige und Kartenaufnahme** wählen. Den Aufnahmeschlüssel einfügen; für den kombinierten Modus zusätzlich den Anzeigeschlüssel derselben Station verwenden. **Verbindung prüfen**, danach **Speichern und starten**. Beide Schlüssel ausschließlich im Betriebssystem-Schlüsselbund oder nur für diese Sitzung; keine Klartextablage. Der bisher bestätigte private HTTP-Testbetrieb bleibt verwendbar.
+4. Im Portal ein Benutzerkonto öffnen und **NFC-Karten → Registrierte Erfassungsstation** wählen. Nur erreichbare, bereite und freie Stationen sind auswählbar. Bei bestehenden Karten Ergänzen/Ersetzen und die vorhandene Sicherheitsbestätigung verwenden. **Stationsscan starten** reserviert genau diese Station exklusiv für diese Portalsitzung und höchstens **60 Sekunden einschließlich Prüfen/Speichern**.
+5. Eine bereits aufliegende Karte erst **abheben und erneut auflegen**. Während des Auftrags pausiert die Personen-/Einweisungsanzeige; die App zeigt nur Logo und Aufnahmehinweis. Die Station holt den Auftrag ausgehend ab und übermittelt ausschließlich die neu gelesene Karte. Es gibt keine Offline-Warteschlange und keine automatische Zuordnung oder Anwesenheitsbuchung.
+6. Im Portal Person, gelesene UID und gegebenenfalls zu ersetzende Karte prüfen. **Zuordnung bestätigen** und **Kartenzuordnung speichern** wählen. Erst dieser Schritt speichert die neue Karte und sperrt gegebenenfalls die alte. Mitarbeitende behalten bis zu drei aktive Karten, Studierende/Externe eine; Kontorolle bleibt davon unabhängig.
+
+**Abbruch und Fehler:** Abbrechen, Zeitablauf, beendete/abgelaufene Portalsitzung, Rechteentzug, Stationsdeaktivierung oder Widerruf/Ersetzen des Aufnahmeschlüssels geben die Reservierung frei, ohne Karten zu ändern. Meldet die App einen Readerfehler, wird der Auftrag beendet; nach mehr als **10 Sekunden ohne Readerbereitschaftsmeldung** wird er beim nächsten Backendzugriff verworfen. Die App pollt ungefähr einmal pro Sekunde. Eine verlorene Speicherantwort ist kein Nachweis eines Abbruchs: aktuelle Kartenliste prüfen; wiederholtes Speichern desselben erfolgreich abgeschlossenen Auftrags bleibt idempotent. Veraltete oder fremde Aufträge werden abgewiesen. Die Anzeige kehrt nach dem Ende des Auftrags zurück.
+
+Die kurzzeitig verschlüsselte UID wird bei Speichern, Abbruch oder Bereinigung entfernt; Browser löscht die Vorschau bei Ablauf/Verbindungsfehler. Geräte-Polling verlängert keine Portalanmeldung. Alle Kontoaktionen prüfen weiterhin **nfc.manage**, Kontensichtbereich und CSRF; Schlüsselverwaltung verwendet **stations.manage**. Der Anzeigeschlüssel kann keine Aufnahme auslösen, der Aufnahmeschlüssel keine Kartenzuordnung speichern. Vorübergehende sitzungsbezogene Readerkopplung bleibt separat verfügbar.
+
+### Prüfplan 0.6.3
+
+![Betriebsmodus Anzeige und Kartenaufnahme, ohne Schlüssel](screenshots/desktop-terminal-enrollment-settings.png)
+
+![Betriebsmodus Nur Kartenaufnahme, Anzeigeschlüssel deaktiviert](screenshots/desktop-terminal-settings-enrollment.png)
+
+![Betriebsmodus Nur Anzeige, Aufnahmeschlüssel deaktiviert](screenshots/desktop-terminal-settings-display.png)
+
+![Logo und Aufnahmehinweis während eines Auftrags, synthetische Darstellung](screenshots/desktop-terminal-enrollment.png)
+
+- Lokal: vollständiger Auftrag bis ausdrückliches Speichern, Ergänzen/Ersetzen/Kartenlimit, identische Wiederholung, parallele Reservierung, zwei unabhängige Stationen, fremde Sitzung/Station, Rechteentzug und Audit-Rollback.
+- Lokal: Kartenauflage vor Auftrag ignorieren, Abheben/Wechsel und verspätete Antwort, Reader-/Netzfehler, Abbruch, Fristablauf, Offlinefreigabe, Schlüsselwiderruf und Stationsdeaktivierung; Anzeige nach Ende fortsetzen.
+- Lokal: befülltes Upgrade 0019 → 0020 erhält alle alten Spaltenwerte einschließlich Sitzung, Karte, Anzeigeschlüssel und altem verschlüsseltem Scan; erneute Migration und Fremdschlüssel prüfen.
+- Im echten Betrieb noch offen: Backend/App 0.6.3 installieren, separaten Aufnahmeschlüssel eintragen, vollständige Aufnahme mit echter Karte, gleichzeitiger Betrieb mehrerer PCs, Wiederanlauf/Schlüsselbund und Anmelde-Autostart. Frühere Nutzerabnahmen 0.6.0/0.6.2 bleiben erhalten. Keine Installation oder Veröffentlichung aus lokalen Prüfungen ableiten.
 
 ## Einweisungsanzeige ab 0.6.2
 
@@ -22,7 +62,7 @@ Leere Gruppen sind ausdrücklich beschriftet. Lange Titel umbrechen und lange Li
 
 ## Server vorbereiten
 
-Backend regulär auf **0.6.2** aktualisieren. Schema bleibt **0019**, keine neue Migration oder Serverabhängigkeit. Der vorhandene Stations-Anzeigeschlüssel aus 0.5.22 ist weiter verwendbar; bei vorhandenem Schlüssel nicht erneut erzeugen. Falls erforderlich als System-Admin unter Einstellungen → Allgemein den NFC-HTTP-Test freigeben, unter Einstellungen → Stationen eine aktive Station speichern und im Abschnitt Terminalanzeige im HTTP-Testbetrieb einen Anzeigeschlüssel erzeugen. Dieser Schlüssel erlaubt Anzeige-/Statusabfragen einschließlich Einweisungstiteln und ihrer Gültigkeitsgruppe, keine Kontoänderung oder Anwesenheitsbuchung.
+Backend regulär auf **0.6.3** aktualisieren. Schema **0020** ergänzt dauerhafte Erfassungsstationen; keine neue Serverabhängigkeit. Der vorhandene Stations-Anzeigeschlüssel aus 0.5.22 ist weiter verwendbar; bei vorhandenem Schlüssel nicht erneut erzeugen. Falls erforderlich als System-Admin unter Einstellungen → Allgemein den NFC-HTTP-Test freigeben, unter Einstellungen → Stationen eine aktive Station speichern und im Abschnitt Terminalanzeige im HTTP-Testbetrieb einen Anzeigeschlüssel erzeugen. Dieser Schlüssel erlaubt Anzeige-/Statusabfragen einschließlich Einweisungstiteln und ihrer Gültigkeitsgruppe, keine Kontoänderung oder Anwesenheitsbuchung.
 
 Die neue schmale Statusabfrage prüft Schlüssel und aktive Station ohne Karte. Sie benötigt denselben privaten HTTP-Testzugang wie die Anzeige; Browser-Cookies und Origin-Header sind abgewiesen. Die erste App-Version ist für diesen ausdrücklich freigegebenen HTTP-Testbetrieb vorgesehen; spätere produktive Stationsaktionen bleiben ein eigener Ausbau.
 
@@ -91,7 +131,7 @@ python -m pip install -r tools/requirements-desktop-build.txt
 python -m PyInstaller --noconfirm deployment/MakerLabPassTerminal.spec
 ```
 
-Ausgabe: Ordner **dist/MakerLabPassTerminal-0.6.2**, auf Windows mit EXE, auf Linux mit ausführbarer Datei **MakerLabPassTerminal**. Gesamten Ordner ausliefern, einschließlich Qt-/Python-Bibliotheken und Lizenzdateien. Die mitgelieferte Noto-Sans-Schrift wird lokal geladen und samt SIL-Open-Font-Lizenz ausgeliefert; kein Online-Fontdienst. Linux benötigt weiterhin die genannten Systembibliotheken und Reader-Unterstützung. Native Linux-Build- und Hardwareabnahme separat ausführen; Windows-Build ersetzt diese Prüfung nicht.
+Ausgabe: Ordner **dist/MakerLabPassTerminal-0.6.3**, auf Windows mit EXE, auf Linux mit ausführbarer Datei **MakerLabPassTerminal**. Gesamten Ordner ausliefern, einschließlich Qt-/Python-Bibliotheken und Lizenzdateien. Die mitgelieferte Noto-Sans-Schrift wird lokal geladen und samt SIL-Open-Font-Lizenz ausgeliefert; kein Online-Fontdienst. Linux benötigt weiterhin die genannten Systembibliotheken und Reader-Unterstützung. Native Linux-Build- und Hardwareabnahme separat ausführen; Windows-Build ersetzt diese Prüfung nicht.
 
 ## Prüfung am Zielrechner
 

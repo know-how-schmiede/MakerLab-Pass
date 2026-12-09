@@ -40,6 +40,8 @@ def station_settings():
                 g.db.add(station)
                 g.db.flush()
                 if not station.is_active:
+                    from .enrollment_stations import end_jobs
+                    end_jobs(station.id)
                     for session in g.db.scalars(select(TerminalSession).where(TerminalSession.station_id == station.id)):
                         g.db.delete(session)
                 audit("station.changed", changes={"station_id": station.id, "active": station.is_active})
@@ -68,12 +70,15 @@ def station_settings():
         else:
             flash("Station settings saved. Existing sessions and device access are checked again on every request.")
         return redirect(url_for("accounts.station_settings"))
-    from .nfc_models import KioskCredential
+    from .nfc_models import KioskCredential, EnrollmentCredential
+    from .nfc_cards import enrollment_transport
     from .kiosk_display import enabled as display_enabled
     return render_template("stations/settings.html", stations=g.db.scalars(select(Station).order_by(Station.name)).all(),
         certificates=g.db.scalars(select(StationCertificate).order_by(StationCertificate.id.desc())).all(), iso_time=iso_time,
         terminal_enabled=current_app.config["MAKERLAB_CONFIG"]["terminal"]["enabled"],
-        display_credentials={row.station_id:row for row in g.db.scalars(select(KioskCredential))},display_enabled=display_enabled())
+        display_credentials={row.station_id:row for row in g.db.scalars(select(KioskCredential))},display_enabled=display_enabled(),
+        enrollment_credentials={row.station_id:row for row in g.db.scalars(select(EnrollmentCredential))},
+        enrollment_enabled=enrollment_transport())
 
 
 @bp.route("/attendance", methods=["GET", "POST"])

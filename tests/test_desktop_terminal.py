@@ -19,6 +19,28 @@ KEY = 'S' * 43
 
 
 class ConfigTest(TestCase):
+    def test_modes_migrate_old_settings_and_require_only_their_own_keys(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory)/'settings.json'
+            for enabled, expected in ((False, 'display'), (True, 'combined')):
+                path.write_text(json.dumps({'enrollment_enabled': enabled}))
+                settings = Settings.load(path)
+                self.assertEqual(settings.mode, expected)
+                settings.save(path)
+                self.assertNotIn('enrollment_enabled', path.read_text())
+                self.assertEqual(Settings.load(path).mode, expected)
+            for body in ({'mode': 'wrong'}, {'mode': True}, {'enrollment_enabled': 'yes'}):
+                path.write_text(json.dumps(body))
+                with self.assertRaises(ReaderError): Settings.load(path)
+        settings = Settings('http://127.0.0.1:8080', 'Synthetic', mode='enrollment')
+        settings.validate('', 'E'*43)
+        with self.assertRaises(ReaderError): settings.validate(KEY, '')
+        settings.mode = 'display'
+        settings.validate(KEY)
+        settings.mode = 'combined'
+        with self.assertRaises(ReaderError): settings.validate('', 'E'*43)
+        settings.validate(KEY, 'E'*43)
+
     def test_roundtrip_contains_no_secret_and_malformed_settings_rejected(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / 'settings.json'
@@ -94,6 +116,67 @@ class GuiTest(TestCase):
             raise SkipTest('Optional desktop dependencies not installed')
         cls.app = QApplication.instance() or QApplication([])
         cls.app.setStyleSheet(STYLE)
+
+    def test_combined_settings_require_separate_key_and_store_no_secret_in_config(self):
+        store = SecretStore(Mock())
+        settings = Settings('http://192.168.10.20:8080', 'Synthetic Contactless')
+        with patch('makerlab_terminal.gui.PcscBackend') as backend:
+            backend.return_value.readers.return_value = ['Synthetic Contactless']
+            dialog = SettingsDialog(settings, KEY, store, None)
+            dialog.show(); self.pump(lambda: not dialog.jobs and dialog.reader.count() == 2)
+            dialog.mode.setCurrentIndex(dialog.mode.findData('combined'))
+            dialog.validate_input()
+            self.assertIn('Aufnahmeschlüssel', dialog.status.text())
+            dialog.enrollment_key.setText('E'*43)
+            self.assertEqual(dialog.enrollment_key.echoMode(), dialog.enrollment_key.EchoMode.Password)
+            dialog.validate_input()
+            self.assertEqual(dialog.result(), QDialog.DialogCode.Accepted)
+            self.assertTrue(dialog.result_settings[0].enrollment_enabled)
+            self.assertEqual(dialog.result_enrollment_key, 'E'*43)
+            self.assertEqual(store.backend.set_password.call_count, 2)
+            self.assertNotIn('E'*43, json.dumps(dialog.result_settings[0].__dict__))
+            dialog.close()
+
+    def test_enrollment_only_needs_no_display_key_and_checks_only_enrollment_service(self):
+        store = SecretStore(Mock())
+        settings = Settings('http://192.168.10.20:8080', 'Synthetic Contactless', mode='enrollment')
+        with patch('makerlab_terminal.gui.PcscBackend') as backend, \
+             patch('makerlab_terminal.gui.DesktopClient') as display, \
+             patch('makerlab_terminal.gui.StationClient') as enrollment:
+            backend.return_value.readers.return_value = ['Synthetic Contactless']
+            enrollment.return_value.status.return_value = 'Synthetic Station'
+            dialog = SettingsDialog(settings, '', store, None, enrollment_key='E'*43)
+            dialog.show(); self.pump(lambda: not dialog.jobs and dialog.reader.count() == 2)
+            self.assertFalse(dialog.key.isEnabled())
+            self.assertTrue(dialog.enrollment_key.isEnabled())
+            dialog.check_connection(); self.pump(lambda: not dialog.jobs)
+            self.assertIn('gültig', dialog.status.text())
+            display.assert_not_called()
+            enrollment.return_value.check_station.assert_not_called()
+            dialog.validate_input()
+            self.assertEqual(dialog.result(), QDialog.DialogCode.Accepted)
+            self.assertEqual(dialog.result_settings[0].mode, 'enrollment')
+            self.assertEqual(store.backend.set_password.call_count, 1)
+            self.assertEqual(store.backend.set_password.call_args.args[-1], 'E'*43)
+            dialog.close()
+
+    def test_reader_thread_in_enrollment_only_mode_never_creates_a_display_client(self):
+        from makerlab_terminal.gui import ReaderThread
+        from tools.kiosk_reader import DisplayState
+        settings = Settings('http://127.0.0.1:8080', 'Synthetic', mode='enrollment')
+        thread = ReaderThread(settings, '', DisplayState(), None, enrollment_key='E'*43)
+        with patch('makerlab_terminal.gui.PcscBackend'), \
+             patch('makerlab_terminal.gui.DesktopClient') as display, \
+             patch('makerlab_terminal.gui.StationClient') as enrollment, \
+             patch('makerlab_terminal.gui.CombinedWorker') as worker, \
+             patch.object(thread, 'isInterruptionRequested', side_effect=[False, False, True]):
+            enrollment.return_value.status.return_value = 'Synthetic'
+            worker.return_value.last_uid = None
+            worker.return_value.step.side_effect = thread.requestInterruption
+            thread.run()
+            display.assert_not_called()
+            enrollment.return_value.check_station.assert_not_called()
+            self.assertFalse(worker.call_args.kwargs['display_enabled'])
 
     def pump(self, predicate, timeout=3):
         until = time.monotonic() + timeout

@@ -165,7 +165,7 @@ class HelpTest(unittest.TestCase):
             names = [row[0] for row in conn.exec_driver_sql("SELECT name FROM sqlite_master WHERE type='table' AND name NOT IN ('alembic_version','sqlite_sequence')")]
             before = {name:conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all() for name in names}
         migrate(engine); migrate(engine)
-        self.assertEqual(check_database(engine),'0019')
+        self.assertEqual(check_database(engine),'0020')
         with engine.connect() as conn:
             for name in names:
                 after = conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all()

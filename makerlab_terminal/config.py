@@ -9,6 +9,7 @@ import sys
 import tempfile
 
 from tools.kiosk_reader import DisplayClient
+from tools.nfc_enrollment import EnrollmentClient
 from tools.nfc_errors import ReaderError
 
 
@@ -20,16 +21,32 @@ class Settings:
     fullscreen: bool = False
     autostart: bool = False
     remember_key: bool = True
+    mode: str = 'display'
 
-    def validate(self, key):
+    @property
+    def display_enabled(self):
+        return self.mode in ('display', 'combined')
+
+    @property
+    def enrollment_enabled(self):
+        return self.mode in ('enrollment', 'combined')
+
+    def validate(self, key, enrollment_key=''):
+        if self.mode not in ('display', 'enrollment', 'combined'):
+            raise ReaderError('Bitte einen gültigen Betriebsmodus auswählen.')
         if not self.reader or any(ord(char) < 32 for char in self.reader):
             raise ReaderError('Bitte eine vollständige kontaktlose Reader-Schnittstelle auswählen.')
-        if not re.fullmatch(r'[A-Za-z0-9_-]{43}', key):
+        if self.display_enabled and not re.fullmatch(r'[A-Za-z0-9_-]{43}', key):
             raise ReaderError('Der Anzeigeschlüssel muss genau 43 Zeichen enthalten. Bitte vollständig einfügen.')
+        if self.enrollment_enabled and not re.fullmatch(r'[A-Za-z0-9_-]{43}', enrollment_key):
+            raise ReaderError('Für Kartenaufnahme den separaten 43 Zeichen langen Aufnahmeschlüssel eingeben.')
         try:
             if any(char.isspace() for char in self.portal_url):
                 raise ValueError()
-            DisplayClient(self.client_config(key))
+            if self.display_enabled:
+                DisplayClient(self.client_config(key))
+            else:
+                EnrollmentClient(self.portal_url, http_test=self.http_test)
         except ReaderError:
             raise
         except (ValueError, OSError):
@@ -48,10 +65,17 @@ class Settings:
             raise ReaderError('Einstellungsdatei ist zu groß.')
         try:
             body = json.loads(path.read_text(encoding='utf-8'))
+            if isinstance(body, dict) and 'enrollment_enabled' in body:
+                legacy = body.pop('enrollment_enabled')
+                if type(legacy) is not bool or 'mode' in body:
+                    raise ValueError()
+                body['mode'] = 'combined' if legacy else 'display'
             if not isinstance(body, dict) or set(body) - set(cls.__dataclass_fields__):
                 raise ValueError()
             result = cls(**body)
-            if any(not isinstance(getattr(result, name), str) for name in ('portal_url', 'reader')):
+            if any(not isinstance(getattr(result, name), str) for name in ('portal_url', 'reader', 'mode')):
+                raise ValueError()
+            if result.mode not in ('display', 'enrollment', 'combined'):
                 raise ValueError()
             if any(type(getattr(result, name)) is not bool for name in (
                     'http_test', 'fullscreen', 'autostart', 'remember_key')):

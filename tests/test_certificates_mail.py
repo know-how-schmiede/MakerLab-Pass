@@ -379,7 +379,7 @@ class CertificatesMailTest(unittest.TestCase):
                 conn.execute(text("INSERT INTO training_versions(id,training_id,language_code,version_number,title,description,contact,status,validity_days,requires_quiz,pass_percent,requires_practice,requires_staff_confirmation,edit_revision) VALUES(1,1,'en',1,'Legacy','','','published',365,0,100,0,0,1)"))
                 conn.execute(text("INSERT INTO training_records(id,person_id,training_id,training_version_id,completion_type,completed_on,expires_on,revocation_reason) VALUES(1,1,1,1,'in_person','2026-01-01','2027-01-01','')"))
             migrate(engine);migrate(engine)
-            self.assertEqual(check_database(engine),'0019')
+            self.assertEqual(check_database(engine),'0020')
             with Session(engine) as db:
                 record=db.get(TrainingRecord,1)
                 self.assertEqual(record.completion_type,'in_person')

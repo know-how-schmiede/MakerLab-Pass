@@ -13,13 +13,13 @@ WORKDIR /src
 COPY version.py /src/
 COPY makerlab_terminal /src/makerlab_terminal/
 COPY tools /src/tools/
-COPY tests/test_desktop_terminal.py tests/test_nfc_reader.py tests/test_nfc_enrollment_client.py /src/tests/
+COPY tests/test_desktop_terminal.py tests/test_nfc_reader.py tests/test_nfc_enrollment_client.py tests/test_enrollment_station_client.py /src/tests/
 COPY script/setupMakerLabPassDesktopLinux /src/script/
 COPY deployment /src/deployment/
 COPY docu/Desktop-Terminal.md docu/ZorinOS-Terminal.md /src/docu/
 COPY docu/screenshots/desktop-terminal-*.png /src/docu/screenshots/
 COPY ["images/MakerLab Pass mit NFC-Hexagon-1.png", "/src/images/MakerLab Pass mit NFC-Hexagon-1.png"]
-RUN PYTHONPATH=/src/tests /opt/build-env/bin/python -m unittest test_desktop_terminal test_nfc_reader test_nfc_enrollment_client
+RUN PYTHONPATH=/src/tests /opt/build-env/bin/python -m unittest test_desktop_terminal test_nfc_reader test_nfc_enrollment_client test_enrollment_station_client
 RUN /opt/build-env/bin/python -m PyInstaller --noconfirm --distpath /package --workpath /work deployment/MakerLabPassTerminal.spec
 RUN /package/MakerLabPassTerminal-$(/opt/build-env/bin/python -c 'from version import __version__;print(__version__)')/MakerLabPassTerminal --smoke-test
 RUN /opt/build-env/bin/python tools/package_zorin.py --source /package --output /out

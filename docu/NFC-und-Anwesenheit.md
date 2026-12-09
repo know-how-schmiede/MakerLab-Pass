@@ -2,9 +2,51 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Installation](Installation-und-Updates.md) · [Betrieb](Betrieb.md) · [Kiosk](Kiosk-Testterminal.md) · [E-Mail und Zertifikate](E-Mail-und-Zertifikate.md)
 
-**Version:** 0.6.2 · **Stand:** 8. Dezember 2026
+**Version:** 0.6.3 · **Stand:** 9. Dezember 2026
 
 0.5.0 ergänzt NFC-Kartenzuordnung, Stationszertifikate, eine getrennte Terminalanwendung, explizite Anwesenheitsbuchungen und geschützte Besuchsauswertungen. Die folgenden Aufnahmen verwenden ausschließlich synthetische Personen und Testkarten. Die Browser-Testumgebung setzt eine synthetische Geräteidentität; echte mTLS-Handshakes werden separat mit einer lokalen Test-CA geprüft. Eine produktive LXC-/NGINX-/Reader-Abnahme ist damit nicht erfolgt.
+
+## Dauerhaft registrierte Erfassungsstation ab 0.6.3
+
+Die Desktop-App bietet unter **F10 → Betriebsmodus** drei auswählbare Betriebsarten. Die ursprünglich gewählte Kombination bleibt verfügbar; pro Terminal lässt sich der gewünschte Modus speichern:
+
+| Betriebsmodus | Benötigte Schlüssel | Verhalten |
+|---|---|---|
+| Nur Anzeige | Anzeigeschlüssel | Name, Uhrzeit und Einweisungen bei bekannter Karte; keine Aufträge zur Kartenaufnahme |
+| Nur Kartenaufnahme | Aufnahmeschlüssel | Aufträge aus dem Portal, Logo und Aufnahmehinweise; keine Abfrage oder Anzeige persönlicher Daten |
+| Anzeige und Kartenaufnahme | Beide Schlüssel derselben Station | Normalerweise Personenanzeige, während eines Auftrags Kartenaufnahme |
+
+Nur die zum Modus gehörenden Schlüsselfelder sind aktiv und erforderlich. **Verbindung prüfen** verwendet die zugehörigen Dienste; im kombinierten Modus müssen beide Schlüssel dieselbe Station identifizieren. Die Auswahl wird ohne Schlüssel im Einstellungs-JSON gespeichert. Alte Konfigurationen ohne Modus bleiben reine Anzeige, bisheriges `enrollment_enabled=true` wird beim Laden zu kombiniertem Betrieb übernommen. Speichern schreibt anschließend den ausgewählten Modus. Kein neuer Backendstand oder weiteres Schema über 0.6.3/0020 hinaus erforderlich.
+
+Ein PC, eine Station und ein ausdrücklich gewählter Reader gehören zusammen. Keine zusätzliche Stations-Weboberfläche oder eingehende Verbindung erforderlich.
+
+1. Backend und Desktop-App auf **0.6.3** aktualisieren; das reguläre Backendupdate migriert auf **Schema 0020**. Vorhandene Konten, Karten, Besuche, Anzeigeschlüssel und vorübergehende Readerkopplungen bleiben erhalten.
+2. Als System-Admin **Einstellungen → Stationen → Dauerhafte Kartenaufnahme** öffnen. Für die bestehende aktive Station einen **Aufnahmeschlüssel** erzeugen. Er wird einmal angezeigt, ist 90 Tage gültig und serverseitig nur als Hash gespeichert. Erneutes Erzeugen ersetzt diesen Aufnahmeschlüssel und beendet offene Aufträge; der bestehende Anzeigeschlüssel bleibt erhalten.
+3. In der Desktop-App F10 öffnen und unter **Betriebsmodus** entweder **Nur Kartenaufnahme** oder **Anzeige und Kartenaufnahme** wählen. Den Aufnahmeschlüssel einfügen; für den kombinierten Modus zusätzlich den Anzeigeschlüssel derselben Station verwenden. **Verbindung prüfen**, danach **Speichern und starten**. Beide Schlüssel ausschließlich im Betriebssystem-Schlüsselbund oder nur für diese Sitzung; keine Klartextablage. Der bisher bestätigte private HTTP-Testbetrieb bleibt verwendbar.
+4. Im Portal ein Benutzerkonto öffnen und **NFC-Karten → Registrierte Erfassungsstation** wählen. Nur erreichbare, bereite und freie Stationen sind auswählbar. Bei bestehenden Karten Ergänzen/Ersetzen und die vorhandene Sicherheitsbestätigung verwenden. **Stationsscan starten** reserviert genau diese Station exklusiv für diese Portalsitzung und höchstens **60 Sekunden einschließlich Prüfen/Speichern**.
+5. Eine bereits aufliegende Karte erst **abheben und erneut auflegen**. Während des Auftrags pausiert die Personen-/Einweisungsanzeige; die App zeigt nur Logo und Aufnahmehinweis. Die Station holt den Auftrag ausgehend ab und übermittelt ausschließlich die neu gelesene Karte. Es gibt keine Offline-Warteschlange und keine automatische Zuordnung oder Anwesenheitsbuchung.
+6. Im Portal Person, gelesene UID und gegebenenfalls zu ersetzende Karte prüfen. **Zuordnung bestätigen** und **Kartenzuordnung speichern** wählen. Erst dieser Schritt speichert die neue Karte und sperrt gegebenenfalls die alte. Mitarbeitende behalten bis zu drei aktive Karten, Studierende/Externe eine; Kontorolle bleibt davon unabhängig.
+
+**Abbruch und Fehler:** Abbrechen, Zeitablauf, beendete/abgelaufene Portalsitzung, Rechteentzug, Stationsdeaktivierung oder Widerruf/Ersetzen des Aufnahmeschlüssels geben die Reservierung frei, ohne Karten zu ändern. Meldet die App einen Readerfehler, wird der Auftrag beendet; nach mehr als **10 Sekunden ohne Readerbereitschaftsmeldung** wird er beim nächsten Backendzugriff verworfen. Die App pollt ungefähr einmal pro Sekunde. Eine verlorene Speicherantwort ist kein Nachweis eines Abbruchs: aktuelle Kartenliste prüfen; wiederholtes Speichern desselben erfolgreich abgeschlossenen Auftrags bleibt idempotent. Veraltete oder fremde Aufträge werden abgewiesen. Die Anzeige kehrt nach dem Ende des Auftrags zurück.
+
+Die kurzzeitig verschlüsselte UID wird bei Speichern, Abbruch oder Bereinigung entfernt; Browser löscht die Vorschau bei Ablauf/Verbindungsfehler. Geräte-Polling verlängert keine Portalanmeldung. Alle Kontoaktionen prüfen weiterhin **nfc.manage**, Kontensichtbereich und CSRF; Schlüsselverwaltung verwendet **stations.manage**. Der Anzeigeschlüssel kann keine Aufnahme auslösen, der Aufnahmeschlüssel keine Kartenzuordnung speichern. Vorübergehende sitzungsbezogene Readerkopplung bleibt separat verfügbar.
+
+### Prüfplan 0.6.3
+
+Die folgenden Aufnahmen zeigen synthetische Testkonten und Testkarten bei Desktop- bzw. Mobilbreite:
+
+![Stationsauswahl im Benutzerkonto](screenshots/enrollment-station-auswahl-desktop.png)
+
+![Warten auf die Karte an der ausgewählten Station](screenshots/enrollment-station-warten-desktop.png)
+
+![Ausdrückliche Prüfung und Speicherbestätigung auf Mobilbreite](screenshots/enrollment-station-pruefen-mobil.png)
+
+![Gespeicherte Testkarte im Benutzerkonto](screenshots/enrollment-station-gespeichert-desktop.png)
+
+- Lokal: vollständiger Auftrag bis ausdrückliches Speichern, Ergänzen/Ersetzen/Kartenlimit, identische Wiederholung, parallele Reservierung, zwei unabhängige Stationen, fremde Sitzung/Station, Rechteentzug und Audit-Rollback.
+- Lokal: Kartenauflage vor Auftrag ignorieren, Abheben/Wechsel und verspätete Antwort, Reader-/Netzfehler, Abbruch, Fristablauf, Offlinefreigabe, Schlüsselwiderruf und Stationsdeaktivierung; Anzeige nach Ende fortsetzen.
+- Lokal: befülltes Upgrade 0019 → 0020 erhält alle alten Spaltenwerte einschließlich Sitzung, Karte, Anzeigeschlüssel und altem verschlüsseltem Scan; erneute Migration und Fremdschlüssel prüfen.
+- Im echten Betrieb noch offen: Backend/App 0.6.3 installieren, separaten Aufnahmeschlüssel eintragen, vollständige Aufnahme mit echter Karte, gleichzeitiger Betrieb mehrerer PCs, Wiederanlauf/Schlüsselbund und Anmelde-Autostart. Frühere Nutzerabnahmen 0.6.0/0.6.2 bleiben erhalten. Keine Installation oder Veröffentlichung aus lokalen Prüfungen ableiten.
 
 ## Festgelegter Ablauf
 

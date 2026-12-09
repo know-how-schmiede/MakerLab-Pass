@@ -1,0 +1,6 @@
+{% if station %}<div class="separated"><h3>{{ _("Permanent card enrollment") }}</h3>
+<p>{{ _("Use a separate enrollment key in the desktop app. The display key alone cannot capture cards. Assignments require an authorized portal session and explicit confirmation.") }}</p>
+{% if enrollment_credentials.get(station.id) %}<p>{{ _("Enrollment key registered") }} · {{ _("Valid until") }}: {{ iso_time(enrollment_credentials[station.id].expires_at) }}</p>
+<form method="post" action="{{ url_for('accounts.enrollment_station_key', station_id=station.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="revision" value="{{ station.revision }}"><button class="quiet" name="action" value="revoke">{{ _("Revoke enrollment key") }}</button></form>{% endif %}
+{% if enrollment_enabled and station.is_active %}<form method="post" action="{{ url_for('accounts.enrollment_station_key', station_id=station.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="revision" value="{{ station.revision }}"><label class="check"><input type="checkbox" name="confirm" value="yes" required>{{ _("Issue a new enrollment key and end any open scan for this station.") }}</label><button class="button" name="action" value="issue">{{ _("Create enrollment key") }}</button></form>{% endif %}
+</div>{% endif %}

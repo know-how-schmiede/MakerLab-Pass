@@ -2,9 +2,19 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.2 · **Stand:** 6. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.6.3 · **Stand:** 9. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.6.3: wählbarer Betriebsmodus
+
+F10 bietet Nur Anzeige, Nur Kartenaufnahme und Anzeige und Kartenaufnahme. Native Aufnahmen für alle drei Modi; deaktivierte Schlüsselfelder und gespeicherte Auswahl geprüft. Reine Aufnahme validiert nur den Aufnahmeschlüssel, ruft weder Display-Client noch Personenabfrage auf und bleibt auch nach Aufnahme beim Logo. Alte boolesche Einstellungen werden beim Laden übernommen. Zusätzliche Konfigurations-, GUI-, Thread- und Workerfälle sowie aktualisierte native Paketprüfungen in der Timeline dokumentiert.
+
+## Lokale Prüfung 0.6.3: dauerhafte Erfassungsstation
+
+Synthetische Prüfungen für Stationsauswahl, exklusive Reservierung, verschlüsselte Vorschau, ausdrückliches Speichern und Rückkehr zur Anzeige. Tests decken Rechteentzug, fremde Sitzung/Station, Kartenlimits, identische Wiederholung, konkurrierende Reservierung, Abbruch/Offline/Readerfehler sowie befüllte Migration ab. Qt-Einstellungen prüfen getrennte Schlüssel und sichere Ablage. Aktuelle Browser-/Paketnachweise und noch offene reale Abnahmen stehen in der Timeline.
+
+Browserablauf mit `tools/preview_enrollment_stations.py` und `tools/capture-enrollment-stations.mjs` bei 1440/390 px erfolgreich: verfügbare, offline und belegte Station, Wartezustand, Vorschau, ausdrückliches Speichern sowie Readerabbruch. Zwölf neue Browseraufnahmen; Stationsauswahl und mobile Vorschau visuell geprüft. Beschriftungen, Bildressourcen, Versionsanzeige und fehlender horizontaler Überlauf automatisiert geprüft. Eine bei der ersten Aufnahme gefundene fehlerhafte Umlautkodierung korrigiert und Aufnahmen erneut erzeugt. [Bedienungsbilder](NFC-und-Anwesenheit.md#dauerhaft-registrierte-erfassungsstation-ab-063) stehen bei den zugehörigen Schritten. Native Qt-Einstellungen und Logo mit Aufnahmehinweis ebenfalls mit synthetischen Daten aufgenommen; keine echten Schlüssel, Reader oder Autostarteinträge verwendet.
 
 ## Lokale Qt-Prüfung 0.6.2: Einweisungen im Desktop-Terminal
 

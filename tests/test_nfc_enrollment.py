@@ -254,11 +254,12 @@ class NfcEnrollmentTest(TestCase):
     def test_upgrade_preserves_existing_card_data_including_legacy_over_limit(self):
         target=self.add_account(); first=self.card(target); second=self.card(target,NEXT)
         with self.engine.begin() as connection:
+            connection.exec_driver_sql('DROP TABLE enrollment_credentials')
             connection.exec_driver_sql('DROP TABLE kiosk_credentials')
             connection.exec_driver_sql('DROP TABLE nfc_enrollments')
             connection.exec_driver_sql('DROP TABLE nfc_reader_links')
             connection.exec_driver_sql("UPDATE alembic_version SET version_num='0017'")
-        migrate(self.engine); self.assertEqual(check_database(self.engine),'0019')
+        migrate(self.engine); self.assertEqual(check_database(self.engine),'0020')
         self.assertEqual(self.active(target),[first,second])
         self.login(); self.manual(target,'11223344')
         self.assertEqual(self.active(target),[first,second])

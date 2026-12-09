@@ -18,7 +18,7 @@ from tools.nfc_reader import PcscBackend, select_reader
 from version import __version__
 from . import autostart
 from .config import SecretStore, Settings
-from .reader import DesktopClient
+from .reader import DesktopClient, StationClient, CombinedWorker
 
 ROOT = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parents[1]))
 LOGO = ROOT / 'images' / 'MakerLab Pass mit NFC-Hexagon-1.png'
@@ -60,21 +60,30 @@ class Operation(QThread):
 class ReaderThread(QThread):
     message = Signal(str)
 
-    def __init__(self, settings, key, state, parent):
+    def __init__(self, settings, key, state, parent, enrollment_key=''):
         super().__init__(parent)
         self.settings, self.key, self.state = settings, key, state
+        self.enrollment_key = enrollment_key
 
     def run(self):
         try:
-            client = DesktopClient(self.settings.client_config(self.key))
-            worker = DisplayWorker(PcscBackend(), self.settings.reader, client, self.state,
-                                   self.message.emit)
+            client = DesktopClient(self.settings.client_config(self.key)) if self.settings.display_enabled else None
+            enrollment = StationClient(self.settings.client_config(self.key), self.enrollment_key) if self.settings.enrollment_enabled else None
+            if enrollment:
+                if client:
+                    enrollment.check_station(client)
+                else:
+                    enrollment.status()
+                worker = CombinedWorker(PcscBackend(), self.settings.reader, client, self.state,
+                                        self.message.emit, enrollment=enrollment, display_enabled=self.settings.display_enabled)
+            else:
+                worker = DisplayWorker(PcscBackend(), self.settings.reader, client, self.state, self.message.emit)
             next_check = 0
             while not self.isInterruptionRequested():
                 if worker.last_uid is None and time.monotonic() >= next_check:
                     next_check = time.monotonic() + 20
                     try:
-                        station = client.status()
+                        station = client.status() if client else enrollment.status()
                         self.state.server_ready = True
                         self.message.emit('Verbunden mit Station: ' + station)
                     except (ReaderError, OSError):
@@ -89,18 +98,20 @@ class ReaderThread(QThread):
             self.message.emit('Reader konnte nicht starten. Einstellungen und PC/SC-Dienst prüfen.')
         finally:
             self.key = ''
+            self.enrollment_key = ''
             self.state.reader_ready = False
             self.state.clear()
 
 
 class SettingsDialog(QDialog):
-    def __init__(self, settings, key, store, parent):
+    def __init__(self, settings, key, store, parent, enrollment_key=''):
         super().__init__(parent)
         ensure_font()
         self.setWindowTitle(f'MakerLab Pass – Einstellungen – {__version__}')
         self.setMinimumWidth(650)
         self.resize(800, 700)
         self.store, self.jobs, self.result_settings = store, [], None
+        self.result_enrollment_key = ''
         outer = QVBoxLayout(self)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -129,6 +140,13 @@ class SettingsDialog(QDialog):
         row.addWidget(self.reader, 1)
         row.addWidget(self.find)
         form.addRow('NFC-Reader', row)
+        self.mode = QComboBox()
+        self.mode.setObjectName('operatingMode')
+        for label, value in (('Nur Anzeige', 'display'), ('Nur Kartenaufnahme', 'enrollment'),
+                             ('Anzeige und Kartenaufnahme', 'combined')):
+            self.mode.addItem(label, value)
+        self.mode.setCurrentIndex(self.mode.findData(settings.mode))
+        form.addRow('Betriebsmodus', self.mode)
         self.key = QLineEdit(key)
         self.key.setObjectName('stationKey')
         self.key.setEchoMode(QLineEdit.EchoMode.Password)
@@ -138,11 +156,26 @@ class SettingsDialog(QDialog):
         self.show_key.toggled.connect(lambda checked: self.key.setEchoMode(
             QLineEdit.EchoMode.Normal if checked else QLineEdit.EchoMode.Password))
         form.addRow('', self.show_key)
+        self.enrollment_key = QLineEdit(enrollment_key)
+        self.enrollment_key.setObjectName('enrollmentKey')
+        self.enrollment_key.setEchoMode(QLineEdit.EchoMode.Password)
+        self.enrollment_key.setPlaceholderText('Separater Schlüssel aus Einstellungen > Stationen')
+        form.addRow('Aufnahmeschlüssel', self.enrollment_key)
+        self.show_enrollment_key = QCheckBox('Aufnahmeschlüssel anzeigen')
+        self.show_enrollment_key.toggled.connect(lambda checked: self.enrollment_key.setEchoMode(
+            QLineEdit.EchoMode.Normal if checked else QLineEdit.EchoMode.Password))
+        form.addRow('', self.show_enrollment_key)
+        self.enrollment_hint = QLabel()
+        self.enrollment_hint.setObjectName('muted')
+        self.enrollment_key.textChanged.connect(self.update_hint)
+        form.addRow('', self.enrollment_hint)
         self.key_hint = QLabel()
         self.key_hint.setObjectName('muted')
         self.key.textChanged.connect(self.update_hint)
         self.update_hint()
         form.addRow('', self.key_hint)
+        self.mode.currentIndexChanged.connect(self.update_mode)
+        self.update_mode()
         self.remember = QCheckBox('Schlüssel im Betriebssystem-Schlüsselbund speichern')
         self.remember.setChecked(settings.remember_key)
         form.addRow('', self.remember)
@@ -172,17 +205,27 @@ class SettingsDialog(QDialog):
         self.buttons.accepted.connect(self.validate_input)
         self.buttons.rejected.connect(self.reject)
         self.origin.textEdited.connect(lambda _: self.key.clear())
+        self.origin.textEdited.connect(lambda _: self.enrollment_key.clear())
         QTimer.singleShot(0, self.find_readers)
 
     def update_hint(self):
-        self.key_hint.setText(f'{len(self.key.text().strip())} / 43 Zeichen · Eingabe ist verdeckt, Einfügen ist möglich.')
+        self.key_hint.setText(f'Anzeigeschlüssel: {len(self.key.text().strip())} / 43 Zeichen · Einfügen ist möglich.')
+        self.enrollment_hint.setText(f'Aufnahmeschlüssel: {len(self.enrollment_key.text().strip())} / 43 Zeichen')
+
+    def update_mode(self):
+        mode = self.mode.currentData()
+        for widget in (self.key, self.show_key, self.key_hint):
+            widget.setEnabled(mode in ('display', 'combined'))
+        for widget in (self.enrollment_key, self.show_enrollment_key, self.enrollment_hint):
+            widget.setEnabled(mode in ('enrollment', 'combined'))
 
     def collect(self):
         settings = Settings(self.origin.text().strip().rstrip('/'), self.reader.currentData() or '',
                             self.http.isChecked(), self.fullscreen.isChecked(),
                             self.startup.isChecked(), self.remember.isChecked())
         key = self.key.text().strip()
-        settings.validate(key)
+        settings.mode = self.mode.currentData()
+        settings.validate(key, self.enrollment_key.text().strip())
         if settings.autostart and not settings.remember_key:
             raise ReaderError('Für Autostart bitte den Schlüssel sicher speichern; alternativ Autostart ausschalten.')
         return settings, key
@@ -227,19 +270,31 @@ class SettingsDialog(QDialog):
             self.status.setText(str(error))
             return
         self.status.setText('Reader, Server und Stationsschlüssel werden geprüft …')
+        enrollment_key = self.enrollment_key.text().strip()
         def check():
             select_reader(PcscBackend().readers(), settings.reader)
-            return DesktopClient(settings.client_config(key)).status()
+            client = DesktopClient(settings.client_config(key)) if settings.display_enabled else None
+            if settings.enrollment_enabled:
+                enrollment = StationClient(settings.client_config(key), enrollment_key)
+                if client:
+                    return enrollment.check_station(client)
+                return enrollment.status()
+            return client.status()
         self.operation(check, lambda station, error: self.status.setText(
-            error or f'Reader und Server erreichbar. Anzeigeschlüssel gültig für Station: {station}'))
+            error or f'Reader und Server erreichbar. Schlüssel gültig für Station: {station}'))
 
     def validate_input(self):
         try:
             settings, key = self.collect()
             if settings.remember_key:
-                self.store.put(settings.portal_url, key)
+                if settings.display_enabled:
+                    self.store.put(settings.portal_url, key)
+                if settings.enrollment_enabled:
+                    self.store.put(settings.portal_url + '#enrollment', self.enrollment_key.text().strip())
             elif self.store.backend is not None:
                 self.store.remove(settings.portal_url)
+                self.store.remove(settings.portal_url + '#enrollment')
+            self.result_enrollment_key = self.enrollment_key.text().strip() if settings.enrollment_enabled else ''
             self.result_settings = (settings, key)
             self.accept()
         except ReaderError as error:
@@ -297,13 +352,17 @@ class TerminalWindow(QMainWindow):
         self.store = backend_store or SecretStore()
         self.worker, self.after_stop, self.paused = None, None, False
         self.key = ''
+        self.enrollment_key = ''
         self.state = DisplayState()
         self.settings = Settings()
         initial_error = ''
         try:
             self.settings = Settings.load(self.config_path)
             if self.settings.portal_url and self.settings.remember_key:
-                self.key = self.store.get(self.settings.portal_url)
+                if self.settings.display_enabled:
+                    self.key = self.store.get(self.settings.portal_url)
+                if self.settings.enrollment_enabled:
+                    self.enrollment_key = self.store.get(self.settings.portal_url + '#enrollment')
         except (ReaderError, OSError) as error:
             initial_error = str(error)
         body = QWidget()
@@ -400,19 +459,21 @@ class TerminalWindow(QMainWindow):
         self.timer.start(100)
         self.refresh()
         if start:
-            QTimer.singleShot(0, self.begin if self.key else self.open_settings)
+            ready = ((not self.settings.display_enabled or bool(self.key))
+                     and (not self.settings.enrollment_enabled or bool(self.enrollment_key)))
+            QTimer.singleShot(0, self.begin if ready else self.open_settings)
 
     def begin(self):
         self.state = DisplayState()
         self.paused = False
-        if not self.key:
+        if not self.key and self.settings.display_enabled:
             return
         try:
-            self.settings.validate(self.key)
+            self.settings.validate(self.key, self.enrollment_key)
         except ReaderError as error:
             self.message.setText(str(error))
             return
-        self.worker = ReaderThread(replace(self.settings), self.key, self.state, self)
+        self.worker = ReaderThread(replace(self.settings), self.key, self.state, self, enrollment_key=self.enrollment_key)
         self.worker.message.connect(self.message.setText)
         self.worker.finished.connect(self.worker_finished)
         self.worker.start()
@@ -445,7 +506,7 @@ class TerminalWindow(QMainWindow):
             callback()
 
     def open_settings(self):
-        dialog = SettingsDialog(self.settings, self.key, self.store, self)
+        dialog = SettingsDialog(self.settings, self.key, self.store, self, enrollment_key=self.enrollment_key)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             settings, key = dialog.result_settings
             try:
@@ -458,19 +519,22 @@ class TerminalWindow(QMainWindow):
                     old_settings.save(self.config_path)
                     raise
                 self.settings, self.key = settings, key
+                self.enrollment_key = dialog.result_enrollment_key
                 self.message.setText('Einstellungen gespeichert.')
             except Exception:
                 QMessageBox.warning(self, 'Einstellungen', 'Speichern oder Autostart fehlgeschlagen. Pfad und Benutzerrechte prüfen.')
         if not self.settings.fullscreen:
             self.showNormal()
         dialog.key.clear()
+        dialog.enrollment_key.clear()
+        dialog.result_enrollment_key = ''
         dialog.result_settings = None
         dialog.deleteLater()
         self.begin()
 
     def refresh(self):
         state = self.state.snapshot()
-        name = state['name'] if not self.paused else ''
+        name = state['name'] if not self.paused and self.settings.display_enabled else ''
         self.person.setText(name)
         self.person_view.setVisible(bool(name))
         self.clock.setText(QTime.currentTime().toString('HH:mm') if name else '')
@@ -479,7 +543,8 @@ class TerminalWindow(QMainWindow):
             self.displayed_profile = profile
             self.show_trainings(profile[1], bool(name))
         self.logo.setVisible(not name)
-        self.hint.setText('Willkommen' if name else 'Karte auflegen')
+        self.hint.setText('Willkommen' if name else ('Karte auflegen' if self.settings.display_enabled
+                                                   else 'Kartenaufnahme über das Portal'))
         self.logo.setPixmap(self.logo_source.scaled(max(100, min(self.width() - 90, 650)),
             max(100, min(self.height() - 230, 420)), Qt.AspectRatioMode.KeepAspectRatio,
             Qt.TransformationMode.SmoothTransformation))
@@ -536,6 +601,7 @@ class TerminalWindow(QMainWindow):
             self.stop_then(self.close)
         else:
             self.key = ''
+            self.enrollment_key = ''
             super().closeEvent(event)
 
 

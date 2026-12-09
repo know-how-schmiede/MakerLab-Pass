@@ -4,9 +4,11 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.6.2** · **Status: desktop training display and live clock added; target-device acceptance open; email tests deferred**
+**Version: 0.6.3** · **Status: persistent enrollment stations implemented locally; hardware acceptance pending; email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
+
+Version **0.6.3** adds persistent enrollment stations. In the desktop settings, select **Display only**, **Enrollment only** or **Display and enrollment**. Enrollment-only mode requires only its own enrollment key and never requests personal display data. Select an available station from an account, start its exclusive 60-second scan, lift/place the card at that station, then review and explicitly save in the portal. A separate enrollment key never grants assignment rights; the existing display key stays valid. Jobs belong to the initiating portal session and current permissions. Reader errors, cancellation, expiry and revocation preserve card assignments. Backend and app 0.6.3 with migration **0020** are required. See the [station setup and acceptance checks](docu/NFC-und-Anwesenheit.md#dauerhaft-registrierte-erfassungsstation-ab-063).
 
 Version **0.6.2** shows the person's name at the left centre, the current local time below it, and training on the right: valid records with green checks, followed by outstanding modules with red exclamation marks. Published active modules appear once, preferring German titles; expired, revoked or future records do not count as valid. Removing the card clears all personal display data. Update **both backend and desktop app to 0.6.2** for training details; existing keys/cards and schema 0019 remain unchanged. See the [desktop guide](docu/Desktop-Terminal.md) and [Zorin installer](docu/ZorinOS-Terminal.md).
 

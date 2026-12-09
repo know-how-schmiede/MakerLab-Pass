@@ -17,12 +17,13 @@ from .accounts import (bp, audit, can, digest, ensure_permission, require_permis
 from .certificate_routes import visible_accounts
 from .models import AccountSession, Person, UserAccount
 from .nfc_models import NfcReaderLink, NfcEnrollment
-from .station_models import NfcTag, TerminalScan, TerminalSession
+from .station_models import NfcTag, TerminalScan, TerminalSession, Station
 from .station_security import uid_digest
 from .training import text_value
 from .i18n import gettext as _
 
 READER_API = {'accounts.nfc_reader_pair', 'accounts.nfc_reader_poll', 'accounts.nfc_reader_capture', 'accounts.kiosk_display_scan', 'accounts.kiosk_display_status'}
+READER_API.update({'accounts.enrollment_station_poll', 'accounts.enrollment_station_capture', 'accounts.enrollment_station_status'})
 HTTP_TEST_KEY = 'nfc_reader_http_test'
 
 
@@ -76,12 +77,19 @@ def nfc_http_test_settings():
             g.db.execute(delete(NfcReaderLink))
             from .nfc_models import KioskCredential
             g.db.execute(delete(KioskCredential))
+            from .nfc_models import EnrollmentCredential
+            for job in g.db.scalars(select(NfcEnrollment).where(NfcEnrollment.station_id.is_not(None),
+                    NfcEnrollment.state.in_(('pending', 'captured')))):
+                job.state, job.uid_ciphertext = 'cancelled', None
+            g.db.execute(delete(EnrollmentCredential))
             audit('nfc.http_test_changed', changes={'enabled': enabled, 'revision': current['revision']+1})
     flash('NFC reader test settings saved. Reconnect readers after changing this setting.')
     return redirect(url_for('accounts.settings')+'#nfc-reader-test')
 
 
 def cleanup():
+    from .enrollment_stations import cleanup_station_jobs
+    cleanup_station_jobs()
     # Never keep captured raw identifiers after completion, cancellation or expiry.
     for job in g.db.scalars(select(NfcEnrollment).where(NfcEnrollment.expires_at <= now())):
         job.uid_ciphertext = None
@@ -229,7 +237,9 @@ def account_cards(account_id):
         return redirect(url_for('accounts.nfc_cards_overview') if request.form.get('return_all') == 'yes'
                         else url_for('accounts.account_cards', account_id=target.id))
     cards = cards_for(target)
+    from .enrollment_stations import station_options
     return render_template('stations/cards.html', target=target, person=g.db.get(Person, target.person_id),
+        enrollment_stations=station_options(),
         cards=cards, active_cards=[card for card in cards if card.is_active], card_limit=card_limit(target),
         cards_ticket=cards_ticket(target), reader=linked_reader(), transport=enrollment_transport(),
         http_test_active=private_http_portal() and http_test_settings()['enabled'])
@@ -384,6 +394,8 @@ def nfc_reader_capture():
 @require_permission('nfc.manage')
 def nfc_scan_start(account_id):
     target = target_account(account_id)
+    if request.form.get('station_id'):
+        return station_scan_start(target)
     link = linked_reader()
     if not enrollment_transport() or not link or now()-link.last_seen_at > 10:
         flash('Connect a reader before starting a scan.', 'error')
@@ -403,10 +415,34 @@ def nfc_scan_start(account_id):
     return redirect(url_for('accounts.nfc_scan_review', account_id=target.id, job_id=job.id))
 
 
+def station_scan_start(target):
+    from .enrollment_stations import station_options
+    station_id = number(request.form.get('station_id'))
+    options = {station.id: state for station, state in station_options()}
+    if options.get(station_id) != 'ready':
+        abort(409, _('The enrollment station is busy or offline. Reload and select an available station.'))
+    try:
+        old = replacement(target)
+    except ValueError as error:
+        flash(str(error), 'error')
+        return redirect(url_for('accounts.account_cards', account_id=target.id))
+    job = NfcEnrollment(id=secrets.token_hex(24), station_id=station_id,
+        session_digest=g.auth_session.session_digest, account_id=target.id,
+        expires_at=min(now()+60, g.auth_session.expires_at), snapshot=snapshot(target),
+        replace_tag_id=old.id if old else None)
+    g.db.add(job)
+    audit('nfc.scan_started', target.id, changes={'station_id': station_id})
+    return redirect(url_for('accounts.nfc_scan_review', account_id=target.id, job_id=job.id))
+
+
 def owned_job(account_id, job_id):
     target = target_account(account_id)
     link = linked_reader()
     job = g.db.get(NfcEnrollment, job_id)
+    if job and job.station_id is not None:
+        if job.account_id != target.id or job.session_digest != g.auth_session.session_digest:
+            abort(404)
+        return target, job
     if not link or not job or job.link_id != link.id or job.account_id != target.id:
         abort(404)
     return target, job
@@ -456,4 +492,5 @@ def nfc_scan_review(account_id, job_id):
         except (InvalidToken, ValueError, UnicodeError):
             abort(409)
     return render_template('stations/card_scan.html', target=target, person=g.db.get(Person, target.person_id),
-        job=job, uid=value, replaced=g.db.get(NfcTag, job.replace_tag_id) if job.replace_tag_id else None)
+        job=job, uid=value, replaced=g.db.get(NfcTag, job.replace_tag_id) if job.replace_tag_id else None,
+        enrollment_station=g.db.get(Station, job.station_id) if job.station_id else None)

@@ -2,7 +2,15 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.6.2 · **Stand:** 8. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0019 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.6.3 · **Stand:** 9. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0020 implementiert; spätere Erweiterungen im Entwurf
+
+## Dauerhafte Erfassungsstationen 0.6.3 / Schema 0020
+
+`enrollment_credentials`: eigene Stations-ID als Primär-/Fremdschlüssel, eindeutiger SHA-256-Schlüsselprüfwert, Ausgabe-/Ablaufzeit, letzte Bereitschaftsmeldung und Readerbereitschaft. Ausgabe 90 Tage gültig; Widerruf/Rotation betreffen ausschließlich Aufnahmezugang, nicht den vorhandenen Kiosk-Anzeigeschlüssel.
+
+`nfc_enrollments`: bisheriger `link_id` wird optional; neue optionale `station_id` und `session_digest` mit Löschkaskade an Station bzw. ursprüngliche Portalsitzung. Alte Readeraufträge behalten ihren Link. Neue Stationsaufträge sind an Station und Portalsitzung gebunden, nicht an eine dauerhafte Anmeldung am Stations-PC. Partieller eindeutiger Index erlaubt je Station höchstens einen Auftrag in pending/captured. Bestehendes `BEGIN IMMEDIATE` serialisiert Auswahl, Reservierung, Aufnahme und Speichern zwischen Webworkern; der Index sichert die offene Reservierung zusätzlich.
+
+Frist maximal 60 Sekunden einschließlich Vorschau, keine Verlängerung durch Polling. Authentifizierung/Sichtbereich/Matrixrechte der ursprünglichen Person und Stationsbereitschaft werden erneut geprüft. Bei Ablauf, mehr als 10 Sekunden ohne Bereitschaft, Readerfehler, Rechteverlust oder Widerruf wird der Auftrag beendet und die verschlüsselte UID beim nächsten Zugriff entfernt. Logout löscht über die Sitzungskaskade. Keine UID oder Schlüssel in Audit, URLs oder Konfigurations-JSON; dauerhaft bleibt nur der vorhandene HMAC-Kartenprüfwert. Keine neue Serverbibliothek, keine Änderung bestehender Karten oder Besuche. Befüllte Migration 0019 → 0020 und Wiederholung in synthetischen Testdaten prüfen.
 
 ## Erweiterung 0.5.22: Leseschlüssel der Terminalanzeige, Schema 0019
 

@@ -8,7 +8,7 @@ from sqlalchemy import select
 
 from .accounts import bp, audit, digest, now, require_permission, account_setup_complete, limit
 from .models import UserAccount, Person, utc_now
-from .nfc_models import KioskCredential
+from .nfc_models import KioskCredential, NfcEnrollment
 from .nfc_cards import private_http_portal, http_test_settings, reader_body
 from .station_models import Station, NfcTag
 from .station_security import uid_digest
@@ -92,7 +92,7 @@ def kiosk_display_status():
         abort(400)
     limit('kiosk_status',str(station.id),120)
     credential.last_seen_at=now()
-    return jsonify(status='ready',station=station.name)
+    return jsonify(status='ready',station=station.name,station_id=station.id)
 
 
 @bp.post('/api/kiosk-display/scan')
@@ -107,6 +107,9 @@ def kiosk_display_scan():
         abort(400)
     limit('kiosk_display',str(station.id),1800)
     credential.last_seen_at=now()
+    if g.db.scalar(select(NfcEnrollment.id).where(NfcEnrollment.station_id == station.id,
+            NfcEnrollment.state.in_(('pending', 'captured')))):
+        return jsonify(state='idle',lease_seconds=3)
     tag=g.db.scalar(select(NfcTag).where(NfcTag.uid_digest==value,NfcTag.is_active.is_(True)))
     account=g.db.scalar(select(UserAccount).where(UserAccount.person_id==tag.person_id)) if tag else None
     if not account or account.status!='active' or account.must_change_password or not account_setup_complete(account):

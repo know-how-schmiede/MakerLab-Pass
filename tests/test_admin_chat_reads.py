@@ -209,7 +209,7 @@ class AdminChatReadsTest(unittest.TestCase):
             with conn.begin():
                 config=migration_config();config.attributes['connection']=conn
                 command.upgrade(config,'0016')
-                names=[row[0] for row in source.exec_driver_sql("SELECT name FROM sqlite_master WHERE type='table' AND name NOT IN ('alembic_version','sqlite_sequence','nfc_reader_links','nfc_enrollments','kiosk_credentials','chat_reader_receipts')")]
+                names=[row[0] for row in source.exec_driver_sql("SELECT name FROM sqlite_master WHERE type='table' AND name NOT IN ('alembic_version','sqlite_sequence','nfc_reader_links','nfc_enrollments','kiosk_credentials','enrollment_credentials','chat_reader_receipts')")]
                 for name in names:conn.execute(Table(name,MetaData(),autoload_with=conn).delete())
                 for name in names:
                     table=Table(name,MetaData(),autoload_with=conn)
@@ -220,7 +220,7 @@ class AdminChatReadsTest(unittest.TestCase):
         with engine.connect() as conn:
             before={name:conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all() for name in names}
         migrate(engine);migrate(engine)
-        self.assertEqual(check_database(engine),'0019')
+        self.assertEqual(check_database(engine),'0020')
         with engine.connect() as conn:
             for name in names:
                 after=conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all()

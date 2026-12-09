@@ -32,3 +32,5 @@ Fehlende, abgelaufene und widerrufene Nachweise gelten als ausstehend.
 Die App bucht keine Anwesenheit.
 Projekt und ausfuehrliche Anleitung:
 https://github.com/know-how-schmiede/MakerLab-Pass
+
+Ab 0.6.3: Backend/App aktualisieren (Schema 0020). Separaten Aufnahmeschlüssel derselben Station unter Einstellungen > Stationen erzeugen und in F10 unter Betriebsmodus Nur Anzeige, Nur Kartenaufnahme oder Anzeige und Kartenaufnahme wählen. Reine Aufnahme benötigt nur den Aufnahmeschlüssel; kombiniert beide Schlüssel derselben Station. Im Benutzerkonto Station wählen, Scan starten, Karte abheben/auflegen, im Portal prüfen und ausdrücklich speichern. Auftrag maximal 60 Sekunden; keine automatische Zuordnung.

@@ -30,6 +30,7 @@ def create_app(config_file=None, *, terminal=False):
         from . import training, certificate_routes, mail_routes, station_admin, chat_routes, webpage, profile_media, help_routes
         from . import nfc_cards
         from . import kiosk_display
+        from . import enrollment_stations
         app.context_processor(webpage.footer_context)
         from .station_security import deny_terminal_portal_access
         @app.before_request

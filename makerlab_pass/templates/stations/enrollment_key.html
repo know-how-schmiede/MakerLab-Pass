@@ -1,0 +1,4 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ _("Enrollment station key") }}{% endblock %}
+{% block content %}<div class="account-heading"><p class="eyebrow">{{ _("Stations") }}</p><h1>{{ _("Enrollment station key") }}</h1><p>{{ station.name }}</p></div>
+<section class="form-card"><p>{{ _("Copy this key into the desktop app's enrollment settings. It is shown only once and does not permit saving card assignments.") }}</p><p><code data-enrollment-key>{{ token }}</code></p><p>{{ _("Valid until") }}: {{ expires }}</p><a class="button" href="{{ url_for('accounts.station_settings') }}">{{ _("Back to stations") }}</a></section>{% endblock %}

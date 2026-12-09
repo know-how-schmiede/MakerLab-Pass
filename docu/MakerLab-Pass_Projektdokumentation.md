@@ -2,9 +2,13 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.6.2 · **Stand** 8. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.6.3 · **Stand** 9. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Erweiterung 0.6.3: kombinierte Erfassungsstation
+
+Dauerhaft registrierte Stationsaufnahme über die zentrale Webseite lokal implementiert; kombinierte Anzeige und Erfassung vom Nutzer am 9. Dezember gewählt. Eigener Aufnahmeschlüssel, exklusive sitzungsgebundene Reservierung und ausdrückliches Speichern erhalten die bestehenden Kartenregeln. [Ablauf, Grenzen und Prüfplan](NFC-und-Anwesenheit.md#dauerhaft-registrierte-erfassungsstation-ab-063). Schema 0020; kein reales Deployment oder neue Hardwareabnahme aus lokalen Tests ableiten.
 
 ## Erweiterung 0.6.0: Desktop-Terminal für Windows und Ubuntu
 

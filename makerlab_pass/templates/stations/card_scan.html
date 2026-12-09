@@ -3,6 +3,7 @@
 {% block extra_scripts %}<script src="{{ url_for('static', filename='nfc_cards.js') }}" defer></script>{% endblock %}
 {% block content %}
 <div class="account-heading"><p class="eyebrow">{{ _("NFC cards") }}</p><h1>{{ _("Scan NFC card") }}</h1><p>{{ person.first_name }} {{ person.last_name }} · {{ target.email_normalized }}</p></div>
+{% if enrollment_station %}<p class="notice">{{ _("Enrollment station") }}: {{ enrollment_station.name }}</p>{% endif %}
 <section class="form-card" data-nfc-scan data-state="{{ job.state }}" data-expires="{{ job.expires_at }}" data-status-url="{{ url_for('accounts.nfc_scan_status', account_id=target.id, job_id=job.id) }}" data-review-url="{{ url_for('accounts.nfc_scan_review', account_id=target.id, job_id=job.id) }}">
 {% if job.state == 'pending' %}<h2>{{ _("Please place the card on the reader.") }}</h2><p>{{ _("Lift any card already on the reader, then place the desired card on it. The scan expires after 60 seconds.") }}</p><p role="status" data-nfc-status>{{ _("Waiting for card…") }}</p><noscript><p>{{ _("After scanning, reload this page to review the card.") }}</p></noscript>
 {% elif uid %}<h2>{{ _("Review card assignment") }}</h2><p>{{ _("Scanned UID") }}: <code data-nfc-uid>{{ uid }}</code></p><p>{{ _("The full UID is shown only in this scan dialog. The saved card uses a non-reversible identifier.") }}</p>

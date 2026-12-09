@@ -64,7 +64,7 @@ class KioskDisplayTest(TestCase):
         path='/api/kiosk-display/status'
         response=device.post(path,json={},headers=headers)
         self.assertEqual(response.status_code,200)
-        self.assertEqual(response.json,{'status':'ready','station':'Synthetic terminal'})
+        self.assertEqual(response.json,{'status':'ready','station':'Synthetic terminal','station_id':station})
         for extra in ({'Origin':'http://foreign.example'},{'Cookie':'session=anything'},
                       {'Authorization':'Bearer '+('S'*43)}):
             self.assertEqual(device.post(path,json={},headers={**headers,**extra}).status_code,403)

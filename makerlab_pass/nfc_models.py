@@ -19,7 +19,9 @@ class NfcReaderLink(Base):
 class NfcEnrollment(Base):
     __tablename__ = 'nfc_enrollments'
     id: Mapped[str] = mapped_column(String(48), primary_key=True)
-    link_id: Mapped[int] = mapped_column(ForeignKey('nfc_reader_links.id', ondelete='CASCADE'), index=True)
+    link_id: Mapped[int | None] = mapped_column(ForeignKey('nfc_reader_links.id', ondelete='CASCADE'), index=True)
+    station_id: Mapped[int | None] = mapped_column(ForeignKey('stations.id', ondelete='CASCADE'), index=True)
+    session_digest: Mapped[str | None] = mapped_column(ForeignKey('sessions.session_digest', ondelete='CASCADE'), index=True)
     account_id: Mapped[int] = mapped_column(ForeignKey('user_accounts.id', ondelete='CASCADE'))
     expires_at: Mapped[int]
     snapshot: Mapped[str] = mapped_column(Text)
@@ -37,3 +39,13 @@ class KioskCredential(Base):
     created_at: Mapped[str] = mapped_column(String(40))
     expires_at: Mapped[int]
     last_seen_at: Mapped[int] = mapped_column(default=0)
+
+
+class EnrollmentCredential(Base):
+    __tablename__ = 'enrollment_credentials'
+    station_id: Mapped[int] = mapped_column(ForeignKey('stations.id', ondelete='CASCADE'), primary_key=True)
+    secret_digest: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[str] = mapped_column(String(40))
+    expires_at: Mapped[int]
+    last_seen_at: Mapped[int] = mapped_column(default=0)
+    reader_ready: Mapped[bool] = mapped_column(default=False)
