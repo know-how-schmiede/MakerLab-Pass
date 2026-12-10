@@ -75,14 +75,18 @@ require_host() {
 validate_settings() {
   [[ $REPO_URL == https://github.com/know-how-schmiede/MakerLab-Pass.git ]] || die 'Nur das Projekt-Repository ist zugelassen.'
   git check-ref-format --branch "$BRANCH" >/dev/null
-  [[ $PORT =~ ^[0-9]{4,5}$ ]] && ((10#$PORT >= 1024 && 10#$PORT <= 65535)) || die 'Port 1024 bis 65535 erforderlich.'
+  if [[ $DEPLOY_MODE == homeoffice && $PORT == 80 ]]; then
+    : # Standard HTTP port; the web unit receives only the required bind capability.
+  else
+    [[ $PORT =~ ^[0-9]{4,5}$ ]] && ((10#$PORT >= 1024 && 10#$PORT <= 65535)) || die 'Port 1024 bis 65535 erforderlich; im HTTP-Testbetrieb auch Port 80.'
+  fi
   [[ $WORKERS =~ ^[1-8]$ ]] || die '1 bis 8 Web-Worker erforderlich.'
   [[ $DEPLOY_MODE == production || $DEPLOY_MODE == homeoffice ]] || die 'Betriebsmodus: production oder homeoffice.'
   if [[ $DEPLOY_MODE == production ]]; then
     [[ $PUBLIC_URL =~ ^https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?$ ]] || die 'Oeffentliche HTTPS-Adresse ohne Pfad angeben.'
   else
-    [[ $PUBLIC_URL =~ ^http://([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}):([0-9]{4,5})$ ]] || die 'Homeoffice: http://private-IPv4:Port angeben.'
-    local address=${BASH_REMATCH[1]} url_port=${BASH_REMATCH[2]} a b c d octet
+    [[ $PUBLIC_URL =~ ^http://([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3})(:([0-9]{1,5}))?$ ]] || die 'Homeoffice: http://private-IPv4 oder http://private-IPv4:Port angeben.'
+    local address=${BASH_REMATCH[1]} url_port=${BASH_REMATCH[3]:-80} a b c d octet
     IFS=. read -r a b c d <<< "$address"
     for octet in "$a" "$b" "$c" "$d"; do
       ((10#$octet <= 255)) || die 'Ungueltige IPv4-Adresse.'
@@ -169,6 +173,10 @@ start_runtime() {
 }
 write_units() {
   local units=/etc/systemd/system unit portal_bind="0.0.0.0:$PORT" terminal_bind=''
+  local web_bind_capabilities=''
+  if [[ $DEPLOY_MODE == homeoffice && $PORT == 80 ]]; then
+    web_bind_capabilities=$'CapabilityBoundingSet=CAP_NET_BIND_SERVICE\nAmbientCapabilities=CAP_NET_BIND_SERVICE'
+  fi
   if runtime_at "$APP_DIR/current" terminal-enabled; then
     portal_bind="127.0.0.1:$PORT"
     terminal_bind=$(runtime_at "$APP_DIR/current" terminal-bind)
@@ -190,6 +198,7 @@ Restart=on-failure
 RestartSec=5
 TimeoutStopSec=90
 UMask=0027
+$web_bind_capabilities
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict

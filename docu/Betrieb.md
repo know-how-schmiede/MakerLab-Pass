@@ -4,6 +4,10 @@
 
 **Version:** 0.6.6 · **Stand:** 10. Dezember 2026
 
+## Standardport bei neuer HTTP-Testinstallation
+
+Neue `--homeoffice`-Installationen schlagen HTTP-Port 80 vor und sind über `http://CONTAINER-IP` erreichbar. Der Webdienst erhält unter seinem eigenen Dienstkonto nur dafür `CapabilityBoundingSet=CAP_NET_BIND_SERVICE` und `AmbientCapabilities=CAP_NET_BIND_SERVICE`; Hintergrunddienste erhalten diese Fähigkeit nicht. Standardport 80 kann in der Browseradresse entfallen. Explizite Testports und gespeicherte Ports bestehender Installationen bleiben gültig. Produktionszugriff weiterhin über HTTPS/443 am Reverse Proxy mit getrenntem Backendport. [Aktuelle Installationshinweise](Installation-und-Updates.md#neuinstallation-im-http-testbetrieb-standardport-80). Keine reale Installation verändert; neue Portbindung im LXC noch offen.
+
 ## Archivierung und Wiederaktivierung 0.6.6, Schema unverändert 0023
 
 Normales Backendupdate ohne neue Bibliothek oder Dienstkonfiguration. Versionsarchivierung und gesamte Modulverwaltung sind getrennt. Bestehende Modulsperren bleiben beim Update erhalten. Die neue Wiederaktivierung erfolgt nur mit vorhandenem Modulverwaltungsrecht, angezeigten Versionsstatus, Grund, Pflichtbestätigung und aktuellem Modul-/Versionsstand. Sie hebt die Modulsperre auf und erhält individuelle Versionsstatus, Nachweise, Widerrufe und Pausen. Beide Modulaktionen erhöhen die bestehende Konfigurationsrevision und werden mit Grund protokolliert. [Bedienung und Wiederherstellung](Einweisungen.md#version-oder-ganzes-modul-archivieren-ab-066). Kein reales Deployment oder automatische Datenkorrektur durchgeführt.
@@ -109,13 +113,13 @@ apt-get update
 apt-get install -y git ca-certificates
 git clone https://github.com/know-how-schmiede/MakerLab-Pass.git /root/MakerLab-Pass
 cd /root/MakerLab-Pass
-bash script/setupMakerLabPass --plan --homeoffice --public-url http://CONTAINER-IP:8080
-bash script/setupMakerLabPass --apply --homeoffice --public-url http://CONTAINER-IP:8080
+bash script/setupMakerLabPass --plan --homeoffice --public-url http://CONTAINER-IP
+bash script/setupMakerLabPass --apply --homeoffice --public-url http://CONTAINER-IP
 ```
 
-Falls der Checkout bereits besteht, darin zunächst `git status --short` prüfen und einen sauberen Stand mit `git pull --ff-only` aktualisieren; nicht erneut in denselben Ordner klonen. Setup-Checkout und gewählter GitHub-Branch müssen denselben Commit enthalten. Bei den Rückfragen können Branch `main`, Port `8080`, zwei Worker und automatische Updates `no` mit Enter übernommen werden. Die URL ausdrücklich prüfen und erst dann `JA` eingeben. Leere oder ablehnende Bestätigung führt vor Paket-/Installationsänderungen zum Abbruch. Das Setup aktualisiert Paketlisten und installiert benötigte Pakete; ein vollständiges Betriebssystem-Upgrade ist ein eigener administrativer Vorgang.
+Falls der Checkout bereits besteht, darin zunächst `git status --short` prüfen und einen sauberen Stand mit `git pull --ff-only` aktualisieren; nicht erneut in denselben Ordner klonen. Setup-Checkout und gewählter GitHub-Branch müssen denselben Commit enthalten. Bei den Rückfragen können Branch `main`, HTTP-Port `80`, zwei Worker und automatische Updates `no` mit Enter übernommen werden. Die URL ausdrücklich prüfen und erst dann `JA` eingeben. Leere oder ablehnende Bestätigung führt vor Paket-/Installationsänderungen zum Abbruch. Das Setup aktualisiert Paketlisten und installiert benötigte Pakete; ein vollständiges Betriebssystem-Upgrade ist ein eigener administrativer Vorgang.
 
-Nach Erfolg im Browser am Arbeitsplatz-PC `http://CONTAINER-IP:8080` öffnen. Die Proxmox-Konsole zeigt die Adresse und den Dienststatus, öffnet aber keinen grafischen Browser. Die Startseite zeigt Projektversion und tatsächliche Bereitschaft. Sie bietet noch keine Web-Anmeldung und verarbeitet keine Anwesenheitsbuchungen. Homeoffice-HTTP ist auf private IPv4-Adressen und denselben Port wie der Webdienst begrenzt; der Produktionsmodus verlangt weiterhin HTTPS am Reverse Proxy. Das separate Kiosk-Erstsetup aus 0.1.1 ist in der [Kiosk-Anleitung](Kiosk-Testterminal.md) beschrieben.
+Nach Erfolg im Browser am Arbeitsplatz-PC `http://CONTAINER-IP` öffnen. Die Proxmox-Konsole zeigt die Adresse und den Dienststatus, öffnet aber keinen grafischen Browser. Die Startseite zeigt Projektversion und tatsächliche Bereitschaft. Sie bietet noch keine Web-Anmeldung und verarbeitet keine Anwesenheitsbuchungen. Homeoffice-HTTP ist auf private IPv4-Adressen und denselben Port wie der Webdienst; HTTP-Port 80 kann in der Browseradresse entfallen begrenzt; der Produktionsmodus verlangt weiterhin HTTPS am Reverse Proxy. Das separate Kiosk-Erstsetup aus 0.1.1 ist in der [Kiosk-Anleitung](Kiosk-Testterminal.md) beschrieben.
 
 Bei Problemen im Container prüfen:
 
@@ -123,10 +127,10 @@ Bei Problemen im Container prüfen:
 bash /opt/makerlab-pass/current/script/statusMakerLabPass
 systemctl status makerlab-pass.service --no-pager
 journalctl -u makerlab-pass.service -n 80 --no-pager
-curl --fail http://127.0.0.1:8080/health/ready
+curl --fail http://127.0.0.1:80/health/ready
 ```
 
-Liefert die lokale Bereitschaft den installierten Commit, aber der PC erreicht die Seite nicht, Container-IP, Bridge/VLAN und Proxmox-/Container-Firewall für TCP 8080 prüfen. In einem fehlgeschlagenen Teillauf die gemeldeten Pfade und das Journal gezielt prüfen; vorhandene Installationsverzeichnisse nicht pauschal löschen. Das Setup überschreibt keine bestehende Installation.
+Liefert die lokale Bereitschaft den installierten Commit, aber der PC erreicht die Seite nicht, Container-IP, Bridge/VLAN und Proxmox-/Container-Firewall für TCP 80 prüfen. In einem fehlgeschlagenen Teillauf die gemeldeten Pfade und das Journal gezielt prüfen; vorhandene Installationsverzeichnisse nicht pauschal löschen. Das Setup überschreibt keine bestehende Installation.
 
 Als lokale Ablaufreferenzen wurden die Skripte `setupNeoFab`, `setupNeoFabService`, `upDateNeoFabService` und `common.sh` aus dem vorhandenen NeoFab2-Checkout gelesen. Übernommen werden getrennte Schritte, ein eigener Dienstbenutzer, persistente Daten außerhalb des Codes und eine abschließende Konsolenübersicht. Für MakerLab Pass kommen nichtinteraktive Updates und getrennte Releases hinzu. Rechnerpfade oder Zugangsdaten von NeoFab werden nicht übernommen.
 
@@ -250,7 +254,7 @@ Der Admin kann beim Setup die Werte mit Enter übernehmen oder ändern. Im Produ
 |---|---|---|
 | GitHub-Repository / Branch | `know-how-schmiede/MakerLab-Pass`, `main` | Installation; Branch kann ein eigens gepflegter stabiler Branch sein |
 | Dienstbenutzer | `makerlab-pass` ohne Login-Shell | Installation |
-| Interner Web-Port | `8080`, Bindung `0.0.0.0` | Setup; nur aus dem internen Netz/Reverse Proxy erreichbar machen |
+| Web-Port | HTTP-Test: `80`; Produktionsbackend: `8080` | Neue HTTP-Tests ohne Portangabe öffnen; Produktion öffentlich über HTTPS/443 am Reverse Proxy. Gespeicherte Ports bestehender Installationen erhalten |
 | Web-Worker | `2` | Setup; zulässig 1–8, Erhöhung nach Messung |
 | HTTPS | vorgeschalteter Reverse Proxy | Externe Konfiguration; öffentliche URL im Setup |
 | Datenbank | SQLite, WAL, `busy_timeout` 5 Sekunden, Fremdschlüssel aktiv | Backendimplementierung |

@@ -88,6 +88,60 @@ test('homeoffice plan is read-only and does not change target paths', () => {
   assert.match(result.stdout, /192\.168\.10\.20:8080/);
 });
 
+test('new HTTP installation defaults to port 80 without a URL suffix', () => {
+  const result = run('bash script/setupMakerLabPass --plan --homeoffice --public-url http://192.168.10.20');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /URL: http:\/\/192\.168\.10\.20 \| Webdienst-Port: 80/);
+  assert.match(result.stdout, /keine Zielaenderung/);
+  assert.doesNotMatch(result.stdout, /192\.168\.10\.20:8080/);
+});
+
+test('standard HTTP URLs validate on port 80 and reject mismatched or privileged alternatives', () => {
+  for (const url of ['http://192.168.10.20', 'http://192.168.10.20:80']) {
+    const result = run(`${common}DEPLOY_MODE=homeoffice\nPORT=80\nPUBLIC_URL=${url}\nvalidate_settings\n`);
+    assert.equal(result.status, 0, result.stderr);
+  }
+  for (const [mode, port, url] of [
+    ['homeoffice', '8080', 'http://192.168.10.20'],
+    ['homeoffice', '80', 'http://192.168.10.20:8080'],
+    ['homeoffice', '443', 'http://192.168.10.20:443'],
+    ['homeoffice', '80', 'http://8.8.8.8'],
+    ['production', '80', 'https://portal.example.edu'],
+  ]) {
+    const result = run(`${common}DEPLOY_MODE=${mode}\nPORT=${port}\nPUBLIC_URL=${url}\nvalidate_settings\n`);
+    assert.notEqual(result.status, 0, `${mode} ${port} ${url}`);
+  }
+});
+
+test('HTTP port 80 grants only the web service the limited bind capability', () => {
+  const dir = temp();
+  mkdirSync(`${dir}/units`);
+  const source = readFileSync(path.join(root, 'script/common.sh'), 'utf8');
+  const declaration = 'local units=/etc/systemd/system unit portal_bind="0.0.0.0:$PORT" terminal_bind=\'\'';
+  assert.ok(source.includes(declaration));
+  const isolated = source.replace(declaration, 'local units="$TEST_DIR/units" unit portal_bind="0.0.0.0:$PORT" terminal_bind=\'\'');
+  const result = run(`${isolated}
+DEPLOY_MODE=homeoffice
+PORT=80
+AUTO_UPDATE=no
+runtime_at() { return 1; }
+systemctl() { :; }
+systemd-analyze() { :; }
+write_units
+`, { TEST_DIR: dir });
+  assert.equal(result.status, 0, result.stderr);
+  const web = readFileSync(`${dir}/units/makerlab-pass.service`, 'utf8');
+  assert.match(web, /User=makerlab-pass/);
+  assert.match(web, /--bind 0\.0\.0\.0:80 /);
+  assert.match(web, /CapabilityBoundingSet=CAP_NET_BIND_SERVICE/);
+  assert.match(web, /AmbientCapabilities=CAP_NET_BIND_SERVICE/);
+  assert.match(web, /NoNewPrivileges=true/);
+  for (const worker of ['mail', 'reminders', 'update']) {
+    const unit = readFileSync(`${dir}/units/makerlab-pass-${worker}.service`, 'utf8');
+    assert.doesNotMatch(unit, /AmbientCapabilities|CAP_NET_BIND_SERVICE/);
+  }
+});
+
 test('empty installation confirmation aborts before package or target changes', () => {
   const dir = temp();
   const result = run(`${common}${setupDefinition}
@@ -256,13 +310,15 @@ runtime_at() {
 select_release() { printf 'selected\\n' >> "$TEST_DIR/steps"; }
 write_units() { printf 'units\\n' >> "$TEST_DIR/steps"; }
 start_runtime() { assert_revision_readable; [[ $EXPECTED_REVISION == test-revision ]]; printf 'ready\\n' >> "$TEST_DIR/steps"; }
-curl() { printf 'homepage\\n' >> "$TEST_DIR/steps"; }
-main --apply --homeoffice --public-url http://192.168.10.20:8080
+curl() { [[ "$*" == *'http://127.0.0.1:80/'* ]]; printf 'homepage\\n' >> "$TEST_DIR/steps"; }
+main --apply --homeoffice --public-url http://192.168.10.20
 `, { TEST_DIR: dir });
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Installation abgeschlossen/);
   assert.match(readFileSync(`${dir}/config/deployment.env`, 'utf8'), /DEPLOY_MODE=homeoffice/);
   assert.match(readFileSync(`${dir}/config/deployment.env`, 'utf8'), /AUTO_UPDATE=no/);
+  assert.match(readFileSync(`${dir}/config/deployment.env`, 'utf8'), /^PORT=80$/m);
+  assert.match(readFileSync(`${dir}/config/deployment.env`, 'utf8'), /PUBLIC_URL=http:\/\/192\.168\.10\.20\n/);
   assert.equal(readFileSync(`${dir}/app/releases/test-revision/REVISION`, 'utf8'), 'test-revision\n');
   assert.match(readFileSync(`${dir}/steps`, 'utf8'), /init-config\nmigrate\ncheck\nselected\nunits\nready\nhomepage/);
 });

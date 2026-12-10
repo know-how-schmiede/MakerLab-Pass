@@ -10,6 +10,16 @@ Ab **0.6.0** kann der NFC-Test mit der [Desktop-App für Windows und Linux](Desk
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
 
+## Neuinstallation im HTTP-Testbetrieb: Standardport 80
+
+Auf Nutzerwunsch verwenden **neue HTTP-Testinstallationen** mit `--homeoffice` jetzt Port **80**. Die Browseradresse lautet `http://CONTAINER-IP`, ohne `:8080`. Verwende die unten aktualisierten Homeoffice-Befehle. Die Vorschau zeigt auch den vorgesehenen Webdienst-Port; die echte Installation verlangt weiterhin die ausdrückliche Bestätigung mit `JA`.
+
+Eine ausdrücklich angegebene abweichende URL wie `http://CONTAINER-IP:8080` wird weiterhin berücksichtigt und schlägt ihren Port im Dialog vor. Eine andere Portwahl muss mit der öffentlichen Testadresse übereinstimmen. Der Webdienst bleibt beim eigenen Dienstkonto; ausschließlich für HTTP/80 richtet seine systemd-Unit `CAP_NET_BIND_SERVICE` ein. Versand-, Erinnerungs- und Updatedienste erhalten diese Berechtigung nicht. Keine globale Änderung der Python-Dateirechte oder Netzwerksystemeinstellungen.
+
+**Produktions-HTTPS** verwendet öffentlich weiterhin Port **443** am Reverse Proxy. Dessen interner Backendport bleibt getrennt und wird bei der Produktionsinstallation als solcher bezeichnet. Der Installer richtet weiterhin kein Zertifikat oder Reverse Proxy automatisch ein. Bestehende gespeicherte Ports bleiben erhalten. Am laufenden Server wurde nichts angepasst; der Nutzer prüft den Ablauf durch eine Neuinstallation. Die geänderten Skripte müssen dafür im verwendeten GitHub-Stand vorliegen, weil der Installer einen sauberen Checkout auf dem gewählten Remote-Commit verlangt.
+
+31 isolierte Betriebs-/Kioskprüfungen erfolgreich, einschließlich Standardadresse ohne Port, Portabgleich, privater Adressgrenze, Dienstkonto/Bindeberechtigung, bestätigter Erstinstallation, Abbruch, Vorschau und bisherigen Updatefällen. Die Tests schreiben ausschließlich temporäre Testziele und simulieren Hostdienste. Eine echte LXC-Neuinstallation und der Dienststart auf Port 80 sind damit noch nicht abgenommen.
+
 ## Update 0.6.6: eindeutige Archivierung und Modulwiederaktivierung
 
 Den normalen Backendupdateweg verwenden. Schema bleibt **0023**; keine neue Migration, Bibliothek, Dienstkonfiguration oder Desktop-Appinstallation erforderlich. Archivierte Module werden beim Update nicht automatisch wieder aktiviert; einzelne Versionsstatus, Nachweise und Pausen bleiben erhalten.
@@ -293,7 +303,7 @@ Für die tatsächliche Umgebung noch festzuhalten: endgültiger Portalname, Zert
 
 ## Homeoffice-Testinstallation mit HTTP
 
-Dieser Abschnitt gilt für einen privaten Test ohne Zertifikat. Für den Produktivbetrieb verwende stattdessen [Produktionsinstallation mit HTTPS](#produktionsinstallation-mit-https).
+Dieser Abschnitt gilt für einen privaten Test ohne Zertifikat. Neue Installationen verwenden standardmäßig **HTTP-Port 80**, also `http://CONTAINER-IP`. Das Setup richtet dafür eine begrenzte Bindeberechtigung im Webdienst ein; die Anwendung läuft weiterhin als eigener Dienstbenutzer. Bereits gespeicherte Installationsports werden nicht automatisch verändert. Für den Produktivbetrieb verwende stattdessen [Produktionsinstallation mit HTTPS](#produktionsinstallation-mit-https).
 
 Lass die Konsole nach der tatsächlichen Container-IP fragen:
 
@@ -306,7 +316,7 @@ Tippe nur die vorher ermittelte Adresse ein, ohne `http://`, Port oder `/24`, un
 ### Vorschau ohne Installation
 
 ```bash
-bash script/setupMakerLabPass --plan --homeoffice --public-url "http://${MAKERLAB_TEST_IP}:8080"
+bash script/setupMakerLabPass --plan --homeoffice --public-url "http://${MAKERLAB_TEST_IP}"
 ```
 
 Die Vorschau verändert keine Installationsziele. Sie zeigt Quelle, Ziel und Betriebsmodus. Die spätere Installation verwendet `/opt/makerlab-pass`, `/etc/makerlab-pass` und `/var/lib/makerlab-pass`. Die vollständige Prüfung des Systems erfolgt erst beim Installationslauf.
@@ -314,7 +324,7 @@ Die Vorschau verändert keine Installationsziele. Sie zeigt Quelle, Ziel und Bet
 ### Installation ausführen
 
 ```bash
-bash script/setupMakerLabPass --apply --homeoffice --public-url "http://${MAKERLAB_TEST_IP}:8080"
+bash script/setupMakerLabPass --apply --homeoffice --public-url "http://${MAKERLAB_TEST_IP}"
 ```
 
 Die Optionen bedeuten: `--apply` startet die echte Installation nach Bestätigung; `--homeoffice` wählt den lokalen HTTP-Testbetrieb; `--public-url` setzt die Adresse, unter der du die Seite aufrufst.
@@ -324,9 +334,9 @@ Das Skript stellt folgende Fragen. Für den ersten Test kannst du die Vorschläg
 | Frage | Vorschlag | Bedeutung |
 |---|---|---|
 | Git-Branch | `main` | Entwicklungsstand, der installiert wird |
-| HTTP-Port | `8080` | Anschlussnummer hinter dem Doppelpunkt der Webadresse |
+| HTTP-Port | `80` | Standard für HTTP; in der Browseradresse keine Portangabe nötig |
 | Web-Worker | `2` | Anzahl der Prozesse, die Webanfragen bearbeiten |
-| Interne Testadresse | Adresse aus deiner Eingabe mit `:8080` | Noch einmal auf die richtige Container-IP prüfen |
+| Interne Testadresse | `http://` und die Adresse aus deiner Eingabe, ohne Portangabe | Noch einmal auf die richtige Container-IP prüfen |
 | Automatisches GitHub-Update | `no` | Updates zunächst gezielt von Hand starten |
 | Mit diesen Werten installieren | `nein` | Nur mit ausdrücklich eingegebenem `JA` installieren |
 
@@ -341,12 +351,12 @@ Die Übersicht muss `Installation abgeschlossen`, `Exit-Code: 0` und einen aktiv
 Die Adresse kannst du dir erneut anzeigen lassen:
 
 ```bash
-printf 'http://%s:8080\n' "$MAKERLAB_TEST_IP"
+printf 'http://%s\n' "$MAKERLAB_TEST_IP"
 ```
 
 Öffne diese Adresse im Browser deines PCs im selben erreichbaren Netzwerk. Sie gehört in die Adresszeile des Browsers, nicht als Befehl in die Proxmox-Konsole. Die erste Seite soll `MakerLab Pass`, die installierte Version und `Application ready` anzeigen. Der bestätigte erste Serverstand war 0.1.0; inzwischen ist auch der erfolgreiche Updateweg auf 0.1.2 mit passender Revision und Bereitschaft belegt. Ab dem tatsächlich eingespielten 0.2.0 ist der Web-Login unter `/login` vorhanden; erste Adminanlage und Mailkonfiguration sind in [Konten und Anmeldung](Konten-und-Anmeldung.md) beschrieben.
 
-Wenn du Port `8080` geändert hast, muss derselbe Port in der Testadresse und in den folgenden Diagnosebefehlen stehen. Der Homeoffice-Modus verwendet HTTP innerhalb des privaten Netzes. Den Weg für einen neuen Produktions-LXC beschreibt [Produktionsinstallation mit HTTPS](#produktionsinstallation-mit-https); weitere Betriebsdetails stehen im [Betriebsleitfaden](Betrieb.md).
+Port `80` wird in der Browseradresse weggelassen. Wenn du ausdrücklich einen anderen Port wie `8080` wählst, muss dieser als `:8080` in der Testadresse und den Diagnosebefehlen stehen. Eine ausdrücklich angegebene URL mit abweichendem Port schlägt diesen Port auch im Installationsdialog vor. Der Homeoffice-Modus verwendet HTTP innerhalb des privaten Netzes. Den Weg für einen neuen Produktions-LXC beschreibt [Produktionsinstallation mit HTTPS](#produktionsinstallation-mit-https); weitere Betriebsdetails stehen im [Betriebsleitfaden](Betrieb.md).
 
 ## Nach der Installation: ersten Admin einrichten
 
@@ -360,7 +370,7 @@ runuser -u makerlab-pass -- env MAKERLAB_PASS_CONFIG=/etc/makerlab-pass/config.t
 
 Der Befehl startet die interaktive Adminanlage unter dem Anwendungsbenutzer. Gib Vorname, Nachname, E-Mail und ein mindestens zwölf Zeichen langes Passwort ein. Das Passwort wird zweimal verdeckt abgefragt; beim Tippen erscheinen keine Zeichen. Es gibt kein mitgeliefertes Standardpasswort. Nutze eine tatsächlich erreichbare eigene E-Mail-Adresse, damit später die SMTP-Testmail ankommt.
 
-Nach der Erfolgsmeldung im Browser deines PCs die installierte Serveradresse mit `/login` öffnen, zum Beispiel `http://DEINE-CONTAINER-IP:8080/login`. **DEINE-CONTAINER-IP** durch die wirkliche Adresse ersetzen. Mit der gerade eingegebenen E-Mail und dem Passwort anmelden. Die Proxmox-/Linux-Zugangsdaten sind davon unabhängig.
+Nach der Erfolgsmeldung im Browser deines PCs die installierte Serveradresse mit `/login` öffnen, zum Beispiel `http://DEINE-CONTAINER-IP/login`. **DEINE-CONTAINER-IP** durch die wirkliche Adresse ersetzen. Mit der gerade eingegebenen E-Mail und dem Passwort anmelden. Die Proxmox-/Linux-Zugangsdaten sind davon unabhängig.
 
 Anschließend diese Ersteinrichtung im Backend durchführen:
 

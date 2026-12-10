@@ -16,8 +16,10 @@ validate_kiosk() {
   DEPLOY_MODE=production
   if [[ $KIOSK_URL == http://* ]]; then
     DEPLOY_MODE=homeoffice
-    [[ $KIOSK_URL =~ :([0-9]{4,5})$ ]] || die 'HTTP-Testadresse mit Port angeben.'
-    PORT=${BASH_REMATCH[1]}
+    PORT=80
+    if [[ $KIOSK_URL =~ :([0-9]{1,5})$ ]]; then
+      PORT=${BASH_REMATCH[1]}
+    fi
   fi
   validate_settings
   [[ ! $KIOSK_URL =~ ^https?://(127\.|localhost([:/]|$)) ]] || die 'Separaten Server verwenden, nicht localhost.'

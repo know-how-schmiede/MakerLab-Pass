@@ -87,10 +87,10 @@ apt-get update
 apt-get install -y git ca-certificates
 git clone https://github.com/know-how-schmiede/MakerLab-Pass.git /root/MakerLab-Pass
 cd /root/MakerLab-Pass
-bash script/setupMakerLabPass --apply --homeoffice --public-url http://CONTAINER-IP:8080
+bash script/setupMakerLabPass --apply --homeoffice --public-url http://CONTAINER-IP
 ```
 
-Replace `CONTAINER-IP` with the container's private IPv4 address. Accept or change the prompts, then enter `JA` to install. The installer creates a dedicated service account, installs locked dependencies, migrates the database, starts the web service and checks the homepage. Open the printed address in a browser on your PC; the Proxmox console itself does not display a graphical webpage. Automatic application updates default to off in homeoffice mode. This mode serves the initial status page over private HTTP; production mode requires an HTTPS reverse proxy. See [installation and operations](docu/Betrieb.md) for checks and diagnostics.
+Replace `CONTAINER-IP` with the container's private IPv4 address. Accept or change the prompts, then enter `JA` to install. The installer creates a dedicated service account, installs locked dependencies, migrates the database, starts the web service and checks the homepage. Open the printed address in a browser on your PC; the Proxmox console itself does not display a graphical webpage. Automatic application updates default to off in homeoffice mode. New homeoffice installations use standard HTTP port 80, so the browser address has no port suffix. Production uses public HTTPS port 443 through the reverse proxy; its internal backend port remains separate. See [installation and operations](docu/Betrieb.md) for checks and diagnostics.
 
 ## Immediately after installation: create the first administrator
 

@@ -9,15 +9,18 @@ main() {
   while [[ $# -gt 0 ]]; do
     case $1 in
       --plan|--apply) mode=$1; shift ;;
-      --homeoffice) DEPLOY_MODE=homeoffice; AUTO_UPDATE=no; shift ;;
+      --homeoffice) DEPLOY_MODE=homeoffice; PORT=80; AUTO_UPDATE=no; shift ;;
       --public-url) [[ $# -ge 2 ]] || die '--public-url benoetigt eine Adresse.'; requested_url=$2; shift 2 ;;
       *) die 'Aufruf: setupMakerLabPass [--plan|--apply] [--homeoffice] [--public-url URL]' ;;
     esac
   done
+  if [[ $DEPLOY_MODE == homeoffice && $requested_url =~ :([0-9]{1,5})$ ]]; then
+    PORT=${BASH_REMATCH[1]}
+  fi
   printf 'Vorschlag: Debian 13 LXC, 2 vCPU, 4 GB RAM, 32 GB Disk, 2 Web-Worker.\n'
   printf 'Quelle: %s | Branch: %s | Ziel: %s\n' "$REPO_URL" "$BRANCH" "$APP_DIR"
   if [[ $mode == --plan ]]; then
-    printf 'Nur Vorschau; keine Zielaenderung. Modus: %s | URL: %s\n' "$DEPLOY_MODE" "${requested_url:-wird bei Installation erfragt}"
+    printf 'Nur Vorschau; keine Zielaenderung. Modus: %s | URL: %s | Webdienst-Port: %s\n' "$DEPLOY_MODE" "${requested_url:-wird bei Installation erfragt}" "$PORT"
     if [[ -s $SCRIPT_DIR/../tools/runtime.py && -s $SCRIPT_DIR/../requirements.lock && -s $SCRIPT_DIR/../wsgi.py ]]; then
       printf 'Backend-Dateien vorhanden; Laufzeitpruefung erfolgt bei Installation.\n'
     else
@@ -31,10 +34,14 @@ main() {
   [[ ! -e $APP_DIR && ! -e $CONFIG_DIR && ! -e $DATA_DIR ]] || die 'Installationspfade existieren; Update verwenden.'
   if id "$APP_USER" >/dev/null 2>&1; then die 'Dienstkonto existiert bereits; Installation manuell pruefen.'; fi
   prompt BRANCH 'Git-Branch' main
-  prompt PORT 'HTTP-Port im internen Container-Netz' 8080
+  if [[ $DEPLOY_MODE == homeoffice ]]; then
+    prompt PORT 'HTTP-Port (80 = normale Browseradresse ohne Portangabe)' "$PORT"
+  else
+    prompt PORT 'Interner Backend-Port hinter dem HTTPS-Reverse-Proxy (oeffentlich Port 443)' "$PORT"
+  fi
   prompt WORKERS 'Web-Worker' 2
   if [[ $DEPLOY_MODE == homeoffice ]]; then
-    prompt PUBLIC_URL 'Interne Testadresse: http://Container-IP:Port' "$requested_url"
+    prompt PUBLIC_URL 'Interne Testadresse: http://Container-IP (bei Port 80 ohne Portangabe)' "$requested_url"
   else
     prompt PUBLIC_URL 'Oeffentliche HTTPS-Adresse (Reverse Proxy muss vorhanden sein)' "$requested_url"
   fi

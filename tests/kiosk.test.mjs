@@ -61,6 +61,11 @@ test('kiosk rejects unsafe addresses and invalid display sizes', () => {
   }
 });
 
+test('kiosk accepts a private standard HTTP address without a port suffix', () => {
+  const result = run(`${common}KIOSK_URL=http://192.168.10.20\nvalidate_kiosk\n[[ $PORT == 80 ]]\n`);
+  assert.equal(result.status, 0, result.stderr);
+});
+
 test('preview and declined or missing confirmation leave installation targets absent', () => {
   for (const mode of ['--plan', '--apply']) {
     for (const answer of ['', 'nein']) {
