@@ -36,12 +36,48 @@ class TrainingVersion(Base):
     published_at: Mapped[str | None] = mapped_column(String(40))
     archive_reason: Mapped[str] = mapped_column(String(1000), default="", server_default="")
     edit_revision: Mapped[int] = mapped_column(default=1)
+    practice_workflow: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
     __table_args__ = (
         UniqueConstraint("training_id", "language_code", "version_number"),
         CheckConstraint("status IN ('draft','published','archived')"),
         CheckConstraint("validity_days BETWEEN 1 AND 3650"),
         CheckConstraint("pass_percent BETWEEN 1 AND 100"),
         CheckConstraint("version_number > 0 AND edit_revision > 0"),)
+
+
+class TrainingChecklist(Base):
+    __tablename__ = "training_checklists"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    training_version_id: Mapped[int] = mapped_column(ForeignKey("training_versions.id"), unique=True)
+    filename: Mapped[str] = mapped_column(String(180))
+    source: Mapped[str] = mapped_column(Text)
+    sha256: Mapped[str] = mapped_column(String(64))
+    uploaded_by_account_id: Mapped[int | None] = mapped_column(ForeignKey("user_accounts.id", ondelete="SET NULL"))
+    uploaded_at: Mapped[str] = mapped_column(String(40), default=utc_now)
+
+
+class TrainingPractice(Base):
+    __tablename__ = "training_practices"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    attempt_id: Mapped[int | None] = mapped_column(ForeignKey("training_attempts.id"), index=True)
+    certificate_id: Mapped[int | None] = mapped_column(ForeignKey("certificates.id"), index=True)
+    round_number: Mapped[int] = mapped_column(default=1)
+    edit_revision: Mapped[int] = mapped_column(default=1)
+    checklist_source: Mapped[str] = mapped_column(Text)
+    checklist_sha256: Mapped[str] = mapped_column(String(64))
+    checked_json: Mapped[str] = mapped_column(Text, default="[]")
+    notes: Mapped[str] = mapped_column(String(4000), default="")
+    updated_at: Mapped[str] = mapped_column(String(40), default=utc_now)
+    updated_by_account_id: Mapped[int | None] = mapped_column(ForeignKey("user_accounts.id", ondelete="SET NULL"))
+    staff_confirmed_at: Mapped[str | None] = mapped_column(String(40))
+    staff_confirmed_by_account_id: Mapped[int | None] = mapped_column(ForeignKey("user_accounts.id", ondelete="SET NULL"))
+    participant_confirmed_at: Mapped[str | None] = mapped_column(String(40))
+    participant_confirmed_name: Mapped[str | None] = mapped_column(String(201))
+    correction_reason: Mapped[str] = mapped_column(String(1000), default="")
+    __table_args__ = (UniqueConstraint("attempt_id", "round_number"),
+                     UniqueConstraint("certificate_id", "round_number"),
+                     CheckConstraint("(attempt_id IS NOT NULL AND certificate_id IS NULL) OR (attempt_id IS NULL AND certificate_id IS NOT NULL)"),
+                     CheckConstraint("round_number > 0 AND edit_revision > 0"),)
 
 
 class TrainingDocument(Base):

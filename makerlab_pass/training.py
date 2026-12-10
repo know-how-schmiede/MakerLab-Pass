@@ -230,7 +230,7 @@ def training_create():
         g.db.add(module)
         g.db.flush()
         version = TrainingVersion(training_id=module.id, language_code=lang, version_number=1,
-                                  title=title, **defaults()["values"])
+                                  title=title, practice_workflow=True, **defaults()["values"])
         g.db.add(version)
         g.db.flush()
         event("training.created", version)
@@ -258,10 +258,18 @@ def training_new_version(training_id):
     values = ({key: getattr(source, key) for key in BASE_DEFAULTS} if source else defaults()["values"])
     version = TrainingVersion(training_id=module.id, language_code=lang, version_number=last + 1,
         title=source.title if source else module.code, description=source.description if source else "",
-        contact=source.contact if source else "", **values)
+        contact=source.contact if source else "", practice_workflow=True, **values)
     g.db.add(version)
     g.db.flush()
     if source:
+        from .training_models import TrainingChecklist
+        from .personal_instruction import checklist_for
+        source_checklist = checklist_for(source.id)
+        if source_checklist:
+            g.db.add(TrainingChecklist(training_version_id=version.id, filename=source_checklist.filename,
+                source=source_checklist.source, sha256=source_checklist.sha256,
+                uploaded_by_account_id=source_checklist.uploaded_by_account_id,
+                uploaded_at=source_checklist.uploaded_at))
         source_document = document_for(source.id)
         copied_document = None
         if source_document:
@@ -336,6 +344,16 @@ def check_revision(version):
 
 
 def validate_publish(version):
+    if version.practice_workflow and version.requires_practice:
+        from .personal_instruction import checklist_for
+        if not checklist_for(version.id):
+            raise ValueError("Upload and review the personal instruction checklist before publishing.")
+    if version.practice_workflow:
+        module = get(Training, version.training_id)
+        if module.external_certificates_allowed and module.external_requires_practice:
+            from .personal_instruction import checklist_for
+            if not checklist_for(version.id):
+                raise ValueError("Upload and review the personal instruction checklist before publishing.")
     if not version.title.strip() or not version.contact.strip():
         raise ValueError("Enter a title and a contact for questions before publishing.")
     pages = pages_for(version.id)
@@ -380,6 +398,8 @@ def training_editor(version_id):
                 if action == "settings":
                     values = {"title": text_value("title", 160),
                               "contact": text_value("contact", 300), **completion_values()}
+                    if version.practice_workflow and values['requires_practice']:
+                        values['requires_staff_confirmation'] = False
                     for key, value in values.items():
                         setattr(version, key, value)
                 elif action == "page":
@@ -410,6 +430,8 @@ def training_editor(version_id):
                     g.db.delete(item)
                 elif action == "publish":
                     validate_publish(version)
+                    if version.practice_workflow and version.requires_practice:
+                        version.requires_staff_confirmation = False
                     version.status, version.published_at = "published", utc_now()
                 else:
                     abort(400)
@@ -648,9 +670,15 @@ def online_ready(attempt, version):
 
 
 def complete(attempt, version):
+    if version.practice_workflow and version.requires_practice:
+        from .personal_instruction import latest_practice
+        protocol = latest_practice(attempt.id)
+        if not protocol or not protocol.staff_confirmed_at or not protocol.participant_confirmed_at:
+            return
     if (attempt.completed_at or not available(attempt, version) or not online_ready(attempt, version)
             or (version.requires_practice and not attempt.practice_confirmed_at)
-            or (version.requires_staff_confirmation and not attempt.staff_confirmed_at)):
+            or (version.requires_staff_confirmation and not (version.practice_workflow and version.requires_practice)
+                and not attempt.staff_confirmed_at)):
         return
     attempt.completed_at = utc_now()
     completed_on = today()
@@ -676,6 +704,13 @@ def attempt_status(attempt, version):
     if version.requires_quiz and not attempt.quiz_passed_at:
         return "Reading confirmed · knowledge check pending"
     if version.requires_practice and not attempt.practice_confirmed_at:
+        if version.practice_workflow:
+            from .personal_instruction import latest_practice
+            protocol = latest_practice(attempt.id)
+            if protocol and protocol.staff_confirmed_at:
+                return "Personal instruction documented · your confirmation pending"
+            if protocol:
+                return "Personal instruction in progress"
         return "Online part processed · personal instruction pending"
     if version.requires_staff_confirmation and not attempt.staff_confirmed_at:
         return "Online part processed · team confirmation pending"
@@ -1009,6 +1044,8 @@ def training_person(account_id):
                 version = get(TrainingVersion, attempt.training_version_id)
                 if attempt.person_id != person.id:
                     abort(404)
+                if version.practice_workflow and version.requires_practice:
+                    abort(409, "Use the personal instruction checklist and participant confirmation.")
                 if not available(attempt, version) or not online_ready(attempt, version):
                     abort(409)
                 if action == "practice":
@@ -1027,6 +1064,8 @@ def training_person(account_id):
                 if target.id == g.account.id:
                     abort(403)
                 version = get(TrainingVersion, number("version_id", 1, 999999999))
+                if version.practice_workflow and version.requires_practice:
+                    abort(409, "Use the personal instruction checklist and participant confirmation.")
                 if version.status != "published" or get(Training, version.training_id).status != "active":
                     abort(409)
                 completed = date.fromisoformat(request.form.get("completed_on", ""))
@@ -1069,5 +1108,7 @@ def training_person(account_id):
     assignments = g.db.execute(select(TrainingAssignment, Training).join(Training).where(
         TrainingAssignment.person_id == person.id)).all()
     return render_template("training/person.html", target=target, person=person, attempts=attempts,
-        records=records, versions=versions, assignments=assignments, record_status=record_status, record_badge=record_badge,
+        records=records, versions=versions,
+        in_person_versions=[v for v in versions if not (v.practice_workflow and v.requires_practice)],
+        assignments=assignments, record_status=record_status, record_badge=record_badge,
         available=available, online_ready=online_ready, today=today(), confirmation_key=secrets.token_hex(16))

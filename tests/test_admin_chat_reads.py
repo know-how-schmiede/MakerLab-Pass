@@ -210,6 +210,7 @@ class AdminChatReadsTest(unittest.TestCase):
                 config=migration_config();config.attributes['connection']=conn
                 command.upgrade(config,'0016')
                 names=[row[0] for row in source.exec_driver_sql("SELECT name FROM sqlite_master WHERE type='table' AND name NOT IN ('alembic_version','sqlite_sequence','nfc_reader_links','nfc_enrollments','kiosk_credentials','enrollment_credentials','chat_reader_receipts')")]
+                names = [name for name in names if name not in ('training_checklists', 'training_practices')]
                 for name in names:conn.execute(Table(name,MetaData(),autoload_with=conn).delete())
                 for name in names:
                     table=Table(name,MetaData(),autoload_with=conn)
@@ -220,10 +221,13 @@ class AdminChatReadsTest(unittest.TestCase):
         with engine.connect() as conn:
             before={name:conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all() for name in names}
         migrate(engine);migrate(engine)
-        self.assertEqual(check_database(engine),'0022')
+        self.assertEqual(check_database(engine),'0023')
         with engine.connect() as conn:
             for name in names:
                 after=conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all()
+                if name == 'training_versions':
+                    self.assertTrue(all(not row[-1] for row in after))
+                    after = [tuple(row[:-1]) for row in after]
                 if name=='chat_messages':after=[tuple(row[:-1]) for row in after]
                 self.assertEqual(after,before[name])
             self.assertFalse(conn.exec_driver_sql('PRAGMA foreign_key_check').first())

@@ -1,0 +1,32 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ _('Personal instruction') }}{% endblock %}
+{% block extra_scripts %}<script src="{{ url_for('static', filename='personal_instruction.js') }}" defer></script>{% endblock %}
+{% macro security() %}<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="protocol_id" value="{{ view.protocol.id if view.protocol else 0 }}"><input type="hidden" name="protocol_revision" value="{{ view.protocol.edit_revision if view.protocol else 0 }}">{% endmacro %}
+{% block content %}
+<div class="account-heading"><p class="eyebrow">{{ _('Personal instruction') }} · {{ course.language_code }} · v{{ course.version_number }}</p><h1>{{ course.title }}</h1><p><strong>{{ person.first_name }} {{ person.last_name }}</strong> · {{ target.email_normalized }}</p><a href="{{ url_for('accounts.training_person', account_id=target.id) }}">{{ _('Back to account') }}</a> · <a href="{{ url_for('accounts.portal') }}">{{ _('Overview') }}</a></div>
+{% set readonly = not writable or (view.protocol and view.protocol.staff_confirmed_at) %}
+<section class="form-card" data-personal-protocol>
+<h2>{{ _('Personal instruction checklist') }}</h2>
+{% if view.protocol and view.protocol.participant_confirmed_at %}<aside class="notice">{{ _('Personal instruction completed by both parties.') }} {{ view.protocol.participant_confirmed_at[:10] }}</aside>
+{% elif view.protocol and view.protocol.staff_confirmed_at %}<aside class="notice">{{ _('Participant confirmation pending. No completed record has been issued yet.') }}</aside>
+{% elif not writable %}<aside class="notice">{{ _('This attempt is paused or its version has been archived. Contact the team.') }}</aside>
+{% else %}<p>{{ _('Discuss every checkpoint with this participant. Save a draft to continue later.') }}</p>{% endif %}
+{% if view.protocol and view.protocol.correction_reason %}<p>{{ _('Correction reason') }}: {{ view.protocol.correction_reason }}</p>{% endif %}
+<form method="post" data-personal-form data-confirm-message="{{ _('Confirm personal instruction for') }} {{ person.first_name }} {{ person.last_name }} — {{ course.title }}?">
+{{ security() }}
+{% include 'training/checklist_items.html' %}
+<label>{{ _('Notes for the participant (optional)') }}<textarea name="notes" maxlength="4000" {{ 'readonly' if readonly }}>{{ view.notes }}</textarea></label>
+{% if not readonly %}
+<p class="hint">{{ _('The participant can see these checkpoints and notes before confirming with their full name.') }}</p>
+<button class="quiet" name="action" value="save">{{ _('Save draft') }}</button>
+<label class="check"><input type="checkbox" name="confirmed" value="yes"><span>{{ _('I confirm that every checkpoint was discussed with this participant.') }} <strong>{{ person.first_name }} {{ person.last_name }} · {{ course.title }}</strong></span></label>
+<button class="button" name="action" value="confirm">{{ _('Confirm personal instruction') }}</button>
+{% endif %}
+</form>
+{% if view.protocol and view.protocol.staff_confirmed_at %}<p>{{ _('Documented by') }} {{ view.instructor.first_name ~ ' ' ~ view.instructor.last_name if view.instructor else _('Former team member') }} · {{ view.protocol.staff_confirmed_at[:10] }}.</p>{% endif %}
+{% if writable and view.protocol and view.protocol.staff_confirmed_at and not view.protocol.participant_confirmed_at %}
+<details class="training-details"><summary>{{ _('Correct this protocol') }}</summary><p>{{ _('A correction creates a new draft and invalidates the previous confirmation form. The earlier protocol is retained.') }}</p><form method="post">{{ security() }}<label>{{ _('Correction reason') }}<textarea name="reason" maxlength="1000" required></textarea></label><button class="quiet" name="action" value="correct">{{ _('Create corrected draft') }}</button></form></details>
+{% endif %}
+</section>
+{% if view.protocol and view.protocol.participant_confirmed_at %}<p class="hint">{{ _('Completed protocols cannot be edited. Revoke the record with a reason and start a new attempt if a correction is needed.') }}</p>{% endif %}
+{% endblock %}

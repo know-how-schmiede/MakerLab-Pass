@@ -14,5 +14,7 @@
 <article><span class="tag">{{ _("02 · Staff approval") }}</span><h2>{{ _("Approved") if account.status == 'active' else _("Pending approval") }}</h2><p>{{ _("Your account is active.") if account.status == 'active' else _("The team can now approve your account.") if account_setup_complete(account) else _("The team can approve your account after email confirmation.") }}</p></article>
 <article><span class="tag">{{ _("03 · Your profile") }}</span><h2>{{ _("Your details") }}</h2><p>{{ _("Keep your contact details and organisation up to date.") }}</p>{% if account.status == 'active' and account_setup_complete(account) %}<a class="button" href="{{ url_for('accounts.profile') }}">{{ _("Edit profile") }}</a>{% endif %}</article>
 </div>
+{% include 'training/personal_tasks.html' %}
+{% if personal_pending %}<section class="form-card" data-personal-pending><h2>{{ _('Confirm your personal instruction') }}</h2><ul class="record-list">{% for pending in personal_pending %}<li><strong>{{ pending.title }}</strong><a class="button" href="{{ pending.url }}">{{ _('Confirm participation') }}</a></li>{% endfor %}</ul></section>{% endif %}
 {% if trainings is not none %}{% include 'training/portal_list.html' %}{% endif %}
 {% endblock %}

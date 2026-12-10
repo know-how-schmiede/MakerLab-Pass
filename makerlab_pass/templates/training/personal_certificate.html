@@ -1,0 +1,6 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ _('Personal instruction') }}{% endblock %}
+{% block content %}
+<div class="account-heading"><p class="eyebrow">{{ _('External certificate') }} · {{ course.language_code }} · v{{ course.version_number }}</p><h1>{{ course.title }}</h1><a href="{{ url_for('accounts.certificates') }}">{{ _('Certificates') }}</a></div>
+{% include 'training/personal_participant.html' %}
+{% endblock %}

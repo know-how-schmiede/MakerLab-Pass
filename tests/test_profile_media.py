@@ -312,10 +312,13 @@ class ProfileMediaTest(unittest.TestCase):
             before = {name:conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all() for name in tables}
         migrate(engine)
         migrate(engine)
-        self.assertEqual(check_database(engine), '0022')
+        self.assertEqual(check_database(engine), '0023')
         with engine.connect() as conn:
             for name in tables:
                 after = conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all()
+                if name == 'training_versions':
+                    self.assertTrue(all(not row[-1] for row in after))
+                    after = [tuple(row[:-1]) for row in after]
                 if name in {'training_versions', 'trainings', 'chat_messages'}:
                     self.assertTrue(all(row[-1] in (0, 1) if name == 'chat_messages' else row[-1] == '' for row in after))
                     after = [tuple(row[:-1]) for row in after]

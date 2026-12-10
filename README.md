@@ -4,9 +4,11 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.6.4** · **Status: persistent enrollment stations implemented locally; hardware acceptance pending; email tests deferred**
+**Version: 0.6.5** · **Status: personal instruction checklists and participant confirmation implemented locally; live acceptance pending; email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
+
+Version **0.6.5** adds creator-supplied Markdown checklists for personal instruction. Authorized staff see pending instruction on their dashboard, save checkpoint/notes drafts and explicitly confirm delivery. Participants then confirm their attendance with their full name in the same module as the online reading confirmation; only both confirmations can complete the new workflow. Migration **0023** preserves existing published rules and records. See the [checklist format, workflow and checks](docu/Einweisungen.md#persönliche-einweisung-mit-markdown-checkliste-ab-065). No desktop-app update is required for this portal feature.
 
 Version **0.6.4** shows a clear terminal instruction when a known active card belongs to an account that still requires its initial password change: sign in to the MakerLab Pass portal and change the initial password. No identity or training is shown before completion. Update both the backend and desktop app for this instruction; schema remains 0022. The user identified this missing step as the cause of the reported card display issue.
 
@@ -170,7 +172,7 @@ The detailed project documents are maintained in German.
 | [Kiosk test terminal](docu/Kiosk-Testterminal.md) | Separate Debian LXC with Chromium, Openbox, an always-on virtual screen and Windows Remote Desktop; setup and acceptance checks |
 | [Design guide and templates](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop design templates and a mobile example |
 | [Interface checks and earlier test states](docu/Oberflaechenpruefung.md) | Local browser checks, synthetic screenshots and historical runtime observations |
-| [Project version](version.py) | Central version source, currently `0.6.4` |
+| [Project version](version.py) | Central version source, currently `0.6.5` |
 | [License](LICENSE) | MIT license |
 
 ## Proposed technology
@@ -220,7 +222,7 @@ node tools/check-docs.mjs
 
 The operations tests use isolated fixtures and simulated host commands; they do not install services. To regenerate screenshots and check the preview layouts, run `node tools/capture-design.mjs` while the preview server is running. Chrome is required; set `CHROME_BIN` for a different executable location. Bash is required for operations tests; set `BASH_BIN` if needed.
 
-The Python checks need Python 3.13 and the dependencies from `requirements.lock` in a virtual environment. All 93 checks cover account/session boundaries, permissions, populated migrations through schema 0006, PDF rendering and rejection, ordered reading and explicit name acknowledgement, quizzes, personal instruction, repeat records and audit rollback. Concurrent edits and role/session revocation during PDF rendering are checked. Larger real PDFs now exercise multipart parsing, rendering and persistence, with regression checks for control-field and request limits. The 24 operations/kiosk checks and the complete desktop/mobile PDF workflow also pass locally. Real server update/restoration acceptance and training acceptance with the user's own PDFs remain open. The central project version is maintained in [version.py](version.py).
+The Python checks need Python 3.13 and the dependencies from `requirements.lock` in a virtual environment. The suite covers account/session boundaries, permissions, populated migrations through the current schema, PDF rendering and transport limits, quizzes, two-party personal instruction, repeat records, concurrent edits and audit rollback. The current validation results and pending live acceptance checks are recorded in the [Timeline](docu/Timeline.md). The [personal instruction guide](docu/Einweisungen.md#persönliche-einweisung-mit-markdown-checkliste-ab-065) includes the Markdown format and synthetic desktop/mobile workflow screenshots. Real server update/restoration acceptance and training acceptance with the module creator's own checklist remain separate checks. The central project version is maintained in [version.py](version.py).
 
 ## Project assets
 

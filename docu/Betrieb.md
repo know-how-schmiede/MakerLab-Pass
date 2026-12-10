@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.4 · **Stand:** 10. Dezember 2026
+**Version:** 0.6.5 · **Stand:** 10. Dezember 2026
+
+## Persönliche Einweisungen 0.6.5, Schema 0023
+
+Backend regulär aktualisieren; Migration 0023 ergänzt versionierte Markdown-Checklisten und persönliche Protokolle mit Mitarbeiter-/Teilnehmerbestätigung. Keine neue Abhängigkeit oder Dienstkonfiguration. Quellen, Checkpunkte, Anmerkungen und Korrekturrunden werden mit derselben SQLite-Datenbank gesichert. Bestehende veröffentlichte Fassungen/Nachweise behalten ihre Regeln; neue Fassungen und vorhandene Entwürfe mit persönlicher Einweisung benötigen die Checkliste des Modulerstellers. Desktop-Terminal bleibt kompatibel. [Updatehinweise](Installation-und-Updates.md#update-065-persönliche-einweisung-mit-checkliste-schema-0023) und [Bedienung/Prüfplan](Einweisungen.md#persönliche-einweisung-mit-markdown-checkliste-ab-065). Neues Backend und reale fachliche Abnahme noch offen.
 
 ## Stationsaufnahme 0.6.4
 

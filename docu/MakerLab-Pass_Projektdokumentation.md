@@ -2,9 +2,15 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.6.4 · **Stand** 10. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.6.5 · **Stand** 10. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Erweiterung 0.6.5: persönliche Einweisung mit Checkliste und Teilnehmerbestätigung
+
+Der Modulersteller liefert und prüft je Einweisungsversion eine Markdown-Datei mit Kategorien (`# `) und Pflichtcheckpunkten (`- `). Die Anwendung erzeugt daraus das Formular. Berechtigte Mitarbeiter sehen offene persönliche Einweisungen auf ihrer Übersicht, dokumentieren Checkpunkte und optionalen für Teilnehmer sichtbaren Freitext, speichern Zwischenstände und bestätigen die Durchführung mit Sicherheitsabfrage. Anschließend bestätigt der Teilnehmer im entsprechenden Modul neben der Online-Lesebestätigung seine Teilnahme mit vollständigem Namen und ausdrücklicher Erklärung. Erst beide Seiten erfüllen die neue persönliche Abschlussbedingung; keine zusätzliche dritte Teamfreigabe.
+
+Quellfassung und persönliches Protokoll bleiben nachvollziehbar. Korrekturen vor Teilnehmerabschluss erzeugen begründete neue Runden; abgeschlossene Nachweise bleiben schreibgeschützt und können wie bisher begründet widerrufen werden. Schema 0023 erhält bestehende veröffentlichte Regeln und Nachweise. Mitarbeiterprofil-Auswahl betreuter Module folgt später. [Bedienung, Dateivorlage, Bilder und Prüfplan](Einweisungen.md#persönliche-einweisung-mit-markdown-checkliste-ab-065). Lokale Umsetzung ist keine reale LXC-/Nutzerabnahme.
 
 ## Erweiterung 0.6.4: Erfassungsstationen ersetzen alte Kopplung
 

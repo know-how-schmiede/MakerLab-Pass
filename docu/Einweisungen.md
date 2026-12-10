@@ -2,7 +2,74 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.4 · **Stand:** 6. Dezember 2026 · **Status:** Galerie, Wiederaufnahme und Namensprüfung vom Nutzer bestätigt; weitere fachliche Abnahmen offen
+**Version:** 0.6.5 · **Stand:** 10. Dezember 2026 · **Status:** Persönliche Checklisten und doppelte Bestätigung lokal umgesetzt; reale 0.6.5-Abnahme offen; frühere Abnahmen erhalten
+
+## Persönliche Einweisung mit Markdown-Checkliste ab 0.6.5
+
+Eine persönliche Einweisung besteht bei neuen Fassungen aus zwei Bestätigungen: **Der berechtigte Mitarbeiter dokumentiert und bestätigt die Durchführung; anschließend bestätigt der Teilnehmer im selben Modul seine Teilnahme mit seinem vollständigen Namen.** Bis beide Schritte vorliegen, entsteht kein vollständiger Nachweis. Die vorherige Online-Lesebestätigung und ein gegebenenfalls erforderliches Quiz bleiben eigenständige Voraussetzungen.
+
+### Modulersteller: Checkliste hochladen und prüfen
+
+Der **Ersteller des Moduls** ist für Inhalt, Bereitstellung und Prüfung der Markdown-Datei verantwortlich. Der Upload erfolgt mit dem bestehenden Recht zur Modulverwaltung unter **Module verwalten → Fassung öffnen → Checkliste für die persönliche Einweisung**. Die Datei gehört zur konkreten Sprach-/Versionsfassung der Einweisung. Verwende eine als UTF-8 gespeicherte Datei mit Endung `.md`, zum Beispiel `Lasercutter_PersoEinweisung.md`:
+
+```markdown
+# Arbeitsplatz und Sicherheit
+- Standort und Bedienung des Not-Aus besprochen
+- Zulässige und unzulässige Materialien besprochen
+
+# Praktische Durchführung
+- Testauftrag gemeinsam durchgeführt
+- Reinigung und Übergabe des Arbeitsplatzes erklärt
+```
+
+`# ` beginnt eine Kategorie, `- ` darunter einen Checkpunkt. Leerzeilen sind erlaubt. Jeder Checkpunkt wird zu einem anfangs leeren Kontrollkästchen; jede Kategorie benötigt mindestens einen Punkt. Verwende keine vorgegebenen Kästchen wie `- [x]`, verschachtelte Listen oder andere Markdown-Strukturen. Text innerhalb der Kategorien und Punkte wird als Text angezeigt. Freitextfeld, Bestätigungen und Sicherheitsabfrage ergänzt die Anwendung automatisch.
+
+Die Datei darf höchstens 64 KiB enthalten, mit bis zu 30 Kategorien und insgesamt 200 Checkpunkten. Kategorietitel haben höchstens 160, Checkpunkte höchstens 500 Zeichen. Ungültige Dateien werden mit einer Fehlermeldung abgewiesen; eine vorhandene Checkliste bleibt dabei erhalten. Eine [Beispieldatei](einweisungen_bsp/Checkliste_Persoenliche_Einweisung.md) dient als Ausgangspunkt für die vom Modulersteller auszuarbeitenden Inhalte.
+
+Nach **Checkliste hochladen** erscheint die Vorschau des erzeugten Formulars. Der Modulersteller prüft sie zusammen mit PDF und Abschlussbedingungen, bevor er die Fassung veröffentlicht. Eine neue Fassung mit erforderlicher persönlicher Einweisung lässt sich ohne Checkliste nicht veröffentlichen. Das bisherige zusätzliche Feld für eine weitere Teamfreigabe entfällt bei diesem Ablauf; es bleibt bei Mitarbeiter- und Teilnehmerbestätigung.
+
+![Checklisten-Upload und erzeugte Formularvorschau, synthetischer Desktoptest 0.6.5](screenshots/personal-instruction-checklist-preview-desktop.png)
+
+Veröffentlichte Checklisten sind schreibgeschützt. Für Änderungen eine neue Fassung anlegen; beim Kopieren werden PDF und Checkliste übernommen und können im neuen Entwurf ersetzt werden. Laufende Durchläufe und Nachweise behalten ihre bisherige Fassung. Bereits vor 0.6.5 veröffentlichte Fassungen behalten ihren bisherigen Bestätigungsweg. Um ein bestehendes Modul auf den neuen Ablauf umzustellen, eine neue Fassung mit Checkliste veröffentlichen; bestehende Durchläufe werden nicht automatisch darauf übertragen.
+
+### Mitarbeiter: persönliche Einweisung durchführen
+
+Wer das Matrixrecht **Praktische Einweisung bestätigen** besitzt, sieht auf seiner **Übersicht** die noch durchzuführenden persönlichen Einweisungen innerhalb seiner Kontoleserechte. Voraussetzung beim Teilnehmer: eingerichtetes aktives Konto, erledigter Erstpasswortwechsel und abgeschlossener Online-Teil einschließlich eines erforderlichen Quiz. Pausierte und archivierte Durchläufe werden nicht als bearbeitbare Aufgaben angeboten. Die eigene Einweisung darf ein Mitarbeiter nicht selbst durchführen und bestätigen.
+
+![Mitarbeiterübersicht mit noch durchzuführender persönlicher Einweisung, synthetischer Desktoptest](screenshots/personal-instruction-staff-dashboard-desktop.png)
+
+**Einweisung durchführen** öffnet Teilnehmer, Modulversion und Checkliste. Alle Checkpunkte sind Pflichtpunkte. **Zwischenstand speichern** erlaubt auch eine unvollständige Checkliste; berechtigte Teammitglieder können später daran weiterarbeiten. Das optionale Feld **Anmerkungen für den Teilnehmer** nimmt bis zu 4000 Zeichen auf und ist für den Teilnehmer nach der Mitarbeiterbestätigung sichtbar. Es ist kein internes Notizfeld.
+
+![Gespeicherter Zwischenstand mit Checkpunkten und Freitext, synthetischer Mobiltest](screenshots/personal-instruction-staff-draft-mobil.png)
+
+Zum Abschluss alle Checkpunkte abhaken, die ausdrückliche Durchführungserklärung auswählen und **Persönliche Einweisung bestätigen** betätigen. Die zusätzliche Browserabfrage nennt Teilnehmer und Einweisung; **Abbrechen** speichert keine Durchführung. Ohne JavaScript bleibt die ausdrückliche Bestätigung im Formular erforderlich. Nach Bestätigung erscheint die Aufgabe getrennt unter **Teilnehmerbestätigung ausstehend**. Ein bloßer Mitarbeiterklick erzeugt noch keinen gültigen Nachweis.
+
+### Teilnehmer: im selben Modul bestätigen
+
+Die eigene Übersicht zeigt **Deine persönliche Einweisung bestätigen** mit einem Link in das entsprechende Modul. Unter **Meine Einweisungen → Modul/Durchlauf öffnen** steht der neue Bereich **Persönliche Einweisung** direkt bei Lesebestätigung und Quiz. Er zeigt die besprochenen Punkte, Anmerkungen und den dokumentierenden Einweiser.
+
+![Teilnehmer bestätigt die persönliche Einweisung im selben Modul wie die Online-Lesebestätigung, synthetischer Desktoptest](screenshots/personal-instruction-participant-confirmation-desktop.png)
+
+Der Teilnehmer gibt seinen vollständigen Profilnamen selbst ein und setzt die Teilnahmeerklärung. **Teilnahme bestätigen** prüft Namen, Konto, aktuellen Protokollstand und die übrigen Abschlussbedingungen. Ein falscher Name oder ein veraltetes Formular schließt die Einweisung nicht ab. Die ursprüngliche Online-Lesebestätigung bleibt erhalten. Sind alle Bedingungen erfüllt, entsteht genau ein Nachweis; die Gültigkeitsdauer beginnt wie bisher am Tag des vollständigen Abschlusses, also nach der letzten erforderlichen Bestätigung.
+
+![Abgeschlossener Durchlauf mit Online- und persönlicher Bestätigung, synthetischer Desktoptest](screenshots/personal-instruction-participant-completed-desktop.png)
+
+### Korrekturen und weitere Bestätigungswege
+
+Vor der Teilnehmerbestätigung kann ein berechtigter Mitarbeiter **Protokoll korrigieren** aufklappen, einen Pflichtgrund eingeben und einen neuen Zwischenstand anlegen. Das vorherige Protokoll bleibt gespeichert. Die neue Fassung muss erneut vom Mitarbeiter bestätigt werden; ein bereits geöffnetes altes Teilnehmerformular wird abgewiesen. Parallele Bearbeitungen werden über den angezeigten Protokollstand geprüft; bei einem Konflikt neu laden.
+
+Nach vollständigem Abschluss ist das Protokoll schreibgeschützt. Bei erforderlicher Korrektur den Nachweis mit dem vorhandenen Recht begründet widerrufen und einen neuen Durchlauf starten. Es werden keine abgeschlossenen Protokolle still überschrieben.
+
+Die Kontoverwaltung verlinkt auf denselben Ablauf. Bei neuen Fassungen können die bisherigen Einzelklickaktionen im Portal und mTLS-Terminal die Checkliste und Teilnehmerbestätigung nicht ersetzen. Der alte direkte Präsenznachweis ist für neue Fassungen mit erforderlicher persönlicher Einweisung gesperrt; diese werden über den dokumentierten Modulablauf abgeschlossen. Für ältere Fassungen und Fassungen ohne erforderliche persönliche Einweisung bleibt der bisherige Präsenzweg erhalten.
+
+Auch bei externen anerkannten Nachweisen mit zusätzlicher persönlicher Einweisung gilt für neue Fassungen derselbe Protokollablauf. Mitarbeiter öffnen die Aufgabe auf ihrer Übersicht oder aus der Zertifikatsprüfung; Teilnehmer öffnen **Zertifikate → Persönliche Einweisung**. Ein externer Nachweis hat keinen Online-Leseschritt. Die bereits geprüften Abschluss-/Ablaufdaten des externen Nachweises bleiben maßgeblich; die Namensbestätigung verändert sie nicht. Ohne erforderliche persönliche Einweisung bleibt die bisherige Anerkennung erhalten.
+
+### Prüfplan und Abnahmestand 0.6.5
+
+- Vollständiger lokaler Lauf mit **431 erfolgreichen Pythonprüfungen**, ohne ausgelassene Fälle. Mit synthetischen Konten geprüft: Upload und verständliche Dateifehler, Formularvorschau, Pflichtpunkte, Zwischenstände, optionale sichtbare Anmerkungen, Sicherheitsabfrage mit Abbrechen, richtige/falsche Namensbestätigung und vollständiger Nachweis.
+- Rechte, geschützte Konten, fehlende Online-Voraussetzungen, Selbstbestätigung, pausierte/archivierte Durchläufe, veraltete Formulare, parallele Abgaben, Korrekturrunden, Audit-Rollback sowie alte Bestätigungswege werden durch die Fachprüfungen abgedeckt. Befüllte Migration 0022 → 0023 erhält alte Daten und Regeln veröffentlichter Fassungen.
+- Desktop-/Mobilbrowser bei 1440/390 px: deutscher Ablauf und englische Rückansicht, Beschriftungen, Ressourcen, Versionsanzeige und fehlender horizontaler Überlauf geprüft. Die zwölf neuen Aufnahmen sind synthetisch und keine Produktionsabnahme. Weitere Ansichten: [Upload mobil](screenshots/personal-instruction-checklist-preview-mobil.png), [Mitarbeiterformular Desktop](screenshots/personal-instruction-staff-draft-desktop.png), [Wartend Desktop](screenshots/personal-instruction-staff-waiting-desktop.png), [Teilnehmer mobil](screenshots/personal-instruction-participant-confirmation-mobil.png), [Abschluss mobil](screenshots/personal-instruction-participant-completed-mobil.png).
+- Backendupdate auf 0.6.5 und reale Abnahme mit der vom Modulersteller gelieferten Datei sind offen. Keine echte Installation, echten Module oder Teilnehmer verändert. Die spätere Auswahl betreuter Module im Mitarbeiterprofil ist noch nicht umgesetzt; Terminplanung, Gruppeneinweisungen und zusätzliche Erinnerungen gehören ebenfalls nicht zu diesem Schritt.
 
 ## Reihenfolge und aufklappbare Bereiche in Meine Einweisungen
 

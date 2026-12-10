@@ -103,10 +103,12 @@ class ModuleArchiveReasonTest(unittest.TestCase):
             before={name:conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY id').all()
                     for name in ('trainings','training_versions')}
         migrate(engine);migrate(engine)
-        self.assertEqual(check_database(engine),'0022')
+        self.assertEqual(check_database(engine),'0023')
         with engine.connect() as conn:
             after=conn.exec_driver_sql('SELECT * FROM trainings ORDER BY id').all()
             self.assertTrue(all(row[-1]=='' for row in after))
             self.assertEqual([tuple(row[:-1]) for row in after],before['trainings'])
-            self.assertEqual(conn.exec_driver_sql('SELECT * FROM training_versions ORDER BY id').all(),before['training_versions'])
+            version_rows = conn.exec_driver_sql('SELECT * FROM training_versions ORDER BY id').all()
+            self.assertTrue(all(not row[-1] for row in version_rows))
+            self.assertEqual([tuple(row[:-1]) for row in version_rows], before['training_versions'])
             self.assertFalse(conn.exec_driver_sql('PRAGMA foreign_key_check').first())

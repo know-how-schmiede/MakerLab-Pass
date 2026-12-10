@@ -1,0 +1,17 @@
+{% set view = practice_view(attempt, course) %}
+<section class="form-card" id="personal-instruction" data-personal-participant><h2>{{ _('Personal instruction') }}</h2>
+{% if view.protocol and view.protocol.staff_confirmed_at %}
+{% set readonly = true %}{% include 'training/checklist_items.html' %}
+{% if view.notes %}<h3>{{ _('Notes from the instructor') }}</h3><p class="archive-reason">{{ view.notes }}</p>{% endif %}
+<p>{{ _('Documented by') }} {{ view.instructor.first_name ~ ' ' ~ view.instructor.last_name if view.instructor else _('Former team member') }} · {{ view.protocol.staff_confirmed_at[:10] }}.</p>
+{% if view.protocol.participant_confirmed_at %}<p>{{ _('Participation confirmed by') }} {{ view.protocol.participant_confirmed_name }} · {{ view.protocol.participant_confirmed_at[:10] }}</p>
+{% elif writable %}<p>{{ _('Review the documented checkpoints and notes, then confirm that you took part in this personal instruction.') }}</p>
+<p>{{ _('Enter your full name as shown in your profile:') }} <strong>{{ full_name }}</strong>.</p>
+<form method="post" action="{{ url_for('accounts.certificate_personal', certificate_id=attempt.id) if certificate_protocol else url_for('accounts.training_personal_confirm', attempt_id=attempt.id) }}">
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="protocol_id" value="{{ view.protocol.id }}"><input type="hidden" name="protocol_revision" value="{{ view.protocol.edit_revision }}">
+<label>{{ _('Your full name') }}<input name="participant_name" maxlength="201" required autocomplete="off"></label>
+<label class="check"><input type="checkbox" name="confirmed" value="yes" required>{{ _('I confirm that I took part in the documented personal instruction and understood the discussed points.') }}</label>
+<button class="button">{{ _('Confirm participation') }}</button></form>{% endif %}
+{% elif view.protocol %}<p>{{ _('Personal instruction in progress') }}</p>
+{% else %}<p>{{ _('Required in addition to the online instruction. An authorised person must confirm it.') }}</p>{% endif %}
+</section>

@@ -2,13 +2,21 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.4 · **Stand:** 10. Dezember 2026
+**Version:** 0.6.5 · **Stand:** 10. Dezember 2026
 
-Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
+Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Sie unterscheidet den Produktionsbetrieb mit HTTPS vom privaten Homeoffice-Testbetrieb mit HTTP. Für die Produktion gilt die Reihenfolge: **Zertifikat beantragen → HTTPS-Reverse-Proxy einrichten → MakerLab Pass mit der endgültigen HTTPS-Adresse installieren → Zugriff und Anmeldung prüfen.** Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Ab **0.6.0** kann der NFC-Test mit der [Desktop-App für Windows und Linux](Desktop-Terminal.md) erfolgen, seit 0.6.1 auch mit eigenem Zorin-Paket. Reader direkt am App-PC anschließen, Server und bestehenden Stations-Anzeigeschlüssel im GUI einstellen. Für die **Einweisungsanzeige 0.6.2 zuerst den Server regulär auf den bereitgestellten 0.6.2-Stand und dann die Desktop-App aktualisieren**; Schema bleibt 0019, keine neue Migration oder Serverbibliothek. Desktop-Abhängigkeiten ausschließlich im App-Paket beziehungsweise eigener Desktop-Umgebung verwenden, nicht in der Server-Umgebung installieren. Der vorhandene Terminal-LXC muss nicht erneut eingerichtet werden.
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Update 0.6.5: persönliche Einweisung mit Checkliste, Schema 0023
+
+Den normalen Backendupdateweg einschließlich Migration **0023** verwenden. Die Migration ergänzt Checklisten und persönliche Protokolle; bestehende Konten, Karten, Stationsschlüssel, veröffentlichte Einweisungsfassungen und Nachweise bleiben erhalten. Vorhandene Entwürfe und neue Fassungen verwenden bei erforderlicher persönlicher Einweisung den neuen Ablauf. Keine neue Bibliothek, kein zusätzlicher Dienst und kein Desktop-Appupdate allein für diese Webfunktion nötig. Eine Rückkehr zum alten Schema benötigt die vorherige vollständige Sicherung.
+
+Der **Modulersteller** erstellt und prüft die `.md`-Datei. Nach dem Update im Entwurf unter **Module verwalten → Fassung → Checkliste für die persönliche Einweisung** hochladen, Vorschau prüfen und zusammen mit dem PDF veröffentlichen. Für bestehende veröffentlichte Module eine neue Fassung anlegen; keine laufenden Durchläufe oder historischen Nachweise automatisch umstellen. Berechtigte Mitarbeiter öffnen die Aufgaben auf ihrer Übersicht. Teilnehmer bestätigt nach dokumentierter Durchführung im selben Modul wie die Online-Lesebestätigung mit seinem Namen. Bis dahin kein vollständiger Nachweis.
+
+[Vollständiger Ablauf, Formatvorlage und Prüfplan](Einweisungen.md#persönliche-einweisung-mit-markdown-checkliste-ab-065). Echte Übernahme und Abnahme mit der vom Modulersteller gelieferten Datei sind noch offen; lokale Umsetzung und synthetische Browserprüfungen sind keine reale LXC-Installation.
 
 ## Erweiterung 0.5.22: NFC-Anzeige auf Terminal-LXC 131, Schema 0019
 
@@ -119,6 +127,8 @@ Ein echtes Terminal verlangt einen getrennten HTTPS-/mTLS-Zugang und einen lokal
 | Deine Situation | Nächster Schritt |
 |---|---|
 | Auf dem Container ist MakerLab Pass noch nicht installiert | Mit [Konsole und Container prüfen](#konsole-und-container-prüfen) beginnen |
+| Der neue Produktions-LXC ist vorbereitet; IP-Adresse und DNS-Eintrag stehen fest | [Produktionsinstallation mit HTTPS](#produktionsinstallation-mit-https) verwenden: zuerst Zertifikat und Reverse Proxy, danach MakerLab Pass installieren |
+| Du möchtest einen privaten Test ohne Zertifikat durchführen | Nach der gemeinsamen Vorbereitung [Homeoffice-Testinstallation mit HTTP](#homeoffice-testinstallation-mit-http) verwenden |
 | Die Webseite läuft bereits und du möchtest neue Projektänderungen installieren | Direkt zu [MakerLab Pass manuell aktualisieren](#makerlab-pass-manuell-aktualisieren) gehen |
 | Du möchtest Debian-Pakete aktualisieren | [Debian getrennt aktualisieren](#debian-getrennt-aktualisieren) verwenden |
 | Ein Befehl bricht ab oder die Webseite erscheint nicht | Bei [Fehler erkennen und eingrenzen](#fehler-erkennen-und-eingrenzen) weiterlesen |
@@ -216,7 +226,68 @@ Wenn `git status --short` Änderungen auflistet oder `git pull` einen Fehler mel
 
 Dieser Ordner ist die Quelle für die Erstinstallation. Eine bereits laufende MakerLab-Pass-Installation wird über das eigene Updateskript aktualisiert; `git pull` allein aktualisiert deren Webdienst nicht.
 
-## Installation ansehen und starten
+## Produktionsinstallation mit HTTPS
+
+Für einen neuen Produktions-LXC mit fertiger IP-Adresse und DNS-Eintrag empfehlen wir, **zuerst das Zertifikat und den HTTPS-Zugang einzurichten und anschließend MakerLab Pass zu installieren**. Technisch kann die Anwendung schon vorher installiert werden; der hier beschriebene Produktionsweg setzt jedoch einen vorbereiteten HTTPS-Reverse-Proxy voraus. Der MakerLab-Pass-Installer beantragt kein Zertifikat und richtet den Reverse Proxy nicht ein.
+
+### 1. Zertifikat für den endgültigen DNS-Namen beantragen
+
+Lege die spätere Portaladresse fest, zum Beispiel `https://makerpass.example.org`. Der Name ist ein Platzhalter und muss durch euren tatsächlichen DNS-Namen ersetzt werden. Kläre mit der zuständigen IT, ob sie das Zertifikat bereitstellt oder ob beispielsweise Let's Encrypt verwendet werden soll. MakerLab Pass muss für die Zertifikatsausstellung noch nicht laufen.
+
+Bei Let's Encrypt hängt die Prüfung vom gewählten Verfahren ab: **HTTP-01** benötigt einen öffentlich erreichbaren Prüfpfad auf Port **80**. **DNS-01** verwendet einen öffentlichen DNS-TXT-Eintrag und kann auch eingesetzt werden, wenn der Webserver nur intern erreichbar ist. Ein vorhandener DNS-Eintrag allein ersetzt diese Prüfung nicht. [Let's Encrypt: Validierungsverfahren](https://letsencrypt.org/docs/challenge-types/)
+
+### 2. HTTPS-Reverse-Proxy einrichten
+
+Der Reverse Proxy nimmt die verschlüsselte Browserverbindung entgegen und leitet sie intern an MakerLab Pass weiter. Er kann für das Portal direkt im neuen LXC oder auf einem vorhandenen zentralen Proxy laufen. Kläre den Standort vor der Einrichtung; er bestimmt, wo Zertifikat und privater Schlüssel hinterlegt werden und welche interne Zieladresse verwendet wird.
+
+- Das Zertifikat muss zum endgültigen Portalnamen passen; die Zertifikatskette muss auf den vorgesehenen PCs als vertrauenswürdig gelten. Zuständigkeit für Erneuerung und anschließendes Laden des erneuerten Zertifikats festlegen.
+- HTTPS auf Port `443` einrichten. Bei einem Proxy im selben LXC lautet das spätere Backendziel normalerweise `http://127.0.0.1:8080`; bei einem zentralen Proxy ist es die tatsächlich erreichbare interne Containeradresse mit dem gewählten Backendport.
+- Den internen Backendport durch Netz-/Firewallregeln auf die nötigen Zugriffe begrenzen. Der Webdienst bindet ohne aktiviertes mTLS-Terminal standardmäßig an `0.0.0.0`; der Produktionsmodus allein sperrt den direkten Zugriff auf `8080` nicht.
+- Die [NGINX-Vorlage](../deployment/nginx-makerlab-pass.conf.example) dient als Ausgangspunkt für die getrennte Portal-/mTLS-Terminalkonfiguration. Alle Platzhalter und Netzregeln müssen zur tatsächlichen Umgebung passen. Für das echte mTLS-Terminal ist zusätzlich der lokale vertrauenswürdige Proxy gemäß [NFC-Anleitung](NFC-und-Anwesenheit.md) erforderlich; ein zentraler Portalproxy allein ersetzt diesen Aufbau nicht.
+
+Prüfe vor der Anwendungsinstallation den HTTPS-Verbindungsaufbau unter dem endgültigen Namen: gültiges Zertifikat, passende Namenszuordnung und keine Zertifikatswarnung. Eine vorgeschaltete Testseite kann dafür verwendet werden. Bei bereits eingerichteter Weiterleitung kann vor dem Start von MakerLab Pass noch `502 Bad Gateway` erscheinen, weil das Backend fehlt. Das ist noch kein erfolgreicher Anwendungstest; nach der Installation muss die MakerLab-Pass-Seite erscheinen.
+
+### 3. MakerLab Pass im Produktionsmodus installieren
+
+Prüfe den Container wie unter [Konsole und Container prüfen](#konsole-und-container-prüfen) beschrieben und erledige die gemeinsame [Vorbereitung der Erstinstallation](#erstinstallation-vorbereiten), falls noch nicht geschehen. Arbeite danach als `root` im Projektordner `/root/MakerLab-Pass`.
+
+Lass die Konsole nach der endgültigen HTTPS-Adresse fragen:
+
+```bash
+read -r -p "Endgültige Portaladresse (https://DNS-Name, ohne abschließenden Schrägstrich): " MAKERLAB_PRODUCTION_URL
+```
+
+Gib die vollständige Adresse mit `https://` ein, ohne Unterpfad und normalerweise ohne Portangabe. Die Variable gilt nur für diese Konsolensitzung. Zeige anschließend die Vorschau an:
+
+```bash
+bash script/setupMakerLabPass --plan --public-url "$MAKERLAB_PRODUCTION_URL"
+```
+
+Die Vorschau verändert keine Installationsziele. Prüfe Quelle, Ziel, Modus `production` und die endgültige HTTPS-Adresse. Starte danach die Installation:
+
+```bash
+bash script/setupMakerLabPass --apply --public-url "$MAKERLAB_PRODUCTION_URL"
+```
+
+**Kein `--homeoffice` ergänzen:** Ohne diese Option verwendet das Setup den Produktionsmodus. Es fragt nach Git-Branch (Vorschlag `main`), internem HTTP-Port (`8080`), Web-Workern (`2`), öffentlicher HTTPS-Adresse und automatischen GitHub-Updates (im Produktionsmodus Vorschlag `yes`). Der interne Port muss mit dem Proxyziel übereinstimmen. Wenn ihr Updates zunächst manuell freigeben möchtet, gib bei automatischen Updates ausdrücklich `no` ein.
+
+Prüfe die abschließende Zusammenfassung und gib nur bei passenden Werten **`JA`** ein. Enter allein oder eine andere Antwort bricht vor den Paket-/Installationsänderungen ab. Nach Bestätigung installiert das Skript die Anwendung samt Datenbank und startet den Webdienst. Die eingebauten Bereitschaftsprüfungen prüfen das lokale Backend; sie ersetzen die anschließende HTTPS-Prüfung über den Proxy nicht.
+
+### 4. Produktionszugang prüfen und ersten Admin einrichten
+
+Die Abschlussübersicht muss `Installation abgeschlossen`, `Exit-Code: 0`, die richtige HTTPS-Adresse und einen aktiven Webdienst melden. Eine Abbruchmeldung ist keine erfolgreiche Installation. Prüfe anschließend den lokalen Status:
+
+```bash
+bash /opt/makerlab-pass/current/script/statusMakerLabPass
+```
+
+Öffne die endgültige HTTPS-Adresse im Browser eines vorgesehenen Nutzer-PCs. Erwartet werden die MakerLab-Pass-Seite mit installierter Version und ein gültiges Zertifikat ohne Browserwarnung. Richte danach den [ersten Admin](#nach-der-installation-ersten-admin-einrichten) ein und prüfe seine Anmeldung über dieselbe HTTPS-Adresse unter `/login`. Erst nach diesen Prüfungen den Produktivbetrieb freigeben. Überspringe den folgenden Homeoffice-Abschnitt.
+
+Für die tatsächliche Umgebung noch festzuhalten: endgültiger Portalname, Zertifikatsanbieter, Proxy-Standort, interne Weiterleitung, Erneuerungsverfahren und Ergebnisse der HTTPS-/Anmeldeprüfung. Der Nutzer hat den neuen Produktions-LXC sowie die fertige IP-/DNS-Einrichtung bestätigt; die konkreten Werte, Zertifikat, Proxy und erfolgreiche Produktivinstallation sind noch nicht nachgewiesen. Bestehende HTTP-Testinstallationen werden durch diese Anleitung nicht automatisch umgestellt.
+
+## Homeoffice-Testinstallation mit HTTP
+
+Dieser Abschnitt gilt für einen privaten Test ohne Zertifikat. Für den Produktivbetrieb verwende stattdessen [Produktionsinstallation mit HTTPS](#produktionsinstallation-mit-https).
 
 Lass die Konsole nach der tatsächlichen Container-IP fragen:
 
@@ -269,7 +340,7 @@ printf 'http://%s:8080\n' "$MAKERLAB_TEST_IP"
 
 Öffne diese Adresse im Browser deines PCs im selben erreichbaren Netzwerk. Sie gehört in die Adresszeile des Browsers, nicht als Befehl in die Proxmox-Konsole. Die erste Seite soll `MakerLab Pass`, die installierte Version und `Application ready` anzeigen. Der bestätigte erste Serverstand war 0.1.0; inzwischen ist auch der erfolgreiche Updateweg auf 0.1.2 mit passender Revision und Bereitschaft belegt. Ab dem tatsächlich eingespielten 0.2.0 ist der Web-Login unter `/login` vorhanden; erste Adminanlage und Mailkonfiguration sind in [Konten und Anmeldung](Konten-und-Anmeldung.md) beschrieben.
 
-Wenn du Port `8080` geändert hast, muss derselbe Port in der Testadresse und in den folgenden Diagnosebefehlen stehen. Der Homeoffice-Modus verwendet HTTP innerhalb des privaten Netzes. Der spätere Produktionsbetrieb mit HTTPS-Reverse-Proxy wird im [Betriebsleitfaden](Betrieb.md) beschrieben.
+Wenn du Port `8080` geändert hast, muss derselbe Port in der Testadresse und in den folgenden Diagnosebefehlen stehen. Der Homeoffice-Modus verwendet HTTP innerhalb des privaten Netzes. Den Weg für einen neuen Produktions-LXC beschreibt [Produktionsinstallation mit HTTPS](#produktionsinstallation-mit-https); weitere Betriebsdetails stehen im [Betriebsleitfaden](Betrieb.md).
 
 ## Nach der Installation: ersten Admin einrichten
 

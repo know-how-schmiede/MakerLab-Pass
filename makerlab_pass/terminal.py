@@ -328,6 +328,8 @@ def person(account_id):
             version = get(TrainingVersion, attempt.training_version_id)
             if attempt.person_id != target.person_id:
                 abort(404)
+            if version.practice_workflow and version.requires_practice:
+                abort(409, "Complete the personal instruction checklist in the portal.")
             if not available(attempt, version) or not online_ready(attempt, version) or not version.requires_practice or attempt.practice_confirmed_at:
                 abort(409)
             attempt.practice_confirmed_at, attempt.practice_confirmed_by_account_id = utc_now(), g.account.id
@@ -356,6 +358,8 @@ def person(account_id):
                 audit("certificate.accepted", target.id, changes={"certificate_id": certificate.id})
             else:
                 ensure_permission("training.confirm_practice")
+                if get(TrainingVersion, certificate.training_version_id).practice_workflow:
+                    abort(409, "Complete the personal instruction checklist in the portal.")
                 if certificate.review_status != "accepted" or not certificate.requires_practice or certificate.practice_confirmed_at:
                     abort(409)
                 certificate.practice_confirmed_at, certificate.practice_confirmed_by_account_id = utc_now(), g.account.id

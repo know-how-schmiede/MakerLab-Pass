@@ -1,0 +1,5 @@
+{% for category in view.categories %}
+<fieldset class="personal-category"><legend>{{ category.title }}</legend>
+{% for item in category['items'] %}<label class="check"><input type="checkbox" name="checked" value="{{ item.id }}" {{ 'checked' if item.id in view.checked }} {{ 'disabled' if readonly }}>{{ item.label }}</label>{% endfor %}
+</fieldset>
+{% endfor %}

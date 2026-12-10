@@ -2,9 +2,13 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.4 · **Stand:** 10. Dezember 2026
+**Aktuelle Version:** 0.6.5 · **Stand:** 10. Dezember 2026
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der echte SMTP-Test bleibt auf Nutzerwunsch auf später verschoben. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
+
+## Persönliche Einweisungen 0.6.5
+
+Auf Nutzerauftrag umgesetzt: vom Modulersteller verantwortete Markdown-Datei je Fassung, erzeugte Checkliste, Mitarbeiteraufgaben auf der Übersicht, Zwischenstände und sichtbarer optionaler Freitext, ausdrückliche Durchführung mit Sicherheitsabfrage und anschließende Teilnehmer-Namensbestätigung im selben Modul wie die Online-Lesebestätigung. Erst dann vollständiger Nachweis. Schema 0023 erhält historische veröffentlichte Regeln und vorhandene Nachweise; Korrekturen sind nachvollziehbare neue Protokollrunden. [Bedienung, Bilder und Prüfplan](Einweisungen.md#persönliche-einweisung-mit-markdown-checkliste-ab-065). Auswahl betreuter Module im Mitarbeiterprofil, Terminplanung und Gruppen bleiben spätere Erweiterungen; reales Update und Abnahme der neuen Funktion offen.
 
 ## Desktop-Terminal 0.6.x
 
@@ -77,6 +81,7 @@ Windows und das vom Nutzer bestätigte **Ubuntu 26.04 LTS** sind Zielplattformen
 | 0.6.2 | Backendupdate und neue Desktop-Anzeige vom Nutzer bestätigt; einzelne Betriebsnachweise offen | Name links mittig, lokale Uhrzeit darunter; rechts gültige Einweisungen mit grünem Haken, darunter ausstehende mit rotem Ausrufezeichen. Schlüssel/Schema 0019 bleiben | Backend 0.6.2 mit Exit-Code 0 und aktivem Dienst, neue App-Anzeige mit „ok das funktioniert“ bestätigt. 378 Pythonfälle, 39 native Linuxfälle und 14 Kiosk-/Installationsfälle erfolgreich. Grenzfälle, gleichzeitiger Mehrstationenbetrieb und Anmelde-Autostart separat offen |
 | 0.6.4 | Lokal umgesetzt; neue Webabnahme offen | Neue Stationsübersicht ersetzt alte Kopplung; bestätigte Kartenlöschung und komplette Neuregistrierung, separates Matrixrecht und Erstpasswort-Hinweis, Schema 0022 mit nicht wiederverwendeten Kartennummern | 408 Pythonprüfungen und Desktop-/Mobilbrowser erfolgreich; frühere Paket-/Installationsnachweise erhalten, echte neue Übersicht/Löschfunktion und konkrete Nutzerkarte offen |
 | 0.6.3 | Lokal umgesetzt; neue Hardwareabnahme offen | In den Einstellungen wählbarer Anzeige-/Erfassungs-/Kombinationsmodus, separater Aufnahmeschlüssel, Stationsauswahl und sitzungsgebundene exklusive Aufnahme, ausdrückliches Speichern | 399 Pythonprüfungen, 51 native Linuxprüfungen, 14 Kiosk-/Installationsprüfungen sowie Desktop-/Mobilbrowser erfolgreich; echte Aufnahme nach Backend-/Appupdate offen |
+| 0.6.5 | Lokal umgesetzt; reale Modul-/Teilnehmerabnahme offen | Markdown-Checkliste des Modulerstellers, Mitarbeiter-Dashboard und Protokoll, Sicherheitsabfrage, Teilnehmer bestätigt im Modul mit Namen, Schema 0023 | Upload-/Versionsbindung, Rechte und Selbstbestätigung, Zwischenstände, Korrekturen, parallele Abgaben und vollständiger Abschluss; Desktop-/Mobilbrowser mit synthetischen Konten, anschließend echte Datei und LXC getrennt abnehmen |
 | 0.7.0 | Geplant; bisher unter 0.6.0 vorgesehen | Audit-Ansicht mit Filtern; vertiefte Betriebsabnahme auf Basis der frühen Installations-/Updatetests: Skripte, Konsolenübersichten, mehrere Web-Worker und Sicherung/Wiederherstellung | Protokollzugriff geschützt; GitHub-Update ohne Benutzereingriff einschließlich Migration und Bereitschaft geprüft; Fehlerfälle und Wiederherstellung im LXC erprobt |
 | 0.9.0 | Geplant | Pilot mit Grundunterweisung, FDM und CO₂-Laser, einer Station und kleiner Testgruppe | Abnahmekriterien der Projektdokumentation sind geprüft; offene Punkte sind festgehalten |
 | 1.0.0 | Geplant | Für den vereinbarten Betrieb freigegebener Umfang und Betriebsdokumentation | Hochschule hat Inhalte, Zuständigkeiten und Betrieb abgestimmt; Pilotmängel sind behoben |

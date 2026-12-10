@@ -358,6 +358,29 @@ class StationTest(unittest.TestCase):
             self.assertIsNotNone(db.scalar(select(TrainingRecord).where(TrainingRecord.certificate_id==certificate_id)))
             self.assertEqual(db.scalar(select(AuditEvent).where(AuditEvent.action=='certificate.accepted')).actor_station_id,self.station_id)
 
+    def test_new_personal_instruction_cannot_be_bypassed_at_terminal(self):
+        from makerlab_pass.certificate_models import Certificate
+        from makerlab_pass.training_models import TrainingAttempt, TrainingAssignment, TrainingVersion
+        course = self.setup_course(quiz=False, practice=True, staff=False)
+        with Session(self.engine) as db:
+            account = db.get(UserAccount, self.participant)
+            db.get(TrainingVersion, course['version']).practice_workflow = True
+            db.add(TrainingAssignment(person_id=account.person_id, training_id=course['module']))
+            attempt = TrainingAttempt(person_id=account.person_id, training_version_id=course['version'], reading_confirmed_at='synthetic')
+            certificate = Certificate(person_id=account.person_id, training_version_id=course['version'], filename='synthetic.pdf',
+                data=b'synthetic', sha256='synthetic', requires_practice=True, review_status='accepted')
+            db.add_all([attempt, certificate]); db.commit()
+            attempt_id, certificate_id = attempt.id, certificate.id
+        self.staff_login()
+        path = f'/terminal/people/{self.participant}'
+        self.assertEqual(self.post_terminal(path, dict(action='practice', attempt_id=str(attempt_id), confirmed='yes')).status_code, 409)
+        self.assertEqual(self.post_terminal(path, dict(action='certificate_practice', certificate_id=str(certificate_id), confirmed='yes')).status_code, 409)
+        page = self.get_terminal(path)
+        self.assertEqual(page.status_code, 200)
+        self.assertNotIn('value="certificate_practice"', page.text)
+        with Session(self.engine) as db:
+            self.assertIsNone(db.scalar(select(TrainingRecord)))
+
     def test_correction_overlap_and_reason_failure_preserve_original_visit(self):
         self.login();current=int(datetime.now(timezone.utc).timestamp())
         with Session(self.engine) as db:

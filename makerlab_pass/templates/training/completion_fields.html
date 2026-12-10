@@ -5,4 +5,5 @@
 <p class="hint">{{ _("Validity starts when all completion requirements have been met. Participants confirm reading with their full name and a checkbox.") }}</p>
 <label class="check"><input type="checkbox" name="requires_quiz" value="yes" {{ 'checked' if values.requires_quiz }}> {{ _("Require a passed quiz") }}</label>
 <label class="check"><input type="checkbox" name="requires_practice" value="yes" {{ 'checked' if values.requires_practice }}> {{ _("Require personal instruction confirmed by the team") }}</label>
-<label class="check"><input type="checkbox" name="requires_staff_confirmation" value="yes" {{ 'checked' if values.requires_staff_confirmation }}> {{ _("Require an additional team confirmation") }}</label>
+{% if course is defined and course.practice_workflow %}<p class="hint">{{ _('Personal instruction requires the checklist, instructor confirmation and the participant’s full-name confirmation. No additional team confirmation is required for this workflow.') }}</p>{% endif %}
+{% if course is not defined or not (course.practice_workflow and values.requires_practice) %}<label class="check"><input type="checkbox" name="requires_staff_confirmation" value="yes" {{ 'checked' if values.requires_staff_confirmation }}> {{ _("Require an additional team confirmation") }}</label>{% endif %}

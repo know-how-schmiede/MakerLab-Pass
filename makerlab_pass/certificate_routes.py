@@ -143,6 +143,12 @@ def certificate_file(certificate_id):
 
 
 def create_record(certificate):
+    version = get(TrainingVersion, certificate.training_version_id)
+    if version.practice_workflow and certificate.requires_practice:
+        from .personal_instruction import latest_practice
+        protocol = latest_practice(certificate.id, True)
+        if not protocol or not protocol.staff_confirmed_at or not protocol.participant_confirmed_at:
+            return
     if certificate.requires_practice and not certificate.practice_confirmed_at:
         return
     if g.db.scalar(select(TrainingRecord.id).where(TrainingRecord.certificate_id == certificate.id)):
@@ -151,7 +157,7 @@ def create_record(certificate):
     g.db.add(TrainingRecord(person_id=certificate.person_id, training_id=version.training_id,
         training_version_id=version.id, certificate_id=certificate.id, completion_type="external_certificate",
         completed_on=certificate.completed_on, expires_on=certificate.expires_on,
-        confirmed_by_account_id=g.account.id))
+        confirmed_by_account_id=certificate.practice_confirmed_by_account_id or g.account.id))
 
 
 @bp.get("/admin/certificates")
@@ -202,6 +208,8 @@ def certificate_review(certificate_id):
                       changes={"certificate_id": certificate.id})
             elif action == "practice":
                 ensure_permission("training.confirm_practice")
+                if get(TrainingVersion, certificate.training_version_id).practice_workflow:
+                    abort(409, "Use the personal instruction checklist and participant confirmation.")
                 if certificate.review_status != "accepted" or not certificate.requires_practice or certificate.practice_confirmed_at:
                     abort(409)
                 if request.form.get("confirmed") != "yes":
@@ -253,6 +261,13 @@ def certificate_settings():
         module = get(Training, number("training_id", 1, 999999999))
         if number("revision", 1, 999999999) != module.settings_revision:
             abort(409)
+        if request.form.get('allowed') == 'yes' and request.form.get('practice') == 'yes':
+            from .personal_instruction import checklist_for
+            versions = g.db.scalars(select(TrainingVersion).where(TrainingVersion.training_id == module.id,
+                TrainingVersion.status == 'published', TrainingVersion.practice_workflow.is_(True))).all()
+            if any(not checklist_for(version.id) for version in versions):
+                flash('Publish versions with a personal instruction checklist before enabling this policy.', 'error')
+                return redirect(url_for('accounts.certificate_settings'))
         module.external_certificates_allowed = request.form.get("allowed") == "yes"
         module.external_requires_practice = request.form.get("practice") == "yes"
         module.settings_revision += 1

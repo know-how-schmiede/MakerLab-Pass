@@ -2,9 +2,25 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.6.4 · **Stand:** 10. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.6.5 · **Stand:** 10. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
+
+## Auftrag 0.6.5: persönliche Einweisung mit Markdown-Checkliste und Teilnehmerbestätigung
+
+Nutzer beauftragt ausdrücklich Umsetzung als **0.6.5**. Verbindlich: Der Modulersteller verantwortet die `.md`-Datei. Kategorien beginnen mit `# `, Checkpunkte mit `- `. Berechtigte Mitarbeiter sehen offene persönliche Einweisungen auf der Übersicht, speichern Checkpunkte und optionalen für Teilnehmer sichtbaren Freitext und bestätigen mit Sicherheitsabfrage. Teilnehmer bestätigt im selben Modul wie die Online-Lesebestätigung durch eigene Namenseingabe und Teilnahmeerklärung. Erst danach vollständiger Abschluss. Auswahl betreuter Module im Mitarbeiterprofil ausdrücklich erst später.
+
+Implementiert: Upload/Download und erzeugte Vorschau im Versionseditor, Pflichtcheckliste für neue Fassungen mit persönlicher Einweisung, gespeicherte Protokollquelle und Prüfsumme, Zwischenstände, getrennte wartende Aufgaben, account-/scopegebundene Bestätigungen und Korrekturrunden mit Grund. Keine dritte zusätzliche Teamfreigabe bei diesem Ablauf. Alte Einzelklickwege und direkte Präsenznachweise können neue Pflichtbedingungen nicht umgehen; zusätzliche Praxis externer Nachweise verwendet ebenfalls beide Bestätigungen. Bestehende veröffentlichte Fassungen/Nachweise behalten ihre Regeln, vorhandene Entwürfe und neue Fassungen verwenden den neuen Ablauf. Normale Gültigkeit weiterhin ab vollständigem Abschluss; externe geprüfte Daten erhalten.
+
+Schema **0023** ergänzt `training_versions.practice_workflow`, `training_checklists` und `training_practices`. Neue Tabellen und Quellen liegen in derselben SQLite-Sicherung. Keine neue Serverbibliothek, kein neues Rollenrecht, kein Desktop-Appupdate allein für diese Webfunktion erforderlich. [Bedienung, Dateivorlage, Bilder und Prüfplan](Einweisungen.md#persönliche-einweisung-mit-markdown-checkliste-ab-065). Lokale Prüfungen von echter Server-/Nutzerabnahme unterscheiden; kein reales Deployment aus diesem Auftrag ableiten.
+
+## Produktionsinstallation: zuerst Zertifikat und HTTPS-Zugang
+
+Nutzer bestätigt am 10. Dezember 2026 einen vorbereiteten LXC für den Produktivbetrieb sowie fertige IP-Adresse und DNS-Eintrag. Konkrete Werte, Zertifikatsanbieter und Standort des Reverse Proxys sind noch nicht mitgeteilt. Keine bisherigen Testadressen oder Container-IDs als neue Produktionswerte übernehmen.
+
+Auf Nutzerwunsch den empfohlenen Weg in der [Installationsanleitung](Installation-und-Updates.md#produktionsinstallation-mit-https) festgehalten: zuerst Zertifikat für den endgültigen DNS-Namen beantragen und HTTPS-Reverse-Proxy einrichten, danach MakerLab Pass ohne `--homeoffice` mit der endgültigen HTTPS-Adresse installieren. Zertifikatsausstellung benötigt keine laufende Anwendung; das Setup richtet weder Zertifikat noch Proxy ein. Gemeinsame Container-/Downloadvorbereitung und privater HTTP-Testweg bleiben getrennt nutzbar. Für das echte mTLS-Terminal gelten zusätzlich die bestehenden lokalen Proxy-/Netzvorgaben.
+
+Prüfplan: zuerst HTTPS-Verbindungsaufbau und Zertifikatsvertrauen, nach Installation lokale Bereitschaft sowie Portal und Adminanmeldung über HTTPS prüfen; Backendport begrenzen und Zertifikatserneuerung festlegen. Diese Änderung betrifft nur Dokumentation bei unveränderter Version 0.6.4. Keine reale Installation, Zertifikatsbeantragung oder Proxyänderung ausgeführt; die genannten Prüfungen im neuen Produktions-LXC sind offen.
 
 ## Ergänzung 0.6.4: bestätigte Ursache und Terminalhinweis zum Startpasswort
 

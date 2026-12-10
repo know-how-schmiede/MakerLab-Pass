@@ -160,10 +160,13 @@ class InterfaceLanguageTest(unittest.TestCase):
             accounts = conn.execute(text('SELECT * FROM user_accounts ORDER BY id')).all()
         migrate(self.engine)
         migrate(self.engine)
-        self.assertEqual(check_database(self.engine), '0022')
+        self.assertEqual(check_database(self.engine), '0023')
         with self.engine.connect() as conn:
             for name in tables:
                 after = conn.execute(text(f'SELECT * FROM {name} ORDER BY 1')).all()
+                if name == 'training_versions':
+                    self.assertTrue(all(not row[-1] for row in after))
+                    after = [tuple(row[:-1]) for row in after]
                 if name == 'chat_messages':
                     after = [tuple(row[:-1]) for row in after]
                 self.assertEqual(after, before[name])

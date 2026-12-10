@@ -30,6 +30,7 @@ GENERIC_MAIL = "If the address is eligible, an email with the next step will be 
 DUMMY_HASH = generate_password_hash("unusable-" + secrets.token_urlsafe(32))
 UPLOAD_FIELD_LIMIT = 64 * 1024
 UPLOAD_BODY_LIMITS = {"accounts.training_document_upload": 20 * 1024 * 1024 + UPLOAD_FIELD_LIMIT,
+                      "accounts.training_checklist_upload": 64 * 1024 + UPLOAD_FIELD_LIMIT,
                       "accounts.avatar_upload": 4 * 1024 * 1024 + UPLOAD_FIELD_LIMIT,
                       "accounts.certificate_upload": 20 * 1024 * 1024 + UPLOAD_FIELD_LIMIT,
                       "accounts.training_asset_upload": 8 * 1024 * 1024 + UPLOAD_FIELD_LIMIT}
@@ -473,11 +474,13 @@ def register():
 @require(active=False)
 def portal():
     from .training import training_overview
+    from .personal_instruction import personal_tasks, participant_tasks
     from .help_routes import first_steps_visible, workflows_available
     trainings = training_overview(g.account.person_id) if (
         g.account.status == "active" and account_setup_complete(g.account) and can("training.own")) else None
     return render_template("accounts/portal.html", person=g.db.get(Person, g.account.person_id),
-                           mail_enabled=mail_available(), trainings=trainings,
+                           mail_enabled=mail_available(), trainings=trainings, personal_tasks=personal_tasks(),
+                           personal_pending=participant_tasks(),
                            show_first_steps=first_steps_visible(), help_ready=workflows_available())
 
 

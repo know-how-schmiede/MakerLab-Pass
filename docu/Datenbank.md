@@ -2,7 +2,19 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.6.4 · **Stand:** 10. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0022 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.6.5 · **Stand:** 10. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0023 implementiert; spätere Erweiterungen im Entwurf
+
+## Persönliche Einweisungsprotokolle 0.6.5, Schema 0023
+
+`training_versions.practice_workflow` kennzeichnet den neuen zweistufigen Ablauf. Migration 0023 setzt vorhandene Entwürfe darauf; bereits veröffentlichte und archivierte Fassungen bleiben bei ihren historischen Regeln. Neu erstellte/kopierte Fassungen aktivieren den neuen Ablauf. Die Veröffentlichung verlangt bei erforderlicher persönlicher Einweisung eine Checkliste. Ein zusätzlicher Teamfreigabeschritt wird für diesen Ablauf nicht verlangt.
+
+`training_checklists` bindet genau eine Markdown-Quelle samt Dateiname, SHA-256, hochladendem Konto und Zeitpunkt an die Einweisungsversion. Nur unbenutzte aktive Entwürfe erlauben Upload/Ersatz. Quelle wird als beschränkte UTF-8-Textstruktur mit Kategorien und Checkpunkten gelesen; kein HTML gerendert. Neue Sprach-/Versionskopien erhalten eine eigene Kopie. Die Verantwortung für Dateiinhalt und Freigabe liegt beim Modulersteller.
+
+`training_practices` bindet ein Protokoll entweder an eine `training_attempts`-Teilnahme oder an einen externen Nachweis in `certificates`, niemals an beide. Je Quelle und `round_number` gilt Eindeutigkeit. Enthalten sind feste Checklistentextaufnahme/Prüfsumme, abgehakte Positionskennungen, bis zu 4000 Zeichen sichtbare Anmerkungen, letzte Bearbeitung, dokumentierender Mitarbeiter und Zeitpunkt sowie Teilnehmername/-zeitpunkt. Entwürfe verwenden `edit_revision` gegen veraltete Formulare. Korrekturen vor Teilnehmerabschluss erzeugen eine neue Runde mit Pflichtgrund und erhalten die frühere Mitarbeiterbestätigung unverändert. Alte Bestätigungsformulare passen nicht auf die neue Runde.
+
+Nur die letzte Runde mit beiden Bestätigungen erfüllt die neue Praxisbedingung. Die Teilnehmeraktion gehört zum eigenen Konto und verlangt den zum Profil passenden Namen sowie eine ausdrückliche Erklärung. Portal/Terminal-Einzelklickaktionen und direkte Präsenznachweise dürfen den Ablauf neuer Pflichtfassungen nicht umgehen. Externe Nachweise mit zusätzlicher Praxis verwenden denselben Protokolltyp; ihre geprüften Gültigkeitsdaten bleiben erhalten. Ein bisher gültiger anderer Nachweis bleibt unabhängig wirksam.
+
+Protokolländerung, Abschluss und Audit teilen die serialisierte SQLite-Transaktion. Doppelte/parallele Abgaben erstellen höchstens einen Nachweis; Auditfehler rollen die fachlichen Änderungen zurück. Anmerkungen und Checklisten stehen in den Fachtabellen, das Audit speichert Referenzen und Ereignisse. Nach Abschluss schreibgeschützt; für eine fachliche Korrektur bestehenden Nachweis begründet widerrufen und erneut durchführen. Die normale Datensicherung umfasst Quellen und Protokolle. [Bedienung und Prüfplan](Einweisungen.md#persönliche-einweisung-mit-markdown-checkliste-ab-065).
 
 ## Erstpasswort-Hinweis 0.6.4, Schema unverändert 0022
 
