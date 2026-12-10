@@ -4,9 +4,11 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.6.5** · **Status: personal instruction checklists and participant confirmation implemented locally; live acceptance pending; email tests deferred**
+**Version: 0.6.6** · **Status: personal instruction checklists and participant confirmation implemented locally; live acceptance pending; email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
+
+Version **0.6.6** separates version-only archiving from whole-module actions. The version editor names the exact version and language; archiving a whole module now has a separate review page with explicit confirmation. That page shows retained individual version statuses and offers confirmed reactivation after accidental module archiving. Existing records, individually archived versions and paused assignments are preserved. Schema remains **0023**. See the [archive and recovery guide](docu/Einweisungen.md#version-oder-ganzes-modul-archivieren-ab-066).
 
 Version **0.6.5** adds creator-supplied Markdown checklists for personal instruction. Authorized staff see pending instruction on their dashboard, save checkpoint/notes drafts and explicitly confirm delivery. Participants then confirm their attendance with their full name in the same module as the online reading confirmation; only both confirmations can complete the new workflow. Migration **0023** preserves existing published rules and records. See the [checklist format, workflow and checks](docu/Einweisungen.md#persönliche-einweisung-mit-markdown-checkliste-ab-065). No desktop-app update is required for this portal feature.
 
@@ -172,7 +174,7 @@ The detailed project documents are maintained in German.
 | [Kiosk test terminal](docu/Kiosk-Testterminal.md) | Separate Debian LXC with Chromium, Openbox, an always-on virtual screen and Windows Remote Desktop; setup and acceptance checks |
 | [Design guide and templates](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop design templates and a mobile example |
 | [Interface checks and earlier test states](docu/Oberflaechenpruefung.md) | Local browser checks, synthetic screenshots and historical runtime observations |
-| [Project version](version.py) | Central version source, currently `0.6.5` |
+| [Project version](version.py) | Central version source, currently `0.6.6` |
 | [License](LICENSE) | MIT license |
 
 ## Proposed technology

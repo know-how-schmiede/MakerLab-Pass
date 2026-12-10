@@ -24,22 +24,26 @@ class ModuleArchiveReasonTest(unittest.TestCase):
     editor_post = fixtures.ArchiveNoticesTest.editor_post
     archive = fixtures.ArchiveNoticesTest.archive
     notice = fixtures.ArchiveNoticesTest.notice
+    module_archive = fixtures.ArchiveNoticesTest.module_archive
 
     def test_module_form_requires_reason_and_keeps_failed_input_in_open_module_section(self):
         course=self.setup_course()
         self.login()
-        page=self.client.get(f'/admin/training/versions/{course["version"]}').text
+        editor=self.client.get(f'/admin/training/versions/{course["version"]}').text
+        self.assertIn('Only archive this version', editor)
+        self.assertNotIn('name="confirm_all_versions"', editor)
+        page=self.client.get(f'/admin/training/{course["module"]}/lifecycle').text
         form=re.search(r'<form[^>]*action="/admin/training/\d+/archive".*?</form>',page,re.S).group()
         self.assertIn('name="archive_reason" maxlength="1000" required',form)
         path=f'/admin/training/{course["module"]}/archive'
         for reason in ('', ' \n ', 'x'*1001, 'bad\x00reason'):
-            response=self.post(path,{'archive_reason':reason,'version_id':str(course['version'])})
+            response=self.module_archive(course,reason,version_id=str(course['version']))
             self.assertEqual(response.status_code,400)
             self.assertIn('Enter an archive reason',response.text)
-            module_section=response.text[response.text.index('<summary>Archive module</summary>'):]
+            module_section=response.text[response.text.index('data-module-archive'):]
             self.assertIn('name="archive_reason"',module_section)
-            self.assertIn('training-details" open',response.text)
-            self.assertIn(f'action="/admin/training/versions/{course["version"]}" data-version-archive',response.text)
+            self.assertIn('name="confirm_all_versions"',response.text)
+            self.assertIn(f'action="/admin/training/versions/{course["version"]}" data-version-archive',editor)
         with Session(self.engine) as db:
             module=db.get(Training,course['module'])
             self.assertEqual((module.status,module.archive_reason,module.settings_revision),('active','',1))
@@ -55,8 +59,8 @@ class ModuleArchiveReasonTest(unittest.TestCase):
         self.login()
         reason='Whole module retired.\nUse <safe> equipment.'
         path=f'/admin/training/{course["module"]}/archive'
-        self.assertEqual(self.post(path,{'archive_reason':reason}).status_code,302)
-        self.assertEqual(self.post(path,{'archive_reason':'Changed reason'}).status_code,302)
+        self.assertEqual(self.module_archive(course,reason).status_code,302)
+        self.assertEqual(self.module_archive(course,'Changed reason').status_code,302)
         with Session(self.engine) as db:
             module=db.get(Training,course['module'])
             self.assertEqual((module.status,module.archive_reason,module.settings_revision),('archived',reason,2))
@@ -78,7 +82,7 @@ class ModuleArchiveReasonTest(unittest.TestCase):
         self.login()
         path=f'/admin/training/{course["module"]}/archive'
         with patch('makerlab_pass.training.audit',side_effect=OperationalError('synthetic',{},Exception())):
-            self.assertEqual(self.post(path,{'archive_reason':'Module retired'}).status_code,503)
+            self.assertEqual(self.module_archive(course).status_code,503)
         with Session(self.engine) as db:
             module=db.get(Training,course['module'])
             self.assertEqual((module.status,module.archive_reason,module.settings_revision),('active','',1))

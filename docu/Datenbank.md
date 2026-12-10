@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.6.5 · **Stand:** 10. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0023 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.6.6 · **Stand:** 10. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0023 implementiert; spätere Erweiterungen im Entwurf
+
+## Getrennte Archivierung und Wiederaktivierung 0.6.6
+
+Schema bleibt 0023. `trainings.status` ist die übergeordnete Modulsperre; `training_versions.status` bleibt der eigene Status einer Sprach-/Versionsfassung. Ganze Modularchivierung und Wiederaktivierung ändern keinen einzelnen Versionsstatus und keinen persönlichen Nachweis. Die Wiederaktivierung behält den letzten `trainings.archive_reason`; der neue Wiederaktivierungsgrund steht im Auditereignis `training.reactivated`, eine Modularchivierung unter `training.archived`. Bestehende auditierte Geschichte wird nicht neu geschrieben.
+
+Beide Modulaktionen erhöhen `settings_revision` und verlangen ein aktuelles Formular mit zusätzlichem SHA-256-Abgleich des angezeigten Versionsbestands aus Modul-ID sowie Versions-IDs, Bearbeitungsrevisionen und Status. Das verhindert eine Bestätigung anhand einer inzwischen veränderten Versionsübersicht. Domänenänderung und Audit bleiben in derselben serialisierten Transaktion; Scheitern des Audits hebt keine Sperre auf. Einzelversionen bleiben bei archiviertem Gesamtmodul schreibgeschützt. [Bedienung und Prüfplan](Einweisungen.md#version-oder-ganzes-modul-archivieren-ab-066).
 
 ## Persönliche Einweisungsprotokolle 0.6.5, Schema 0023
 

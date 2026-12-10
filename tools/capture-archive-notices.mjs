@@ -96,15 +96,14 @@ try{
   assert.equal(await user.evaluate(`!!document.querySelector('input[name=reading_name]')`),false);
   assert.ok(await user.evaluate(`document.body.textContent.includes('Open every page before confirming')`));
 
-  await admin.visit(origin+'/admin/training/versions/2');
+  await admin.visit(origin+'/admin/training/1/lifecycle');
   const moduleForm='form[action="/admin/training/1/archive"]';
-  await admin.evaluate(`document.querySelector(${JSON.stringify(moduleForm)}).closest('details').open=true`);
   assert.equal(await admin.evaluate(`document.querySelector(${JSON.stringify(moduleForm)}).querySelector('[name=archive_reason]').required`),true);
   assert.equal(await admin.evaluate(`document.querySelector(${JSON.stringify(moduleForm)}).checkValidity()`),false);
   await admin.capture('modul-grund');
   const moduleReason='Das gesamte Modul wurde ersetzt. Bitte kontaktiere das MakerLab-Team.';
-  await admin.submit(moduleForm,{archive_reason:moduleReason});
-  await admin.waitFor(`location.pathname==='/admin/training'`);
+  await admin.submit(moduleForm,{archive_reason:moduleReason,confirm_all_versions:true});
+  await admin.waitFor(`location.pathname==='/admin/training/1/lifecycle'`);
   await admin.visit(origin+'/admin/training/versions/2');
   assert.equal(await admin.evaluate(`Array.from(document.querySelectorAll('.archive-reason')).some(e=>e.textContent===${JSON.stringify(moduleReason)})`),true);
   await user.visit(origin+'/profile');

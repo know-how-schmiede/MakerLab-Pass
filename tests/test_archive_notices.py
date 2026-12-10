@@ -27,6 +27,7 @@ class ArchiveNoticesTest(unittest.TestCase):
     start = fixtures.TrainingTest.start
     read = fixtures.TrainingTest.read
     editor_post = fixtures.TrainingTest.editor_post
+    module_archive = fixtures.TrainingTest.module_archive
 
     def replacement(self, course):
         with Session(self.engine) as db:
@@ -149,7 +150,7 @@ class ArchiveNoticesTest(unittest.TestCase):
         draft = self.setup_course(code='private-draft', status='draft')
         self.archive(draft, 'Private draft reason must not leak')
         self.login()
-        self.post(f'/admin/training/{course["module"]}/archive', {'archive_reason':'Module retired'})
+        self.module_archive(course)
         self.login(participant)
         page = self.client.get('/training').text
         notice = self.notice(page,course)

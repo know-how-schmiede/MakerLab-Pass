@@ -20,6 +20,7 @@ class ModuleAdministrationTest(unittest.TestCase):
     post = fixtures.TrainingTest.post
     setup_course = fixtures.TrainingTest.setup_course
     grant = fixtures.TrainingTest.grant
+    module_archive = fixtures.TrainingTest.module_archive
 
     def test_table_and_separate_creation_keep_module_admin_menu_active(self):
         self.login()
@@ -70,9 +71,10 @@ class ModuleAdministrationTest(unittest.TestCase):
         self.assertNotIn('2026-03-01', table)
         for identifier in (course['version'], second_id):
             self.assertIn(f'href="/admin/training/versions/{identifier}"', table)
-        self.post(f'/admin/training/{course["module"]}/archive', {'archive_reason':'Module retired'})
+        self.module_archive(course)
         page = self.client.get('/admin/training').text
-        self.assertEqual(page.count('>Archived module</td>'), 2)
+        self.assertEqual(page.count('Archived module<span'), 2)
+        self.assertIn('Version status:', page)
         self.assertNotIn('Add a version or language', self.client.get(
             f'/admin/training/versions/{second_id}').text)
 
@@ -89,7 +91,8 @@ class ModuleAdministrationTest(unittest.TestCase):
         title = re.search(r'<title>(.*?)</title>', editor, re.S).group(1)
         self.assertNotIn('<form', title)
         self.assertIn('Add a version or language', editor)
-        self.assertIn('Archive module', editor)
+        self.assertIn('Manage entire module', editor)
+        self.assertNotIn('name="confirm_all_versions"', editor)
         for invalid in ({**values, 'language_code': 'invalid'}, values):
             response = self.post('/admin/training/new', invalid)
             self.assertEqual(response.status_code, 400)

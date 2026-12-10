@@ -302,6 +302,7 @@ def training_new_version(training_id):
 @bp.post("/admin/training/<int:training_id>/archive")
 @require_permission("training.manage")
 def training_archive(training_id):
+    from .module_lifecycle import lifecycle_page, check_module_revision
     module = get(Training, training_id)
     if module.status != "archived":
         version_id = request.form.get("version_id")
@@ -314,17 +315,19 @@ def training_archive(training_id):
                                   .order_by(TrainingVersion.id))
         try:
             reason = archive_reason()
+            check_module_revision(module)
+            if request.form.getlist('confirm_all_versions') != ['yes']:
+                raise ValueError('Explicitly confirm that all versions and languages of this module will be blocked.')
         except ValueError as error:
             flash(str(error), "error")
-            if version is None:
-                abort(400)
-            return show_training_editor(version, 400, module_archive_error=True)
+            return lifecycle_page(module, 400)
         module.archive_reason = reason
         module.status = "archived"
         module.settings_revision += 1
-        event("training.archived", training_id=module.id)
+        event("training.archived", training_id=module.id, reason=reason,
+              settings_revision=module.settings_revision)
     flash("Module archived. History remains available; no further progress or assignments are accepted.")
-    return redirect(url_for("accounts.training_administration"))
+    return redirect(url_for("accounts.training_module_lifecycle", training_id=module.id))
 
 
 def editable(version):
@@ -381,6 +384,8 @@ def training_editor(version_id):
         check_revision(version)
         action = request.form.get("action", "")
         if action == "archive":
+            if module.status != 'active':
+                abort(409, 'Reactivate the module before changing an individual version.')
             if version.status == "archived":
                 return redirect(url_for("accounts.training_editor", version_id=version.id))
             try:
@@ -441,7 +446,11 @@ def training_editor(version_id):
             version.edit_revision += 1
             event("training_version.published" if action == "publish" else "training_version.updated", version,
                   edit_revision=version.edit_revision, section=action)
-        flash("Training version saved.")
+        if action == 'archive':
+            flash(_("Only version %(number)s (%(language)s) was archived. Other versions remain unchanged.",
+                    number=version.version_number, language=version.language_code))
+        else:
+            flash("Training version saved.")
         return redirect(url_for("accounts.training_editor", version_id=version.id))
     return show()
 

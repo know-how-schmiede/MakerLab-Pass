@@ -2,13 +2,19 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.5 · **Stand:** 10. Dezember 2026
+**Version:** 0.6.6 · **Stand:** 10. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Sie unterscheidet den Produktionsbetrieb mit HTTPS vom privaten Homeoffice-Testbetrieb mit HTTP. Für die Produktion gilt die Reihenfolge: **Zertifikat beantragen → HTTPS-Reverse-Proxy einrichten → MakerLab Pass mit der endgültigen HTTPS-Adresse installieren → Zugriff und Anmeldung prüfen.** Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Ab **0.6.0** kann der NFC-Test mit der [Desktop-App für Windows und Linux](Desktop-Terminal.md) erfolgen, seit 0.6.1 auch mit eigenem Zorin-Paket. Reader direkt am App-PC anschließen, Server und bestehenden Stations-Anzeigeschlüssel im GUI einstellen. Für die **Einweisungsanzeige 0.6.2 zuerst den Server regulär auf den bereitgestellten 0.6.2-Stand und dann die Desktop-App aktualisieren**; Schema bleibt 0019, keine neue Migration oder Serverbibliothek. Desktop-Abhängigkeiten ausschließlich im App-Paket beziehungsweise eigener Desktop-Umgebung verwenden, nicht in der Server-Umgebung installieren. Der vorhandene Terminal-LXC muss nicht erneut eingerichtet werden.
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Update 0.6.6: eindeutige Archivierung und Modulwiederaktivierung
+
+Den normalen Backendupdateweg verwenden. Schema bleibt **0023**; keine neue Migration, Bibliothek, Dienstkonfiguration oder Desktop-Appinstallation erforderlich. Archivierte Module werden beim Update nicht automatisch wieder aktiviert; einzelne Versionsstatus, Nachweise und Pausen bleiben erhalten.
+
+Nach Übernahme führt **Module verwalten → Gesamtes Modul verwalten** zur neuen Statusprüfung und bestätigten Modularchivierung beziehungsweise Wiederaktivierung. Nur eine alte Fassung über ihren Versionseditor und **Nur diese Version archivieren** stilllegen. Bei versehentlicher Modularchivierung zuerst die gespeicherten Versionsstatus prüfen und bei Bedarf das Modul ausdrücklich wieder aktivieren, danach gegebenenfalls nur V1 archivieren. [Vollständiger Ablauf und Prüfplan](Einweisungen.md#version-oder-ganzes-modul-archivieren-ab-066). Echte Übernahme und Nutzerabnahme von 0.6.6 sind offen.
 
 ## Update 0.6.5: persönliche Einweisung mit Checkliste, Schema 0023
 

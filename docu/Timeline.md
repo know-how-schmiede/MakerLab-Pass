@@ -2,9 +2,23 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.5
+**Aktuelle Version:** 0.6.6
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 10. Dezember 2026 — Version 0.6.6 — Archivierungsumfang getrennt und Modulwiederaktivierung ergänzt
+
+- Nutzer meldet gemeinsam archivierte Transferpressen V1/V2 und nennt Zielversion 0.6.6. Aufnahme zeigt Webversion 0.6.5, Meldung **Modul archiviert** und effektiven Modulstatus bei beiden Fassungen. Prüfung und synthetische Reproduktion bestätigen: Ganze Modularchivierung sperrt alle Fassungen/Sprachen, ohne deren einzelne Versionsstatus umzuschreiben; reine Versionsarchivierung betrifft nur ihre Fassung. Keine Rohstatus-/CLI-/Schemaabnahme oder erfolgreiche persönliche Einweisung aus der Aufnahme abgeleitet.
+- Die leicht zu verwechselnden Aktionen getrennt: Versionseditor nennt nur die angezeigte Version und Sprache, gesamte Modulaktionen liegen auf eigener Seite mit allen gespeicherten Versionsstatus, eigenem Grund und Pflichtbestätigung für alle Fassungen. Übersicht ergänzt Rohstatus bei Modulsperre. Veraltete Modul-/Versionsstände werden vor einer Änderung abgewiesen; Versionsarchivierung bei bereits gesperrtem Modul ist blockiert.
+- Ausdrückliche **Modul wieder aktivieren**-Aktion mit Grund, Statusprüfung, vorhandenem Matrixrecht und Audit ergänzt. Sie erhält einzeln archivierte Fassungen, Entwürfe, bestehende Nachweise einschließlich Widerruf, pausierte Zuweisungen und den bisherigen Modularchivierungsgrund. Keine automatische Reaktivierung oder Neuveröffentlichung beim Update. Bedienung zur Wiederherstellung nach versehentlicher Modularchivierung dokumentiert; tatsächliche V2-Rohstatusprüfung bleibt vor einer realen Reaktivierung erforderlich.
+- **64 gezielte Pythonprüfungen erfolgreich**, darunter neun neue Fälle für getrennte Archivierungsumfänge, V2-/Spracherhalt, Wiederherstellung des gemeldeten Ablaufs, ausdrückliche Bestätigung, CSRF/Scopes, veraltete Formulare und Audit-Rollback. Vorhandene Archivhinweise/-gründe, Modulverwaltung/-filter, Trainingsabschlüsse und persönliche Checklisten mitgeprüft. Frühere Migrationsnachweise erhalten; Schema bleibt 0023.
+- Deutsch-/Englisch-Browser bei 1440/390 px erfolgreich: V1 archivieren bei weiterhin veröffentlichter/nutzbarer V2, getrennte Modulbestätigung und serverseitige Ablehnung ohne Haken, Modulsperre mit Rohstatus, Wiederaktivierung unter Erhalt der V1-Archivierung und erneuter Teilnehmerzugriff. Zehn synthetische Aufnahmen; Desktop-Übersicht und mobile Wiederaktivierung visuell geprüft. JavaScript-/Python-Syntax, Dokumentation und Whitespace lokal geprüft.
+- Zentrale Version und aktuelle Dokumentationsköpfe auf 0.6.6 fortgeschrieben; Arbeitsanweisung, Roadmap sowie Bedienungs-/Installations-/Betriebs-/Datenbankhinweise abgeglichen. Keine neue Bibliothek oder Appinstallation erforderlich. Kein GitHub-Push, reales Serverupdate, automatische Modulwiederaktivierung oder echte Datenkorrektur. Backendübernahme und Nutzerabnahme bleiben offen.
+
+## 10. Dezember 2026 — Version 0.6.5 — Transferpressen-Checkliste als Testdatei ergänzt
+
+- Auf Nutzerwunsch eine Markdown-Beispieldatei für die persönliche Einweisung an Transferpressen unter `docu/einweisungen_bsp/Transferpressen_Persoenliche_Einweisung_Test.md` angelegt und im Einweisungsleitfaden verlinkt. Ausschließlich das vereinbarte Format mit Kategorien und einfachen Checkpunkten; als Testvorlage gekennzeichnet, ohne gerätespezifische Parameter oder fachliche Freigabe.
+- Datei mit dem produktiven Checklisten-Parser sowie Dokumentation und Whitespace lokal geprüft. Keine Moduldatei hochgeladen, keine reale Einweisung oder Installation verändert. Projektversion bleibt 0.6.5.
 
 ## 10. Dezember 2026 — Version 0.6.5 — persönliche Einweisung mit Markdown-Checkliste und Teilnehmerbestätigung
 

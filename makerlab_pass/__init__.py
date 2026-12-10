@@ -32,6 +32,7 @@ def create_app(config_file=None, *, terminal=False):
         from . import kiosk_display
         from . import enrollment_stations
         from . import personal_instruction
+        from . import module_lifecycle
         app.context_processor(webpage.footer_context)
         from .station_security import deny_terminal_portal_access
         @app.before_request

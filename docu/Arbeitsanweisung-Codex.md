@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.6.5 · **Stand:** 10. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.6.6 · **Stand:** 10. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
+
+## Korrektur 0.6.6: Versionsarchivierung und Modularchivierung trennen
+
+Nutzer meldet, nach Archivierung von Transferpressen V1 sei auch V2 archiviert, und nennt Zielversion 0.6.6. Aufnahme zeigt Webversion **0.6.5**, Meldung **Modul archiviert** und effektiven Modularchivstatus für beide Fassungen. Kein Nachweis einer fehlerhaften einzelnen Versionsarchivierung oder tatsächlicher Rohstatus von V2 daraus ableiten. Code und synthetische Reproduktion bestätigen: Versionsaktion betrifft nur ihre Fassung; Modulaktion sperrt alle Fassungen und Sprachen ohne deren Status umzuschreiben. Bisherige benachbarte Bedienung war verwechslungsanfällig.
+
+Umgesetzt: eindeutige Versions-/Sprachbezeichnung am Archivbutton, ganze Modulaktionen auf getrennter Seite mit Versionsübersicht und Pflichtbestätigung. Modulübersicht zeigt bei Modulsperre zusätzlich den gespeicherten Versionsstatus. Ausdrückliche Wiederaktivierung nach Statusprüfung mit Grund und Bestätigung, bestehendes Recht `training.manage`, unveränderte Einzelstatus/Nachweise/Pausen und Audit. Modulrevision und Versionsstand gegen veraltete Formulare prüfen; keine automatische Wiederaktivierung oder Neuveröffentlichung vorhandener Module beim Update.
+
+Für den gemeldeten Fall erst nach Backendübernahme die tatsächlichen Versionsstatus prüfen, Modulsperre bei Bedarf bewusst aufheben und gegebenenfalls anschließend nur V1 archivieren. Keine reale Serveränderung aus der lokalen Korrektur ableiten. Schema bleibt 0023, keine neue Bibliothek oder Appinstallation. [Bedienung, Bilder und Prüfplan](Einweisungen.md#version-oder-ganzes-modul-archivieren-ab-066). 64 gezielte Fachprüfungen und Desktop-/Mobilbrowser erfolgreich; echte Übernahme und Nutzerabnahme offen.
 
 ## Auftrag 0.6.5: persönliche Einweisung mit Markdown-Checkliste und Teilnehmerbestätigung
 

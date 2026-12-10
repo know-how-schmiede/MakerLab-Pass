@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.5 · **Stand:** 10. Dezember 2026
+**Version:** 0.6.6 · **Stand:** 10. Dezember 2026
+
+## Archivierung und Wiederaktivierung 0.6.6, Schema unverändert 0023
+
+Normales Backendupdate ohne neue Bibliothek oder Dienstkonfiguration. Versionsarchivierung und gesamte Modulverwaltung sind getrennt. Bestehende Modulsperren bleiben beim Update erhalten. Die neue Wiederaktivierung erfolgt nur mit vorhandenem Modulverwaltungsrecht, angezeigten Versionsstatus, Grund, Pflichtbestätigung und aktuellem Modul-/Versionsstand. Sie hebt die Modulsperre auf und erhält individuelle Versionsstatus, Nachweise, Widerrufe und Pausen. Beide Modulaktionen erhöhen die bestehende Konfigurationsrevision und werden mit Grund protokolliert. [Bedienung und Wiederherstellung](Einweisungen.md#version-oder-ganzes-modul-archivieren-ab-066). Kein reales Deployment oder automatische Datenkorrektur durchgeführt.
 
 ## Persönliche Einweisungen 0.6.5, Schema 0023
 

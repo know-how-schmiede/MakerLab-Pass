@@ -1,0 +1,26 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ _('Manage entire module') }}{% endblock %}
+{% block content %}
+<div class="account-heading"><p class="eyebrow">{{ _('Manage entire module') }}</p><h1>{{ module.code }}</h1><p>{{ _('These actions affect the entire module, including every version and language.') }}</p><a href="{{ url_for('accounts.training_administration') }}">{{ _('All modules and versions') }}</a></div>
+<section class="form-card" data-module-versions><h2>{{ _('Versions and their individual statuses') }}</h2>
+{% if module.status == 'archived' %}<aside class="notice">{{ _('The entire module is archived. All versions are blocked; their individual statuses below have been retained.') }}</aside>{% endif %}
+<ul class="record-list">{% for course in versions %}<li><span><strong>{{ course.title }}</strong> · {{ course.language_code }} · v{{ course.version_number }}<span class="table-detail">{{ _('Version status:') }} {{ _(course.status|capitalize) }}</span></span><a class="button" href="{{ url_for('accounts.training_editor', version_id=course.id) }}">{{ _('Open this version') }}</a></li>{% else %}<li>{{ _('No versions yet.') }}</li>{% endfor %}</ul>
+<p>{% if module.status == 'active' %}{{ _('To retire only an older version, open that version and choose Only archive this version. Other versions and languages remain available.') }}{% else %}{{ _('If the entire module was archived by mistake, review and reactivate it below first. Then open the older version and archive only that version.') }}{% endif %}</p></section>
+{% if module.status == 'active' %}
+<section class="form-card danger" data-module-archive><h2>{{ _('Archive entire module — all versions and languages') }}</h2><p>{{ _('This blocks new starts and further progress for every version and language. Existing records and history are retained. Individual version statuses are not changed.') }}</p>
+<form method="post" action="{{ url_for('accounts.training_archive', training_id=module.id) }}">
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="module_revision" value="{{ module.settings_revision }}"><input type="hidden" name="version_snapshot" value="{{ version_snapshot }}">
+<label>{{ _('Archive reason') }}<textarea name="archive_reason" maxlength="1000" required>{{ request.form.get('archive_reason', '') }}</textarea></label>
+<p class="hint">{{ _('This reason is shown to affected participants.') }}</p>
+<label class="check"><input type="checkbox" name="confirm_all_versions" value="yes" required><span>{{ _('I explicitly want to archive the entire module, including all versions and languages.') }} <strong>{{ module.code }}</strong></span></label>
+<button class="button">{{ _('Archive entire module — all versions and languages') }}</button></form></section>
+{% else %}
+<section class="form-card"><h2>{{ _('Module archive reason') }}</h2><p class="archive-reason">{{ module.archive_reason or _('No reason recorded.') }}</p></section>
+<section class="form-card" data-module-reactivate><h2>{{ _('Reactivate module') }}</h2><p>{{ _('Review the statuses above: published versions become available again. Drafts remain drafts, individually archived versions remain archived, paused assignments remain paused and revoked records remain revoked.') }}</p>
+<form method="post" action="{{ url_for('accounts.training_module_reactivate', training_id=module.id) }}">
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="module_revision" value="{{ module.settings_revision }}"><input type="hidden" name="version_snapshot" value="{{ version_snapshot }}">
+<label>{{ _('Reactivation reason') }}<textarea name="reactivation_reason" maxlength="1000" required>{{ request.form.get('reactivation_reason', '') }}</textarea></label>
+<label class="check"><input type="checkbox" name="confirm_reactivation" value="yes" required>{{ _('I have reviewed the version statuses and want to reactivate this module.') }}</label>
+<button class="button">{{ _('Reactivate module') }}</button></form></section>
+{% endif %}
+{% endblock %}

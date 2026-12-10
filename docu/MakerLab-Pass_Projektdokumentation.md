@@ -2,9 +2,13 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.6.5 · **Stand** 10. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.6.6 · **Stand** 10. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Korrektur 0.6.6: Versions- und Modularchivierung getrennt
+
+Versionsarchivierung betrifft ausschließlich die benannte Fassung in ihrer Sprache. Ganze Modularchivierung sperrt dagegen alle Fassungen, ohne deren einzelne Status zu überschreiben. Die bislang benachbarten Aktionen werden auf getrennten Seiten angeboten; Version/Sprachangabe beziehungsweise vollständiger Modulumfang und ausdrückliche Bestätigung sind sichtbar. Eine neue bestätigte Modulwiederaktivierung erhält individuelle Archivierungen, Entwürfe, Nachweise, Widerrufe und Pausen. Keine automatische Reaktivierung beim Update. [Bedienung, Bilder und Prüfplan](Einweisungen.md#version-oder-ganzes-modul-archivieren-ab-066). Schema bleibt 0023; reales Backendupdate und Nutzerabnahme offen.
 
 ## Erweiterung 0.6.5: persönliche Einweisung mit Checkliste und Teilnehmerbestätigung
 

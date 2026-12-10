@@ -2,7 +2,47 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.5 · **Stand:** 10. Dezember 2026 · **Status:** Persönliche Checklisten und doppelte Bestätigung lokal umgesetzt; reale 0.6.5-Abnahme offen; frühere Abnahmen erhalten
+**Version:** 0.6.6 · **Stand:** 10. Dezember 2026 · **Status:** Persönliche Checklisten und doppelte Bestätigung lokal umgesetzt; reale 0.6.6-Abnahme offen; frühere Abnahmen erhalten
+
+## Version oder ganzes Modul archivieren ab 0.6.6
+
+**Wird nur V1 archiviert, bleibt V2 verfügbar.** Eine Archivierung des gesamten Moduls sperrt dagegen alle Versionen und Sprachen. In der Nutzeraufnahme vom 10. Dezember steht die Meldung **Modul archiviert** und bei beiden Transferpressen-Fassungen **Modul archiviert**. Das belegt die Modulsperre; daraus lässt sich nicht der einzelne gespeicherte Versionsstatus von V1 oder V2 ablesen. Die Aufnahme zeigt Webversion 0.6.5, keine bereits erfolgte 0.6.6-Abnahme.
+
+### Nur eine ältere Fassung archivieren
+
+Öffne unter **Module verwalten** die gewünschte Zeile über **Bearbeiten**. Prüfe Modul, Versionsnummer und Sprache. Im Versionseditor heißt die Aktion jetzt **Nur diese Version archivieren · v1 (de)**; auch der abschließende Button benennt ausdrücklich Version und Sprache. Trage einen Archivierungsgrund ein und bestätige mit **Nur Version 1 (de) archivieren**. Andere Fassungen und Sprachen behalten ihren Status und bleiben bei aktivem Modul verfügbar. Bestehende Nachweise und Verläufe bleiben erhalten.
+
+![Versionseditor mit eindeutig auf V1 begrenzter Archivierung, synthetischer Desktoptest 0.6.6](screenshots/module-lifecycle-version-scope-desktop.png)
+
+![V1 ist archiviert, V2 bleibt veröffentlicht und die weitere Sprachfassung bleibt Entwurf, synthetischer Desktoptest](screenshots/module-lifecycle-version-isolated-desktop.png)
+
+### Ganzes Modul archivieren
+
+Der Versionseditor enthält dafür kein direktes Archivierungsformular mehr. **Gesamtes Modul verwalten** in der Modulübersicht oder im Versionseditor führt auf eine getrennte Seite. Dort werden sämtliche Fassungen und ihre jeweiligen Versionsstatus angezeigt. **Gesamtes Modul archivieren – alle Versionen und Sprachen** verlangt einen Grund und einen ausdrücklich gesetzten Bestätigungshaken für den gesamten Umfang.
+
+Die Modulsperre hält neue Starts und weitere Bearbeitung aller Fassungen an. Sie überschreibt die einzelnen Versionsstatus nicht. Die Übersicht zeigt bei einer solchen Sperre **Modul archiviert** und darunter zusätzlich beispielsweise **Versionsstatus: Veröffentlicht**. Ändert sich das Modul oder eine angezeigte Fassung zwischen Aufruf und Bestätigung, wird das veraltete Formular abgewiesen; erst nach erneutem Laden bestätigen.
+
+![Getrennte Modulaktion mit Versionsübersicht und Pflichtbestätigung für alle Versionen und Sprachen](screenshots/module-lifecycle-module-confirmation-desktop.png)
+
+### Versehentlich archiviertes Modul wieder aktivieren
+
+Falls das gesamte Modul versehentlich archiviert wurde, öffne nach Übernahme von 0.6.6 **Module verwalten → Gesamtes Modul verwalten** beim betreffenden Modul. Prüfe zuerst die einzelnen Versionsstatus. Im Abschnitt **Modul wieder aktivieren** trägst du einen Grund ein, setzt den Bestätigungshaken und betätigst den gleichnamigen Button.
+
+![Archiviertes Modul mit erhaltenen Versionsstatus und ausdrücklicher Wiederaktivierung, synthetischer Mobiltest](screenshots/module-lifecycle-module-blocked-mobil.png)
+
+Veröffentlichte Fassungen werden dadurch bei ansonsten erfüllten Zugriffsbedingungen wieder verfügbar. Entwürfe bleiben Entwürfe, einzeln archivierte Fassungen bleiben archiviert, pausierte Zuweisungen bleiben pausiert und widerrufene Nachweise bleiben widerrufen. Der bisherige Modularchivierungsgrund bleibt gespeichert; Wiederaktivierung samt Grund wird protokolliert.
+
+**Für den gemeldeten Transferpressen-Fall:** Zuerst die tatsächlichen Versionsstatus auf dieser Seite prüfen und die Modulsperre bei Bedarf ausdrücklich aufheben. War V1 noch veröffentlicht, anschließend V1 im Versionseditor einzeln archivieren. V2 muss dabei veröffentlicht bleiben. Falls V2 selbst bereits einzeln archiviert war, wird es durch die Modulwiederaktivierung nicht automatisch veröffentlicht. Die Anwendung nimmt beim Update keine solchen Entscheidungen für vorhandene Module vor.
+
+![Wieder aktiviertes Modul mit weiterhin archivierter V1 und veröffentlichter V2, synthetischer Desktoptest](screenshots/module-lifecycle-module-restored-desktop.png)
+
+### Prüfplan und Abnahmestand 0.6.6
+
+64 gezielte Pythonprüfungen erfolgreich: darunter neun neue Lebenszyklusfälle für V1-/V2-/Sprachtrennung, ausdrückliche Modulbestätigung, veraltete Formulare, Wiederaktivierung, Rechte, CSRF, Audit-Rollback sowie Erhalt von Versionsstatus, Nachweisen und Pausen. Bestehende Archivhinweise, Modulverwaltung/-filter, Trainingsabschlüsse und persönliche Checklisten mitgeprüft. Schema bleibt 0023; keine neue Migration oder Bibliothek.
+
+Desktop-/Mobilbrowser bei 1440/390 px: Versionsarchivierung, unveränderte V2, Modulübersicht/-bestätigung, serverseitige Ablehnung ohne Bestätigungshaken, Modulsperre, Wiederaktivierung und Teilnehmerzugriff sowie Deutsch/Englisch erfolgreich. Zehn synthetische Aufnahmen; Desktop-Übersicht und mobile Wiederaktivierung visuell geprüft. Weitere Ansichten: [Version mobil](screenshots/module-lifecycle-version-scope-mobil.png), [Versionsübersicht mobil](screenshots/module-lifecycle-version-isolated-mobil.png), [Modulbestätigung mobil](screenshots/module-lifecycle-module-confirmation-mobil.png), [Modulsperre Desktop](screenshots/module-lifecycle-module-blocked-desktop.png), [Wiederaktivierung mobil](screenshots/module-lifecycle-module-restored-mobil.png).
+
+Keine reale Installation oder Nutzerdatei verändert und kein Modul automatisch reaktiviert. Backendupdate und Abnahme der neuen Bedienung im echten Betrieb sind offen.
 
 ## Persönliche Einweisung mit Markdown-Checkliste ab 0.6.5
 
@@ -25,6 +65,8 @@ Der **Ersteller des Moduls** ist für Inhalt, Bereitstellung und Prüfung der Ma
 `# ` beginnt eine Kategorie, `- ` darunter einen Checkpunkt. Leerzeilen sind erlaubt. Jeder Checkpunkt wird zu einem anfangs leeren Kontrollkästchen; jede Kategorie benötigt mindestens einen Punkt. Verwende keine vorgegebenen Kästchen wie `- [x]`, verschachtelte Listen oder andere Markdown-Strukturen. Text innerhalb der Kategorien und Punkte wird als Text angezeigt. Freitextfeld, Bestätigungen und Sicherheitsabfrage ergänzt die Anwendung automatisch.
 
 Die Datei darf höchstens 64 KiB enthalten, mit bis zu 30 Kategorien und insgesamt 200 Checkpunkten. Kategorietitel haben höchstens 160, Checkpunkte höchstens 500 Zeichen. Ungültige Dateien werden mit einer Fehlermeldung abgewiesen; eine vorhandene Checkliste bleibt dabei erhalten. Eine [Beispieldatei](einweisungen_bsp/Checkliste_Persoenliche_Einweisung.md) dient als Ausgangspunkt für die vom Modulersteller auszuarbeitenden Inhalte.
+
+Für Upload- und Formulartests gibt es außerdem eine [Transferpressen-Testdatei](einweisungen_bsp/Transferpressen_Persoenliche_Einweisung_Test.md) mit sieben Kategorien. Sie ist eine Beispielvorlage mit allgemeinen Gesprächsthemen; konkrete Gerätevorgaben und eine fachliche Freigabe sind darin nicht enthalten.
 
 Nach **Checkliste hochladen** erscheint die Vorschau des erzeugten Formulars. Der Modulersteller prüft sie zusammen mit PDF und Abschlussbedingungen, bevor er die Fassung veröffentlicht. Eine neue Fassung mit erforderlicher persönlicher Einweisung lässt sich ohne Checkliste nicht veröffentlichen. Das bisherige zusätzliche Feld für eine weitere Teamfreigabe entfällt bei diesem Ablauf; es bleibt bei Mitarbeiter- und Teilnehmerbestätigung.
 
@@ -93,6 +135,8 @@ Die Überschriften sind auch per Tastatur bedienbar. Es wird keine persönliche 
 Weitere Ansichten: [Standard mobil](screenshots/training-sections-standard-mobil.png), [Alle Bereiche geschlossen Desktop](screenshots/training-sections-geschlossen-desktop.png). Die folgenden Archivbilder erläutern die Archivfunktion und zeigen teilweise die frühere Reihenfolge ohne Klappbereiche. Version bleibt 0.5.17, Schema unverändert 0016; Auf-/Zuklappen der Module vom Nutzer bestätigt, weitere Einzelabnahmen offen.
 
 ## Archivierung mit Grund und persönlichem Hinweis ab 0.5.17
+
+Dieser Abschnitt dokumentiert die frühere Bedienung. Die aktuelle Trennung zwischen Versions- und Modularchivierung sowie die Wiederaktivierung beschreibt [Version oder ganzes Modul archivieren ab 0.6.6](#version-oder-ganzes-modul-archivieren-ab-066).
 
 Nutzer bestätigt Modulfilter, Modultabelle und die richtige Menümarkierung. Auf seinen Hinweis wurde die Archivmeldung gekürzt. **Modul archivieren** besitzt jetzt ebenfalls ein eigenes Pflichtfeld **Archivierungsgrund** direkt vor dem Button; das zuvor nur bei **Version archivieren** vorhandene Feld deckte diesen Abschnitt nicht ab.
 

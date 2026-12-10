@@ -60,6 +60,15 @@ class TrainingTest(unittest.TestCase):
             return dict(module=module.id, version=version.id, page=page.id, question=question.id,
                         right=right.id, wrong=wrong.id)
 
+    def module_archive(self, course, reason='Module retired', **overrides):
+        module_id = course['module'] if isinstance(course, dict) else course
+        page = self.client.get(f'/admin/training/{module_id}/lifecycle').text
+        data = {key: re.search(r'name="' + key + r'" value="([^"]+)"', page).group(1)
+                for key in ('module_revision', 'version_snapshot')}
+        data.update(archive_reason=reason, confirm_all_versions='yes')
+        data.update(overrides)
+        return self.post(f'/admin/training/{module_id}/archive', data)
+
     def start(self, course, participant=None, client=None):
         participant = participant or self.add_account()
         client = client or self.client
@@ -362,7 +371,7 @@ class TrainingTest(unittest.TestCase):
         self.read(first,old_attempt)
         self.assertIn('Synthetic training',self.client.get(f'/training/attempts/{old_attempt}').text)
         self.login()
-        self.assertEqual(self.post(f"/admin/training/{first['module']}/archive", {'archive_reason':'Module retired'}).status_code,302)
+        self.assertEqual(self.module_archive(first).status_code,302)
         self.login(participant)
         self.assertIn('Valid record',self.client.get(f'/training/attempts/{old_attempt}').text)
         self.assertEqual(self.post(f'/training/versions/{next_id}/start').status_code,409)
