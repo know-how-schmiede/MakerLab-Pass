@@ -384,6 +384,13 @@ class TerminalWindow(QMainWindow):
         self.logo = QLabel()
         self.logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self.logo, 2)
+        self.account_notice = QLabel()
+        self.account_notice.setObjectName('accountNotice')
+        self.account_notice.setWordWrap(True)
+        self.account_notice.setTextFormat(Qt.TextFormat.PlainText)
+        self.account_notice.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.account_notice.setStyleSheet('font-size: 28px; font-weight: 600; padding: 18px;')
+        layout.addWidget(self.account_notice)
         self.person_view = QWidget()
         columns = QHBoxLayout(self.person_view)
         columns.setContentsMargins(0, 0, 0, 0)
@@ -534,6 +541,9 @@ class TerminalWindow(QMainWindow):
 
     def refresh(self):
         state = self.state.snapshot()
+        notice = state.get('notice', '') if not self.paused and self.settings.display_enabled else ''
+        self.account_notice.setText(notice)
+        self.account_notice.setVisible(bool(notice))
         name = state['name'] if not self.paused and self.settings.display_enabled else ''
         self.person.setText(name)
         self.person_view.setVisible(bool(name))
@@ -543,8 +553,8 @@ class TerminalWindow(QMainWindow):
             self.displayed_profile = profile
             self.show_trainings(profile[1], bool(name))
         self.logo.setVisible(not name)
-        self.hint.setText('Willkommen' if name else ('Karte auflegen' if self.settings.display_enabled
-                                                   else 'Kartenaufnahme über das Portal'))
+        self.hint.setText('Anmeldung im Portal erforderlich' if notice else ('Willkommen' if name else (
+            'Karte auflegen' if self.settings.display_enabled else 'Kartenaufnahme über das Portal')))
         self.logo.setPixmap(self.logo_source.scaled(max(100, min(self.width() - 90, 650)),
             max(100, min(self.height() - 230, 420)), Qt.AspectRatioMode.KeepAspectRatio,
             Qt.TransformationMode.SmoothTransformation))

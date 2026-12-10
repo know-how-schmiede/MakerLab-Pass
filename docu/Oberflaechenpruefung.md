@@ -2,9 +2,25 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.3 · **Stand:** 9. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.6.4 · **Stand:** 10. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.6.4: Erstpasswort-Hinweis im Terminal
+
+Native Qt-App und lokaler Kiosk zeigen bei ausstehendem Erstpasswortwechsel die feste Meldung ohne Person/Einweisungen. Native Aufnahme und Desktop-/Mobilbrowser prüfen Klartext, Umbruch und Entfernen bei Abheben/Netzfehler sowie normale Anzeige nach Passwortwechsel. mTLS-API bleibt für Buchungen gesperrt. Nutzer hat die ursprüngliche Ursache bestätigt; neue Meldung auf dem echten Zielterminal nach Aktualisierung noch offen.
+
+## Lokale Prüfung 0.6.4: Kartenlöschung und neue Registrierung
+
+Bestätigungsseite mit Person/Kartennummer, unveränderter Abbruch, Löschung und komplette Neuregistrierung derselben synthetischen UID prüfen. Neues Matrixrecht, Kontohinweise und nicht wiederverwendete Kartennummern sind im Fachprüfplan erfasst. Keine echte Nutzerkarte geändert; unbekannte Ursache der fehlenden Anzeige nicht als behoben darstellen.
+
+Browserablauf bei 1440/390 px erfolgreich: Löschbestätigung öffnen/abbrechen, ausdrücklich löschen, dieselbe UID in einem neuen Stationsauftrag aufnehmen und speichern; neue Kartennummer und 404 für die alte Kartenadresse geprüft. Konto mit offenem Erstpasswortwechsel zeigt den konkreten Terminalhinweis. Acht zusätzliche synthetische Aufnahmen erstellt, Desktop-Löschbestätigung und mobile neue Zuordnung visuell kontrolliert. Beschriftungen, Bildressourcen, Versionsanzeige und fehlender horizontaler Überlauf geprüft.
+
+## Lokale Prüfung 0.6.4: Erfassungsstationen ersetzen Readerkopplung
+
+Neue Stationsübersicht an derselben Portaladresse, Kontowahl und Stationsvorauswahl, Status verfügbar/belegt/offline und fehlende Einrichtung prüfen. Kein Kopplungscode oder alter Konto-Scanweg mehr. Browseraufnahmen ausschließlich mit synthetischen Konten/Karten erstellen; Bedienungsbilder und Abnahmegrenzen in der [NFC-Anleitung](NFC-und-Anwesenheit.md#erfassungsstationen-statt-readerkopplung-ab-064), Endergebnisse in der Timeline.
+
+Bei 1440/390 px erfolgreich geprüft: leere Übersicht, verfügbare/offline Station, Kontowahl mit vorausgewählter Station, Wartezustand, belegte Station für die zweite Sitzung, UID-Vorschau, ausdrückliches Speichern und Readerabbruch. Alte Maschinenendpunkte antworten mit 404. Sechzehn neue synthetische Aufnahmen; Desktop- und Mobilübersicht visuell kontrolliert. Beschriftungen, Bildressourcen, Versionsanzeige und fehlender horizontaler Überlauf geprüft.
 
 ## Lokale Prüfung 0.6.3: wählbarer Betriebsmodus
 

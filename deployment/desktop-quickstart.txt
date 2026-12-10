@@ -34,3 +34,7 @@ Projekt und ausfuehrliche Anleitung:
 https://github.com/know-how-schmiede/MakerLab-Pass
 
 Ab 0.6.3: Backend/App aktualisieren (Schema 0020). Separaten Aufnahmeschlüssel derselben Station unter Einstellungen > Stationen erzeugen und in F10 unter Betriebsmodus Nur Anzeige, Nur Kartenaufnahme oder Anzeige und Kartenaufnahme wählen. Reine Aufnahme benötigt nur den Aufnahmeschlüssel; kombiniert beide Schlüssel derselben Station. Im Benutzerkonto Station wählen, Scan starten, Karte abheben/auflegen, im Portal prüfen und ausdrücklich speichern. Auftrag maximal 60 Sekunden; keine automatische Zuordnung.
+
+0.6.4: Im Portal NFC-Karten verwalten > Erfassungsstationen verwenden. Alte Codekopplung und CLI --enroll sind entfernt. Bestehende App 0.6.3 und Stationsschlüssel bleiben kompatibel; Backendupdate auf Schema 0021 erhält Karten.
+
+Aktueller Stand 0.6.4: Für den neuen Erstpasswort-Hinweis Backend und App aktualisieren. Meldung: Bitte zuerst im MakerLab-Pass-Portal anmelden und das Startpasswort ändern. Keine Person/Einweisungen vor Abschluss; Karte muss dafür nicht neu registriert werden.

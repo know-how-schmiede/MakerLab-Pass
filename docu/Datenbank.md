@@ -2,7 +2,21 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.6.3 · **Stand:** 9. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0020 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.6.4 · **Stand:** 10. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0022 implementiert; spätere Erweiterungen im Entwurf
+
+## Erstpasswort-Hinweis 0.6.4, Schema unverändert 0022
+
+Stations-Scanantwort ergänzt den kurzlebigen Zustand notice mit Code initial_password_change_required, ohne Identität/Einweisungen. Nur bestehende aktive Karte und aktives eingerichtetes Konto mit must_change_password; keine Änderung an Kontofreigaben, Sitzungen oder Nachweisen. Gemeinsame Anzeige löscht den Hinweis nach drei Sekunden ohne Erneuerung. Keine neue Tabelle, Migration oder Berechtigung.
+
+## Kartenlöschung 0.6.4 / Schema 0022
+
+`nfc_tags` erhält SQLite AUTOINCREMENT ohne Änderung vorhandener Kartennummern, Prüfsummen oder Fremdverweise. Neue Zuordnungen verwenden gelöschte Nummern auch nach leerer Tabelle nicht wieder. Migration 0021 → 0022 mit befüllten Sitzungs-/Scan-/Besuchsreferenzen und wiederholtem Aufruf prüfen.
+
+Bestätigtes Löschen mit nfc.delete entfernt die Tag-Zeile und ihren HMAC-Prüfwert. Terminal-Sitzungen löschen, aktuelle Scans auf tag_id=NULL/Frist 0 setzen; zugehörige gespeicherte Aufnahmeverweise lösen und betroffene offene Vorschauen abbrechen/UID-Prüfwerte und -Chiffrate entfernen. Besuche und Einweisungen haben keine Löschkaskade an der Karte und bleiben erhalten. Audit nfc.deleted speichert interne Nummer und Aktivstatus, keine UID/Prüfsumme. Änderung und Audit in einer Transaktion.
+
+## Ablösung der alten Readerkopplung 0.6.4 / Schema 0021
+
+Migration 0021 entfernt ausschließlich `nfc_enrollments` ohne Stations-/Sitzungsbindung sowie `nfc_reader_links` und die alte `link_id`-Spalte. Übrige Scanaufträge müssen eine Station und Portalsitzung besitzen. Der eindeutige offene Stationsauftrag und Löschkaskaden bleiben erhalten. Konten, Karten, Besuche, gespeicherte Auditdaten, Anzeige-/Aufnahmeschlüssel und gültige Stationsvorschauen werden nicht geändert. Befüllte Migration 0020 → 0021 prüft diese Spaltenwerte einschließlich verschlüsselter Stationsvorschau und beseitigt nachweislich alte Kopplung/Vorschau. Wiederholung und Fremdschlüssel prüfen. Rollback über bestehende Sicherung; keine Rekonstruktion entfernter kurzlebiger Kopplungen.
 
 ## Dauerhafte Erfassungsstationen 0.6.3 / Schema 0020
 

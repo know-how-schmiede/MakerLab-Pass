@@ -13,8 +13,8 @@ import test_accounts as accounts
 from makerlab_pass import create_app
 from makerlab_pass.database import migrate, check_database
 from makerlab_pass.models import UserAccount, Person, AccountSession, AuditEvent
-from makerlab_pass.nfc_models import NfcReaderLink, NfcEnrollment
-from makerlab_pass.station_models import NfcTag
+from makerlab_pass.nfc_models import EnrollmentCredential, NfcEnrollment
+from makerlab_pass.station_models import NfcTag, Station
 from makerlab_pass.station_security import uid_digest
 from makerlab_pass.accounts import now
 
@@ -38,25 +38,35 @@ class NfcEnrollmentTest(TestCase):
         response = self.client.get(f'/admin/accounts/{target}/cards')
         match = re.search(r'name="cards_ticket" value="([^"]+)"', response.text)
         self.assertIsNotNone(match, response.text[:200])
-        return {'cards_ticket': match[1], 'mode': 'add', 'confirm_existing': 'yes', **values}
+        return {'cards_ticket': match[1], 'mode': 'add', 'confirm_existing': 'yes', **({'station_id': str(self.enrollment_station_id)} if hasattr(self, 'enrollment_station_id') else {}), **values}
 
     def manual(self, target, value=UID, **values):
         return self.post(f'/admin/accounts/{target}/cards', self.form(target, action='assign', uid=value, **values))
+
+
 
     def device_call(self, path, body=None, token=None, **extra):
         device = self.app.test_client(use_cookies=False)
         headers = {'X-MakerLab-Enrollment': '1', **extra}
         if token:
             headers['Authorization'] = 'Bearer ' + token
-        return device.post('/api/nfc-reader/' + path, json=body or {}, headers=headers)
+        return device.post('/api/enrollment-station/' + path,
+            json=body if body is not None else ({'reader_ready': True} if path == 'poll' else {}), headers=headers)
 
-    def pair(self):
-        result = self.device_call('pair', {'name': 'Synthetic Contactless Reader'}).json
-        self.assertEqual(self.post('/admin/nfc-reader', {'action': 'pair', 'code': result['code']}).status_code, 302)
-        return result['token']
+    def connect_station(self):
+        import secrets
+        with Session(self.engine) as db:
+            station = Station(code='synthetic-'+secrets.token_hex(4), name='Synthetic Contactless Reader')
+            db.add(station); db.commit(); self.enrollment_station_id = station.id
+        response = self.post(f'/admin/settings/stations/{station.id}/enrollment-key',
+                             {'action': 'issue', 'confirm': 'yes', 'revision': '1'})
+        self.assertEqual(response.status_code, 200)
+        token = re.search(r'data-enrollment-key>([^<]+)', response.text)[1]
+        self.assertEqual(self.device_call('poll', token=token).status_code, 200)
+        return token
 
     def start(self, target, **values):
-        response = self.post(f'/admin/accounts/{target}/cards/scan', self.form(target, **values))
+        response = self.post(f'/admin/accounts/{target}/cards/scan', self.form(target, station_id=str(self.enrollment_station_id), **values))
         self.assertEqual(response.status_code, 302)
         self.assertIn('/scan/', response.location)
         return response.location
@@ -73,7 +83,7 @@ class NfcEnrollmentTest(TestCase):
                                                          NfcTag.is_active.is_(True))))
 
     def test_scan_capture_review_save_hides_uid_and_no_automatic_assignment(self):
-        target = self.add_account(); self.login(); token = self.pair(); location = self.start(target)
+        target = self.add_account(); self.login(); token = self.connect_station(); location = self.start(target)
         pending = self.client.get(location)
         self.assertIn('Waiting for card', pending.text)
         self.assertEqual(self.device_call('poll', token=token).json['job_id'], location.rsplit('/',1)[1])
@@ -92,7 +102,7 @@ class NfcEnrollmentTest(TestCase):
             self.assertNotIn(UID, ''.join(db.scalars(select(AuditEvent.changes_json).where(AuditEvent.changes_json.is_not(None)))))
 
     def test_replacement_blocks_old_only_on_save_and_repeated_save_is_idempotent(self):
-        target=self.add_account(); old=self.card(target); self.login(); token=self.pair()
+        target=self.add_account(); old=self.card(target); self.login(); token=self.connect_station()
         location=self.start(target, mode='replace', replace_tag_id=str(old))
         self.capture(token,location,NEXT)
         self.assertEqual(self.active(target), [old])
@@ -104,7 +114,7 @@ class NfcEnrollmentTest(TestCase):
             self.assertEqual(len(list(db.scalars(select(NfcTag)))),2)
 
     def test_cancel_timeout_and_missing_save_confirmation_keep_old_card(self):
-        target=self.add_account(); old=self.card(target); self.login(); token=self.pair()
+        target=self.add_account(); old=self.card(target); self.login(); token=self.connect_station()
         location=self.start(target,mode='replace',replace_tag_id=str(old)); self.capture(token,location,NEXT)
         self.assertEqual(self.post(location,{'action':'save'}).status_code,400)
         self.assertEqual(self.post(location,{'action':'cancel'}).status_code,302)
@@ -133,7 +143,7 @@ class NfcEnrollmentTest(TestCase):
             self.assertEqual(len(self.active(target)),cap); self.assertNotIn(old,self.active(target))
 
     def test_existing_card_requires_confirmation_and_fresh_account_ticket(self):
-        target=self.add_account(); old=self.card(target); self.login(); token=self.pair()
+        target=self.add_account(); old=self.card(target); self.login(); token=self.connect_station()
         values=self.form(target,mode='replace',replace_tag_id=str(old),confirm_existing='')
         response=self.post(f'/admin/accounts/{target}/cards/scan',values)
         self.assertNotIn('/scan/',response.location)
@@ -144,7 +154,7 @@ class NfcEnrollmentTest(TestCase):
         self.assertEqual(self.active(target),[old])
 
     def test_duplicate_capture_same_uid_only_and_one_open_job_per_reader(self):
-        target=self.add_account(); other=self.add_account(); self.login(); token=self.pair()
+        target=self.add_account(); other=self.add_account(); self.login(); token=self.connect_station()
         location=self.start(target)
         self.assertEqual(self.post(f'/admin/accounts/{other}/cards/scan',self.form(other)).status_code,409)
         self.assertEqual(self.capture(token,location).status_code,200)
@@ -153,17 +163,17 @@ class NfcEnrollmentTest(TestCase):
         self.assertEqual(self.active(target),[])
 
     def test_capture_is_bound_to_link_account_and_browser_session(self):
-        target=self.add_account(); other=self.add_account(); self.login(); token=self.pair(); location=self.start(target)
-        unpaired=self.device_call('pair',{'name':'Other reader'}).json['token']
-        self.assertEqual(self.capture(unpaired,location).status_code,403)
+        target=self.add_account(); other=self.add_account(); self.login(); token=self.connect_station(); location=self.start(target)
+        unpaired=self.connect_station()
+        self.assertEqual(self.capture(unpaired,location).status_code,409)
         self.assertEqual(self.client.get(location.replace(f'/accounts/{target}/',f'/accounts/{other}/')).status_code,404)
         another=self.app.test_client(); self.login(client=another)
         self.assertEqual(another.get(location).status_code,404)
         self.post('/logout')
-        self.assertEqual(self.capture(token,location).status_code,403)
+        self.assertEqual(self.capture(token,location).status_code,409)
 
     def test_snapshot_change_prevents_old_scan_overwriting_current_assignment(self):
-        target=self.add_account(); old=self.card(target); self.login(); token=self.pair()
+        target=self.add_account(); old=self.card(target); self.login(); token=self.connect_station()
         location=self.start(target,mode='replace',replace_tag_id=str(old)); self.capture(token,location,NEXT)
         self.manual(target,'11223344',mode='replace',replace_tag_id=str(old))
         current=self.active(target)
@@ -186,7 +196,7 @@ class NfcEnrollmentTest(TestCase):
         self.assertEqual(self.post(f'/admin/accounts/{target}/cards',{'action':'block','tag_id':str(tag),'revision':'1'}).status_code,409)
 
     def test_failed_audit_rolls_back_replacement_and_job_consumption(self):
-        target=self.add_account(); old=self.card(target); self.login(); token=self.pair()
+        target=self.add_account(); old=self.card(target); self.login(); token=self.connect_station()
         location=self.start(target,mode='replace',replace_tag_id=str(old)); self.capture(token,location,NEXT)
         with patch('makerlab_pass.nfc_cards.audit',side_effect=OperationalError('synthetic',{},Exception())):
             self.assertEqual(self.save(location).status_code,503)
@@ -194,32 +204,21 @@ class NfcEnrollmentTest(TestCase):
         with Session(self.engine) as db:self.assertEqual(db.get(NfcEnrollment,location.rsplit('/',1)[1]).state,'captured')
 
     def test_reader_api_rejects_browser_requests_wrong_tokens_and_bad_uids(self):
-        self.login(); token=self.pair(); target=self.add_account(); location=self.start(target)
+        self.login(); token=self.connect_station(); target=self.add_account(); location=self.start(target)
         for extra in ({'Origin':'https://foreign.example'}, {'Cookie':'session=anything'}):
             self.assertEqual(self.device_call('poll',token=token,**extra).status_code,403)
         self.assertEqual(self.device_call('poll',token='x'*43).status_code,403)
         self.assertEqual(self.capture(token,location,'broken').status_code,400)
-        self.assertEqual(self.app.test_client().post('/api/nfc-reader/pair',json={'name':'x'}).status_code,403)
+        self.assertEqual(self.app.test_client().post('/api/nfc-reader/pair',json={'name':'x'}).status_code,404)
         self.assertEqual(self.post(location,{'action':'save','confirm_save':'yes'}).status_code,409)
 
     def test_http_lan_is_rejected_without_affecting_manual_assignment(self):
         self.app.config['MAKERLAB_CONFIG']['public_url']='http://192.168.1.167:8080'
         self.login(); target=self.add_account()
         self.assertIn('Use HTTPS or enable NFC reader HTTP test mode',self.client.get(f'/admin/accounts/{target}/cards').text)
-        self.assertEqual(self.device_call('pair',{'name':'x'}).status_code,403)
+        self.assertEqual(self.device_call('status',{}).status_code,403)
         self.manual(target); self.assertEqual(len(self.active(target)),1)
 
-    def test_pairing_code_single_use_expires_and_reader_poll_does_not_extend_idle(self):
-        self.login(); result=self.device_call('pair',{'name':'x'}).json
-        self.post('/admin/nfc-reader',{'action':'pair','code':result['code']})
-        self.post('/admin/nfc-reader',{'action':'pair','code':result['code']})
-        with Session(self.engine) as db:
-            auth=db.scalar(select(AccountSession)); previous=auth.last_seen_at-5; auth.last_seen_at=previous; db.commit()
-        self.assertEqual(self.device_call('poll',token=result['token']).status_code,200)
-        with Session(self.engine) as db:
-            self.assertEqual(db.scalar(select(AccountSession)).last_seen_at,previous)
-            db.scalar(select(NfcReaderLink)).expires_at=now()-1; db.commit()
-        self.assertEqual(self.device_call('poll',token=result['token']).status_code,403)
 
     def test_scope_and_permissions_on_overview_and_protected_account(self):
         target=self.add_account(); tag=self.card(target); protected=self.card(self.admin_id,NEXT)
@@ -257,15 +256,14 @@ class NfcEnrollmentTest(TestCase):
             connection.exec_driver_sql('DROP TABLE enrollment_credentials')
             connection.exec_driver_sql('DROP TABLE kiosk_credentials')
             connection.exec_driver_sql('DROP TABLE nfc_enrollments')
-            connection.exec_driver_sql('DROP TABLE nfc_reader_links')
             connection.exec_driver_sql("UPDATE alembic_version SET version_num='0017'")
-        migrate(self.engine); self.assertEqual(check_database(self.engine),'0020')
+        migrate(self.engine); self.assertEqual(check_database(self.engine),'0022')
         self.assertEqual(self.active(target),[first,second])
         self.login(); self.manual(target,'11223344')
         self.assertEqual(self.active(target),[first,second])
 
     def test_parallel_saves_of_same_job_create_one_assignment_and_one_audit(self):
-        target=self.add_account(); self.login(); token=self.pair(); location=self.start(target)
+        target=self.add_account(); self.login(); token=self.connect_station(); location=self.start(target)
         self.capture(token,location)
         cookie=self.client.get_cookie('session').value
         with self.client.session_transaction() as jar: csrf=jar['csrf']

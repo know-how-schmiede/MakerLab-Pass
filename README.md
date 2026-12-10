@@ -4,9 +4,15 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.6.3** · **Status: persistent enrollment stations implemented locally; hardware acceptance pending; email tests deferred**
+**Version: 0.6.4** · **Status: persistent enrollment stations implemented locally; hardware acceptance pending; email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
+
+Version **0.6.4** shows a clear terminal instruction when a known active card belongs to an account that still requires its initial password change: sign in to the MakerLab Pass portal and change the initial password. No identity or training is shown before completion. Update both the backend and desktop app for this instruction; schema remains 0022. The user identified this missing step as the cause of the reported card display issue.
+
+Version **0.6.4** also adds confirmed deletion of card assignments, followed by a full fresh scan/registration of the same card. A separate permission controls deletion; old sessions and scans are invalidated while visits and training records remain. Migration **0022** prevents deleted card numbers from being reused. Account pages explain incomplete setup or required initial-password changes that prevent terminal display. See the [deletion workflow and checks](docu/NFC-und-Anwesenheit.md#kartenzuordnung-löschen-und-neu-registrieren-064).
+
+Version **0.6.4** replaces the old reader pairing page with **Enrollment stations**: select an account and an available station, then confirm and start the scan from that account. The old pairing code, machine API and CLI enrollment agent are removed. Migration **0021** removes only their short-lived data; saved cards, station credentials and desktop app 0.6.3 remain compatible. The user confirmed 0.6.3 functionality. See the [new workflow and checks](docu/NFC-und-Anwesenheit.md#erfassungsstationen-statt-readerkopplung-ab-064).
 
 Version **0.6.3** adds persistent enrollment stations. In the desktop settings, select **Display only**, **Enrollment only** or **Display and enrollment**. Enrollment-only mode requires only its own enrollment key and never requests personal display data. Select an available station from an account, start its exclusive 60-second scan, lift/place the card at that station, then review and explicitly save in the portal. A separate enrollment key never grants assignment rights; the existing display key stays valid. Jobs belong to the initiating portal session and current permissions. Reader errors, cancellation, expiry and revocation preserve card assignments. Backend and app 0.6.3 with migration **0020** are required. See the [station setup and acceptance checks](docu/NFC-und-Anwesenheit.md#dauerhaft-registrierte-erfassungsstation-ab-063).
 
@@ -164,7 +170,7 @@ The detailed project documents are maintained in German.
 | [Kiosk test terminal](docu/Kiosk-Testterminal.md) | Separate Debian LXC with Chromium, Openbox, an always-on virtual screen and Windows Remote Desktop; setup and acceptance checks |
 | [Design guide and templates](docu/Design-Guide.md) | MakerLab-inspired visual rules, three desktop design templates and a mobile example |
 | [Interface checks and earlier test states](docu/Oberflaechenpruefung.md) | Local browser checks, synthetic screenshots and historical runtime observations |
-| [Project version](version.py) | Central version source, currently `0.5.13` |
+| [Project version](version.py) | Central version source, currently `0.6.4` |
 | [License](LICENSE) | MIT license |
 
 ## Proposed technology

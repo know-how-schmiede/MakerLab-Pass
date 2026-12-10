@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.3 · **Stand:** 9. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.6.4 · **Stand:** 10. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
 
 ## NFC-Kartenzuordnung ab 0.5.21
 

@@ -9,7 +9,7 @@ sys.path[:0]=[str(Path(__file__).resolve().parents[1]),str(Path(__file__).resolv
 from sqlalchemy.orm import Session
 from test_kiosk_display import KioskDisplayTest
 from makerlab_pass.models import UserAccount,Person
-from tools.kiosk_reader import DisplayWorker,DisplayState,handler_for
+from tools.kiosk_reader import DisplayClient,DisplayWorker,DisplayState,handler_for
 from tools.nfc_errors import ReaderError
 
 CONTROL=Path('.local/terminal-display-preview.json')
@@ -42,12 +42,19 @@ def main():
                 if data.get('reader_error'):raise ReaderError('Synthetic reader unavailable')
                 return data.get('uid')
 
-        class Client:
-            def lookup(self,uid):
-                if control().get('network_error'):raise ConnectionError()
-                response=fixture.lookup(key,uid)
+        class Client(DisplayClient):
+            def __init__(self):
+                super().__init__({'http_test':True,'station_key':key,'portal_url':'http://127.0.0.1:8766'})
+
+            def call(self,endpoint,body):
+                data=control()
+                if data.get('network_error'):raise ConnectionError()
+                with Session(fixture.engine) as db:
+                    db.get(UserAccount,person_id).must_change_password=data.get('initial_password_required') is True
+                    db.commit()
+                response=fixture.lookup(key,body['uid'])
                 if response.status_code!=200:raise ValueError()
-                return response.json.get('name') if response.json['state']=='person' else None
+                return response.json
 
         state=DisplayState();worker=DisplayWorker(Backend(),'Synthetic reader',Client(),state)
         threading.Thread(target=worker.run,args=(stop,),daemon=True).start()

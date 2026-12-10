@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.3 · **Stand:** 9. Dezember 2026
+**Version:** 0.6.4 · **Stand:** 10. Dezember 2026
+
+## Stationsaufnahme 0.6.4
+
+Backendupdate migriert auf Schema 0021 und entfernt nur alte kurzlebige Readerkopplungen/-vorschauen. Karten und Stationsschlüssel erhalten; Desktop-App 0.6.3 bleibt kompatibel. Alte CLI-Aufnahme --enroll ist entfernt. Diagnose und mTLS-Scanweg bleiben verfügbar. [Neue Stationsübersicht](NFC-und-Anwesenheit.md#erfassungsstationen-statt-readerkopplung-ab-064).
 
 ## Ergänzung: bewusste Chatlöschung, Schema 0012
 

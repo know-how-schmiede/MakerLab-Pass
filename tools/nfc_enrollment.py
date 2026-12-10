@@ -2,13 +2,11 @@
 import ipaddress
 import json
 import ssl
-import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import build_opener, HTTPSHandler, HTTPRedirectHandler, Request
 
 from tools.nfc_errors import ReaderError
-from tools.nfc_reader import select_reader
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -52,55 +50,7 @@ class EnrollmentClient:
                         raise ReaderError('Ungueltige Reader-Antwort.')
                     return result
             except HTTPError:
-                raise ReaderError('Readerauftrag abgewiesen. Sitzung, Kopplung und Scanauftrag pruefen; bei Bedarf neu koppeln.') from None
+                raise ReaderError('Readerauftrag abgewiesen. Stationsschluessel, aktive Station und Scanauftrag pruefen.') from None
             except (OSError, URLError, ValueError):
                 if attempt:
                     raise ConnectionError('Portal nicht erreichbar; keine Zuordnung bestaetigt.') from None
-
-    def pair(self, name):
-        response = self.call('/api/nfc-reader/pair', {'name': name})
-        self.token = response['token']
-        return response['code']
-
-
-def run_enrollment(backend, name, client, report=print, *, sleep=time.sleep, clock=time.monotonic):
-    code = client.pair(name)
-    report(f'Reader-Code: {code} (5 Minuten gueltig). Unter NFC-Karten verwalten / Reader verbinden eingeben.')
-    report('Karten nur nach gestartetem Scanauftrag auflegen. Beenden mit Strg+C.')
-    last_uid, job_id, last_poll, state = None, None, float('-inf'), None
-    while True:
-        if clock() - last_poll >= 1:
-            last_poll = clock()
-            try:
-                response = client.call('/api/nfc-reader/poll', {})
-                job_id = response.get('job_id')
-                status = 'Scanauftrag bereit: Karte auflegen.' if job_id else (
-                    'Verbunden. Scan im Benutzerkonto starten.' if response['paired'] else 'Warte auf Kopplung im Portal.')
-                if status != state:
-                    report(status)
-                    state = status
-            except ConnectionError:
-                job_id = None
-                if state != 'offline':
-                    report('Portal nicht erreichbar. Kein Scan wird zwischengespeichert.')
-                    state = 'offline'
-        try:
-            uid = backend.read(select_reader(backend.readers(), name))
-        except ReaderError as error:
-            if state != str(error):
-                report(str(error))
-                state = str(error)
-        else:
-            if uid is None:
-                last_uid = None
-            elif uid != last_uid:
-                last_uid = uid
-                if job_id:
-                    current_job, job_id = job_id, None
-                    try:
-                        client.call('/api/nfc-reader/capture', {'job_id': current_job, 'uid': uid})
-                    except (ConnectionError, ReaderError):
-                        report('Scan nicht bestaetigt. Karte abheben und einen aktuellen Scanauftrag pruefen. Keine Warteschlange.')
-                    else:
-                        report('Karte gelesen. Zuordnung im Benutzerkonto pruefen und ausdruecklich speichern.')
-        sleep(0.25)

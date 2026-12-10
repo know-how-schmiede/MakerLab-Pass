@@ -49,6 +49,7 @@ PERMISSIONS = (
     Permission("activities.manage", "Manage activity requirements and usage modes", ADMINS),
     Permission("expiry.view", "View participant expiry overview", STAFF, requires=("accounts.read_participants",)),
     Permission("nfc.manage", "Assign, block and transfer NFC cards", ADMINS, requires=("accounts.read_participants",)),
+    Permission("nfc.delete", "Delete NFC card assignments", ADMINS, requires=("nfc.manage",)),
     Permission("stations.manage", "Manage stations and client certificates", fixed="system"),
     Permission("terminal.login", "Sign in to the restricted staff terminal", STAFF, requires=("accounts.read_participants",)),
     Permission("attendance.own", "View own attendance records", fixed="all"),

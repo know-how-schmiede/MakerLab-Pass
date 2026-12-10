@@ -1,1 +1,2 @@
-<section class="form-card"><h1>Card unavailable.</h1><p>This card is unknown, blocked or belongs to an unavailable account. Contact the team.</p></section>
+{% if initial_password_required %}<section class="form-card" role="status"><h1>Anmeldung im Portal erforderlich</h1><p>Bitte zuerst im MakerLab-Pass-Portal anmelden und das Startpasswort ändern.</p></section>
+{% else %}<section class="form-card"><h1>Card unavailable.</h1><p>This card is unknown, blocked or belongs to an unavailable account. Contact the team.</p></section>{% endif %}

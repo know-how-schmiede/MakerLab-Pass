@@ -10,7 +10,7 @@ import test_nfc_enrollment as enrollment
 UID=enrollment.UID
 from makerlab_pass import create_app
 from makerlab_pass.models import AuditEvent, SystemSetting
-from makerlab_pass.nfc_models import NfcReaderLink, NfcEnrollment
+from makerlab_pass.nfc_models import EnrollmentCredential, NfcEnrollment
 from tools.nfc_enrollment import EnrollmentClient
 from tools.nfc_reader import ReaderError
 
@@ -29,7 +29,7 @@ class NfcHttpTest(TestCase):
     def device_call(self, path, body=None, token=None, **extra):
         return enrollment.NfcEnrollmentTest.device_call(self,path,body,token,**{'X-MakerLab-HTTP-Test':'1',**extra})
 
-    pair=enrollment.NfcEnrollmentTest.pair
+    connect_station=enrollment.NfcEnrollmentTest.connect_station
     capture=enrollment.NfcEnrollmentTest.capture
 
     def configure(self, enabled=True, revision='0', **extra):
@@ -41,11 +41,11 @@ class NfcHttpTest(TestCase):
 
     def test_default_off_then_complete_private_http_enrollment_without_certificate(self):
         self.lan(); self.login(); target=self.add_account()
-        self.assertEqual(self.device_call('pair',{'name':'HTTP test reader'}).status_code,403)
+        self.assertEqual(self.device_call('status',{}).status_code,403)
         self.assertEqual(self.configure().status_code,302)
         page=self.client.get(f'/admin/accounts/{target}/cards')
-        self.assertIn('HTTP reader test mode is active',page.text)
-        token=self.pair(); location=self.start(target)
+        self.assertIn('Private HTTP test mode is active',page.text)
+        token=self.connect_station(); location=self.start(target)
         self.assertEqual(self.capture(token,location).status_code,200)
         self.assertIn(UID,self.client.get(location).text)
         self.assertEqual(self.save(location).status_code,302)
@@ -53,18 +53,18 @@ class NfcHttpTest(TestCase):
 
     def test_off_switch_revokes_links_and_pending_preview_preserves_saved_card(self):
         self.lan(); self.login(); self.configure(); target=self.add_account(); old=self.card(target)
-        token=self.pair(); location=self.start(target,mode='replace',replace_tag_id=str(old))
+        token=self.connect_station(); location=self.start(target,mode='replace',replace_tag_id=str(old))
         self.capture(token,location,'11223344')
         self.assertEqual(self.configure(False,'1').status_code,302)
         self.assertEqual(self.device_call('poll',token=token).status_code,403)
         self.assertEqual(self.active(target),[old])
         with Session(self.engine) as db:
-            self.assertIsNone(db.scalar(select(NfcReaderLink)))
-            self.assertIsNone(db.scalar(select(NfcEnrollment)))
+            self.assertIsNone(db.scalar(select(EnrollmentCredential)))
+            self.assertTrue(all(job.uid_ciphertext is None and job.state == 'cancelled' for job in db.scalars(select(NfcEnrollment))))
 
     def test_opt_in_required_on_both_backend_and_reader_client(self):
         self.lan(); self.login(); self.configure()
-        response=enrollment.NfcEnrollmentTest.device_call(self,'pair',{'name':'old reader'})
+        response=enrollment.NfcEnrollmentTest.device_call(self,'status',{})
         self.assertEqual(response.status_code,403)
         for origin in ('http://10.1.2.3:8080','http://172.20.1.2:8080','http://192.168.1.167:8080'):
             with self.assertRaises(ReaderError):EnrollmentClient(origin)
@@ -80,7 +80,8 @@ class NfcHttpTest(TestCase):
             self.app.config['MAKERLAB_CONFIG'].update(mode=mode,public_url=origin)
             self.assertEqual(self.configure().status_code,400)
         self.app.config['MAKERLAB_CONFIG'].update(mode='production',public_url='https://portal.example.edu')
-        self.assertEqual(enrollment.NfcEnrollmentTest.device_call(self,'pair',{'name':'HTTPS reader'}).status_code,200)
+        token = self.connect_station()
+        self.assertEqual(self.device_call('poll', token=token).status_code, 200)
 
     def test_settings_require_system_admin_csrf_and_current_revision(self):
         self.lan(); self.login(self.add_account('admin'))
@@ -93,7 +94,7 @@ class NfcHttpTest(TestCase):
         self.assertEqual(self.post('/admin/settings/nfc-reader-http-test',{'revision':'1','enabled':'invalid'}).status_code,400)
 
     def test_setting_survives_new_app_and_unchanged_save_preserves_pair(self):
-        self.lan(); self.login(); self.configure(); token=self.pair()
+        self.lan(); self.login(); self.configure(); token=self.connect_station()
         self.assertEqual(self.configure(True,'1').status_code,302)
         self.assertEqual(self.device_call('poll',token=token).status_code,200)
         app=create_app(self.config_file)
@@ -104,7 +105,7 @@ class NfcHttpTest(TestCase):
             app.extensions['makerlab_engine'].dispose()
 
     def test_failed_audit_rolls_back_switch_and_reader_revocation(self):
-        self.lan(); self.login(); self.configure(); token=self.pair()
+        self.lan(); self.login(); self.configure(); token=self.connect_station()
         with patch('makerlab_pass.nfc_cards.audit',side_effect=OperationalError('synthetic',{},Exception())):
             self.assertEqual(self.configure(False,'1').status_code,503)
         self.assertEqual(self.device_call('poll',token=token).status_code,200)

@@ -2,9 +2,81 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Installation](Installation-und-Updates.md) · [Betrieb](Betrieb.md) · [Kiosk](Kiosk-Testterminal.md) · [E-Mail und Zertifikate](E-Mail-und-Zertifikate.md)
 
-**Version:** 0.6.3 · **Stand:** 9. Dezember 2026
+**Version:** 0.6.4 · **Stand:** 10. Dezember 2026
 
 0.5.0 ergänzt NFC-Kartenzuordnung, Stationszertifikate, eine getrennte Terminalanwendung, explizite Anwesenheitsbuchungen und geschützte Besuchsauswertungen. Die folgenden Aufnahmen verwenden ausschließlich synthetische Personen und Testkarten. Die Browser-Testumgebung setzt eine synthetische Geräteidentität; echte mTLS-Handshakes werden separat mit einer lokalen Test-CA geprüft. Eine produktive LXC-/NGINX-/Reader-Abnahme ist damit nicht erfolgt.
+
+## Terminalhinweis zum Erstpasswortwechsel (0.6.4)
+
+Der Nutzer hat am 10. Dezember 2026 die Ursache der zuvor nicht angezeigten Karte gefunden: **erste Anmeldung und Änderung des Startpassworts waren noch nicht erfolgt**. Dafür ist kein Löschen oder erneutes Zuordnen der Karte erforderlich. Die separate Löschfunktion bleibt verfügbar.
+
+Bei einer bekannten aktiven Karte eines aktiven, eingerichteten Kontos mit ausstehendem Erstpasswortwechsel zeigt das Terminal jetzt:
+
+> Bitte zuerst im MakerLab-Pass-Portal anmelden und das Startpasswort ändern.
+
+Der Hinweis erscheint ohne Namen, E-Mail, Einweisungen oder sonstige Kontodaten. Unbekannte/gesperrte Karten sowie gesperrte oder unvollständig eingerichtete Konten erhalten weiterhin die bisherige neutrale Anzeige. Während eines Aufnahmeauftrags bleibt die normale Personen-/Hinweisanzeige pausiert. In der reinen Kartenaufnahme wird kein Personenstatus abgefragt.
+
+Nach dem Passwortwechsel erscheint bei weiter aufliegender Karte mit der nächsten gültigen Abfrage die normale Personenanzeige. Abheben, Kartenwechsel, Reader-/Netzfehler, Ablauf der kurzen Anzeigefrist oder Stationssperre entfernen auch den Hinweis. Die Meldung ersetzt keine Anmeldung und erlaubt keine Anwesenheitsbuchung oder Terminal-Sitzung vor dem vorgeschriebenen Passwortwechsel.
+
+**Aktuelles Backend und Desktop-App 0.6.4 gemeinsam aktualisieren**, damit der neue Hinweis angezeigt wird. Eine ältere App bleibt bei dieser Antwort beim Logo; normale freigegebene Karten funktionieren weiterhin. Für den lokalen Kiosk auch dessen Anzeige-/Readerdateien aktualisieren. Der getrennte mTLS-Terminalweg zeigt dieselbe verständliche Meldung, ohne seine Anmelderegeln zu ändern. Schema bleibt **0022**, vorhandene Karten und Schlüssel bleiben nutzbar.
+
+![Native Desktop-Anzeige bei ausstehendem Erstpasswortwechsel](screenshots/desktop-terminal-erstpasswort.png)
+
+![Lokaler Kiosk auf Mobilbreite mit demselben Hinweis](screenshots/terminal-live-erstpasswort-mobil.png)
+
+Prüfplan: Hinweis nur für passende aktive Karte/Konto, keine Identitäts-/Nachweisdaten, unbekannte/gesperrte Fälle neutral, Passwortwechsel → normale Anzeige, Abheben/Wechsel/Frist/Netzfehler → Hinweis weg; mTLS-Buchung/Anmeldung weiterhin gesperrt. Desktop-/Mobilbrowser und native GUI mit synthetischen Daten prüfen. Nutzerursache bestätigt; konkrete neue Meldung auf dem Zielterminal nach Aktualisierung noch offen.
+
+## Kartenzuordnung löschen und neu registrieren (0.6.4)
+
+Im Benutzerkonto unter **NFC-Karten → Zugewiesene Karten → Kartenzuordnung löschen** öffnen. Derselbe Link steht im zentralen Kartenregister an jeder zulässigen Karte. Die Bestätigungsseite nennt Person, interne Kartennummer, Bezeichnung und Auswirkungen. **Ich bestätige das Löschen …** anhaken und **Kartenzuordnung löschen** wählen. Abbrechen oder bloßes Öffnen der Seite verändert nichts.
+
+Danach ist die Zuordnung einschließlich ihres Kartenprüfwerts entfernt. Die Karte muss über einen **neuen Stationsscan** erneut gelesen, geprüft und ausdrücklich gespeichert werden. Das geht auch für dieselbe physische Karte, beim bisherigen oder einem anderen berechtigt verwalteten Konto; die normalen Kartenlimits gelten weiterhin. Alte Scanvorschauen können die gelöschte Zuordnung nicht wiederherstellen. Neue Zuordnungen erhalten eine neue interne Kartennummer; alte Formulare treffen keine später registrierte Karte.
+
+Löschen beendet Terminal-Sitzungen dieser Karte, macht aktuelle Terminal-Scans unbrauchbar und bricht betroffene offene Aufnahmeaufträge ab. Bestehende Besuche, Einweisungen, Nachweise und Auditdaten bleiben erhalten. Es wird nichts auf den NFC-Chip geschrieben. Das Löschen einer Zuordnung behebt keine unvollständige Kontoeinrichtung oder Hardwareprobleme.
+
+**Berechtigungen:** Eigenes Matrixrecht **NFC-Kartenzuordnungen löschen** (`nfc.delete`), abhängig von **NFC-Karten zuweisen, sperren und übertragen** und dem jeweiligen Kontensichtbereich. System-Admins besitzen es; bei noch nicht gespeicherter Matrix gilt es als Admin-Startwert. In bereits gespeicherten Matrizen beginnt das neue Recht ausgeschaltet und muss unter Einstellungen → Berechtigungen gezielt erteilt werden. Formulare und direkte Aufrufe prüfen dieselben Rechte; geschützte Konten bleiben geschützt.
+
+**Terminalanzeige prüfen:** Bei nicht aktivem Konto, offenem Erstpasswortwechsel oder unvollständiger Kontoeinrichtung zeigt die Kartenübersicht jetzt den konkreten Hinweis für alle Karten dieses Kontos. Gesperrte Karten müssen ausdrücklich aktiviert werden. In einem laufenden Aufnahmeauftrag pausiert die Personenanzeige weiterhin bis Abschluss/Abbruch/Ablauf. Wenn eine bereits diesem Konto zugeordnete Karte erneut gescannt wird, erklärt die Fehlermeldung jetzt den Weg zurück zu Zugewiesene Karten zum Aktivieren oder Löschen und Neuregistrieren. Der Nutzer hat den ausstehenden Erstpasswortwechsel inzwischen als Ursache bestätigt; der neue Terminalhinweis ist oben beschrieben.
+
+Die Löschfunktion ergänzt den noch laufenden Stand **0.6.4**. Backendupdate benötigt jetzt **Schema 0022**, das Kartennummern nach Löschung nicht wiederverwendet. Bestehende Karten, Stationen und Schlüssel behalten ihre Werte; Desktop-App ab 0.6.3 bleibt kompatibel. Keine neue Desktop-App oder Schlüsselvergabe allein für die Web-Löschfunktion nötig.
+
+### Prüfplan Kartenlöschung
+
+![Bestätigung der Kartenlöschung mit synthetischem Konto](screenshots/enrollment-064-loeschen-desktop.png)
+
+![Dieselbe Testkarte nach kompletter Neuregistrierung mit neuer Kartennummer](screenshots/enrollment-064-neu-registriert-mobil.png)
+
+![Kontohinweis zum erforderlichen Erstpasswortwechsel](screenshots/enrollment-064-kontohinweis-desktop.png)
+
+- Öffnen und Abbrechen ohne Änderung; CSRF, ausdrückliche Bestätigung, aktuelle Revision und Kontosichtbereich verlangen.
+- Neues Recht in alter Matrix aus; Erteilen/Entziehen und direkte Aufrufe, geschützte Konten und Audit-Rollback prüfen.
+- Live-Sitzungen/Scans und ausstehende/gespeicherte Aufnahmeverweise bereinigen; Besuch erhalten. Dieselbe UID nur mit neuem Scan und Speicherbestätigung erneut registrieren. Terminalanzeige wechselt nach Löschen zu Logo und nach neuer gültiger Zuordnung wieder zur Person.
+- Gleichzeitiges Löschen führt nur einmal zur Änderung; alte Kartennummern/-formulare treffen keine neuen Zuordnungen. Befüllte Migration 0021 → 0022 erhält vorhandene Werte/Verweise und verhindert Nummernwiederverwendung auch nach leerer Kartentabelle.
+- Desktop-/Mobilbrowser mit synthetischen Konten, Löschbestätigung, Ergebnis, kompletter Neuregistrierung und Kontohinweis. Konkrete Nutzerkarte und neue Löschoberfläche im echten Betrieb bleiben nach Backendupdate offen.
+
+## Erfassungsstationen statt Readerkopplung ab 0.6.4
+
+Der Nutzer bestätigt am 10. Dezember 2026 die Funktion von 0.6.3 einschließlich der angebotenen Modusauswahl. Diese allgemeine Nutzerabnahme bleibt erhalten; konkrete Plattform, Revisions-/Schemaausgabe und einzelne Mehrstations-/Schlüsselbund-/Autostartfälle wurden nicht gesondert benannt.
+
+Die bisherige Seite **NFC-Karten verwalten → Reader verbinden** ist durch **Erfassungsstationen** ersetzt. Unter derselben Adresse `/admin/nfc-reader` erscheinen die dauerhaft registrierten Stationen mit **Verfügbar**, **Belegt** oder **Nicht erreichbar**. Benutzerkonto und freie Station auswählen und **Weiter zum Kartenscan im Konto** wählen. Das Konto öffnet sich mit der vorausgewählten Station; erst dort Ergänzen/Ersetzen bestätigen und den Scan starten. Das Öffnen der Seite reserviert keinen Reader und ändert keine Karten. Person/Karte prüfen und ausdrücklich speichern bleibt erforderlich.
+
+**Der alte Modus ist entfernt:** kein Kopplungscode, keine sitzungsbezogene Readerkopplung, kein alter Scanweg im Konto und keine `/api/nfc-reader/pair|poll|capture`-Endpunkte. `tools/nfc_reader.py --enroll` sowie dessen Portaloptionen sind entfernt. Die PC/SC-Diagnose und der getrennte mTLS-Terminalweg bleiben verfügbar; Kartenaufnahme erfolgt über die Desktop-App mit eigenem Aufnahmeschlüssel. Die gemeinsame geschützte HTTP-Transportschicht bleibt für Stations-/Anzeigezugriffe erhalten.
+
+Das Backendupdate auf **0.6.4 / Schema 0021** löscht ausschließlich alte kurzlebige Kopplungen und deren Scanvorschauen und entfernt die alte Link-Tabelle/Spalte. Konten, gespeicherte Karten, Besuche, Anzeige-/Aufnahmeschlüssel und gültige Stationsaufträge bleiben erhalten. Vorhandene Desktop-App 0.6.3 ist mit dem neuen Backend weiter nutzbar; kein neuer Schlüssel nur wegen dieses Updates erforderlich. Neue Pakete tragen Version 0.6.4.
+
+### Prüfplan 0.6.4
+
+![Neue Stationsübersicht mit synthetischen Konten und Stationen](screenshots/enrollment-064-uebersicht-desktop.png)
+
+![Stationsübersicht auf Mobilbreite](screenshots/enrollment-064-uebersicht-mobil.png)
+
+![Im Benutzerkonto vorausgewählte Station vor der Scanbestätigung](screenshots/enrollment-064-auswahl-desktop.png)
+
+- Stationsübersicht mit leerer Liste, verfügbaren/belegten/offline Stationen; Konto-/Stationsauswahl führt zur richtigen vorausgewählten Station, ohne bereits einen Auftrag anzulegen.
+- Kontensichtbereich und NFC-Matrixrecht auch bei direkten Aufrufen; Einrichtung nur mit Stationsverwaltungsrecht. Ohne Stations-ID kein alter Fallback. Alte POST-Kopplung ist nicht verfügbar (405), entfernte Maschinenendpunkte sind 404.
+- Vollständige Aufnahme mit ausdrücklicher Ergänzungs-/Ersatzbestätigung; Kartenlimits und Speichern, Fehler, parallele Reservierung und Abbruch bleiben geprüft.
+- Befülltes Upgrade 0020 → 0021 erhält Stationen, Konten, Sitzung, Karten, Stationsschlüssel und verschlüsselte Stationsvorschau; alte Kopplung/Vorschau werden entfernt. Wiederholung und Fremdschlüssel prüfen.
+- Desktop-/Mobilbrowser, deutsche Beschriftungen, Tastatur-/Formularbedienung und neue Versionsanzeige lokal prüfen. Neue 0.6.4-Webübersicht im echten Betrieb bleibt nach Backendupdate zu bestätigen; bestätigte 0.6.3-Funktion nicht erneut pauschal abnehmen lassen.
 
 ## Dauerhaft registrierte Erfassungsstation ab 0.6.3
 
@@ -16,11 +88,11 @@ Die Desktop-App bietet unter **F10 → Betriebsmodus** drei auswählbare Betrieb
 | Nur Kartenaufnahme | Aufnahmeschlüssel | Aufträge aus dem Portal, Logo und Aufnahmehinweise; keine Abfrage oder Anzeige persönlicher Daten |
 | Anzeige und Kartenaufnahme | Beide Schlüssel derselben Station | Normalerweise Personenanzeige, während eines Auftrags Kartenaufnahme |
 
-Nur die zum Modus gehörenden Schlüsselfelder sind aktiv und erforderlich. **Verbindung prüfen** verwendet die zugehörigen Dienste; im kombinierten Modus müssen beide Schlüssel dieselbe Station identifizieren. Die Auswahl wird ohne Schlüssel im Einstellungs-JSON gespeichert. Alte Konfigurationen ohne Modus bleiben reine Anzeige, bisheriges `enrollment_enabled=true` wird beim Laden zu kombiniertem Betrieb übernommen. Speichern schreibt anschließend den ausgewählten Modus. Kein neuer Backendstand oder weiteres Schema über 0.6.3/0020 hinaus erforderlich.
+Nur die zum Modus gehörenden Schlüsselfelder sind aktiv und erforderlich. **Verbindung prüfen** verwendet die zugehörigen Dienste; im kombinierten Modus müssen beide Schlüssel dieselbe Station identifizieren. Die Auswahl wird ohne Schlüssel im Einstellungs-JSON gespeichert. Alte Konfigurationen ohne Modus bleiben reine Anzeige, bisheriges `enrollment_enabled=true` wird beim Laden zu kombiniertem Betrieb übernommen. Speichern schreibt anschließend den ausgewählten Modus. Kein neuer Backendstand oder weiteres Schema über 0.6.4/0021 hinaus erforderlich.
 
 Ein PC, eine Station und ein ausdrücklich gewählter Reader gehören zusammen. Keine zusätzliche Stations-Weboberfläche oder eingehende Verbindung erforderlich.
 
-1. Backend und Desktop-App auf **0.6.3** aktualisieren; das reguläre Backendupdate migriert auf **Schema 0020**. Vorhandene Konten, Karten, Besuche, Anzeigeschlüssel und vorübergehende Readerkopplungen bleiben erhalten.
+1. Backend auf **0.6.4** aktualisieren; das reguläre Backendupdate migriert auf **Schema 0021**. Vorhandene Konten, Karten, Besuche und Stationsschlüssel bleiben erhalten. Alte kurzlebige Readerkopplungen werden entfernt. Desktop-App ab 0.6.3 bleibt kompatibel; aktuelle Pakete tragen 0.6.4.
 2. Als System-Admin **Einstellungen → Stationen → Dauerhafte Kartenaufnahme** öffnen. Für die bestehende aktive Station einen **Aufnahmeschlüssel** erzeugen. Er wird einmal angezeigt, ist 90 Tage gültig und serverseitig nur als Hash gespeichert. Erneutes Erzeugen ersetzt diesen Aufnahmeschlüssel und beendet offene Aufträge; der bestehende Anzeigeschlüssel bleibt erhalten.
 3. In der Desktop-App F10 öffnen und unter **Betriebsmodus** entweder **Nur Kartenaufnahme** oder **Anzeige und Kartenaufnahme** wählen. Den Aufnahmeschlüssel einfügen; für den kombinierten Modus zusätzlich den Anzeigeschlüssel derselben Station verwenden. **Verbindung prüfen**, danach **Speichern und starten**. Beide Schlüssel ausschließlich im Betriebssystem-Schlüsselbund oder nur für diese Sitzung; keine Klartextablage. Der bisher bestätigte private HTTP-Testbetrieb bleibt verwendbar.
 4. Im Portal ein Benutzerkonto öffnen und **NFC-Karten → Registrierte Erfassungsstation** wählen. Nur erreichbare, bereite und freie Stationen sind auswählbar. Bei bestehenden Karten Ergänzen/Ersetzen und die vorhandene Sicherheitsbestätigung verwenden. **Stationsscan starten** reserviert genau diese Station exklusiv für diese Portalsitzung und höchstens **60 Sekunden einschließlich Prüfen/Speichern**.
@@ -29,7 +101,7 @@ Ein PC, eine Station und ein ausdrücklich gewählter Reader gehören zusammen. 
 
 **Abbruch und Fehler:** Abbrechen, Zeitablauf, beendete/abgelaufene Portalsitzung, Rechteentzug, Stationsdeaktivierung oder Widerruf/Ersetzen des Aufnahmeschlüssels geben die Reservierung frei, ohne Karten zu ändern. Meldet die App einen Readerfehler, wird der Auftrag beendet; nach mehr als **10 Sekunden ohne Readerbereitschaftsmeldung** wird er beim nächsten Backendzugriff verworfen. Die App pollt ungefähr einmal pro Sekunde. Eine verlorene Speicherantwort ist kein Nachweis eines Abbruchs: aktuelle Kartenliste prüfen; wiederholtes Speichern desselben erfolgreich abgeschlossenen Auftrags bleibt idempotent. Veraltete oder fremde Aufträge werden abgewiesen. Die Anzeige kehrt nach dem Ende des Auftrags zurück.
 
-Die kurzzeitig verschlüsselte UID wird bei Speichern, Abbruch oder Bereinigung entfernt; Browser löscht die Vorschau bei Ablauf/Verbindungsfehler. Geräte-Polling verlängert keine Portalanmeldung. Alle Kontoaktionen prüfen weiterhin **nfc.manage**, Kontensichtbereich und CSRF; Schlüsselverwaltung verwendet **stations.manage**. Der Anzeigeschlüssel kann keine Aufnahme auslösen, der Aufnahmeschlüssel keine Kartenzuordnung speichern. Vorübergehende sitzungsbezogene Readerkopplung bleibt separat verfügbar.
+Die kurzzeitig verschlüsselte UID wird bei Speichern, Abbruch oder Bereinigung entfernt; Browser löscht die Vorschau bei Ablauf/Verbindungsfehler. Geräte-Polling verlängert keine Portalanmeldung. Alle Kontoaktionen prüfen weiterhin **nfc.manage**, Kontensichtbereich und CSRF; Schlüsselverwaltung verwendet **stations.manage**. Der Anzeigeschlüssel kann keine Aufnahme auslösen, der Aufnahmeschlüssel keine Kartenzuordnung speichern. Vorübergehende sitzungsbezogene Readerkopplung ist seit 0.6.4 entfernt.
 
 ### Prüfplan 0.6.3
 
@@ -99,34 +171,9 @@ Nach dem Lesen zeigt der Bestätigungsdialog die vollständige UID vorübergehen
 
 Das dauerhafte Kartenregister enthält weiterhin nur den HMAC-Prüfwert. Für die mehrprozessfähige Scanvorschau wird die UID kurzzeitig zweckgetrennt verschlüsselt im Auftrag abgelegt; nach Speichern/Abbruch entfernt und bei Zugriff nach Ablauf bereinigt. Abgelaufene Vorschauen sind nicht mehr abrufbar. Beim Ende der zugehörigen Anmeldung entfernt ein Fremdschlüssel Readerkopplung und Aufträge. UID, Reader-Bearer und Kopplungscode erscheinen weder in URLs noch Auditdaten. Der Kopplungscode erscheint im lokalen Readerfenster und bei seiner bewussten Eingabe. Bei Offlinefehlern entfernt der Browser UID und Speicherformular; bei Rückkehr über den Browser-Verlauf lädt er den aktuellen Zustand neu. Eine spätere, gesondert beschlossene Speicherung vollständiger UIDs könnte diese bei normalen Besuchsscans nacherfassen; sie ist in 0.5.21 nicht aktiviert.
 
-### Reader für die Verwaltungszuordnung verbinden
+### Erfassungsstation für die Verwaltungszuordnung verwenden
 
-Die Kopplung gehört zur **Arbeitsplatzverwaltung**, getrennt von der mTLS-Terminalstation für Anwesenheitsbuchungen. Sie benötigt das bestehende NFC-Verwaltungsrecht und den jeweiligen Kontozugriff. Der Nutzer legt für den ersten Testbetrieb ausdrücklich **HTTP ohne Zertifikat** fest. Dafür unter **Einstellungen → Allgemein → NFC-Reader im HTTP-Testbetrieb** als System-Admin **NFC-Reader im HTTP-Testbetrieb zulassen** aktivieren und speichern. Danach den Reader mit `--http-test` starten. Ein Zertifikat ist für diesen Test nicht erforderlich. Der Schalter beginnt ausgeschaltet und gilt im vorhandenen `homeoffice`-Modus für explizite private IPv4-Adressen (10/8, 172.16/12, 192.168/16 oder Loopback); öffentliche Adressen und Hostnamen werden nicht als HTTP-Testziel akzeptiert.
-
-![HTTP-Testbetrieb im Backend eingeschaltet, synthetische Testumgebung](screenshots/nfc-enroll-http-on-desktop.png)
-
-Für die bisher im Projekt bestätigte Testadresse im PowerShell-Projektverzeichnis, nach Aktualisierung von Server und Readercheckout auf den korrigierten Stand 0.5.21:
-
-```powershell
-.\.venv\Scripts\python.exe tools/nfc_reader.py --enroll --http-test --portal-url http://192.168.1.167:8080 --reader "Generic Contactless Card Reader 0"
-```
-
-Die Adresse ist der dokumentierte Homeoffice-Testserver dieses Projekts; bei abweichender Installation die tatsächlich eingerichtete private IPv4-Adresse verwenden. Auch der kontaktlose Readername muss der lokalen Auflistung entsprechen. Das Readerprogramm sendet bei dieser Startoption zusätzlich die ausdrückliche HTTP-Testkennzeichnung. Serverfreigabe und Readeroption müssen beide passen. Nach dem Start den Code wie unten beschrieben im Backend eingeben und die Karte im Konto zuordnen.
-
-Änderungen am HTTP-Schalter benötigen `settings.system`, CSRF und den aktuellen Einstellungsstand. Sie werden mit Audit gespeichert und trennen bestehende Readerkopplungen samt offenen Scanaufträgen; gespeicherte Karten bleiben erhalten. Unverändertes Speichern trennt nichts. Beim späteren Wechsel zu HTTPS den Testschalter ausschalten, Reader neu koppeln und `--http-test` aus dem Aufruf entfernen. Der Produktionsmodus erhält keine HTTP-Freigabe. Schema bleibt 0018; die Einstellung liegt in der vorhandenen `system_settings`-Tabelle. Ein isolierter Loopback-Fixturetest ist weiterhin separat über `--local-test` möglich.
-
-Auf dem Windows-PC NFC Tools schließen und den Reader starten. Für den späteren HTTPS-Betrieb den folgenden Platzhalter durch den tatsächlich eingerichteten Portal-HTTPS-Ursprung ersetzen; es ist keine bestätigte Betriebsadresse:
-
-```powershell
-.\.venv\Scripts\python.exe tools/nfc_reader.py --list-readers
-.\.venv\Scripts\python.exe tools/nfc_reader.py --enroll --portal-url https://portal.example.edu --reader "Generic Contactless Card Reader 0"
-```
-
-Bei eigener CA zusätzlich `--ca-bundle .local/portal-ca.pem` verwenden. Der exakte PC/SC-Name stammt aus der lokalen Auflistung. Das Readerprogramm zeigt einen fünf Minuten gültigen Code. In MakerPass **NFC-Karten verwalten → Reader verbinden** öffnen und den Code eingeben. Anschließend zurück ins gewünschte Benutzerkonto. Der Reader hält nur ausgehende Portalverbindungen; kein lokaler HTTP-Listener, keine allgemeine Portal-Anmeldung im Skript und kein Terminalbuchungszugriff. HTTP-Weiterleitungen werden nicht verfolgt.
-
-![Reader mit der Verwaltungssitzung gekoppelt, synthetischer Test](screenshots/nfc-enroll-reader-desktop.png)
-
-Die Kopplung gilt für genau diese Verwaltungssitzung, maximal eine Stunde und höchstens bis zum Sitzungsende. Polling verlängert keine Inaktivitätsgrenze. Nach Abmeldung oder Ablauf Reader neu starten und neu koppeln. Passwort-/Rechteentzug beendet die Nutzbarkeit ebenfalls. **Reader trennen** entfernt die Kopplung samt offenen Aufträgen. Der Reader übermittelt nur eine frisch erkannte Karte bei einem offenen Auftrag; Karten vor Auftragsbeginn werden nicht nachträglich eingespielt. Dauerauflage und unklare Netzwerkantworten lösen keine wiederholte oder spätere Zuordnung aus. Der Bestätigungsdialog bleibt zum Speichern erforderlich.
+Der bisherige Code-/Kopplungsablauf aus 0.5.21 ist seit 0.6.4 vollständig entfernt. Die aktuelle [Stationsübersicht und der Prüfplan](#erfassungsstationen-statt-readerkopplung-ab-064) beschreiben den Ersatz. Private HTTP-Testfreigabe bleibt unter Einstellungen → Allgemein erhalten; in der Desktop-App denselben Testbetrieb verwenden. Änderungen des Schalters widerrufen Stationsschlüssel und offene Vorschauen, gespeicherte Karten bleiben erhalten. Unverändertes Speichern erhält Stationen.
 
 ### Zentrale Kartenübersicht
 

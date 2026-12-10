@@ -6,6 +6,7 @@ from .models import Base, utc_now
 
 class NfcTag(Base):
     __tablename__ = "nfc_tags"
+    __table_args__ = {'sqlite_autoincrement': True}
     id: Mapped[int] = mapped_column(primary_key=True)
     person_id: Mapped[int] = mapped_column(ForeignKey("people.id"), index=True)
     uid_digest: Mapped[str] = mapped_column(String(64), unique=True)

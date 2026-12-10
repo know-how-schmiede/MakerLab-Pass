@@ -112,8 +112,10 @@ def kiosk_display_scan():
         return jsonify(state='idle',lease_seconds=3)
     tag=g.db.scalar(select(NfcTag).where(NfcTag.uid_digest==value,NfcTag.is_active.is_(True)))
     account=g.db.scalar(select(UserAccount).where(UserAccount.person_id==tag.person_id)) if tag else None
-    if not account or account.status!='active' or account.must_change_password or not account_setup_complete(account):
+    if not account or account.status!='active' or not account_setup_complete(account):
         return jsonify(state='idle',lease_seconds=3)
+    if account.must_change_password:
+        return jsonify(state='notice',code='initial_password_change_required',lease_seconds=3)
     person=g.db.get(Person,account.person_id)
     return jsonify(state='person',name=f'{person.first_name} {person.last_name}',
                    trainings=display_trainings(person.id),lease_seconds=3)

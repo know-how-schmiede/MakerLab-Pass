@@ -1,9 +1,17 @@
-{% extends 'accounts/base.html' %}{% block title %}{{ _("Connect reader") }}{% endblock %}{% block content %}
-<div class="account-heading"><p class="eyebrow">{{ _("NFC cards") }}</p><h1>{{ _("Connect reader") }}</h1><a href="{{ url_for('accounts.nfc_cards_overview') }}">{{ _("Manage NFC cards") }}</a></div>
-<section class="form-card">
+{% extends 'accounts/base.html' %}
+{% block title %}{{ _("Enrollment stations") }}{% endblock %}
+{% block content %}
+<div class="account-heading"><p class="eyebrow">{{ _("NFC cards") }}</p><h1>{{ _("Enrollment stations") }}</h1><a href="{{ url_for('accounts.nfc_cards_overview') }}">{{ _("Manage NFC cards") }}</a></div>
+<section class="form-card"><h2>{{ _("Scan with a registered station") }}</h2>
+<p>{{ _("Choose an account and an available station. Continue to the account to confirm adding or replacing a card, then start the scan and explicitly save the assignment.") }}</p>
 {% if not transport %}<p class="notice">{{ _("Use HTTPS or enable NFC reader HTTP test mode in Settings > General.") }}</p>{% endif %}
-{% if http_test_active %}<p class="notice">{{ _("HTTP reader test mode is active. Start the local reader with --http-test.") }}</p>{% endif %}
-{% if can('settings.system') %}<p><a href="{{ url_for('accounts.settings') }}#nfc-reader-test">{{ _("Configure reader test mode") }}</a></p>{% endif %}
-{% if reader %}<h2>{{ _("Connected reader") }}</h2><p>{{ reader.name }}</p><p>{{ _("The connection belongs to this signed-in session and expires after at most one hour. Reconnect after signing in again.") }}</p><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="disconnect"><button class="quiet">{{ _("Disconnect reader") }}</button></form>
-{% else %}<h2>{{ _("Pair your local reader") }}</h2><ol><li>{{ _("Start the local reader in enrollment mode using the setup guide.") }}</li><li>{{ _("Enter the pairing code shown by the reader. It is valid for five minutes.") }}</li><li>{{ _("Open the required account and choose Scan NFC card.") }}</li></ol><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="pair"><label>{{ _("Reader pairing code") }}<input name="code" maxlength="10" minlength="10" autocomplete="off" required></label><button class="button" {{ 'disabled' if not transport }}>{{ _("Connect reader") }}</button></form>{% endif %}
+{% if http_test_active %}<p class="notice">{{ _("Private HTTP test mode is active for enrollment stations.") }}</p>{% endif %}
+<form method="get"><div class="form-grid">
+<label>{{ _("Account") }}<select name="account_id" required><option value="">{{ _("Select an account") }}</option>{% for owner, person in owners %}<option value="{{ owner.id }}">{{ person.first_name }} {{ person.last_name }} · {{ owner.email_normalized }}</option>{% endfor %}</select></label>
+<label>{{ _("Enrollment station") }}<select name="station_id" required><option value="">{{ _("Select a station") }}</option>{% for station, state in enrollment_stations %}<option value="{{ station.id }}" {{ 'disabled' if state != 'ready' }}>{{ station.name }} · {{ _("Available") if state == 'ready' else (_("Busy") if state == 'busy' else _("Offline")) }}</option>{% endfor %}</select></label>
+</div><button class="button" {{ 'disabled' if not transport or not enrollment_stations }}>{{ _("Continue to account scan") }}</button></form></section>
+<section class="form-card"><h2>{{ _("Registered enrollment stations") }}</h2>
+<ul class="record-list">{% for station, state in enrollment_stations %}<li><strong>{{ station.name }}</strong><span>{{ _("Available") if state == 'ready' else (_("Busy") if state == 'busy' else _("Offline")) }}</span></li>{% else %}<li>{{ _("No enrollment station registered. Ask an administrator to configure one in Settings > Stations.") }}</li>{% endfor %}</ul>
+<p>{{ _("In the desktop app, select Enrollment only or Display and enrollment and enter the station's enrollment key. Scans are started from the account; no pairing code is needed.") }}</p>
+{% if can('stations.manage') %}<a href="{{ url_for('accounts.station_settings') }}">{{ _("Configure enrollment stations") }}</a>{% endif %}
 </section>{% endblock %}

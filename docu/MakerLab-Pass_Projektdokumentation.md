@@ -2,9 +2,13 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.6.3 · **Stand** 9. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.6.4 · **Stand** 10. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Erweiterung 0.6.4: Erfassungsstationen ersetzen alte Kopplung
+
+Die Nutzerbestätigung „das funktioniert“ vom 10. Dezember 2026 nimmt die 0.6.3-Funktion allgemein ab. Auf ausdrücklichen Folgeauftrag ersetzt die neue Stationsübersicht die Reader-verbinden-Seite: Konto und verfügbare Station wählen, im Konto vorausgewählte Station prüfen und Scan bewusst starten/speichern. Alte Codekopplung, Maschinen-API und CLI-Agent sind entfernt. Schema 0021 bereinigt deren kurzlebige Daten und erhält Karten sowie Stationsaufträge/-schlüssel. Vorhandene Desktop-App 0.6.3 bleibt kompatibel. [Bedienung und Prüfplan](NFC-und-Anwesenheit.md#erfassungsstationen-statt-readerkopplung-ab-064); neue Webübersicht im echten Betrieb noch offen.
 
 ## Erweiterung 0.6.3: kombinierte Erfassungsstation
 

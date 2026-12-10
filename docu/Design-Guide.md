@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.3 · **Stand:** 6. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.6.4 · **Stand:** 6. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
 
 ## Individuelle Admin-Lesungen ab 0.5.19
 

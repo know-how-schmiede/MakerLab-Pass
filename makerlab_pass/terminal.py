@@ -170,7 +170,12 @@ def poll():
         return jsonify(state="idle", html="", csrf=cookie["csrf"])
     account, person = scanned_account(scan)
     if not account:
-        return jsonify(state="unknown", html=render_template("terminal/unknown.html"), csrf=cookie["csrf"], expires_in=scan.expires_at-now())
+        tag = g.db.get(NfcTag, scan.tag_id) if scan.tag_id else None
+        owner = g.db.scalar(select(UserAccount).where(UserAccount.person_id == tag.person_id)) if tag and tag.is_active else None
+        initial_password_required = bool(owner and owner.status == 'active' and account_setup_complete(owner)
+                                        and owner.must_change_password)
+        return jsonify(state="unknown", html=render_template("terminal/unknown.html",
+            initial_password_required=initial_password_required), csrf=cookie["csrf"], expires_in=scan.expires_at-now())
     person, records, activities = target_data(account)
     can_login = allowed(g.permission_policy, account.role, "terminal.login")
     return jsonify(state="scan", html=render_template("terminal/scan.html", person=person, records=records,

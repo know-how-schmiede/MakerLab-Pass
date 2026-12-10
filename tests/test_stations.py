@@ -179,6 +179,20 @@ class StationTest(unittest.TestCase):
         with patch('makerlab_pass.terminal.now',return_value=__import__('time').time()+3):self.scan()
         self.assertEqual(self.get_terminal('/terminal/poll').json['state'],'unknown')
 
+    def test_first_password_instruction_does_not_allow_booking_or_reveal_person(self):
+        with Session(self.engine) as db:
+            db.get(UserAccount,self.participant).must_change_password=True;db.commit()
+        nonce=self.scan()
+        result=self.get_terminal('/terminal/poll').json
+        self.assertEqual(result['state'],'unknown')
+        self.assertIn('Bitte zuerst im MakerLab-Pass-Portal anmelden und das Startpasswort ändern.',result['html'])
+        self.assertNotIn('Synthetic User',result['html'])
+        self.assertEqual(self.direction(nonce,'in').status_code,403)
+        with Session(self.engine) as db:
+            self.assertIsNone(db.scalar(select(Visit)))
+            db.get(UserAccount,self.participant).must_change_password=False;db.commit()
+        self.assertEqual(self.get_terminal('/terminal/poll').json['state'],'scan')
+
     def test_password_required_role_revocation_and_idle_poll_does_not_extend_session(self):
         nonce=self.scan('05060708')
         self.post_terminal('/terminal/login',{'scan_nonce':nonce,'password':'wrong'})

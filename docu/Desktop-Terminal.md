@@ -2,11 +2,33 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [NFC](NFC-und-Anwesenheit.md) · [Kiosk-LXC](Kiosk-Testterminal.md)
 
-**Version:** 0.6.3 · **Stand:** 9. Dezember 2026
+**Version:** 0.6.4 · **Stand:** 10. Dezember 2026
 
 Die Python-/Qt-App läuft auf Windows und Linux mit grafischer Sitzung. Der PC/SC-Reader steckt direkt am jeweiligen Rechner. Bestehende Konten und Karten bleiben im MakerPass-Server. Ohne nutzbare Karte erscheint das freigegebene MakerPass-Logo. Bei bekannter Karte stehen links mittig der Name und darunter die aktuelle lokale Uhrzeit im Format **HH:mm**. Rechts folgen die **erfolgten Einweisungen mit grünem Haken**, darunter die **ausstehenden mit rotem Ausrufezeichen**. Abheben, unbekannte/gesperrte Karte und Verbindungsfehler entfernen Name und Einweisungen gemeinsam. Keine Anwesenheitsbuchung und keine dauerhafte UID-Speicherung. Die bisherige Terminal-LXC-Installation kann bestehen bleiben.
 
 Ab **0.6.1** gibt es zusätzlich ein eigenes [Zorin-OS-18.2-Paket mit DEB-Installation](ZorinOS-Terminal.md), gebaut auf Ubuntu 24.04. Das bestehende Ubuntu-26.04-Paket von 0.6.0 nicht für Zorin verwenden. **Für die neue Kartenaufnahme Backend und App auf 0.6.3 aktualisieren**, anschließend den separaten Aufnahmeschlüssel derselben Station ergänzen. Vorhandener Anzeigeschlüssel und Kartenzuordnungen bleiben erhalten.
+
+## Terminalhinweis zum Erstpasswortwechsel (0.6.4)
+
+Der Nutzer hat am 10. Dezember 2026 die Ursache der zuvor nicht angezeigten Karte gefunden: **erste Anmeldung und Änderung des Startpassworts waren noch nicht erfolgt**. Dafür ist kein Löschen oder erneutes Zuordnen der Karte erforderlich. Die separate Löschfunktion bleibt verfügbar.
+
+Bei einer bekannten aktiven Karte eines aktiven, eingerichteten Kontos mit ausstehendem Erstpasswortwechsel zeigt das Terminal jetzt:
+
+> Bitte zuerst im MakerLab-Pass-Portal anmelden und das Startpasswort ändern.
+
+Der Hinweis erscheint ohne Namen, E-Mail, Einweisungen oder sonstige Kontodaten. Unbekannte/gesperrte Karten sowie gesperrte oder unvollständig eingerichtete Konten erhalten weiterhin die bisherige neutrale Anzeige. Während eines Aufnahmeauftrags bleibt die normale Personen-/Hinweisanzeige pausiert. In der reinen Kartenaufnahme wird kein Personenstatus abgefragt.
+
+Nach dem Passwortwechsel erscheint bei weiter aufliegender Karte mit der nächsten gültigen Abfrage die normale Personenanzeige. Abheben, Kartenwechsel, Reader-/Netzfehler, Ablauf der kurzen Anzeigefrist oder Stationssperre entfernen auch den Hinweis. Die Meldung ersetzt keine Anmeldung und erlaubt keine Anwesenheitsbuchung oder Terminal-Sitzung vor dem vorgeschriebenen Passwortwechsel.
+
+**Aktuelles Backend und Desktop-App 0.6.4 gemeinsam aktualisieren**, damit der neue Hinweis angezeigt wird. Eine ältere App bleibt bei dieser Antwort beim Logo; normale freigegebene Karten funktionieren weiterhin. Für den lokalen Kiosk auch dessen Anzeige-/Readerdateien aktualisieren. Der getrennte mTLS-Terminalweg zeigt dieselbe verständliche Meldung, ohne seine Anmelderegeln zu ändern. Schema bleibt **0022**, vorhandene Karten und Schlüssel bleiben nutzbar.
+
+![Native Desktop-Anzeige bei ausstehendem Erstpasswortwechsel](screenshots/desktop-terminal-erstpasswort.png)
+
+Prüfplan: Hinweis nur für passende aktive Karte/Konto, keine Identitäts-/Nachweisdaten, unbekannte/gesperrte Fälle neutral, Passwortwechsel → normale Anzeige, Abheben/Wechsel/Frist/Netzfehler → Hinweis weg; mTLS-Buchung/Anmeldung weiterhin gesperrt. Desktop-/Mobilbrowser und native GUI mit synthetischen Daten prüfen. Nutzerursache bestätigt; konkrete neue Meldung auf dem Zielterminal nach Aktualisierung noch offen.
+
+## Neuer Webzugang ab 0.6.4
+
+Im Portal NFC-Karten verwalten → Erfassungsstationen öffnen, Konto und verfügbare Station wählen und im Konto den Scan bestätigen. Alte Readerkopplung und CLI-Aufnahmemodus sind entfernt. Backend 0.6.4 migriert auf Schema 0021; vorhandene App 0.6.3 und Stationsschlüssel bleiben kompatibel. [Bedienung und Prüfplan](NFC-und-Anwesenheit.md#erfassungsstationen-statt-readerkopplung-ab-064).
 
 ## Dauerhaft registrierte Erfassungsstation ab 0.6.3
 
@@ -18,11 +40,11 @@ Die Desktop-App bietet unter **F10 → Betriebsmodus** drei auswählbare Betrieb
 | Nur Kartenaufnahme | Aufnahmeschlüssel | Aufträge aus dem Portal, Logo und Aufnahmehinweise; keine Abfrage oder Anzeige persönlicher Daten |
 | Anzeige und Kartenaufnahme | Beide Schlüssel derselben Station | Normalerweise Personenanzeige, während eines Auftrags Kartenaufnahme |
 
-Nur die zum Modus gehörenden Schlüsselfelder sind aktiv und erforderlich. **Verbindung prüfen** verwendet die zugehörigen Dienste; im kombinierten Modus müssen beide Schlüssel dieselbe Station identifizieren. Die Auswahl wird ohne Schlüssel im Einstellungs-JSON gespeichert. Alte Konfigurationen ohne Modus bleiben reine Anzeige, bisheriges `enrollment_enabled=true` wird beim Laden zu kombiniertem Betrieb übernommen. Speichern schreibt anschließend den ausgewählten Modus. Kein neuer Backendstand oder weiteres Schema über 0.6.3/0020 hinaus erforderlich.
+Nur die zum Modus gehörenden Schlüsselfelder sind aktiv und erforderlich. **Verbindung prüfen** verwendet die zugehörigen Dienste; im kombinierten Modus müssen beide Schlüssel dieselbe Station identifizieren. Die Auswahl wird ohne Schlüssel im Einstellungs-JSON gespeichert. Alte Konfigurationen ohne Modus bleiben reine Anzeige, bisheriges `enrollment_enabled=true` wird beim Laden zu kombiniertem Betrieb übernommen. Speichern schreibt anschließend den ausgewählten Modus. Kein neuer Backendstand oder weiteres Schema über 0.6.4/0021 hinaus erforderlich.
 
 Ein PC, eine Station und ein ausdrücklich gewählter Reader gehören zusammen. Keine zusätzliche Stations-Weboberfläche oder eingehende Verbindung erforderlich.
 
-1. Backend und Desktop-App auf **0.6.3** aktualisieren; das reguläre Backendupdate migriert auf **Schema 0020**. Vorhandene Konten, Karten, Besuche, Anzeigeschlüssel und vorübergehende Readerkopplungen bleiben erhalten.
+1. Backend auf **0.6.4** aktualisieren; das reguläre Backendupdate migriert auf **Schema 0021**. Vorhandene Konten, Karten, Besuche und Stationsschlüssel bleiben erhalten. Alte kurzlebige Readerkopplungen werden entfernt. Desktop-App ab 0.6.3 bleibt kompatibel; aktuelle Pakete tragen 0.6.4.
 2. Als System-Admin **Einstellungen → Stationen → Dauerhafte Kartenaufnahme** öffnen. Für die bestehende aktive Station einen **Aufnahmeschlüssel** erzeugen. Er wird einmal angezeigt, ist 90 Tage gültig und serverseitig nur als Hash gespeichert. Erneutes Erzeugen ersetzt diesen Aufnahmeschlüssel und beendet offene Aufträge; der bestehende Anzeigeschlüssel bleibt erhalten.
 3. In der Desktop-App F10 öffnen und unter **Betriebsmodus** entweder **Nur Kartenaufnahme** oder **Anzeige und Kartenaufnahme** wählen. Den Aufnahmeschlüssel einfügen; für den kombinierten Modus zusätzlich den Anzeigeschlüssel derselben Station verwenden. **Verbindung prüfen**, danach **Speichern und starten**. Beide Schlüssel ausschließlich im Betriebssystem-Schlüsselbund oder nur für diese Sitzung; keine Klartextablage. Der bisher bestätigte private HTTP-Testbetrieb bleibt verwendbar.
 4. Im Portal ein Benutzerkonto öffnen und **NFC-Karten → Registrierte Erfassungsstation** wählen. Nur erreichbare, bereite und freie Stationen sind auswählbar. Bei bestehenden Karten Ergänzen/Ersetzen und die vorhandene Sicherheitsbestätigung verwenden. **Stationsscan starten** reserviert genau diese Station exklusiv für diese Portalsitzung und höchstens **60 Sekunden einschließlich Prüfen/Speichern**.
@@ -31,7 +53,7 @@ Ein PC, eine Station und ein ausdrücklich gewählter Reader gehören zusammen. 
 
 **Abbruch und Fehler:** Abbrechen, Zeitablauf, beendete/abgelaufene Portalsitzung, Rechteentzug, Stationsdeaktivierung oder Widerruf/Ersetzen des Aufnahmeschlüssels geben die Reservierung frei, ohne Karten zu ändern. Meldet die App einen Readerfehler, wird der Auftrag beendet; nach mehr als **10 Sekunden ohne Readerbereitschaftsmeldung** wird er beim nächsten Backendzugriff verworfen. Die App pollt ungefähr einmal pro Sekunde. Eine verlorene Speicherantwort ist kein Nachweis eines Abbruchs: aktuelle Kartenliste prüfen; wiederholtes Speichern desselben erfolgreich abgeschlossenen Auftrags bleibt idempotent. Veraltete oder fremde Aufträge werden abgewiesen. Die Anzeige kehrt nach dem Ende des Auftrags zurück.
 
-Die kurzzeitig verschlüsselte UID wird bei Speichern, Abbruch oder Bereinigung entfernt; Browser löscht die Vorschau bei Ablauf/Verbindungsfehler. Geräte-Polling verlängert keine Portalanmeldung. Alle Kontoaktionen prüfen weiterhin **nfc.manage**, Kontensichtbereich und CSRF; Schlüsselverwaltung verwendet **stations.manage**. Der Anzeigeschlüssel kann keine Aufnahme auslösen, der Aufnahmeschlüssel keine Kartenzuordnung speichern. Vorübergehende sitzungsbezogene Readerkopplung bleibt separat verfügbar.
+Die kurzzeitig verschlüsselte UID wird bei Speichern, Abbruch oder Bereinigung entfernt; Browser löscht die Vorschau bei Ablauf/Verbindungsfehler. Geräte-Polling verlängert keine Portalanmeldung. Alle Kontoaktionen prüfen weiterhin **nfc.manage**, Kontensichtbereich und CSRF; Schlüsselverwaltung verwendet **stations.manage**. Der Anzeigeschlüssel kann keine Aufnahme auslösen, der Aufnahmeschlüssel keine Kartenzuordnung speichern. Vorübergehende sitzungsbezogene Readerkopplung ist seit 0.6.4 entfernt.
 
 ### Prüfplan 0.6.3
 
@@ -62,7 +84,7 @@ Leere Gruppen sind ausdrücklich beschriftet. Lange Titel umbrechen und lange Li
 
 ## Server vorbereiten
 
-Backend regulär auf **0.6.3** aktualisieren. Schema **0020** ergänzt dauerhafte Erfassungsstationen; keine neue Serverabhängigkeit. Der vorhandene Stations-Anzeigeschlüssel aus 0.5.22 ist weiter verwendbar; bei vorhandenem Schlüssel nicht erneut erzeugen. Falls erforderlich als System-Admin unter Einstellungen → Allgemein den NFC-HTTP-Test freigeben, unter Einstellungen → Stationen eine aktive Station speichern und im Abschnitt Terminalanzeige im HTTP-Testbetrieb einen Anzeigeschlüssel erzeugen. Dieser Schlüssel erlaubt Anzeige-/Statusabfragen einschließlich Einweisungstiteln und ihrer Gültigkeitsgruppe, keine Kontoänderung oder Anwesenheitsbuchung.
+Backend regulär auf **0.6.4** aktualisieren. Schema **0020** ergänzt dauerhafte Erfassungsstationen; keine neue Serverabhängigkeit. Der vorhandene Stations-Anzeigeschlüssel aus 0.5.22 ist weiter verwendbar; bei vorhandenem Schlüssel nicht erneut erzeugen. Falls erforderlich als System-Admin unter Einstellungen → Allgemein den NFC-HTTP-Test freigeben, unter Einstellungen → Stationen eine aktive Station speichern und im Abschnitt Terminalanzeige im HTTP-Testbetrieb einen Anzeigeschlüssel erzeugen. Dieser Schlüssel erlaubt Anzeige-/Statusabfragen einschließlich Einweisungstiteln und ihrer Gültigkeitsgruppe, keine Kontoänderung oder Anwesenheitsbuchung.
 
 Die neue schmale Statusabfrage prüft Schlüssel und aktive Station ohne Karte. Sie benötigt denselben privaten HTTP-Testzugang wie die Anzeige; Browser-Cookies und Origin-Header sind abgewiesen. Die erste App-Version ist für diesen ausdrücklich freigegebenen HTTP-Testbetrieb vorgesehen; spätere produktive Stationsaktionen bleiben ein eigener Ausbau.
 
@@ -131,7 +153,7 @@ python -m pip install -r tools/requirements-desktop-build.txt
 python -m PyInstaller --noconfirm deployment/MakerLabPassTerminal.spec
 ```
 
-Ausgabe: Ordner **dist/MakerLabPassTerminal-0.6.3**, auf Windows mit EXE, auf Linux mit ausführbarer Datei **MakerLabPassTerminal**. Gesamten Ordner ausliefern, einschließlich Qt-/Python-Bibliotheken und Lizenzdateien. Die mitgelieferte Noto-Sans-Schrift wird lokal geladen und samt SIL-Open-Font-Lizenz ausgeliefert; kein Online-Fontdienst. Linux benötigt weiterhin die genannten Systembibliotheken und Reader-Unterstützung. Native Linux-Build- und Hardwareabnahme separat ausführen; Windows-Build ersetzt diese Prüfung nicht.
+Ausgabe: Ordner **dist/MakerLabPassTerminal-0.6.4**, auf Windows mit EXE, auf Linux mit ausführbarer Datei **MakerLabPassTerminal**. Gesamten Ordner ausliefern, einschließlich Qt-/Python-Bibliotheken und Lizenzdateien. Die mitgelieferte Noto-Sans-Schrift wird lokal geladen und samt SIL-Open-Font-Lizenz ausgeliefert; kein Online-Fontdienst. Linux benötigt weiterhin die genannten Systembibliotheken und Reader-Unterstützung. Native Linux-Build- und Hardwareabnahme separat ausführen; Windows-Build ersetzt diese Prüfung nicht.
 
 ## Prüfung am Zielrechner
 

@@ -20,9 +20,9 @@ from sqlalchemy.orm import Session
 import test_nfc_enrollment as enrollment
 from makerlab_pass.accounts import now
 from makerlab_pass.models import UserAccount, Person, AuditEvent
-from makerlab_pass.nfc_models import KioskCredential, NfcReaderLink
+from makerlab_pass.nfc_models import KioskCredential
 from makerlab_pass.station_models import Station, NfcTag, Visit, TerminalScan
-from tools.kiosk_reader import DisplayClient, DisplayPerson, DisplayState, DisplayWorker, handler_for
+from tools.kiosk_reader import DisplayClient, DisplayPerson, DisplayNotice, INITIAL_PASSWORD_NOTICE, DisplayState, DisplayWorker, handler_for
 from makerlab_pass.training import today
 from makerlab_pass.training_models import Training, TrainingVersion, TrainingRecord, TrainingAttempt
 from tools.nfc_errors import ReaderError
@@ -130,7 +130,7 @@ class KioskDisplayTest(TestCase):
     def test_unknown_blocked_tag_and_unusable_accounts_return_logo_state(self):
         target=self.add_account();tag=self.card(target);self.enable();station=self.station();token=self.key(station)
         self.assertEqual(self.lookup(token,'FFFFFFFF').json['state'],'idle')
-        for field,value in (('status','blocked'),('must_change_password',True)):
+        for field,value in (('status','blocked'),):
             with Session(self.engine) as db:
                 row=db.get(UserAccount,target);setattr(row,field,value);db.commit()
             self.assertEqual(self.lookup(token).json['state'],'idle')
@@ -138,6 +138,24 @@ class KioskDisplayTest(TestCase):
                 row=db.get(UserAccount,target);row.status='active';row.must_change_password=False;db.commit()
         with Session(self.engine) as db:db.get(NfcTag,tag).is_active=False;db.commit()
         self.assertEqual(self.lookup(token).json['state'],'idle')
+
+    def test_initial_password_notice_has_no_identity_and_normal_display_resumes_after_change(self):
+        target=self.add_account(); tag=self.card(target); self.enable(); token=self.key(self.station())
+        with Session(self.engine) as db:
+            db.get(UserAccount,target).must_change_password=True; db.commit()
+        result=self.lookup(token).json
+        self.assertEqual(result,{'state':'notice','code':'initial_password_change_required','lease_seconds':3})
+        for field,value in (('status','blocked'),('email_verified_at',None)):
+            with Session(self.engine) as db:
+                row=db.get(UserAccount,target); old=getattr(row,field);setattr(row,field,value);db.commit()
+            self.assertEqual(self.lookup(token).json['state'],'idle')
+            with Session(self.engine) as db:
+                setattr(db.get(UserAccount,target),field,old);db.commit()
+        with Session(self.engine) as db: db.get(NfcTag,tag).is_active=False;db.commit()
+        self.assertEqual(self.lookup(token).json['state'],'idle')
+        with Session(self.engine) as db:
+            db.get(NfcTag,tag).is_active=True;db.get(UserAccount,target).must_change_password=False;db.commit()
+        self.assertEqual(self.lookup(token).json['state'],'person')
 
     def test_key_rotation_revocation_station_block_and_http_disable(self):
         self.enable();station=self.station();old=self.key(station);new=self.key(station)
@@ -167,7 +185,7 @@ class KioskDisplayTest(TestCase):
             self.assertEqual(self.lookup(token,**headers).status_code,403)
         device=self.app.test_client(use_cookies=False)
         headers={'X-MakerLab-Enrollment':'1','X-MakerLab-HTTP-Test':'1','Authorization':'Bearer '+token}
-        self.assertEqual(device.post('/api/nfc-reader/poll',json={},headers=headers).status_code,403)
+        self.assertEqual(device.post('/api/nfc-reader/poll',json={},headers=headers).status_code,404)
         self.assertEqual(self.lookup(token,'not-a-uid').status_code,400)
         with Session(self.engine) as db:db.get(KioskCredential,station).expires_at=now()-1;db.commit()
         self.assertEqual(self.lookup(token).status_code,403)
@@ -188,6 +206,29 @@ class LocalDisplayTest(TestCase):
         self.assertEqual(self.client.lookup.call_count,2)
         self.backend.read.return_value=None;self.worker.step()
         self.assertEqual(self.state.snapshot()['state'],'idle')
+
+    def test_notice_replaces_person_clears_on_failure_removal_and_expiry(self):
+        self.backend.read.return_value='01020304'
+        self.worker.step()
+        self.client.lookup.return_value=DisplayNotice(INITIAL_PASSWORD_NOTICE)
+        self.now=1;self.worker.step()
+        result=self.state.snapshot()
+        self.assertEqual(result['state'],'notice')
+        self.assertEqual(result['notice'],INITIAL_PASSWORD_NOTICE)
+        self.assertEqual(result['name'],'');self.assertIsNone(result['trainings'])
+        self.now=4;self.assertEqual(self.state.snapshot()['state'],'idle')
+        self.worker.step();self.backend.read.return_value=None;self.worker.step()
+        self.assertNotIn('notice',self.state.snapshot())
+        self.backend.read.return_value='01020304';self.now=5;self.worker.step()
+        self.now=6;self.client.lookup.side_effect=ConnectionError();self.worker.step()
+        self.assertNotIn('notice',self.state.snapshot())
+
+    def test_client_maps_only_known_notice_code_to_fixed_text(self):
+        client=DisplayClient({'http_test':True,'station_key':'x'*43,'portal_url':'http://192.168.10.20:8080'})
+        client.call=Mock(return_value={'state':'notice','code':'initial_password_change_required','name':'Ignored'})
+        self.assertEqual(client.lookup('01020304'),DisplayNotice(INITIAL_PASSWORD_NOTICE))
+        client.call.return_value={'state':'notice','code':'arbitrary','notice':'untrusted'}
+        with self.assertRaises(ReaderError):client.lookup('01020304')
 
     def test_unknown_reader_error_and_network_failure_clear_previous_name(self):
         self.backend.read.return_value='01020304';self.worker.step()

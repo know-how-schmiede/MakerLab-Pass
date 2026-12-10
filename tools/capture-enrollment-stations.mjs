@@ -45,7 +45,7 @@ try{
         assert.equal(await evaluate(`!!document.querySelector('nav .session-controls')`),false);
         assert.equal(await evaluate(`!!document.querySelector('header .header-login') !== !!document.querySelector('header .session-controls')`),true);
         const metrics=await command('Page.getLayoutMetrics');const result=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width,height:Math.ceil(metrics.cssContentSize.height),scale:1}});
-        await writeFile(`docu/screenshots/enrollment-station-${name}-${mobile?'mobil':'desktop'}.png`,Buffer.from(result.data,'base64'));
+        await writeFile(`docu/screenshots/enrollment-064-${name}-${mobile?'mobil':'desktop'}.png`,Buffer.from(result.data,'base64'));
       }
       console.log(name+': desktop/mobile labels, assets and layout verified');
       await command('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
@@ -55,6 +55,11 @@ try{
   };
   const page=await newPage();
   await page.login(1);
+  await page.visit(origin+'/admin/nfc-reader');
+  assert.equal(await page.evaluate(`!!document.querySelector('[name=code]')`),false);
+  await page.capture('leer');
+  await page.visit(origin+'/admin/settings');
+  await page.submit('#nfc-reader-test form',{enabled:true});
   const keyFor=async station=>{
     await page.visit(origin+'/admin/settings/stations');
     const selector=`form[action$="/${station}/enrollment-key"]`;
@@ -71,15 +76,18 @@ try{
   await machine('poll');
   let heartbeat=setInterval(()=>machine('poll').catch(()=>{}),1000);
   try {
-    await page.visit(origin+'/admin/accounts/2/cards');
+    await page.visit(origin+'/admin/nfc-reader');
     assert.ok(await page.evaluate(`document.querySelector('[name=station_id]').textContent.includes('Verfügbar')`));
     assert.ok(await page.evaluate(`document.querySelector('[name=station_id]').textContent.includes('Nicht erreichbar')`));
+    await page.capture('uebersicht');
+    await page.submit('main form',{account_id:'2',station_id:'1'});
+    await page.waitFor(`location.pathname==='/admin/accounts/2/cards' && document.querySelector('[name=station_id]').value==='1'`);
     await page.capture('auswahl');
     await page.submit('form:has([name=station_id])',{station_id:'1'});
     await page.waitFor(`!!document.querySelector('[data-nfc-scan][data-state=pending]')`);
     const review=await page.evaluate('location.href');
     await page.capture('warten');
-    const other=await newPage();await other.login(1);await other.visit(origin+'/admin/accounts/2/cards');
+    const other=await newPage();await other.login(1);await other.visit(origin+'/admin/nfc-reader');
     assert.ok(await other.evaluate(`document.querySelector('[name=station_id] [value="1"]').disabled`));
     await other.capture('belegt');
     const job=await machine('poll');
@@ -100,7 +108,35 @@ try{
     await page.submit('[data-nfc-cancel]');
     await page.waitFor(`location.pathname==='/admin/accounts/2/cards'`);
     assert.ok(await page.evaluate(`document.querySelector('main').textContent.includes('Aktive Karten: 1 von 1')`));
-    console.log('Verified persistent station: available/offline/busy, exclusive session, capture, explicit save, resume and reader failure; desktop/mobile.');
+    const deletionPath=await page.evaluate(`new URL(document.querySelector('a[href$="/delete"]').href).pathname`);
+    await page.visit(origin+deletionPath);
+    await page.capture('loeschen');
+    await page.visit(origin+'/admin/accounts/2/cards');
+    assert.ok(await page.evaluate(`document.querySelector('main').textContent.includes('Aktive Karten: 1 von 1')`));
+    await page.visit(origin+deletionPath);
+    await page.submit('main form',{confirmed:true});
+    await page.waitFor(`location.pathname==='/admin/accounts/2/cards'`);
+    assert.ok(await page.evaluate(`document.querySelector('main').textContent.includes('Aktive Karten: 0 von 1')`));
+    await page.capture('geloescht');
+    await machine('poll');
+    await page.submit('form:has([name=station_id])',{station_id:'1'});
+    await page.waitFor(`!!document.querySelector('[data-nfc-scan][data-state=pending]')`);
+    const fresh=await machine('poll');
+    await machine('capture',{job_id:fresh.job_id,uid:'01020304'});
+    await page.waitFor(`!!document.querySelector('[data-nfc-uid]')`);
+    await page.submit('[data-nfc-save]',{confirm_save:true,label:'Neu registrierte Testkarte'});
+    await page.waitFor(`location.pathname==='/admin/accounts/2/cards'`);
+    assert.ok(await page.evaluate(`document.querySelector('main').textContent.includes('Aktive Karten: 1 von 1')`));
+    assert.equal(await page.evaluate(`fetch(${JSON.stringify(deletionPath)},{credentials:'same-origin'}).then(r=>r.status)`),404);
+    await page.capture('neu-registriert');
+    await page.visit(origin+'/admin/accounts/3/cards');
+    assert.ok(await page.evaluate(`document.querySelector('main').textContent.includes('Erstpasswortwechsel')`));
+    await page.capture('kontohinweis');
+    console.log('Verified explicit card deletion/cancellation, full fresh registration of same UID, unused old card number and account-readiness notice.');
+    for (const endpoint of ['pair','poll','capture']) {
+      assert.equal((await fetch(origin+'/api/nfc-reader/'+endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).status,404);
+    }
+    console.log('Verified station overview/account preselection, removed pairing API, available/offline/busy, explicit save and reader failure; desktop/mobile.');
   } finally {clearInterval(heartbeat);}
 } finally {
   for(const socket of sockets)socket.close();

@@ -240,35 +240,67 @@ class EnrollmentStationTest(TestCase):
         page = self.client.get(f'/admin/accounts/{target}/cards').text
         self.assertIn('Erfassungsstation', page)
         self.assertIn('Station auswählen', page)
-        self.assertIn('Vorübergehende Readerkopplung', page)
+        self.assertNotIn('Vorübergehende Readerkopplung', page)
 
-    def test_populated_upgrade_from_0019_preserves_keys_cards_sessions_and_old_scan(self):
-        self.login(); self.post('/admin/settings/nfc-reader-http-test', {'revision': '0', 'enabled': 'yes'})
-        station = self.station(); self.display_key(station)
-        target = self.add_account(); self.card(target)
-        token = enrollment.NfcEnrollmentTest.pair(self)
-        location = enrollment.NfcEnrollmentTest.start(self, target, mode='replace', replace_tag_id=str(self.active(target)[0]))
-        enrollment.NfcEnrollmentTest.capture(self, token, location, enrollment.NEXT)
-        legacy_dir = self.directory / 'legacy-0019'; legacy_dir.mkdir()
+
+    def test_overview_replaces_pairing_and_preselects_station_without_starting_scan(self):
+        station, token = self.ready(); target = self.add_account()
+        page = self.client.get('/admin/nfc-reader')
+        self.assertEqual(page.status_code, 200)
+        self.assertIn('Registered enrollment stations', page.text)
+        self.assertNotIn('name="code"', page.text)
+        self.assertNotIn('Connect reader', self.client.get('/admin/nfc-cards').text)
+        response = self.client.get(f'/admin/nfc-reader?account_id={target}&station_id={station}')
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(f'station_id={station}', response.location)
+        self.assertIn(f'value="{station}"  selected', self.client.get(response.location).text)
+        self.assertIsNone(self.device(token).json['job_id'])
+        self.assertEqual(self.post('/admin/nfc-reader', {'action': 'pair', 'code': 'OLDCODE000'}).status_code, 405)
+        for endpoint in ('pair', 'poll', 'capture'):
+            self.assertEqual(self.app.test_client().post('/api/nfc-reader/'+endpoint, json={}).status_code, 404)
+        self.assertEqual(self.post(f'/admin/accounts/{target}/cards/scan', self.form(target)).status_code, 400)
+
+    def test_station_overview_respects_scope_offline_and_missing_setup(self):
+        self.login(); target = self.add_account()
+        self.assertIn('No enrollment station registered', self.client.get('/admin/nfc-reader').text)
+        station = self.station(); token = self.issue(station)
+        self.assertEqual(self.client.get(f'/admin/nfc-reader?account_id={target}&station_id={station}').status_code, 409)
+        self.device(token)
+        admin = self.add_account('admin'); self.login(admin)
+        account_choices = re.search(r'<select name="account_id".*?</select>', self.client.get('/admin/nfc-reader').text, re.S)[0]
+        self.assertNotIn(f'value="{self.admin_id}"', account_choices)
+        self.assertNotIn('Configure enrollment stations', self.client.get('/admin/nfc-reader').text)
+        self.assertEqual(self.client.get(f'/admin/nfc-reader?account_id={self.admin_id}&station_id={station}').status_code, 403)
+        self.login(target)
+        self.assertEqual(self.client.get('/admin/nfc-reader').status_code, 403)
+
+    def test_upgrade_0020_retires_only_old_pairing_and_preserves_station_jobs_and_cards(self):
+        station, token = self.ready(); target = self.add_account(); self.card(target)
+        location = self.start(target, station, mode='replace', replace_tag_id=str(self.active(target)[0]))
+        self.capture(token, location, enrollment.NEXT)
+        legacy_dir = self.directory/'legacy-0020'; legacy_dir.mkdir()
         engine = make_engine({'data_dir': legacy_dir}); self.addCleanup(engine.dispose)
         tables = ('study_programs', 'people', 'user_accounts', 'sessions', 'stations', 'nfc_tags',
-                  'nfc_reader_links', 'nfc_enrollments', 'kiosk_credentials')
+                  'nfc_enrollments', 'kiosk_credentials', 'enrollment_credentials')
         with engine.begin() as connection, self.engine.connect() as source:
             config = migration_config(); config.attributes['connection'] = connection
-            command.upgrade(config, '0019')
+            command.upgrade(config, '0020')
             for name in tables:
                 rows = [dict(row) for row in source.execute(text(f'SELECT * FROM {name}')).mappings()]
-                if name == 'nfc_enrollments':
-                    for row in rows:
-                        row.pop('station_id'); row.pop('session_digest')
                 if rows:
                     connection.execute(Table(name, MetaData(), autoload_with=connection).insert(), rows)
-            before = {name: connection.execute(text(f'SELECT * FROM {name} ORDER BY 1')).all() for name in tables}
+            before = {name: connection.execute(text(f'SELECT * FROM {name} ORDER BY 1')).mappings().all() for name in tables}
+            session = self.job(location).session_digest
+            connection.execute(text("INSERT INTO nfc_reader_links VALUES (777, :secret, :code, 'Legacy reader', :account, :session, :expires, :seen)"),
+                dict(secret='a'*64, code='b'*64, account=self.admin_id, session=session, expires=now()+300, seen=now()))
+            connection.execute(text("INSERT INTO nfc_enrollments (id,link_id,account_id,expires_at,snapshot,state,uid_ciphertext) VALUES (:id,777,:account,:expires,'[]','captured','synthetic encrypted preview')"),
+                dict(id='f'*48, account=target, expires=now()+60))
         migrate(engine); migrate(engine)
-        self.assertEqual(check_database(engine), '0020')
+        self.assertEqual(check_database(engine), '0022')
         with engine.connect() as connection:
             for name in tables:
-                columns = ','.join(column.name for column in Table(name, MetaData(), autoload_with=connection).columns
-                                   if name != 'nfc_enrollments' or column.name not in ('station_id', 'session_digest'))
-                self.assertEqual(connection.execute(text(f'SELECT {columns} FROM {name} ORDER BY 1')).all(), before[name])
+                after = [dict(row) for row in connection.execute(text(f'SELECT * FROM {name} ORDER BY 1')).mappings()]
+                expected = [{key: value for key, value in dict(row).items() if key != 'link_id'} for row in before[name]]
+                self.assertEqual(after, expected, name)
+            self.assertFalse(connection.execute(text("SELECT name FROM sqlite_master WHERE name='nfc_reader_links'")).first())
             self.assertFalse(connection.execute(text('PRAGMA foreign_key_check')).first())

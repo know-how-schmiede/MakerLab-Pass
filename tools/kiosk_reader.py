@@ -20,6 +20,12 @@ from tools.nfc_reader import PcscBackend, select_reader
 from version import __version__
 
 ROOT=Path(__file__).resolve().parents[1]
+INITIAL_PASSWORD_NOTICE='Bitte zuerst im MakerLab-Pass-Portal anmelden und das Startpasswort ändern.'
+
+
+@dataclass(frozen=True)
+class DisplayNotice:
+    message: str
 
 
 @dataclass(frozen=True)
@@ -35,6 +41,7 @@ class DisplayState:
         self.clock=clock
         self.name=None
         self.trainings=None
+        self.notice=None
         self.deadline=0
         self.reader_ready=False
         self.server_ready=False
@@ -43,14 +50,18 @@ class DisplayState:
         with self.lock:
             self.name,self.deadline=None,0
             self.trainings=None
+            self.notice=None
 
     def offer(self,person,sampled_at):
         if isinstance(person,str):
             person=DisplayPerson(person)
         with self.lock:
-            self.name=person.name
-            self.trainings=({'completed':list(person.completed),'pending':list(person.pending)}
-                            if person.completed is not None and person.pending is not None else None)
+            if isinstance(person,DisplayNotice):
+                self.name,self.trainings,self.notice=None,None,person.message
+            else:
+                self.name,self.notice=person.name,None
+                self.trainings=({'completed':list(person.completed),'pending':list(person.pending)}
+                                if person.completed is not None and person.pending is not None else None)
             self.deadline=sampled_at+3
 
     def snapshot(self):
@@ -59,10 +70,14 @@ class DisplayState:
             if not remaining:
                 self.name=None
                 self.trainings=None
-            return {'state':'person' if self.name else 'idle','name':self.name or '',
+                self.notice=None
+            result={'state':'notice' if self.notice else ('person' if self.name else 'idle'),'name':self.name or '',
                     'trainings':({'completed':list(self.trainings['completed']),
                                   'pending':list(self.trainings['pending'])} if self.trainings else None),
-                    'lease_ms':int(remaining*1000) if self.name else 0}
+                    'lease_ms':int(remaining*1000) if self.name or self.notice else 0}
+            if self.notice:
+                result['notice']=self.notice
+            return result
 
 
 class DisplayClient(EnrollmentClient):
@@ -76,6 +91,10 @@ class DisplayClient(EnrollmentClient):
         response=self.call('/api/kiosk-display/scan',{'uid':uid})
         if response.get('state')=='idle':
             return None
+        if response.get('state')=='notice':
+            if response.get('code')!='initial_password_change_required':
+                raise ReaderError('Unbekannter Terminalhinweis; Anzeige bleibt beim Logo.')
+            return DisplayNotice(INITIAL_PASSWORD_NOTICE)
         if response.get('state')!='person' or not isinstance(response.get('name'),str) or not 1<=len(response['name'])<=201:
             raise ReaderError('Ungueltige Terminalantwort; Anzeige bleibt beim Logo.')
         trainings=response.get('trainings')

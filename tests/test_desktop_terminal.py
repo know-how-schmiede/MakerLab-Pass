@@ -13,7 +13,7 @@ from unittest.mock import MagicMock, Mock, patch
 from makerlab_terminal.config import Settings, SecretStore
 from makerlab_terminal.autostart import configure, desktop_entry
 from tools.nfc_errors import ReaderError
-from tools.kiosk_reader import DisplayPerson
+from tools.kiosk_reader import DisplayPerson, DisplayNotice, INITIAL_PASSWORD_NOTICE
 
 KEY = 'S' * 43
 
@@ -209,6 +209,26 @@ class GuiTest(TestCase):
             self.assertTrue(window.isFullScreen())
             window.leave_fullscreen()
             self.assertFalse(window.isFullScreen())
+            window.close()
+
+    def test_initial_password_notice_is_plain_text_and_replaces_person_until_cleared(self):
+        with TemporaryDirectory() as directory:
+            window=TerminalWindow(Path(directory)/'settings.json',start=False)
+            window.show()
+            window.state.offer(DisplayPerson('Synthetic person',('Training',),()),time.monotonic())
+            window.refresh()
+            window.state.offer(DisplayNotice(INITIAL_PASSWORD_NOTICE),time.monotonic())
+            window.refresh();self.app.processEvents()
+            self.assertTrue(window.account_notice.isVisible())
+            self.assertEqual(window.account_notice.text(),INITIAL_PASSWORD_NOTICE)
+            self.assertEqual(window.account_notice.textFormat(),Qt.TextFormat.PlainText)
+            self.assertFalse(window.person_view.isVisible())
+            self.assertEqual(window.person.text(),'');self.assertEqual(window.clock.text(),'')
+            self.assertEqual(window.completed_list.count(),0)
+            window.state.clear();window.refresh()
+            self.assertFalse(window.account_notice.isVisible())
+            window.state.offer(DisplayNotice(INITIAL_PASSWORD_NOTICE),time.monotonic()-4)
+            window.refresh();self.assertEqual(window.account_notice.text(),'')
             window.close()
 
     def test_reader_selection_connection_validation_and_key_not_in_json(self):

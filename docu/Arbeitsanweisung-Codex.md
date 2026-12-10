@@ -2,9 +2,33 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.6.3 · **Stand:** 9. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.6.4 · **Stand:** 10. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
+
+## Ergänzung 0.6.4: bestätigte Ursache und Terminalhinweis zum Startpasswort
+
+Nutzer hat die Ursache selbst gefunden und bestätigt: Die erste Anmeldung und die Änderung des Startpassworts fehlten. Diesen Fall nicht weiter pauschal als unbekannten Karten-/Hardwarefehler behandeln und für diese Reparatur keine Neuregistrierung verlangen. Nutzer verlangt einen besser formulierten Hinweis direkt am Terminal. Festgelegter Text: **„Bitte zuerst im MakerLab-Pass-Portal anmelden und das Startpasswort ändern.“**
+
+Backend liefert bei aktiver Karte und aktivem eingerichteten Konto mit must_change_password einen eng begrenzten Hinweiscode, ohne Namen/Einweisungen. Gemeinsamer DisplayClient/DisplayState/Worker, native Qt-App und lokale Kiosk-Anzeige unterstützen den kurzlebigen Hinweis. Entfernen bei Abheben, Wechsel, Ablauf und Fehlern; nach abgeschlossenem Passwortwechsel normale Anzeige. Kombinierter Aufnahmeauftrag pausiert weiterhin Anzeige, reine Aufnahme fragt keinen Personenstatus ab. mTLS-Terminal erklärt denselben Fall, erlaubt aber weiterhin keine Anmeldung/Buchung vor Passwortwechsel. Unbekannte/gesperrte Fälle neutral lassen.
+
+Für die neue sichtbare Meldung aktuellen Backend- und Appstand 0.6.4 sowie gegebenenfalls lokale Kioskdateien ausliefern; ältere App zeigt bei neuem Hinweis keine Person. Windows-/Zorin-Pakete aktualisieren. Keine neue Migration über Schema 0022, keine neuen Rechte oder Schlüssel erforderlich. [Bedienung und Prüfplan](NFC-und-Anwesenheit.md#terminalhinweis-zum-erstpasswortwechsel-064). Konkrete neue Meldung nach Aktualisierung am echten Terminal noch offen; vom Nutzer bestätigte Ursache und frühere Funktionsabnahmen erhalten.
+
+## Ergänzung 0.6.4: Kartenzuordnungen löschen und neu registrieren
+
+Nutzer meldet am 10. Dezember eine bereits zugewiesene Karte ohne Terminalanzeige; andere Karten funktionieren. Screenshot zeigt die bestehende Zuordnungssperre bei erneutem Scan sowie später abgelaufene Vorschau, Webversion 0.6.3. Konkrete Ursache der fehlenden Anzeige nicht belegt; keine Karten-/Kontofreigaben umgehen und keine echte UID aus dem Screenshot übernehmen.
+
+Beauftragt ist eine Löschfunktion, damit dieselbe Karte den gesamten Registrierungsprozess erneut durchlaufen kann. Im laufenden Stand 0.6.4 umgesetzt: Bestätigungsseite aus Konto und Kartenregister, separates Matrixrecht `nfc.delete` mit Abhängigkeit von `nfc.manage`, CSRF/Revision/Scope, atomarer Audit-Eintrag, Entfernung der Kartenzeile und Bereinigung laufender Sitzungen/Scans sowie betroffener Aufnahmeaufträge. Besuche und Einweisungen erhalten. Neues Recht in gespeicherten Matrizen zunächst aus; System-Admin kann es gezielt erteilen.
+
+Schema **0022** erhält vorhandene Kartennummern und verhindert deren spätere Wiederverwendung; alte Formulare/Auditverweise dürfen keine neue Karte treffen. Hinweis bei erneuter Zuordnung derselben Karte verständlicher; Kontoansicht benennt die vorhandenen Terminal-Anmeldebedingungen, ohne sie abzusenken. [Bedienung und Prüfplan](NFC-und-Anwesenheit.md#kartenzuordnung-löschen-und-neu-registrieren-064). Desktop-App/Stationsschlüssel bleiben kompatibel, keine neue Appinstallation allein für diese Webfunktion erforderlich. Echte Nutzerkarte und Löschablauf nach Backendupdate separat prüfen; frühere allgemeine Abnahmen erhalten.
+
+## Auftrag 0.6.4: neue Stationsübersicht und alte Kopplung entfernen
+
+Nutzer bestätigt am 10. Dezember 2026 **„das funktioniert“** zur 0.6.3-Modusauswahl. Allgemeine Funktion damit im Nutzerbetrieb abgenommen; keine erneute pauschale Abnahme verlangen. Screenshot zeigt die alte Reader-verbinden-Seite mit Webversion 0.6.3. Kein zusätzlicher CLI-/Revisions-/Schema- oder Plattformnachweis daraus ableiten.
+
+Neuer Auftrag ausdrücklich **0.6.4**: an dieser Stelle den neuen Scanmodus anbieten und den alten vollständig entfernen. Seite `/admin/nfc-reader` durch Erfassungsstationen mit Status, Kontowahl und vorausgewählter Station im Konto ersetzen. Nur Lesen/Navigation auf der Übersichtsseite; Scan, Ersatzbestätigung und ausdrückliches Speichern bleiben im Konto. Alte Kopplungsoberfläche, alternative Konto-Scanform, Maschinen-API und `--enroll`-Agent/Portaloptionen entfernen. PC/SC-Diagnose, mTLS-Terminal, manuelle Kartenzuordnung und Stations-HTTP-Transport weiterverwenden.
+
+Schema **0021** entfernt alte kurzlebige Kopplungen samt Vorschauen und Link-Spalte/Tabelle, erhält dauerhaft zugeordnete Karten und gültige Stationsaufträge/Schlüssel. Bereits funktionierende Desktop-App 0.6.3 bleibt kompatibel; keine Neuvergabe vorhandener Stationsschlüssel anfordern. Neue 0.6.4-Pakete bauen. [Ablauf und Prüfplan](NFC-und-Anwesenheit.md#erfassungsstationen-statt-readerkopplung-ab-064); neue Webübersicht nach Backendupdate im echten Betrieb noch offen. Frühere Abnahmen erhalten.
 
 ## Umsetzung 0.6.3: dauerhaft registrierte Erfassungsstation
 
