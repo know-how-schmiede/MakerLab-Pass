@@ -205,24 +205,24 @@ class TrainingTest(unittest.TestCase):
         self.assertNotIn("<script>do_not_run()", page.text)
         self.assertNotIn("Start / resume · de", self.client.get("/training").text)
 
-    def test_hiwi_grant_revoke_and_no_self_confirmation(self):
+    def test_staff_grant_revoke_and_no_self_confirmation(self):
         course = self.setup_course(quiz=False, staff=False)
         participant, attempt = self.start(course)
         self.read(course, attempt)
-        hiwi = self.add_account("hiwi")
-        self.login(hiwi)
+        staff = self.add_account("staff")
+        self.login(staff)
         path = f"/admin/accounts/{participant}/training"
-        self.assertEqual(self.client.get(path).status_code, 403)
-        self.grant("hiwi", "training.confirm_practice", True)
         self.assertEqual(self.client.get(path).status_code, 200)
-        self.grant("hiwi", "training.confirm_practice", False)
+        self.grant("staff", "training.confirm_practice", True)
+        self.assertEqual(self.client.get(path).status_code, 200)
+        self.grant("staff", "training.confirm_practice", False)
         self.assertEqual(self.post(path, {"action": "practice", "attempt_id": str(attempt)}).status_code, 403)
-        self.grant("hiwi", "training.confirm_practice", True)
+        self.grant("staff", "training.confirm_practice", True)
         self.assertEqual(self.post(path, {"action": "practice", "attempt_id": str(attempt)}).status_code, 302)
-        self.grant("hiwi", "accounts.read_team", True)
-        _, own = self.start(course, hiwi)
+        self.grant("staff", "accounts.read_team", True)
+        _, own = self.start(course, staff)
         self.read(course, own)
-        self.assertEqual(self.post(f"/admin/accounts/{hiwi}/training", {"action": "practice", "attempt_id": str(own)}).status_code, 403)
+        self.assertEqual(self.post(f"/admin/accounts/{staff}/training", {"action": "practice", "attempt_id": str(own)}).status_code, 403)
         self.assertEqual(self.client.get(f"/admin/accounts/{self.admin_id}/training").status_code, 403)
 
     def test_pause_archival_and_account_status_stop_progress(self):

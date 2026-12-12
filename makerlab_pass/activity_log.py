@@ -50,7 +50,7 @@ ACTION_GROUPS = {
     "Administration and diagnostics": """permissions.changed session_settings.changed allowed_domains.changed
         default_organization.changed organization.created organization.changed study_program.created study_program.changed
         mail_settings.changed notification_rule.changed chat_notification_settings.changed webpage_links.changed
-        logs.settings_changed logs.downloaded request.failed""".split(),
+        logs.settings_changed logs.downloaded backup.exported backup.imported backup.import_denied backup.downloaded request.failed""".split(),
 }
 ACTIONS = frozenset(action for group in ACTION_GROUPS.values() for action in group)
 LABELS = {

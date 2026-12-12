@@ -44,6 +44,7 @@ def display_signer():
 
 
 def message_rows(conversation, member, messages):
+    from .privacy import account_label
     rows = []
     system_member = member_for(g.db, conversation.id, team=True)
     for message in messages:
@@ -56,7 +57,7 @@ def message_rows(conversation, member, messages):
         legacy = g.db.get(Conversation, message.legacy_conversation_id) if message.legacy_conversation_id else None
         rows.append(dict(message=message, own=own, system=message.sender_member_id == system_member.id,
             avatar=avatar_view(actor, person),
-            author=person.first_name + " " + person.last_name, read_at=read_at, ticket=ticket, read_label=read_label,
+            author=account_label(actor, person), read_at=read_at, ticket=ticket, read_label=read_label,
             legacy_subject=legacy.subject if legacy else ""))
     return rows
 
@@ -80,6 +81,7 @@ def unread_state(db, account, policy):
 
 
 def sidebar(team, selected=None):
+    from .privacy import account_label
     entries = []
     search = request.args.get("q", "").strip()[:100]
     query = select(Conversation).where(Conversation.merged_into_id.is_(None)).order_by(
@@ -91,7 +93,7 @@ def sidebar(team, selected=None):
             continue
         owner = g.db.get(UserAccount, conversation.participant_account_id)
         person = g.db.get(Person, owner.person_id)
-        name = person.first_name + " " + person.last_name if team else "MakerLab"
+        name = account_label(owner, person) if team else "MakerLab"
         if search and search.casefold() not in name.casefold():
             continue
         member = member_for(g.db, conversation.id, g.account.id, team=team)
@@ -103,13 +105,14 @@ def sidebar(team, selected=None):
 
 
 def workspace(conversation=None, member=None, recipient=None, messages=(), **extra):
+    from .privacy import account_label
     team = member.member_kind == "contact" if member else team_mode()
     title = "MakerLab"
     heading_avatar = avatar_view(None)
     if team and (recipient or conversation):
         owner = recipient or g.db.get(UserAccount, conversation.participant_account_id)
         person = g.db.get(Person, owner.person_id)
-        title = person.first_name + " " + person.last_name
+        title = account_label(owner, person)
         heading_avatar = avatar_view(owner, person)
     return render_template("chat/workspace.html", conversation=conversation, member=member, recipient=recipient,
         history_revision=(g.db.get(UserAccount, conversation.participant_account_id) if conversation else recipient).chat_revision

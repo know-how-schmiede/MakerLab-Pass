@@ -197,7 +197,7 @@ Group=$APP_USER
 WorkingDirectory=$APP_DIR/current
 Environment=MAKERLAB_PASS_CONFIG=$CONFIG_FILE
 Environment=PYTHONDONTWRITEBYTECODE=1
-ExecStart=$APP_DIR/current/.venv/bin/gunicorn --bind $portal_bind --workers $WORKERS --worker-class sync --timeout 60 --access-logfile - --access-logformat '%%(m)s %%(s)s %%(L)s' --error-logfile - wsgi:app
+ExecStart=$APP_DIR/current/.venv/bin/gunicorn --bind $portal_bind --workers $WORKERS --worker-class sync --timeout 300 --access-logfile - --access-logformat '%%(m)s %%(s)s %%(L)s' --error-logfile - wsgi:app
 Restart=on-failure
 RestartSec=5
 TimeoutStopSec=90

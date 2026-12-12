@@ -8,7 +8,7 @@ from flask import abort, flash, g, redirect, render_template, request, send_file
 from sqlalchemy import select
 from werkzeug.utils import secure_filename
 
-from .accounts import (bp, can, require_permission, target_account, account_scope_permission,
+from .accounts import (bp, can, require, require_permission, target_account, account_scope_permission,
                        account_setup_complete)
 from .checklists import MAX_BYTES, parse_checklist, checklist_ids
 from .models import Person, UserAccount, utc_now
@@ -292,7 +292,7 @@ def confirm_subject(attempt, version):
 
 
 def personal_tasks_visible():
-    return bool(g.account and can('training.confirm_practice') and g.account.status == 'active'
+    return bool(g.account and (can('training.confirm_practice') or (g.account.role == 'hiwi' and can('training.view_participants'))) and g.account.status == 'active'
                 and account_setup_complete(g.account) and not g.account.must_change_password)
 
 
@@ -345,6 +345,8 @@ def personal_tasks():
                     task_url = url_for('accounts.certificate_review', certificate_id=subject.id)
             else:
                 actionable = can('training.view_participants')
+        if g.account.role == 'hiwi':
+            actionable, task_url = False, progress_url(target)
         tasks[state].append(dict(attempt=subject, course=course, person=person, target=target,
             module=module, protocol=protocol, state=state, blocker=blocker, since=since,
             source='External certificate' if isinstance(subject, Certificate) else ('Assigned, not started' if subject is None else 'Online training'),
@@ -397,13 +399,16 @@ def personal_tasks():
         protocol = protocols.get(('certificate', certificate.id)) if version.practice_workflow else None
         add(certificate, version, target, person, module, protocol, True, certificate.uploaded_at)
     for group in tasks.values():
-        group.sort(key=lambda task: (task['since'], task['person'].last_name.casefold(), task['person'].first_name.casefold()))
+        group.sort(key=lambda task: (task['since'], task['target'].email_normalized) if g.account.role == 'hiwi'
+                   else (task['since'], task['person'].last_name.casefold(), task['person'].first_name.casefold()))
     return tasks
 
 
 @bp.get('/admin/personal-instructions')
-@require_permission('training.confirm_practice')
+@require()
 def personal_instruction_overview():
+    if not (can('training.confirm_practice') or (g.account.role == 'hiwi' and can('training.view_participants'))):
+        abort(403)
     groups = personal_tasks()
     rows = [task for state in ('todo', 'waiting', 'online') for task in groups[state]]
     modules = sorted({task['module'].id: task['module'] for task in rows}.values(), key=lambda module: module.code.casefold())
@@ -422,8 +427,9 @@ def personal_instruction_overview():
         rows = [task for task in rows if task['module'].id == module_id]
     if search:
         needle = search.casefold()
-        rows = [task for task in rows if needle in ' '.join((task['person'].first_name, task['person'].last_name,
-            task['target'].email_normalized, task['module'].code, task['course'].title)).casefold()]
+        rows = [task for task in rows if needle in ' '.join(
+            (() if g.account.role == 'hiwi' else (task['person'].first_name, task['person'].last_name)) +
+            (task['target'].email_normalized, task['module'].code, task['course'].title)).casefold()]
     total = len(rows)
     pages = max(1, (total + 29) // 30)
     if page > pages:

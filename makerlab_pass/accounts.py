@@ -30,6 +30,7 @@ GENERIC_MAIL = "If the address is eligible, an email with the next step will be 
 DUMMY_HASH = generate_password_hash("unusable-" + secrets.token_urlsafe(32))
 UPLOAD_FIELD_LIMIT = 64 * 1024
 UPLOAD_BODY_LIMITS = {"accounts.training_document_upload": 20 * 1024 * 1024 + UPLOAD_FIELD_LIMIT,
+                      "accounts.backup_import": 512 * 1024 * 1024 + UPLOAD_FIELD_LIMIT,
                       "accounts.training_checklist_upload": 64 * 1024 + UPLOAD_FIELD_LIMIT,
                       "accounts.avatar_upload": 4 * 1024 * 1024 + UPLOAD_FIELD_LIMIT,
                       "accounts.certificate_upload": 20 * 1024 * 1024 + UPLOAD_FIELD_LIMIT,
@@ -353,6 +354,9 @@ def conflict(_error):
 @bp.errorhandler(RequestEntityTooLarge)
 def request_too_large(_error):
     audit("request.too_large", result="denied")
+    if request.endpoint == "accounts.backup_import":
+        return render_template("accounts/message.html", title="Request exceeds the limits",
+            message="Database backups may be up to 512 MiB. Keep additional form fields small and try again."), 413
     if request.endpoint == "accounts.avatar_upload":
         return render_template("accounts/message.html", title="Request exceeds the limits",
             message="Profile pictures may be up to 4 MiB. Keep additional form fields small and try again."), 413
@@ -374,6 +378,7 @@ def database_failure(_error):
 
 @bp.context_processor
 def template_context():
+    from .privacy import account_label, limited_profile
     from .profile_media import avatar_view, address_values
     from .chat_routes import unread_state
     from .chat import can_start_team_chat, team_chat_unavailable_reason
@@ -392,6 +397,7 @@ def template_context():
                 role_labels=ROLE_LABELS, account_setup_complete=account_setup_complete,
                 mail_enabled=mail_available(), can=can,
                 admin_password_reset_ticket=admin_password_reset_ticket,
+                account_label=account_label, limited_profile=limited_profile,
                 chat_start_allowed=lambda target: can_start_team_chat(g.account, target, g.permission_policy),
                 chat_start_reason=lambda target: team_chat_unavailable_reason(g.account, target, g.permission_policy))
 
@@ -670,6 +676,9 @@ def administration():
     if not (can("accounts.read_participants") or can("accounts.read_team") or can("accounts.protected")):
         audit("access.denied", result="denied")
         abort(403)
+    if g.account.role == 'hiwi':
+        from .privacy import hiwi_accounts
+        return hiwi_accounts()
     units = g.db.scalars(select(OrganizationUnit).order_by(OrganizationUnit.name)).all()
     programs = g.db.scalars(select(StudyProgram).order_by(StudyProgram.name)).all()
     unit_names = {unit.id: unit.name for unit in units}
@@ -781,6 +790,9 @@ def create_account():
 @bp.route("/admin/accounts/<int:account_id>", methods=["GET", "POST"])
 @require()
 def manage_account(account_id):
+    if g.account.role == 'hiwi':
+        from .privacy import hiwi_training
+        return hiwi_training(account_id)
     target = target_account(account_id)
     person = g.db.get(Person, target.person_id)
     if request.method == "POST":

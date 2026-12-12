@@ -37,6 +37,7 @@ def create_app(config_file=None, *, terminal=False):
         from . import personal_instruction
         from . import module_lifecycle
         from . import log_routes
+        from . import backup_routes
         app.context_processor(webpage.footer_context)
         from .station_security import deny_terminal_portal_access
         @app.before_request

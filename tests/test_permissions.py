@@ -56,26 +56,26 @@ class PermissionsTest(unittest.TestCase):
             self.assertEqual(self.client.get(MATRIX).status_code, 403)
             self.assertEqual(self.post(MATRIX, {"revision": "0"}).status_code, 403)
 
-    def test_hiwi_approval_granted_and_revoked_in_existing_session(self):
-        hiwi = self.add_account("hiwi")
+    def test_participant_approval_granted_and_revoked_in_existing_session(self):
+        participant = self.add_account("participant")
         pending = self.add_account(status="pending")
         other = self.app.test_client()
-        self.login(hiwi, other)
+        self.login(participant, other)
         self.assertEqual(self.post(f"/admin/accounts/{pending}", {"action": "approve"}, other).status_code, 403)
         self.login()
-        self.assertEqual(self.save(("hiwi", "accounts.approve", True), ("hiwi", "training.assign", True)).status_code, 302)
+        self.assertEqual(self.save(("participant", "accounts.read_participants", True), ("participant", "accounts.approve", True), ("participant", "training.assign", True)).status_code, 302)
         page = other.get(f"/admin/accounts/{pending}")
         self.assertIn("Approve account</button>", page.text)
         self.assertEqual(self.post(f"/admin/accounts/{pending}", {"action": "approve"}, other).status_code, 302)
         with Session(self.engine) as db:
             revision, policy = load_policy(db)
             self.assertEqual(revision, 1)
-            self.assertTrue(allowed(policy, "hiwi", "training.assign"))
+            self.assertTrue(allowed(policy, "participant", "training.assign"))
             self.assertEqual(db.get(UserAccount, pending).status, "active")
-            self.assertEqual(db.get(UserAccount, hiwi).role, "hiwi")
+            self.assertEqual(db.get(UserAccount, participant).role, "participant")
             changes = db.scalar(select(AuditEvent.changes_json).where(AuditEvent.action == "permissions.changed"))
             self.assertIn('"permission": "accounts.approve"', changes)
-        self.assertEqual(self.save(("hiwi", "accounts.approve", False)).status_code, 302)
+        self.assertEqual(self.save(("participant", "accounts.approve", False)).status_code, 302)
         pending2 = self.add_account(status="pending")
         self.assertEqual(other.get(f"/admin/accounts/{pending2}").status_code, 200)
         self.assertNotIn("Approve account</button>", other.get(f"/admin/accounts/{pending2}").text)
@@ -100,12 +100,12 @@ class PermissionsTest(unittest.TestCase):
         with Session(self.engine) as db:
             self.assertEqual(db.get(UserAccount, participant).status, "active")
 
-    def test_grant_creation_to_hiwi_keeps_account_role_and_scope_restrictions(self):
-        hiwi = self.add_account("hiwi")
+    def test_grant_creation_to_participant_keeps_account_role_and_scope_restrictions(self):
+        participant = self.add_account("participant")
         other = self.app.test_client()
-        self.login(hiwi, other)
+        self.login(participant, other)
         self.login()
-        self.assertEqual(self.save(("hiwi", "accounts.create", True)).status_code, 302)
+        self.assertEqual(self.save(("participant", "accounts.read_participants", True), ("participant", "accounts.create", True)).status_code, 302)
         self.assertEqual(other.get("/admin/accounts/new").status_code, 200)
         self.assertNotIn('name="activate"', other.get("/admin/accounts/new").text)
         self.assertEqual(self.post("/admin/accounts/new", self.manual_account(activate="yes", role="system_admin"), other).status_code, 403)
@@ -138,7 +138,7 @@ class PermissionsTest(unittest.TestCase):
             form = self.matrix_form()
             form[field] = "1"
             self.assertEqual(self.post(MATRIX, form).status_code, 400)
-        form = self.matrix_form((("hiwi", "accounts.read_participants", False), ("hiwi", "accounts.approve", True)))
+        form = self.matrix_form((("staff", "accounts.read_participants", False), ("staff", "accounts.approve", True)))
         self.assertEqual(self.post(MATRIX, form).status_code, 400)
         with Session(self.engine) as db:
             self.assertEqual(load_policy(db), (0, default_policy()))
@@ -146,21 +146,21 @@ class PermissionsTest(unittest.TestCase):
     def test_stale_matrix_cannot_overwrite_a_newer_change(self):
         self.login()
         stale = self.matrix_form()
-        self.assertEqual(self.save(("hiwi", "accounts.approve", True)).status_code, 302)
+        self.assertEqual(self.save(("hiwi", "settings.domains", True)).status_code, 302)
         self.assertEqual(self.post(MATRIX, stale).status_code, 409)
         with Session(self.engine) as db:
             revision, policy = load_policy(db)
             self.assertEqual(revision, 1)
-            self.assertTrue(policy["hiwi"]["accounts.approve"])
+            self.assertTrue(policy["hiwi"]["settings.domains"])
 
     def test_matrix_requires_csrf_and_valid_single_revision(self):
         self.login()
-        form = self.matrix_form((("hiwi", "accounts.approve", True),))
+        form = self.matrix_form((("hiwi", "settings.domains", True),))
         self.assertEqual(self.client.post(MATRIX, data=form).status_code, 400)
         form["revision"] = "invalid"
         self.assertEqual(self.post(MATRIX, form).status_code, 400)
         form = self.matrix_form()
-        form["permission.hiwi.accounts.approve"] = ["1", "1"]
+        form["permission.hiwi.settings.domains"] = ["1", "1"]
         self.assertEqual(self.post(MATRIX, form).status_code, 400)
         with Session(self.engine) as db:
             self.assertEqual(load_policy(db), (0, default_policy()))
@@ -173,7 +173,7 @@ class PermissionsTest(unittest.TestCase):
                 raise OperationalError("audit unavailable", {}, Exception("synthetic"))
         event.listen(engine, "before_cursor_execute", fail_audit)
         try:
-            self.assertEqual(self.save(("hiwi", "accounts.approve", True)).status_code, 503)
+            self.assertEqual(self.save(("hiwi", "settings.domains", True)).status_code, 503)
         finally:
             event.remove(engine, "before_cursor_execute", fail_audit)
         with Session(self.engine) as db:
@@ -181,19 +181,19 @@ class PermissionsTest(unittest.TestCase):
 
     def test_persistence_other_app_and_missing_permissions_fail_closed(self):
         self.login()
-        self.save(("hiwi", "accounts.approve", True))
-        hiwi = self.add_account("hiwi")
+        self.save(("participant", "accounts.read_participants", True), ("participant", "accounts.approve", True))
+        participant = self.add_account("participant")
         pending = self.add_account(status="pending")
         other_app = create_app(self.config_file)
         self.addCleanup(other_app.extensions["makerlab_engine"].dispose)
         other = other_app.test_client()
-        self.login(hiwi, other)
+        self.login(participant, other)
         self.assertIn("Approve account</button>", other.get(f"/admin/accounts/{pending}").text)
         with Session(self.engine) as db:
             row = db.scalar(select(SystemSetting).where(SystemSetting.key == POLICY_KEY))
             stored = json.loads(row.value_json)
-            stored["roles"]["hiwi"].pop("accounts.approve")
-            stored["roles"]["hiwi"]["permissions.manage"] = True
+            stored["roles"]["participant"].pop("accounts.approve")
+            stored["roles"]["participant"]["permissions.manage"] = True
             stored["roles"]["system_admin"]["permissions.manage"] = False
             row.value_json = json.dumps(stored)
             db.commit()

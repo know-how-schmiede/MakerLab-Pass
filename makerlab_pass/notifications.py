@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 from .models import AuditEvent, SystemSetting, UserAccount, utc_now
 from .certificate_models import MailOutbox, NotificationJob
 from .training_models import Training, TrainingRecord, TrainingVersion
+from .data_keys import data_secret
 
 SMTP_KEY = "smtp_settings"
 RULE_KEY = "notification_rules"
@@ -29,7 +30,7 @@ DEFAULT_RULE = {"enabled": False, "thresholds": [30], "send_after": "08:00", "ti
 
 def cipher(config):
     # Separate encryption key from the existing root-managed application secret.
-    key = hmac.new(config["secret_key"].encode(), b"makerlab-mail-encryption-v1", hashlib.sha256).digest()
+    key = hmac.new(data_secret(config).encode(), b"makerlab-mail-encryption-v1", hashlib.sha256).digest()
     return Fernet(base64.urlsafe_b64encode(key))
 
 

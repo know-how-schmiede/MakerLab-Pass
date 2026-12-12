@@ -4,9 +4,17 @@ Ab 0.5.18 öffnet **Nachrichten** in der oberen persönlichen Menüzeile auch f�
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Konten](Konten-und-Anmeldung.md) · [E-Mail](E-Mail-und-Zertifikate.md) · [Betrieb](Betrieb.md)
 
-**Version:** 0.6.9 · **Stand:** 12. Dezember 2026
+**Version:** 0.6.10 · **Stand:** 12. Dezember 2026
 
 Jedes Nutzerkonto hat einen bis zur ausdrücklichen Löschung gespeicherten Chat mit **MakerLab**. Auf der Systemseite arbeiten berechtigte Admins, Mitarbeitende und gegebenenfalls Hiwis gemeinsam im Team-Postfach. Nutzer wählen keinen einzelnen Ansprechpartner und benötigen keinen Betreff. Diese Umsetzung ersetzt auf Nutzerwunsch das persönliche Zwei-Personen-Modell aus 0.5.1. Die Aufnahmen zeigen ausschließlich synthetische Konten einer lokalen Testumgebung.
+
+## Hiwi-Chat ohne fremde Profildaten ab 0.6.10
+
+Hiwis können weiterhin einen Team-Chat mit einem zugänglichen, eingerichteten aktiven Nutzerkonto öffnen. Die Kontoauswahl, Team-Seitenleiste, Überschrift und fremde Nachrichtenabsender zeigen ausschließlich E-Mail-Adressen statt Namen und ein neutrales Bild. Auch die Live-Antworten enthalten keine fremden Profilnamen oder Avataradressen. Der direkte Abruf eines fremden Profilbilds wird für Hiwis abgewiesen. Eigene Identität, Nachrichteninhalte, Senden und Lesebestätigungen bleiben nutzbar; frei geschriebene Chattexte werden nicht automatisch verändert.
+
+![Hiwi-Teamchat mit E-Mail statt fremdem Profil, synthetischer Desktoptest](screenshots/backup-hiwi-hiwi-chat-desktop.png)
+
+[Hiwi-Chat mobil](screenshots/backup-hiwi-hiwi-chat-mobil.png). Bisherige kontobezogene Zugriffsgrenzen, Kontosperren und Erstpasswortbedingungen gelten weiter. Die Hiwi-Chat-/Einweisungseinsicht ist ab 0.6.10 fest freigegeben; sensible Profilverwaltung bleibt auch bei älteren großzügigen Matrizen gesperrt. [Hiwi-Konten und Einweisungen](Konten-und-Anmeldung.md#hiwi-datenschutz-ab-0610).
 
 ## Nachrichtenhinweise auf der Übersicht ab 0.6.9
 

@@ -2,13 +2,21 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.9 · **Stand:** 12. Dezember 2026
+**Version:** 0.6.10 · **Stand:** 12. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Sie unterscheidet den Produktionsbetrieb mit HTTPS vom privaten Homeoffice-Testbetrieb mit HTTP. Für die Produktion gilt die Reihenfolge: **Zertifikat beantragen → HTTPS-Reverse-Proxy einrichten → MakerLab Pass mit der endgültigen HTTPS-Adresse installieren → Zugriff und Anmeldung prüfen.** Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Ab **0.6.0** kann der NFC-Test mit der [Desktop-App für Windows und Linux](Desktop-Terminal.md) erfolgen, seit 0.6.1 auch mit eigenem Zorin-Paket. Reader direkt am App-PC anschließen, Server und bestehenden Stations-Anzeigeschlüssel im GUI einstellen. Für die **Einweisungsanzeige 0.6.2 zuerst den Server regulär auf den bereitgestellten 0.6.2-Stand und dann die Desktop-App aktualisieren**; Schema bleibt 0019, keine neue Migration oder Serverbibliothek. Desktop-Abhängigkeiten ausschließlich im App-Paket beziehungsweise eigener Desktop-Umgebung verwenden, nicht in der Server-Umgebung installieren. Der vorhandene Terminal-LXC muss nicht erneut eingerichtet werden.
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Update 0.6.10: Datensicherung und Hiwi-Datenschutz
+
+Reguläres Backendupdate, Schema bleibt **0024**; keine neue Migration, Bibliothek oder Desktop-App erforderlich. **Einstellungen → Datensicherung** bietet ausschließlich System-Admins vollständigen Export und bestätigten Import in eine neue Installation, ohne Logdateien. Vor dem vollständigen Ersatz wird das Ziel gesichert. Nach Import mit Zugangsdaten aus der Sicherung anmelden und SMTP prüfen; alte Sitzungen/Links und wartende Mails werden nicht wieder aktiv. [Schrittweise Umzugsanleitung, Bilder, Proxygrenzen und Rücksicherung](Datensicherung.md).
+
+Der erzeugte Gunicorn-Webdienst erhält für die begrenzten synchronen Sicherungen ein Zeitlimit von **300 Sekunden**. Bei einem Reverse Proxy für den Importpfad die Uploadgrenze auf **513 MiB** einschließlich Formularrahmen und passende Zeitlimits setzen; vorhandene Proxy-/HTTPS-/Zugriffsvorgaben beibehalten. Die Anwendung selbst begrenzt die Sicherungsdatei auf 512 MiB. Während des Imports mit einer kurzen Unterbrechung für andere Schreibzugriffe rechnen; bevorzugt eine neue, noch nicht genutzte Zielinstallation verwenden. Kein selektiver Datenimport in diesem Schritt.
+
+Die ausdrücklich freigegebenen Hiwi-Regeln sind ebenfalls umgesetzt: fremde E-Mail, abgeschlossene Einweisungen und noch persönliche Einweisungsschritte sehen, Chat öffnen; keine weiteren fremden Profildaten. Auch frühere großzügige Matrizen und Direktaufrufe umgehen diese Grenze nicht. [Hiwi-Bedienung und Bilder](Konten-und-Anmeldung.md#hiwi-datenschutz-ab-0610). Lokale Tests von echter Serverübernahme unterscheiden; kein reales Deployment oder Proxyupdate ausgeführt.
 
 ## Update 0.6.9: kompaktere Oberfläche
 

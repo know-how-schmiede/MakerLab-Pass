@@ -49,7 +49,7 @@ class InstructionTasksTest(unittest.TestCase):
         for role in ('participant', 'hiwi', 'staff', 'admin', 'system_admin'):
             self.login(self.add_account(role))
             page = self.client.get('/portal').text
-            permitted = role in ('staff', 'admin', 'system_admin')
+            permitted = role in ('hiwi', 'staff', 'admin', 'system_admin')
             self.assertEqual(self.count(page), 0 if permitted else None)
             self.assertEqual(self.client.get(URL).status_code, 200 if permitted else 403)
             if permitted:

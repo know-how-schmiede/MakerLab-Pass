@@ -2,7 +2,21 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.9 · **Stand:** 12. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.6.10 · **Stand:** 12. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+
+## Hiwi-Datenschutz ab 0.6.10
+
+Auf Nutzerfreigabe zeigt die Rolle **Hiwi** bei anderen zugänglichen Konten nur die **E-Mail-Adresse** als persönliche Profilangabe. Vor-/Nachname, Geburtsdatum, Telefonnummer, Postadresse, Profilbild und Organisations-/Studienangaben werden nicht angezeigt. Unter **Konten** nur nach E-Mail suchen; der Button **Einweisungsstand ansehen** führt zur beschränkten Ansicht mit **Erfolgte Einweisungen** und **Persönliche Einweisung noch erforderlich**. Dort stehen Titel, Sprachfassung, Abschluss-/Gültigkeitsdaten beziehungsweise offener persönlicher Schritt. Protokollnotizen und andere Profildaten werden darüber nicht geöffnet.
+
+![Hiwi-Kontoliste nur mit E-Mail und erlaubten Aktionen, synthetischer Desktoptest](screenshots/backup-hiwi-hiwi-konten-desktop.png)
+
+[Hiwi-Konten mobil](screenshots/backup-hiwi-hiwi-konten-mobil.png).
+
+![Erfolgte und noch persönlich erforderliche Einweisungen ohne fremde Profildaten, synthetischer Mobiltest](screenshots/backup-hiwi-hiwi-einweisungen-mobil.png)
+
+[Einweisungsstand am Desktop](screenshots/backup-hiwi-hiwi-einweisungen-desktop.png) · [Persönliche Aufgabenliste am Desktop](screenshots/backup-hiwi-hiwi-aufgaben-desktop.png) · [Aufgabenliste mobil](screenshots/backup-hiwi-hiwi-aufgaben-mobil.png). **Chat öffnen** bleibt verfügbar, wenn das betreffende Konto die normalen Chatbedingungen erfüllt. Im Team-Postfach werden fremde Konten und Absender mit E-Mail und neutralem Bild bezeichnet. Eigene Profildaten und die eigene Profilbearbeitung bleiben erhalten.
+
+Die feste Hiwi-Grenze gilt serverseitig auch für direkte URLs und für bereits gespeicherte großzügigere Berechtigungsmatrizen. Sensible fremde Konto-/Karten-/Zertifikats-/Besuchsverwaltung, Mailqueue und Einweisungsänderungen sind für Hiwis fest gesperrt. Chat- und Einweisungseinsicht sind fest freigegeben; der konfigurierbare Kontolesebereich gilt weiter und geschützte System-Admin-Konten bleiben geschützt. Eine bloße Einweisungseinsicht berechtigt nicht zur Durchführung. Normale Mitarbeiter und Admins behalten ihre bisherigen fachlichen Rechte. Reale Übernahme und Abnahme der neuen Hiwi-Ansicht offen.
 
 ## Kompakte Kontenverwaltung und Einstellungen ab 0.6.9
 

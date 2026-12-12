@@ -30,12 +30,12 @@ class NavigationGroupsTest(unittest.TestCase):
             self.login(self.add_account(role))
             page=self.client.get('/portal').text
             groups=self.groups(page)
-            own_messages='/messages?scope=own' if role in {'staff','admin','system_admin'} else '/messages'
+            own_messages='/messages?scope=own' if role in {'hiwi','staff','admin','system_admin'} else '/messages'
             self.assertEqual(groups['personal'],['/portal','/training','/certificates','/expiry','/attendance',own_messages])
             self.assertEqual('/admin/training' in groups['admin'],role in {'admin','system_admin'})
             self.assertEqual('/admin' in groups['admin'],role!='participant')
             for path in ('/expiry?scope=team','/attendance?scope=team','/messages?scope=team','/admin/certificates'):
-                self.assertEqual(path in groups['admin'],role in {'staff','admin','system_admin'})
+                self.assertEqual(path in groups['admin'],role in ({'hiwi','staff','admin','system_admin'} if path == '/messages?scope=team' else {'staff','admin','system_admin'}))
             if groups['admin']:
                 self.assertLess(page.index('data-menu-personal'),page.index('data-menu-admin'))
             else:

@@ -1,0 +1,23 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ _('Database backups') }}{% endblock %}
+{% block content %}
+<div class="account-heading"><p class="eyebrow">{{ _('Administration') }}</p><h1>{{ _('Database backups') }}</h1><p>{{ _('Export the current data and restore it in another MakerLab Pass installation. Only system administrators can use this page.') }}</p></div>
+{% include 'accounts/settings_tabs.html' %}
+<section class="form-card"><h2>{{ _('Export full backup') }}</h2>
+<p>{{ _('Includes accounts, master data, training, records, uploaded files, chats and database settings. Logfiles are excluded.') }}</p>
+<p class="notice">{{ _('The backup contains personal data and recovery keys. Store it securely and do not share it publicly.') }}</p>
+<form method="post" action="{{ url_for('accounts.backup_export') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button">{{ _('Download database backup') }}</button></form></section>
+<section class="form-card"><h2>{{ _('Import full backup') }}</h2>
+<p>{{ _('Install MakerLab Pass with the same database schema, create a system administrator and upload the exported ZIP file here. The complete target data will be replaced; data is not merged.') }}</p>
+<p>{{ _('A safety backup of the target is created before import. All sessions and unused account links are revoked. Pending emails are cancelled and email delivery is disabled. Afterwards, sign in with credentials from the imported backup and review the email settings.') }}</p>
+<p>{{ _('The target server address, HTTPS configuration and application secret remain local. NFC card assignments and encrypted data remain usable. Maximum backup size: 512 MiB.') }}</p>
+<form method="post" action="{{ url_for('accounts.backup_import') }}" enctype="multipart/form-data">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label>{{ _('Backup ZIP file') }}<input type="file" name="backup" accept=".zip,application/zip" required></label>
+<label>{{ _('Your current system administrator password') }}<input type="password" name="password" autocomplete="current-password" required></label>
+<label>{{ _('Type RESTORE to confirm') }}<input name="confirm" pattern="RESTORE" autocomplete="off" required></label>
+<label class="check"><input type="checkbox" name="replace" value="yes" required><span>{{ _('I understand that all current target data will be replaced by the backup.') }}</span></label>
+<button class="button">{{ _('Replace data with backup') }}</button></form></section>
+{% if safety_files %}<section class="form-card"><h2>{{ _('Safety backups before import') }}</h2><p>{{ _('The ten newest safety backups are listed here. No automatic deletion is performed.') }}</p><ul class="record-list">{% for filename in safety_files %}<li><span>{{ filename }}</span><a class="button quiet" href="{{ url_for('accounts.backup_safety_download', filename=filename) }}">{{ _('Download') }}</a></li>{% endfor %}</ul></section>{% endif %}
+<p class="hint">{{ _('Selective import and export of users, master data and training will follow in a later version.') }}</p>
+{% endblock %}

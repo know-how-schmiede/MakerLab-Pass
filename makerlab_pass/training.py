@@ -1015,6 +1015,9 @@ TEAM_PERMISSIONS = ("training.assign", "training.confirm_practice", "training.co
 @bp.route("/admin/accounts/<int:account_id>/training", methods=["GET", "POST"])
 @require()
 def training_person(account_id):
+    if g.account.role == 'hiwi':
+        from .privacy import hiwi_training
+        return hiwi_training(account_id)
     if not any(can(key) for key in TEAM_PERMISSIONS):
         audit("training.access_denied", result="denied")
         abort(403)

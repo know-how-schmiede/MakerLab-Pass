@@ -2,9 +2,17 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.6.9 · **Stand** 12. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.6.10 · **Stand** 12. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Erweiterung 0.6.10: portable Vollsicherung und Hiwi-Datenschutz
+
+Reguläres Backendupdate, Schema bleibt **0024**; keine neue Migration, Bibliothek oder Desktop-App erforderlich. **Einstellungen → Datensicherung** bietet ausschließlich System-Admins vollständigen Export und bestätigten Import in eine neue Installation, ohne Logdateien. Vor dem vollständigen Ersatz wird das Ziel gesichert. Nach Import mit Zugangsdaten aus der Sicherung anmelden und SMTP prüfen; alte Sitzungen/Links und wartende Mails werden nicht wieder aktiv. [Schrittweise Umzugsanleitung, Bilder, Proxygrenzen und Rücksicherung](Datensicherung.md).
+
+Der erzeugte Gunicorn-Webdienst erhält für die begrenzten synchronen Sicherungen ein Zeitlimit von **300 Sekunden**. Bei einem Reverse Proxy für den Importpfad die Uploadgrenze auf **513 MiB** einschließlich Formularrahmen und passende Zeitlimits setzen; vorhandene Proxy-/HTTPS-/Zugriffsvorgaben beibehalten. Die Anwendung selbst begrenzt die Sicherungsdatei auf 512 MiB. Während des Imports mit einer kurzen Unterbrechung für andere Schreibzugriffe rechnen; bevorzugt eine neue, noch nicht genutzte Zielinstallation verwenden. Kein selektiver Datenimport in diesem Schritt.
+
+Die ausdrücklich freigegebenen Hiwi-Regeln sind ebenfalls umgesetzt: fremde E-Mail, abgeschlossene Einweisungen und noch persönliche Einweisungsschritte sehen, Chat öffnen; keine weiteren fremden Profildaten. Auch frühere großzügige Matrizen und Direktaufrufe umgehen diese Grenze nicht. [Hiwi-Bedienung und Bilder](Konten-und-Anmeldung.md#hiwi-datenschutz-ab-0610). Lokale Tests von echter Serverübernahme unterscheiden; kein reales Deployment oder Proxyupdate ausgeführt.
 
 ## Erweiterung 0.6.9: kompakte Verwaltung und persönliche Hinweise
 

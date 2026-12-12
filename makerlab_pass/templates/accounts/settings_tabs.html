@@ -1,6 +1,7 @@
 <nav class="settings-tabs" aria-label="{{ _("Settings") }}">
   {% if can('settings.domains') or can('mail.status') or can('settings.system') %}<a href="{{ url_for('accounts.settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.settings' }}>{{ _("General") }}</a>{% endif %}
   {% if can('permissions.manage') %}<a href="{{ url_for('accounts.permission_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.permission_settings' }}>{{ _("Permissions") }}</a>{% endif %}
+  {% if can('backups.manage') %}<a href="{{ url_for('accounts.backup_settings') }}" {{ 'aria-current=page' if request.endpoint in ('accounts.backup_settings', 'accounts.backup_import', 'accounts.backup_export') }}>{{ _("Backups") }}</a>{% endif %}
   {% if can('training.defaults') %}<a href="{{ url_for('accounts.training_defaults') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.training_defaults' }}>{{ _("Training defaults") }}</a>{% endif %}
   {% if can('certificates.configure') %}<a href="{{ url_for('accounts.certificate_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.certificate_settings' }}>{{ _("Certificates") }}</a>{% endif %}
   {% if can('activities.manage') %}<a href="{{ url_for('accounts.activity_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.activity_settings' }}>{{ _("Activities") }}</a>{% endif %}

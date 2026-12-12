@@ -12,6 +12,7 @@ from flask import abort, current_app, request
 from sqlalchemy import select
 
 from .station_models import Station, StationCertificate
+from .data_keys import data_secret
 
 
 def uid_digest(config, value):
@@ -20,7 +21,7 @@ def uid_digest(config, value):
     value = re.sub(r"[:\s-]", "", value).upper()
     if not re.fullmatch(r"(?:[0-9A-F]{2}){4,10}", value) or len(value) not in {8, 14, 20}:
         raise ValueError("Enter a 4, 7 or 10 byte hexadecimal NFC UID.")
-    return hmac.new(config["secret_key"].encode(), ("nfc-uid-v1:" + value).encode(), hashlib.sha256).hexdigest()
+    return hmac.new(data_secret(config).encode(), ("nfc-uid-v1:" + value).encode(), hashlib.sha256).hexdigest()
 
 
 def certificate_details(pem):

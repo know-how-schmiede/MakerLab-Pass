@@ -612,7 +612,7 @@ class AccountsTest(unittest.TestCase):
     def listed_accounts(self, **filters):
         response = self.client.get("/admin", query_string=filters)
         self.assertEqual(response.status_code, 200)
-        return set(map(int, re.findall(r'href="/admin/accounts/(\d+)"', response.text)))
+        return set(map(int, re.findall(r'href="/admin/accounts/(\d+)(?:/training)?"', response.text)))
 
     def test_account_filters_combine_group_program_faculty_status_and_search(self):
         rows = self.filter_fixture()

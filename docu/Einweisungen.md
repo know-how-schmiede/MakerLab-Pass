@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.9 · **Stand:** 12. Dezember 2026 · **Status:** Eigene persönliche Einweisungsaufgaben und Checklisten lokal geprüft; reale 0.6.9-Abnahme offen; frühere Abnahmen erhalten
+**Version:** 0.6.10 · **Stand:** 12. Dezember 2026 · **Status:** Hiwi-Einweisungseinsicht lokal geprüft; reale 0.6.10-Abnahme offen; frühere Abnahmen erhalten
+
+## Hiwi-Einsicht ab 0.6.10
+
+Hiwis können bei zugänglichen Konten **erfolgte Einweisungen** und **noch erforderliche persönliche Einweisungen** sehen. Der Einstieg erfolgt unter Konten → Einweisungsstand ansehen; auch Persönliche Einweisungen und die Aufgabenkarte verwenden für Hiwis E-Mail statt fremdem Namen. Die Ansicht ist lesend, ohne Protokollnotizen oder neue Durchführungs-/Bearbeitungsrechte. Aktive Kontolesebereiche, Archiv-/Pausenbedingungen und System-Admin-Schutz bleiben erhalten. [Bedienung und aktuelle Bilder](Konten-und-Anmeldung.md#hiwi-datenschutz-ab-0610).
 
 ## Kompakte Einweisungsansichten ab 0.6.9
 

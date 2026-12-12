@@ -2,7 +2,15 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.9 · **Stand:** 12. Dezember 2026
+**Version:** 0.6.10 · **Stand:** 12. Dezember 2026
+
+## Datenbanksicherung und Hiwi-Grenze 0.6.10
+
+Reguläres Backendupdate, Schema bleibt **0024**; keine neue Migration, Bibliothek oder Desktop-App erforderlich. **Einstellungen → Datensicherung** bietet ausschließlich System-Admins vollständigen Export und bestätigten Import in eine neue Installation, ohne Logdateien. Vor dem vollständigen Ersatz wird das Ziel gesichert. Nach Import mit Zugangsdaten aus der Sicherung anmelden und SMTP prüfen; alte Sitzungen/Links und wartende Mails werden nicht wieder aktiv. [Schrittweise Umzugsanleitung, Bilder, Proxygrenzen und Rücksicherung](Datensicherung.md).
+
+Der erzeugte Gunicorn-Webdienst erhält für die begrenzten synchronen Sicherungen ein Zeitlimit von **300 Sekunden**. Bei einem Reverse Proxy für den Importpfad die Uploadgrenze auf **513 MiB** einschließlich Formularrahmen und passende Zeitlimits setzen; vorhandene Proxy-/HTTPS-/Zugriffsvorgaben beibehalten. Die Anwendung selbst begrenzt die Sicherungsdatei auf 512 MiB. Während des Imports mit einer kurzen Unterbrechung für andere Schreibzugriffe rechnen; bevorzugt eine neue, noch nicht genutzte Zielinstallation verwenden. Kein selektiver Datenimport in diesem Schritt.
+
+Die ausdrücklich freigegebenen Hiwi-Regeln sind ebenfalls umgesetzt: fremde E-Mail, abgeschlossene Einweisungen und noch persönliche Einweisungsschritte sehen, Chat öffnen; keine weiteren fremden Profildaten. Auch frühere großzügige Matrizen und Direktaufrufe umgehen diese Grenze nicht. [Hiwi-Bedienung und Bilder](Konten-und-Anmeldung.md#hiwi-datenschutz-ab-0610). Lokale Tests von echter Serverübernahme unterscheiden; kein reales Deployment oder Proxyupdate ausgeführt.
 
 ## Oberflächenupdate 0.6.9
 
@@ -18,7 +26,7 @@ Normales Backendupdate, Schema bleibt 0024. Keine neue Migration, Bibliothek, Di
 
 Backend regulär aktualisieren: neue transaktionsgebundene Exportwarteschlange, `makerlab-pass-logs.service` und unabhängiger `makerlab-pass-logs.timer`. Der Timer wird erst nach geprüfter Webbereitschaft gestartet und vor Updates/Sicherungen gestoppt. Er exportiert minütlich höchstens 1000 Einträge in tägliche UTC-Dateien unter dem konfigurierten Datenverzeichnis (`activity-logs`) und löscht überalterte Tagesdateien auch ohne Portalzugriffe. Neue Ordner/Dateien unter Linux 0700/0600. Keine neue Bibliothek oder Desktop-App erforderlich.
 
-**Einstellungen → Protokolle**: breite Aktionsauswahl und 30 Tage vorbelegt, Aufbewahrung und einzelne Aktionen änderbar, geschützte Tagesdownloads und Exportstatus. Die bisherige Datenbank-Audithistorie sowie bereits angelegte Sicherungen werden nicht durch die Dateiaufbewahrung gelöscht. Sicherungen enthalten auch die Logdateien. [Bedienung, Fehleranalyse, Grenzen und Prüfplan](Protokollierung.md). Lokale Fach-/Betriebsskripttests unterscheiden vom noch offenen echten systemd- und LXC-Nachweis; kein Deployment ausgeführt.
+**Einstellungen → Protokolle**: breite Aktionsauswahl und 30 Tage vorbelegt, Aufbewahrung und einzelne Aktionen änderbar, geschützte Tagesdownloads und Exportstatus. Die bisherige Datenbank-Audithistorie sowie bereits angelegte Sicherungen werden nicht durch die Dateiaufbewahrung gelöscht. Vollständige Updatesicherungen enthalten auch die Logdateien; der portable Datenbankexport ab 0.6.10 nimmt keine Logdateien auf. [Bedienung, Fehleranalyse, Grenzen und Prüfplan](Protokollierung.md). Lokale Fach-/Betriebsskripttests unterscheiden vom noch offenen echten systemd- und LXC-Nachweis; kein Deployment ausgeführt.
 
 ## Standardport bei neuer HTTP-Testinstallation
 

@@ -13,6 +13,13 @@ TEAM = ("hiwi", "staff", "admin", "system_admin")
 STAFF = ("staff", "admin", "system_admin")
 ADMINS = ("admin", "system_admin")
 POLICY_KEY = "role_permissions"
+# Mandatory privacy boundary, including previously saved permissive matrices.
+HIWI_READ = {'chat.contact', 'chat.start_participant', 'training.view_participants'}
+HIWI_DENIED = {'accounts.create', 'accounts.edit', 'accounts.reset_password', 'accounts.approve',
+    'accounts.block', 'accounts.delete', 'accounts.resend', 'mail.status', 'mail.retry',
+    'certificates.review', 'certificates.delete', 'expiry.view', 'nfc.manage', 'nfc.delete',
+    'terminal.login', 'attendance.view', 'attendance.correct', 'training.assign',
+    'training.confirm_practice', 'training.confirm_staff', 'training.record_in_person', 'training.revoke'}
 
 
 @dataclass(frozen=True)
@@ -26,6 +33,7 @@ class Permission:
 
 
 PERMISSIONS = (
+    Permission("backups.manage", "Export and import full database backups", fixed="system"),
     Permission("logs.configure", "Configure activity logs and retention", fixed="system"),
     Permission("logs.read", "Download activity logs", fixed="system"),
     Permission("profile.own", "Manage own profile and password", fixed="all"),
@@ -81,11 +89,11 @@ BY_KEY = {permission.key: permission for permission in PERMISSIONS}
 
 
 def locked(permission, role):
-    return role == "system_admin" or bool(permission.fixed)
+    return role == "system_admin" or bool(permission.fixed) or (role == 'hiwi' and permission.key in HIWI_READ | HIWI_DENIED)
 
 
 def fixed_value(permission, role):
-    return role == "system_admin" or permission.fixed == "all"
+    return role == "system_admin" or permission.fixed == "all" or (role == 'hiwi' and permission.key in HIWI_READ)
 
 
 def default_policy():
@@ -138,6 +146,10 @@ def parse_matrix(form):
         raise ValueError("Unknown permission or role.")
     for role in ROLES:
         for p in PERMISSIONS:
+            # Fixed Hiwi read tools still check each target's account scope.
+            # Allow the admin to narrow that scope without forcing it back on.
+            if role == 'hiwi' and p.key in HIWI_READ:
+                continue
             if policy[role][p.key]:
                 for prerequisite in p.requires:
                     if not policy[role][prerequisite]:

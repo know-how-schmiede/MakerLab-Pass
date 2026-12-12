@@ -92,16 +92,16 @@ class ChatTest(unittest.TestCase):
             self.assertEqual(db.scalar(select(func.count()).select_from(ConversationMember)),2)
             self.assertEqual(len(set(db.scalars(select(ChatMessage.sender_account_id)))),4)
 
-    def test_hiwi_access_is_explicitly_controlled_by_matrix_and_revoked_immediately(self):
+    def test_hiwi_chat_scope_is_revoked_immediately_with_account_read_access(self):
         conversation=self.conversation();hiwi=self.add_account("hiwi");self.login(hiwi)
-        self.assertEqual(self.client.get(f"/messages/{conversation}").status_code,403)
+        self.assertEqual(self.client.get(f"/messages/{conversation}").status_code,200)
         with Session(self.engine) as db:
-            policy=default_policy();policy["hiwi"]["chat.contact"]=True
+            policy=default_policy();policy["hiwi"]["accounts.read_participants"]=True
             write_setting(db,POLICY_KEY,dict(revision=1,roles=policy));db.commit()
         self.assertEqual(self.client.get(f"/messages/{conversation}").status_code,200)
         self.assertEqual(self.send(conversation).status_code,302)
         with Session(self.engine) as db:
-            policy["hiwi"]["chat.contact"]=False
+            policy["hiwi"]["accounts.read_participants"]=False
             write_setting(db,POLICY_KEY,dict(revision=2,roles=policy));db.commit()
         self.assertEqual(self.send(conversation).status_code,403)
 

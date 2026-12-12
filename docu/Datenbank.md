@@ -2,7 +2,15 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.6.9 · **Stand:** 12. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten sowie Aktivitätsprotokolle bis Schema 0024 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.6.10 · **Stand:** 12. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten sowie Aktivitätsprotokolle bis Schema 0024 implementiert; spätere Erweiterungen im Entwurf
+
+## Portable Sicherung 0.6.10, Schema weiterhin 0024
+
+Keine neue Migration oder Tabelle. Der Export verwendet die SQLite-Backup-API einschließlich bestätigter WAL-Daten und liefert Datenbank plus Manifest/Prüfsummen als ZIP. Uploads, PDFs, Bilder, Zertifikate, Checklisten, Protokolle und Nachweise liegen bereits in der Datenbank. Die separate Dateilog-Warteschlange und der Exportstatus werden aus dem Snapshot entfernt, Dateilogdateien nicht aufgenommen; Datenbank-Audithistorie bleibt enthalten.
+
+Import prüft Revision, bekannte Tabellen-/Spaltenstruktur, Index-/Objektstruktur, Integrität, Fremdschlüssel, JSON-Einstellungen, Berechtigungsmatrix und mindestens einen aktiven eingerichteten System-Admin. Nur Werte werden in das bekannte Zielschema kopiert; hochgeladenes DDL wird nicht ausgeführt. Eine unmittelbare SQLite-Transaktion mit zurückgestellten Fremdschlüsseln umfasst Löschen, Einfügen, Wiederherstellen der Nie-wiederverwenden-Zähler, Schlüsselumhüllung, Sicherheitsbereinigung und Importaudit. Keine Umbenennung/Ersetzung der laufenden SQLite-Datei; parallele Prozesse behalten dieselbe Datenbank. Dateilogzähler fallen nicht unter den bisherigen Zielstand zurück. Jeder Fehler vor Commit rollt den Datenersatz zurück.
+
+Das neue interne SystemSetting portable_data_key hält nach einem Umzug den weiterverwendeten Datenkey verschlüsselt unter dem lokalen Anwendungsschlüssel. Ohne Eintrag gilt die bisherige Schlüsselableitung. Dadurch bleiben NFC-UID-Hashes und verschlüsselte SMTP-/Outboxdaten zwischen Installationen verwendbar, ohne die lokale Serverkonfiguration oder Cookie-Signierung zu ersetzen. Der portable Export enthält das benötigte Wiederherstellungsmaterial und ist entsprechend vertraulich. Sitzungen, Anmelde-/Resetlinks und laufende Scans werden nicht reaktiviert; wartende Mailzustellungen werden abgebrochen, SMTP deaktiviert. [Umfang, Verfahren und Prüfplan](Datensicherung.md).
 
 ## Oberflächenupdate 0.6.9, Schema unverändert 0024
 

@@ -2,9 +2,19 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.9 · **Stand:** 12. Dezember 2026
+**Aktuelle Version:** 0.6.10 · **Stand:** 12. Dezember 2026
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der echte SMTP-Test bleibt auf Nutzerwunsch auf später verschoben. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
+
+## Portable Vollsicherung 0.6.10
+
+System-Admin-Export und vollständiger Import unter Einstellungen → Datensicherung lokal umgesetzt: konsistente SQLite-Daten einschließlich privater Dateien, Konten, Nachweise, Chats und Einstellungen als portable ZIP-Sicherung, ohne Logdateien. Kompatibilitäts-/Integritätsprüfung, Zielsicherung, Passwort/RESTORE-Bestätigung und atomarer Ersatz; nach Import erneute Anmeldung, alte Links/Sitzungen ungültig und Mailversand deaktiviert. [Bedienung, Bilder und Prüfplan](Datensicherung.md). Schema bleibt 0024, kein Desktopupdate. Reales Backendupdate und Abnahme offen. **Selektiver Nutzer-, Stammdaten- und Einweisungsimport/-export bleibt ausdrücklich eine spätere Erweiterung.**
+
+## Hiwi-Datenschutz 0.6.10
+
+Die zuvor vorgemerkte Vorgabe auf ausdrückliche erneute Nutzerfreigabe ebenfalls in 0.6.10 umgesetzt: Hiwis sehen von anderen zugänglichen Konten ausschließlich die E-Mail-Adresse als Profilangabe sowie abgeschlossene Einweisungen und noch erforderliche persönliche Einweisungen. Chats bleiben möglich. Fremde Namen, Geburtsdaten, Telefon, Adresse, Profilbilder und Zugehörigkeiten werden nicht ausgegeben. Kontosuche erfolgt nur über E-Mail; auch Chatüberschriften, Absender, Auswahl und Live-Antworten verwenden E-Mail und ein neutrales Bild. Eigene Profildaten bleiben verfügbar.
+
+Diese Grenze gilt auch bei früher gespeicherten großzügigen Matrizen. Die betroffenen Hiwi-Schreib-/Verwaltungsrechte sind fest gesperrt; Einweisungseinsicht und Chatrechte fest freigegeben, innerhalb des weiterhin geltenden Kontolesebereichs. Keine neue Durchführung oder Bearbeitung aus der bloßen Einweisungseinsicht ableiten. Geschützte System-Admin-Konten bleiben außerhalb des Hiwi-Kontozugriffs. [Bedienung und Prüfziele](Konten-und-Anmeldung.md#hiwi-datenschutz-ab-0610). Lokale Prüfung erfolgreich; reale Übernahme/Abnahme offen.
 
 ## Kompaktere Oberfläche 0.6.9
 

@@ -28,6 +28,9 @@ def initials(person):
 def avatar_view(account, person=None):
     if account is None:
         return {"initials": "ML", "url": ""}
+    from .privacy import limited_profile
+    if limited_profile(account):
+        return {"initials": "?", "url": ""}
     cache = g.setdefault("avatar_views", {})
     if account.id not in cache:
         person = person or g.db.get(Person, account.person_id)
@@ -101,6 +104,9 @@ def avatar_delete():
 
 
 def may_view_avatar(target):
+    from .privacy import limited_profile
+    if limited_profile(target):
+        return False
     if target.id == g.account.id or can(account_scope_permission(target)):
         return True
     if not can("chat.use"):
@@ -129,6 +135,9 @@ def avatar_image(account_id):
 
 
 def address_values(account):
+    from .privacy import limited_profile
+    if limited_profile(account):
+        return {key: '' for key in ADDRESS_FIELDS}
     address = g.db.get(PostalAddress, account.person_id)
     return {key: getattr(address, key) if address else "" for key in ADDRESS_FIELDS}
 

@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.9 · **Stand:** 12. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.6.10 · **Stand:** 12. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Datensicherung und Hiwi-Ansichten ab 0.6.10
+
+Datensicherung als System-Admin-Ziel direkt nach Berechtigungen in der umrandeten Einstellungsnavigation. Getrennte Karten für vollständigen Download und vollständigen Ersatz. Umfang, Ausschluss der Logdateien, Vertraulichkeit der Datei und Folgen der Rücksicherung vor dem Formular nennen. Import mit beschriftetem Dateifeld, aktuellem Zieladminpasswort, wörtlicher RESTORE-Bestätigung und Pflichtcheckbox zum vollständigen Ersatz. Maximalgröße und nachfolgende Anmeldung/Mailprüfung sichtbar erklären. Neueste Zielsicherungen als geschützte Downloadbuttons, keine öffentlichen Dateilinks.
+
+Hiwi-Kontoliste nur mit E-Mail-Suche und den Buttons Einweisungsstand ansehen sowie Chat öffnen. Keine Profildatenfilter, Namen, Bilder oder indirekten Namens-Suchtreffer. Einweisungsansicht zeigt ausschließlich E-Mail, erfolgte Nachweise und noch erforderliche persönliche Schritte; keine Verwaltungsformulare. Persönliche Aufgabenliste und Übersicht verwenden E-Mail-Bezeichnungen und reine Leseziele. Chatüberschriften, Absender und Auswahl ebenfalls mit E-Mail und neutralem Bild; eigene Profilansichten erhalten. Nur die jeweiligen Kontolesebereiche anbieten. [Aktuelle Bedienungsbilder](Datensicherung.md) und [Hiwi-Ansichten](Konten-und-Anmeldung.md#hiwi-datenschutz-ab-0610) stehen bei den Anleitungen.
 
 ## Kompakte Oberfläche ab 0.6.9
 

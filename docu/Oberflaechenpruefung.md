@@ -2,9 +2,15 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.9 · **Stand:** 12. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.6.10 · **Stand:** 12. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.6.10: Datensicherung und Hiwi-Ansichten
+
+Mit tools/preview_backups.py zwei getrennte Loopback-Installationen und ausschließlich synthetische Konten/Dateien/Nachrichten verwendet. tools/capture-backups.mjs prüft bei 1440/390 px die System-Admin-Sicherungsseite, ZIP-Export ohne Browsercache, bestätigten Import in die zweite Installation, erzwungene Abmeldung und erneute Anmeldung sowie den Downloadlink zur vorherigen Zielsicherung. Hiwi-Konten, Einweisungsstand und Teamchat zeigen E-Mail statt fremden Profilfeldern; private Testnamen/-adresse dürfen auch im HTML nicht vorkommen.
+
+Zehn synthetische Bilder erzeugt, alle Desktop-/Mobilansichten visuell kontrolliert. Auch die persönliche Aufgabenliste zeigt nur E-Mail, Modul, fachlichen Status und ein Leseziel, keine Durchführungsaktion. Beschriftete Eingaben, Bildressourcen, Versionsanzeige und fehlender Gesamtseitenüberlauf automatisiert geprüft. [Sicherungsbedienung](Datensicherung.md), [Hiwi-Konten/Einweisungen](Konten-und-Anmeldung.md#hiwi-datenschutz-ab-0610) und [Chatbilder](Chat-und-Nachrichten.md#hiwi-chat-ohne-fremde-profildaten-ab-0610). Die lokal erzeugten Quell-/Zieldaten sind kein reales Deployment. Vollständige Regression mit 482 Pythonprüfungen in vier disjunkten, isolierten Modulgruppen sowie 38 Betriebs-/Kiosk-/Readerskripttests ohne Fehler oder ausgelassene Prüfungen erfolgreich. Fach-/Fehler-/Berechtigungs- und Regressionsergebnisse stehen in der [Timeline](Timeline.md); reale Übernahme und Abnahme bleiben offen.
 
 ## Lokale Prüfung 0.6.9: kompaktere Oberfläche
 
