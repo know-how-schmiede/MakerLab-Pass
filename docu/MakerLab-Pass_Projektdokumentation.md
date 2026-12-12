@@ -2,9 +2,15 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.6.6 · **Stand** 10. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.6.7 · **Stand** 12. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Erweiterung 0.6.7: konfigurierbare tägliche Aktivitätsprotokolle
+
+System-Admins wählen unter Einstellungen → Protokolle einzelne Aktionen aus und stellen die automatische Dateilöschung über die Zahl der Aufbewahrungstage ein. Zum ersten realen Testbetrieb sind alle Aktionen und 30 Tage vorbelegt; später lässt sich der Umfang verringern. Tägliche UTC-JSONL-Dateien, geschützte Tagesdownloads und ein unabhängiger Minuten-Timer ergänzen die bisherige transaktionssichere Datenbank-Audithistorie. Schema 0024 ergänzt eine atomare Exportwarteschlange mit Wiederanlauf nach Schreibfehlern. Ganze Dateien enthalten Aktivitäten geschützter Konten und bleiben daher System-Admins vorbehalten; die geplante eingeschränkte Auditansicht für normale Admins bleibt getrennt.
+
+An-/Abmeldung, Kontoanlage, Passwort-Reset, Online- und persönliche Einweisung einschließlich beider Bestätigungen sowie Zertifikats-, NFC-/Besuchs-, Mail-/Chatmetadaten und Verwaltungsereignisse sind angebunden. HTTP-Fehler erhalten sichere Anfragereferenzen und technische Metadaten ohne vertrauliche Request-/Exceptiontexte. Keine Passwörter, Tokens, UID oder freien Inhaltsdaten in Dateien. Aufbewahrung löscht die Tagesdateien und veraltete Exportaufträge, nicht die getrennte Datenbank-Audithistorie oder frühere Sicherungen. Neue Fachereignisse können zentral über audit ergänzt werden. [Bedienung, Bilder, Grenzen, Erweiterungsliste und Prüfplan](Protokollierung.md). Lokale Prüfungen und echte Serverabnahme getrennt führen; kein reales Deployment ausgeführt.
 
 ## Korrektur 0.6.6: Versions- und Modularchivierung getrennt
 

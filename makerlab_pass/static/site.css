@@ -147,3 +147,5 @@ footer .footer-content{align-items:flex-start;flex-wrap:wrap;gap:20px}
 .nfc-card-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}.nfc-card-actions{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px}.nfc-card-actions details{max-width:320px}.nfc-card-table{min-width:800px}.nfc-card-table td{overflow-wrap:anywhere;vertical-align:top}.nfc-card-table .quiet{white-space:nowrap}code[data-nfc-uid]{overflow-wrap:anywhere}.form-card>summary{cursor:pointer;min-height:44px;font-weight:700}[data-nfc-enrollment] [hidden]{display:none}
 
 .personal-category .check{overflow-wrap:anywhere;min-width:0}.personal-category legend{max-width:100%;overflow-wrap:anywhere}[data-personal-tasks] h3{margin-top:24px}
+
+.log-settings .check{overflow-wrap:anywhere;min-width:0}.log-settings .check span{min-width:0}.log-settings summary{min-height:44px;cursor:pointer;overflow-wrap:anywhere}.log-settings summary:focus-visible{outline:3px solid #795b00;outline-offset:3px}

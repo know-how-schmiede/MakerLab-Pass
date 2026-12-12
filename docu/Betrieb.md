@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.6 · **Stand:** 10. Dezember 2026
+**Version:** 0.6.7 · **Stand:** 12. Dezember 2026
+
+## Aktivitätsprotokolle 0.6.7 und Schema 0024
+
+Backend regulär aktualisieren: neue transaktionsgebundene Exportwarteschlange, `makerlab-pass-logs.service` und unabhängiger `makerlab-pass-logs.timer`. Der Timer wird erst nach geprüfter Webbereitschaft gestartet und vor Updates/Sicherungen gestoppt. Er exportiert minütlich höchstens 1000 Einträge in tägliche UTC-Dateien unter dem konfigurierten Datenverzeichnis (`activity-logs`) und löscht überalterte Tagesdateien auch ohne Portalzugriffe. Neue Ordner/Dateien unter Linux 0700/0600. Keine neue Bibliothek oder Desktop-App erforderlich.
+
+**Einstellungen → Protokolle**: breite Aktionsauswahl und 30 Tage vorbelegt, Aufbewahrung und einzelne Aktionen änderbar, geschützte Tagesdownloads und Exportstatus. Die bisherige Datenbank-Audithistorie sowie bereits angelegte Sicherungen werden nicht durch die Dateiaufbewahrung gelöscht. Sicherungen enthalten auch die Logdateien. [Bedienung, Fehleranalyse, Grenzen und Prüfplan](Protokollierung.md). Lokale Fach-/Betriebsskripttests unterscheiden vom noch offenen echten systemd- und LXC-Nachweis; kein Deployment ausgeführt.
 
 ## Standardport bei neuer HTTP-Testinstallation
 

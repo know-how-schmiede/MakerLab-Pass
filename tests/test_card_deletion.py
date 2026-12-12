@@ -200,7 +200,7 @@ class CardDeletionTest(TestCase):
                 if rows: conn.execute(Table(name, MetaData(), autoload_with=conn).insert(), rows)
             before = {name: conn.execute(text(f'SELECT * FROM {name} ORDER BY 1')).all() for name in tables}
         migrate(engine); migrate(engine)
-        self.assertEqual(check_database(engine), '0023')
+        self.assertEqual(check_database(engine), '0024')
         with engine.begin() as conn:
             for name in tables:
                 self.assertEqual(conn.execute(text(f'SELECT * FROM {name} ORDER BY 1')).all(), before[name])

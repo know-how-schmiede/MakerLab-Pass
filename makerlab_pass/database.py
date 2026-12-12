@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def make_engine(config):
+    # Register transactional audit-to-file outbox hooks for web and CLI workers.
+    from . import activity_log
     database = Path(config["data_dir"]) / "makerlab-pass.sqlite3"
     engine = create_engine(URL.create("sqlite", database=str(database)),
                            connect_args={"timeout": 5}, hide_parameters=True)

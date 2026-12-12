@@ -26,6 +26,8 @@ class Permission:
 
 
 PERMISSIONS = (
+    Permission("logs.configure", "Configure activity logs and retention", fixed="system"),
+    Permission("logs.read", "Download activity logs", fixed="system"),
     Permission("profile.own", "Manage own profile and password", fixed="all"),
     Permission("accounts.read_participants", "Search and view participant accounts", TEAM),
     Permission("accounts.read_team", "Search and view team accounts", ADMINS, requires=("accounts.read_participants",)),

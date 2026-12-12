@@ -2,9 +2,13 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.6 · **Stand:** 10. Dezember 2026
+**Aktuelle Version:** 0.6.7 · **Stand:** 12. Dezember 2026
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der echte SMTP-Test bleibt auf Nutzerwunsch auf später verschoben. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
+
+## Konfigurierbare Protokolle 0.6.7
+
+Für den ersten realen Testbetrieb implementiert: breite einzeln reduzierbare Aktionsauswahl, Aufbewahrungsfeld, tägliche UTC-JSONL-Dateien, geschützte Downloads und unabhängiger Minuten-Timer für Export und Löschung. Transaktionsgebundene Warteschlange, sichere Fehlerreferenzen, keine Geheimnisse oder Nachrichtentexte. Schema 0024. [Bedienung, Prüfplan und noch sinnvolle Ereignisse](Protokollierung.md). Reales Backendupdate, systemd-Nachweis und Nutzerabnahme bleiben offen. Eine gefilterte Ansicht der separaten Datenbank-Audithistorie sowie vertiefte Betriebs-/Wiederherstellungsabnahme aus dem vorläufigen 0.7.0-Paket bleiben weitere Vorhaben.
 
 ## Versions- und Modularchivierung 0.6.6
 

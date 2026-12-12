@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.6.6 · **Stand:** 10. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten bis Schema 0023 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.6.7 · **Stand:** 12. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten sowie Aktivitätsprotokolle bis Schema 0024 implementiert; spätere Erweiterungen im Entwurf
+
+## Aktivitätsprotokolle 0.6.7, Schema 0024
+
+`activity_log_entries` ist die dauerhafte Datei-Exportwarteschlange mit `id` (SQLite AUTOINCREMENT, keine Wiederverwendung nach Export), UTC-`day` mit Index und einem bereits gefilterten JSON-Payload. Ein zentraler ORM-Hook erzeugt den Auftrag beim Einfügen eines `AuditEvent` in derselben Fachtransaktion; auch Savepoints, CLI und Hintergrundworker sind abgedeckt. Auswahl und Metadaten werden zu diesem Zeitpunkt festgehalten. Historische Audits bleiben ohne nachträglichen Export erhalten. Nach synchronisiertem Dateischreiben entfernt der Worker bestätigte Aufträge; die `log_id` im Dateiende ermöglicht Wiederholung ohne doppelte Zeilen. Alte Aufträge außerhalb der Aufbewahrung verfallen, damit gelöschte Dateien nicht neu entstehen.
+
+`system_settings.activity_log_settings` enthält Revision, Aufbewahrungstage, ausgewählte Aktionscodes und Schalter für noch unbekannte Aktionen; ohne gespeicherte Einstellung gelten 30 Tage und breiter Umfang. `activity_log_status` hält letzten erfolgreichen Lauf und Fehlerklasse. `logs.settings_changed` dokumentiert Konfigurationsänderungen unabhängig von der Auswahl. Die bestehende Tabelle `audit_events` wird weder gefiltert noch durch diese Dateiaufbewahrung bereinigt; sie bleibt der separate transaktionssichere Auditbestand. Keine Konten-/Nachweisdaten oder vorherigen Einstellungen migrieren/umschreiben. [Betrieb und Prüfplan](Protokollierung.md).
 
 ## Getrennte Archivierung und Wiederaktivierung 0.6.6
 

@@ -2,13 +2,21 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.6 · **Stand:** 10. Dezember 2026
+**Version:** 0.6.7 · **Stand:** 12. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Sie unterscheidet den Produktionsbetrieb mit HTTPS vom privaten Homeoffice-Testbetrieb mit HTTP. Für die Produktion gilt die Reihenfolge: **Zertifikat beantragen → HTTPS-Reverse-Proxy einrichten → MakerLab Pass mit der endgültigen HTTPS-Adresse installieren → Zugriff und Anmeldung prüfen.** Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Ab **0.6.0** kann der NFC-Test mit der [Desktop-App für Windows und Linux](Desktop-Terminal.md) erfolgen, seit 0.6.1 auch mit eigenem Zorin-Paket. Reader direkt am App-PC anschließen, Server und bestehenden Stations-Anzeigeschlüssel im GUI einstellen. Für die **Einweisungsanzeige 0.6.2 zuerst den Server regulär auf den bereitgestellten 0.6.2-Stand und dann die Desktop-App aktualisieren**; Schema bleibt 0019, keine neue Migration oder Serverbibliothek. Desktop-Abhängigkeiten ausschließlich im App-Paket beziehungsweise eigener Desktop-Umgebung verwenden, nicht in der Server-Umgebung installieren. Der vorhandene Terminal-LXC muss nicht erneut eingerichtet werden.
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Update 0.6.7: tägliche Protokolle und automatische Löschung
+
+Den normalen Backendupdateweg dieser Anleitung verwenden. Migration **0024** ergänzt eine Datei-Exportwarteschlange und erhält vorhandene Konten, Nachweise, Einstellungen sowie die Datenbank-Audithistorie. Das Updateskript richtet den neuen Protokolldienst samt Minuten-Timer ein und startet ihn nach der Web-Bereitschaftsprüfung. Es genügt nicht, nur Pythondateien ohne Migration und neue Dienstdateien zu übernehmen. Eine zusätzliche Desktop-Appinstallation ist hierfür nicht nötig.
+
+Nach erfolgreichem Serverupdate als System-Admin **Einstellungen → Protokolle** öffnen. Zunächst sind alle Aktionen und 30 Tage Aufbewahrung gewählt. Das Eingabefeld und die einzelnen Aktionen lassen sich für den Testbetrieb anpassen. Vollständige Tagesdateien enthalten auch geschützte System-Admin-Aktivitäten und sind deshalb ausschließlich für System-Admins zugänglich. Etwa nach der ersten Minute sollten Exportzeit und erste Tagesdatei erscheinen. [Bedienung, Bilder und Prüfplan](Protokollierung.md).
+
+Der Timername lautet `makerlab-pass-logs.timer`, der zugehörige Dienst `makerlab-pass-logs.service`. Bei Fehlern den [Betriebshinweisen](Protokollierung.md#automatik-installation-und-betrieb) folgen. Aufbewahrung löscht die Tagesdateien, nicht die getrennte Datenbank-Audithistorie oder frühere Sicherungen. Diese Änderung wurde lokal geprüft; echte Übernahme und Timerprüfung im Server-LXC stehen noch aus.
 
 ## Neuinstallation im HTTP-Testbetrieb: Standardport 80
 

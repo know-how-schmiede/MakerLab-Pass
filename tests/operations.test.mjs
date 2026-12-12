@@ -136,7 +136,7 @@ write_units
   assert.match(web, /CapabilityBoundingSet=CAP_NET_BIND_SERVICE/);
   assert.match(web, /AmbientCapabilities=CAP_NET_BIND_SERVICE/);
   assert.match(web, /NoNewPrivileges=true/);
-  for (const worker of ['mail', 'reminders', 'update']) {
+  for (const worker of ['mail', 'reminders', 'logs', 'update']) {
     const unit = readFileSync(`${dir}/units/makerlab-pass-${worker}.service`, 'utf8');
     assert.doesNotMatch(unit, /AmbientCapabilities|CAP_NET_BIND_SERVICE/);
   }
@@ -183,6 +183,7 @@ start_runtime
   assert.match(result.stdout, /start makerlab-pass.service/);
   assert.match(result.stdout, /READY_CHECKED/);
   assert.match(result.stdout, /enable --now makerlab-pass-reminders.timer makerlab-pass-mail.timer/);
+  assert.match(result.stdout, /enable --now makerlab-pass-logs.timer/);
   assert.doesNotMatch(result.stdout, /disable --now/);
   assert.ok(result.stdout.indexOf('READY_CHECKED') < result.stdout.indexOf('enable --now'));
 });

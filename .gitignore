@@ -1,6 +1,7 @@
 # Byte-compiled / optimized / DLL files
 .test-artifacts/
 .local/
+activity-logs/
 /REVISION
 __pycache__/
 *.py[codz]

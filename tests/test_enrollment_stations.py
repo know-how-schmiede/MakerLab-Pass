@@ -296,7 +296,7 @@ class EnrollmentStationTest(TestCase):
             connection.execute(text("INSERT INTO nfc_enrollments (id,link_id,account_id,expires_at,snapshot,state,uid_ciphertext) VALUES (:id,777,:account,:expires,'[]','captured','synthetic encrypted preview')"),
                 dict(id='f'*48, account=target, expires=now()+60))
         migrate(engine); migrate(engine)
-        self.assertEqual(check_database(engine), '0023')
+        self.assertEqual(check_database(engine), '0024')
         with engine.connect() as connection:
             for name in tables:
                 after = [dict(row) for row in connection.execute(text(f'SELECT * FROM {name} ORDER BY 1')).mappings()]

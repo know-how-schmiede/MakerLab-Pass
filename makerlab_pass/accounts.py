@@ -327,6 +327,7 @@ def finish_request(response):
         else:
             g.db.rollback()
     except SQLAlchemyError:
+        g.log_exception_type = "SQLAlchemyError"
         g.db.rollback()
         cookie.pop("_flashes", None)
         return current_app.make_response((render_template("accounts/message.html",
@@ -365,6 +366,7 @@ def request_too_large(_error):
 
 @bp.errorhandler(SQLAlchemyError)
 def database_failure(_error):
+    g.log_exception_type = type(_error).__name__
     g.db.rollback()
     return render_template("accounts/message.html", title="Service temporarily unavailable",
                            message="Your change could not be saved. Please try again later."), 503
@@ -905,6 +907,7 @@ def settings():
             for permission, endpoint in (("training.defaults", "training_defaults"), ("mail.configure", "mail_settings"),
                     ("stations.manage", "station_settings"),
                     ("chat.settings", "chat_settings"),
+                    ("logs.read", "log_settings"),
                     ("notifications.training", "mail_settings"), ("certificates.configure", "certificate_settings"),
                     ("activities.manage", "activity_settings"), ("permissions.manage", "permission_settings")):
                 if can(permission):

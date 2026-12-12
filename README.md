@@ -4,9 +4,11 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.6.6** · **Status: personal instruction checklists and participant confirmation implemented locally; live acceptance pending; email tests deferred**
+**Version: 0.6.7** · **Status: configurable daily activity logs implemented and tested locally; deployment and live acceptance pending; email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
+
+Version **0.6.7** adds **Settings → Logs**: select individual actions, set automatic retention (default 30 days), and download protected daily JSONL files. The pilot starts with broad logging of accounts, sign-ins, password resets, training and personal instruction, certificates, NFC, attendance, mail, chat metadata and request failures. A transactional export queue and independent minute timer support retry and daily cleanup without portal traffic. Secrets and free text are excluded. Migration **0024** and the new logging service/timer ship through the normal backend update; the desktop app needs no update for this feature. Existing database audit history has separate retention. See the [logging guide, extension points and checks](docu/Protokollierung.md).
 
 Version **0.6.6** separates version-only archiving from whole-module actions. The version editor names the exact version and language; archiving a whole module now has a separate review page with explicit confirmation. That page shows retained individual version statuses and offers confirmed reactivation after accidental module archiving. Existing records, individually archived versions and paused assignments are preserved. Schema remains **0023**. See the [archive and recovery guide](docu/Einweisungen.md#version-oder-ganzes-modul-archivieren-ab-066).
 
@@ -145,7 +147,7 @@ Migration 0010 merges earlier private-contact conversations without losing messa
 
 ## Planned features
 
-- A protected audit-log browsing interface; transactional logging of account, training, certificate and email changes is already implemented.
+- A filtered browser for the separate database audit history; configurable daily file logs and protected downloads are implemented in 0.6.7.
 - Further interface languages beyond English and German.
 
 An optional later extension is a student-only dashboard with voluntary presence display, a monthly attendance challenge and cumulative attendance levels such as Rookie through Senior Maker. Staff hours are excluded. Public visibility would use separate profile opt-ins and a first name or alias. Rank names, thresholds and a target release remain undecided; attendance levels grant no training or equipment permissions. See the [roadmap](docu/Roadmap.md) for the proposal.
@@ -164,6 +166,7 @@ The detailed project documents are maintained in German.
 | [Timeline](docu/Timeline.md) | Recorded changes, with the newest entries first |
 | [Database design](docu/Datenbank.md) | Proposed schema, relationships, constraints and audit events |
 | [Installation and operations](docu/Betrieb.md) | Debian 13 LXC, suggested resources and defaults, workers, install/update scripts and recovery |
+| [Activity logs](docu/Protokollierung.md) | Configurable actions, daily files, automatic retention, protected downloads, diagnostics and extension points |
 | [Installation and updates for beginners](docu/Installation-und-Updates.md) | German walkthrough for the Proxmox console, first setup, manual updates, Debian maintenance and troubleshooting |
 | [Training user guide](docu/Einweisungen.md) | Creating modules, settings defaults, uploads, self-start, quizzes, team confirmation and records |
 | [NFC and attendance](docu/NFC-und-Anwesenheit.md) | Station certificates, explicit attendance, restricted staff terminal and deployment checks |

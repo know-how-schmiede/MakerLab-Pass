@@ -2,9 +2,16 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.6
+**Aktuelle Version:** 0.6.7
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 12. Dezember 2026 — Version 0.6.7 — konfigurierbare tägliche Aktivitätsprotokolle
+
+- Nutzer beauftragt breiten, später reduzierbaren Logumfang für den ersten Testbetrieb mit echten Konten: Backendauswahl, Tagesdateien, automatische Löschung über Admin-Tagefeld und Erweiterbarkeit. Einstellungen → Protokolle mit einzeln wählbaren Ereignissen, zunächst allen Aktionen und 30 Tagen Aufbewahrung, UTC-Tagesdownloads und Exportstatus umgesetzt. Konto-/Anmelde-/Reset-, Einweisungs-, Zertifikats-, NFC-/Besuchs-, Mail-/Chatmetadaten und Administrationsereignisse angebunden. Weitere sinnvolle Betriebs-/Hardwareereignisse ausdrücklich als noch offen dokumentiert.
+- Schema 0024 ergänzt eine transaktionsgebundene Datei-Exportwarteschlange. Fachrollback/Savepoint ohne falsche Erfolgseinträge, zentraler Hook auch für CLI/Hintergrundworker, serialisierter Export mit Teilzeilenreparatur und Wiederanlauf ohne doppelte IDs. Dateiaufbewahrung bereinigt auch alte ausstehende Aufträge; bestehende Datenbank-Audithistorie und Sicherungen bleiben separat. Geschützte Rechte `logs.configure`/`logs.read`, CSRF/Revision, keine Geheimnisse oder freien Textinhalte in den Dateien. Serverfehler erhalten X-Request-ID, Fehlerklasse und unkritische Codepositionen; Standard-Flask-Ausnahmelog ohne URL/Exceptiontext.
+- Neuer gehärteter systemd-Protokolldienst mit unabhängigem Minuten-Timer in Setup/Update aufgenommen, Start nach Bereitschaft und Stopp vor Sicherung. Kein neues Serverpaket, kein Desktopupdate allein für diese Funktion. [Bedienung, Bilder, Grenzen, Erweiterungsliste und Prüfplan](Protokollierung.md), Betrieb, Datenbank, Anfängeranleitung, Arbeitsanweisung und Roadmap fortgeschrieben. Vollständiger Python-Regressionslauf mit 451 Prüfungen erfolgreich. Anschließend die zuletzt präzisierte Trennung technischer Fehler vom Fachaudit, die Terminalzuordnung und die defensive Metadatenfilterung mit zwölf Protokollprüfungen erfolgreich validiert; zusätzlicher Journaltest bestätigt die geheimnisfreie Fehlerreferenz.
+- Gezielte Protokoll-/Sprach-/Rechte- und Migrationsprüfungen sowie 38 Betriebs-/Kiosk-/Readerskripttests erfolgreich. Zusätzliche Terminalprüfung bestätigt Stations-/Oberflächenzuordnung, An-/Abmeldung und Besuchsbuchung ohne Kartenwerte im Log. Technische Anfragefehler landen nur in der löschbaren Dateiwarteschlange und erhalten keine dauerhaften Fachaudits. Isolierter Chrome: deutsche Oberfläche 1440/390 px, vollständige/speicherbare reduzierte Auswahl, Tagesdownload für System-Admin und Abweisung anderer Rollen geprüft; synthetische Desktop-/Mobilbilder gesichtet. Kein reales Deployment, keine echte systemd-/LXC-Abnahme, kein SMTP-Test und keine Nutzerabnahme für 0.6.7 ausgeführt.
 
 ## 10. Dezember 2026 — Version 0.6.6 — neue HTTP-Testinstallation auf Standardport 80
 

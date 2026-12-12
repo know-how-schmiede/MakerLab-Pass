@@ -2,9 +2,19 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.6.6 · **Stand:** 10. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.6.7 · **Stand:** 10. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
+
+## Auftrag 0.6.7: konfigurierbare tägliche Aktivitätsprotokolle
+
+Nutzer beauftragt Backendauswahl der zu protokollierenden Aktionen, tägliche Dateien und ein Admin-Eingabefeld für automatische Löschung älterer Dateien. Erster Testbetrieb mit echten Konten soll einen breiten nachvollziehbaren Umfang erhalten, später reduzierbar; Architektur für weitere Aktionen offen halten. An-/Abmeldung, Benutzeranlage, Passwort-Reset und Durchführung persönlicher Einweisung ausdrücklich abdecken.
+
+Implementiert: Einstellungen → Protokolle mit einzeln wählbaren Ereignissen, geschützten Tagesdownloads und Aufbewahrung 1–3650 Tage, Startwert 30 Tage und alle Aktionen einschließlich unbekannter neuer Aktionen an. Auswahl bei Ereignisentstehung, Einstellungen selbst immer protokollieren. Zentrale Matrixrechte `logs.configure` und `logs.read` fest System-Admin: vollständige Tagesdateien enthalten auch geschützte System-Admin-Aktivität und dürfen deren bestehende Schutzgrenze nicht durch normalen Adminzugriff umgehen. CSRF und Revisionsschutz. Dateiinhalt auf typisierte Referenzen und ausdrücklich erlaubte Metadaten begrenzen; keine Passwörter, Tokens, UID, Nachrichten, Notizen oder Formulartexte.
+
+Schema 0024 ergänzt eine transaktionsgebundene Exportwarteschlange; keine historischen Audits nachträglich exportieren. Zentraler Audit-Hook erfasst auch CLI-/Mail-/Reminderereignisse. Unabhängiger systemd-Minutenlauf exportiert täglich nach UTC und bereinigt nach Dateidatum auch ohne Benutzerzugriff. Bestehende Datenbank-Audithistorie und Sicherungen haben eigene Aufbewahrung und werden nicht bereinigt. Schreibfehler, Teilzeilen, Wiederholung, parallele Exporter und Fachrollback prüfen. Fehlerdiagnose mit X-Request-ID, Endpoint, Status, Klasse und unkritischen Codepositionen; weder URL/Query noch Exceptiontext übernehmen.
+
+[Bedienung, Bilder, Erweiterungsliste und Prüfplan](Protokollierung.md). Backendupdate benötigt neue Migration und Dienstdateien, kein Desktopupdate allein hierfür. Betriebsskripte, Datenbank-, Installations- und Timelinehinweise fortschreiben. Keine reale Serverinstallation verändern oder Nutzerabnahme aus lokalen Tests ableiten; systemd-Lauf und fachliche Abnahme auf dem echten Server bleiben offen.
 
 ## Neuinstallation auf Standard-HTTP-Port 80, Version 0.6.6
 

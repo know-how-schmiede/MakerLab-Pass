@@ -7,7 +7,7 @@
 {%- endmacro %}
 {% set ready_account = account and account.status == 'active' and account_setup_complete(account) and not account.must_change_password %}
 {% set accounts_menu = ready_account and (can('accounts.read_participants') or can('accounts.read_team') or can('accounts.protected')) %}
-{% set settings_menu = ready_account and (can('settings.domains') or can('mail.status') or can('settings.system') or can('permissions.manage') or can('training.defaults') or can('mail.configure') or can('notifications.training') or can('certificates.configure') or can('activities.manage') or can('stations.manage') or can('chat.settings')) %}
+{% set settings_menu = ready_account and (can('settings.domains') or can('mail.status') or can('settings.system') or can('permissions.manage') or can('training.defaults') or can('mail.configure') or can('notifications.training') or can('certificates.configure') or can('activities.manage') or can('stations.manage') or can('chat.settings') or can('logs.read') or can('logs.configure')) %}
 {% set team_chat = ready_account and account.role != 'participant' and can('chat.contact') %}
 {% set messages_page = request.path == '/messages' or request.path.startswith('/messages/') %}
 {% set team_messages_page = messages_page and team_chat and (team if team is defined else (request.args.get('team') == '1' or (request.endpoint == 'accounts.chat_inbox' and request.args.get('scope') != 'own'))) %}

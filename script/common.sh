@@ -156,6 +156,9 @@ stop_runtime() {
     systemctl stop makerlab-pass-terminal.service
   fi
   systemctl stop makerlab-pass-reminders.timer makerlab-pass-mail.timer
+  if systemctl list-unit-files makerlab-pass-logs.timer --no-legend | grep -q '^makerlab-pass-logs.timer'; then
+    systemctl stop makerlab-pass-logs.timer makerlab-pass-logs.service
+  fi
   systemctl stop makerlab-pass-reminders.service makerlab-pass-mail.service "$SERVICE"
 }
 start_runtime() {
@@ -164,6 +167,7 @@ start_runtime() {
   # Workers check current database settings on every run. This also processes
   # test messages while delivery is disabled; the web app needs no systemd rights.
   systemctl enable --now makerlab-pass-reminders.timer makerlab-pass-mail.timer
+  systemctl enable --now makerlab-pass-logs.timer
   if runtime_at "$APP_DIR/current" terminal-enabled; then
     systemctl enable --now makerlab-pass-terminal.service
     systemctl is-active --quiet makerlab-pass-terminal.service || die 'Terminaldienst nicht aktiv.'
@@ -215,9 +219,10 @@ EOF
     chmod 0644 "$units/makerlab-pass-terminal.service"
     systemd-analyze verify "$units/makerlab-pass-terminal.service"
   fi
-  for unit in reminders mail; do
+  for unit in reminders mail logs; do
     local command='prepare-reminders'
     [[ $unit != mail ]] || command='send-mail --limit 20'
+    [[ $unit != logs ]] || command='process-logs'
     cat > "$units/makerlab-pass-$unit.service" <<EOF
 [Unit]
 Description=MakerLab Pass $unit
@@ -262,6 +267,16 @@ Unit=makerlab-pass-mail.service
 [Install]
 WantedBy=timers.target
 EOF
+  cat > "$units/makerlab-pass-logs.timer" <<EOF
+[Unit]
+Description=MakerLab Pass daily log export and retention
+[Timer]
+OnActiveSec=15s
+OnUnitInactiveSec=60s
+Unit=makerlab-pass-logs.service
+[Install]
+WantedBy=timers.target
+EOF
   cat > "$units/makerlab-pass-update.service" <<EOF
 [Unit]
 Description=MakerLab Pass unattended GitHub update
@@ -285,7 +300,7 @@ Unit=makerlab-pass-update.service
 [Install]
 WantedBy=timers.target
 EOF
-  for unit in "$SERVICE" makerlab-pass-{reminders,mail,update}.{service,timer}; do
+  for unit in "$SERVICE" makerlab-pass-{reminders,mail,logs,update}.{service,timer}; do
     [[ -f $units/$unit ]] || continue
     chmod 0644 "$units/$unit"
     systemd-analyze verify "$units/$unit"

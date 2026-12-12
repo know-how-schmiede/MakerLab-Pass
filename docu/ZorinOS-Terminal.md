@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Desktop-App](Desktop-Terminal.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.6 · **Stand:** 10. Dezember 2026
+**Version:** 0.6.7 · **Stand:** 10. Dezember 2026
 
 Eigenes x86_64-Paket für das vom Nutzer gewünschte **Zorin OS 18.2**. Die offizielle [Zorin-Anleitung](https://help.zorin.com/docs/apps-games/install-apps/) nennt Ubuntu 24.04 als Basis von Zorin OS 18 und empfiehlt dafür gebaute DEB-Pakete. Dieser Build verwendet deshalb Ubuntu 24.04 mit glibc 2.39 und Python 3.12, nicht die neuere Ubuntu-26.04-Basis des bisherigen Pakets.
 

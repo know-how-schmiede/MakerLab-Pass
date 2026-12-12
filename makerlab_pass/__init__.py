@@ -16,12 +16,15 @@ def create_app(config_file=None, *, terminal=False):
     from .i18n import init_app as init_translations
     init_translations(app)
     app.config.update(SECRET_KEY=config["secret_key"], DEBUG=False,
+                      MAKERLAB_SURFACE="terminal" if terminal else "portal",
                       MAKERLAB_CONFIG=config, MAX_CONTENT_LENGTH=64 * 1024,
                       SESSION_COOKIE_HTTPONLY=True,
                       SESSION_COOKIE_SAMESITE="Lax",
                       SESSION_COOKIE_SECURE=config["mode"] == "production")
     engine = make_engine(config)
     app.extensions["makerlab_engine"] = engine
+    from .activity_log import init_app as init_activity_logs
+    init_activity_logs(app)
     if terminal:
         from .terminal import bp
         app.config.update(SESSION_COOKIE_NAME="makerlab_terminal", SESSION_COOKIE_SECURE=True)
@@ -33,6 +36,7 @@ def create_app(config_file=None, *, terminal=False):
         from . import enrollment_stations
         from . import personal_instruction
         from . import module_lifecycle
+        from . import log_routes
         app.context_processor(webpage.footer_context)
         from .station_security import deny_terminal_portal_access
         @app.before_request

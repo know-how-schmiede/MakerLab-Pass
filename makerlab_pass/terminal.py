@@ -131,6 +131,7 @@ def close_terminal_request(_error):
 
 @bp.app_errorhandler(SQLAlchemyError)
 def terminal_database_error(_error):
+    g.log_exception_type = type(_error).__name__
     g.db.rollback()
     return "Terminal temporarily unavailable. No booking was confirmed.", 503
 

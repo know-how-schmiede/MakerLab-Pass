@@ -77,7 +77,7 @@ def main(argv=None):
     init.add_argument("--data-dir", required=True)
     init.add_argument("--public-url", required=True)
     init.add_argument("--mode", choices=["production", "homeoffice"], default="production")
-    for name in ("migrate", "check", "create-admin", "maintenance-info", "prepare-reminders", "account-mail-enabled", "terminal-enabled", "terminal-bind"):
+    for name in ("migrate", "check", "create-admin", "maintenance-info", "process-logs", "prepare-reminders", "account-mail-enabled", "terminal-enabled", "terminal-bind"):
         commands.add_parser(name)
     mail = commands.add_parser("send-mail")
     mail.add_argument("--limit", type=int, default=20)
@@ -104,6 +104,10 @@ def main(argv=None):
         elif args.command == "create-admin":
             check_database(engine)
             create_admin(engine)
+        elif args.command == "process-logs":
+            from makerlab_pass.activity_log import process_logs
+            check_database(engine)
+            print(f"Activity log entries exported: {process_logs(engine, config)}.")
         elif args.command == "send-mail":
             from makerlab_pass.account_mail import send_mail
             from makerlab_pass.notifications import send_outbox

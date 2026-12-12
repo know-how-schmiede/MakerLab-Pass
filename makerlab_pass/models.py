@@ -86,6 +86,15 @@ class AuditEvent(Base):
     actor_station_id: Mapped[int | None] = mapped_column(ForeignKey("stations.id"))
 
 
+class ActivityLogEntry(Base):
+    """Transactional file-export outbox; IDs must never be reused after export."""
+    __tablename__ = "activity_log_entries"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    day: Mapped[str] = mapped_column(String(10), index=True)
+    payload_json: Mapped[str] = mapped_column(Text)
+    __table_args__ = {"sqlite_autoincrement": True}
+
+
 class OrganizationUnit(Base):
     __tablename__ = "organization_units"
     id: Mapped[int] = mapped_column(primary_key=True)

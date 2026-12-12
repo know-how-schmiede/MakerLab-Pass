@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.6 · **Stand:** 6. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.6.7 · **Stand:** 12. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Protokolleinstellungen ab 0.6.7
+
+Bestehende Einstellungsreiter, Formularflächen und Checkboxen verwenden. Aufbewahrung als beschriftetes Zahlenfeld, Ereignisse in unabhängig per Tastatur bedienbaren Klappgruppen, Speichern ober- und unterhalb der langen Auswahl. Auf Mobilgeräten lange Aktionscodes umbrechen. Exportstatus, ausstehende Einträge und geschützte Tagesdownloads im selben Bereich. Zugang ausschließlich für System-Admins, da ganze Dateien auch geschützte Kontoaktivität enthalten. Englische/deutsche UI, Aktionscodes für die Zuordnung zur Datei unverändert lassen. Synthetische Laufzeitbilder bei der [Bedienung](Protokollierung.md), nicht als Designvorlage ablegen.
 
 ## Individuelle Admin-Lesungen ab 0.5.19
 

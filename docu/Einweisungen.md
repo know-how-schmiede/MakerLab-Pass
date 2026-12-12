@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.6 · **Stand:** 10. Dezember 2026 · **Status:** Persönliche Checklisten und doppelte Bestätigung lokal umgesetzt; reale 0.6.6-Abnahme offen; frühere Abnahmen erhalten
+**Version:** 0.6.7 · **Stand:** 10. Dezember 2026 · **Status:** Persönliche Checklisten und doppelte Bestätigung lokal umgesetzt; reale 0.6.6-Abnahme offen; frühere Abnahmen erhalten
 
 ## Version oder ganzes Modul archivieren ab 0.6.6
 
