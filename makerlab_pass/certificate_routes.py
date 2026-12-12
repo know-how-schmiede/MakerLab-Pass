@@ -183,7 +183,8 @@ def certificate_review(certificate_id):
     certificate_access(certificate)
     owner = g.db.scalar(select(UserAccount).where(UserAccount.person_id == certificate.person_id))
     if request.method == "POST":
-        if certificate.person_id == g.account.person_id:
+        from .personal_instruction import own_instruction_test
+        if certificate.person_id == g.account.person_id and not (request.form.get('action') == 'practice' and own_instruction_test(certificate.person_id)):
             abort(403, "Self-review and self-confirmation are not permitted.")
         if certificate.deleted_at:
             abort(409)
@@ -208,7 +209,11 @@ def certificate_review(certificate_id):
                       changes={"certificate_id": certificate.id})
             elif action == "practice":
                 ensure_permission("training.confirm_practice")
-                if get(TrainingVersion, certificate.training_version_id).practice_workflow:
+                version = get(TrainingVersion, certificate.training_version_id)
+                if own_instruction_test(certificate.person_id) and (version.status != 'published'
+                        or get(Training, version.training_id).status != 'active'):
+                    abort(409)
+                if version.practice_workflow:
                     abort(409, "Use the personal instruction checklist and participant confirmation.")
                 if certificate.review_status != "accepted" or not certificate.requires_practice or certificate.practice_confirmed_at:
                     abort(409)
@@ -216,7 +221,8 @@ def certificate_review(certificate_id):
                     raise ValueError("Explicitly confirm that personal instruction was completed.")
                 certificate.practice_confirmed_at, certificate.practice_confirmed_by_account_id = utc_now(), g.account.id
                 create_record(certificate)
-                audit("certificate.practice_confirmed", owner.id, changes={"certificate_id": certificate.id})
+                audit("certificate.practice_confirmed", owner.id, changes={"certificate_id": certificate.id,
+                    **({'self_instruction_test': True} if own_instruction_test(certificate.person_id) else {})})
             else:
                 abort(400)
         except ValueError as error:

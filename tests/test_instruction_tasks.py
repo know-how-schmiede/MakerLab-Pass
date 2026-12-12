@@ -148,7 +148,7 @@ class InstructionTasksTest(unittest.TestCase):
         self.assign(course, protected)
         self.assign(course, self.admin_id)
         self.login()
-        self.assertEqual(self.count(self.client.get(URL).text), 2)  # Own assignment excluded.
+        self.assertEqual(self.count(self.client.get(URL).text), 3)  # Includes the system-admin self-test.
         staff = self.add_account('staff')
         self.login(staff)
         page = self.client.get(URL).text

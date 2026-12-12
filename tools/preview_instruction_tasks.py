@@ -27,6 +27,8 @@ def main():
         protected = fixture.add_account('system_admin')
         _, attempt = fixture.start(course, protected)
         fixture.read(course, attempt)
+        _, attempt = fixture.start(course, fixture.admin_id)
+        fixture.read(course, attempt)
         with Session(fixture.engine) as db:
             for identifier, first, last in ((fixture.admin_id, 'Robin', 'Admin'), (online, 'Ada', 'Online'),
                     (ready, 'Bea', 'Ready'), (waiting, 'Chris', 'Waiting'), (assigned, 'Dana', 'Assigned'),

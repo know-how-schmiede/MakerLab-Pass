@@ -6,6 +6,26 @@
 
 ## Persönliche Einweisungen auffinden ab 0.6.8
 
+### Eigene Einweisung als Super-Admin testen
+
+Auf ausdrücklichen Nutzerwunsch dürfen **Super-Admins (System-Admins)** ihre eigene persönliche Einweisung durchführen. In **Verwaltung → Persönliche Einweisungen** erscheinen deshalb auch die eigenen aktiven Aufgaben mit der Markierung **Selbsttest als System-Admin**; Menü- und Statuszähler berücksichtigen sie. Die persönliche Übersicht verwendet dieselbe Markierung. Das neue feste Matrixrecht **Eigene persönliche Einweisung als System-Admin testen** (`training.self_practice_test`) ist nur für System-Admins aktiv und kann nicht an andere Rollen delegiert werden. Normale Admins, Mitarbeiter und Teilnehmer dürfen ihre Durchführung weiterhin nicht selbst bestätigen.
+
+Zuerst den Online-Teil einschließlich eines erforderlichen Quiz erledigen. Dann die eigene markierte Aufgabe öffnen, die Checkliste ausfüllen und **Persönliche Einweisung bestätigen** ausführen. Die Protokollseite weist ausdrücklich auf den Selbsttest hin. Danach über **Teilnahme bestätigen** zur eigenen Teilnehmeransicht wechseln und dort separat mit dem vollständigen Profilnamen und Teilnahmeerklärung bestätigen. Erst nach beiden Schritten entsteht beim Checklistenablauf ein normaler gültiger Nachweis. Der Selbsttest ist keine Simulation ohne Speicherung; Entwurf, Durchführung und Teilnehmerbestätigung tragen im Datenbank-Audit und in ausgewählten Dateilogereignissen `self_instruction_test: true`.
+
+Bestehende Einrichtungs-, Online-, Checklisten-, CSRF-, Revisions-, Archiv- und Pausenprüfungen gelten weiterhin. Bei älteren Fassungen bleibt der bisherige persönliche Bestätigungsweg nutzbar; eine zusätzliche allgemeine Teamfreigabe und direkte Präsenznachweise dürfen weiterhin nicht selbst bestätigt werden. Bei anerkannten eigenen externen Nachweisen ist nur der persönliche Einweisungsschritt freigegeben; Annahme oder Ablehnung des eigenen Zertifikats bleibt gesperrt. Ein Rollenwechsel weg vom System-Admin beendet die Ausnahme beim nächsten Aufruf. Bereits ausgestellte Nachweise werden dabei nicht automatisch widerrufen.
+
+![Eigener Checklistenablauf mit Selbsttesthinweis, synthetischer Desktoptest](screenshots/instruction-tasks-selbsttest-desktop.png)
+
+Nach dokumentierter Durchführung führt der eigene Button zur getrennten Teilnehmerbestätigung ([Desktop](screenshots/instruction-tasks-selbsttest-durchgefuehrt-desktop.png)):
+
+![Teilnahme separat bestätigen, synthetischer Mobiltest](screenshots/instruction-tasks-selbsttest-durchgefuehrt-mobil.png)
+
+[Selbsttestformular mobil](screenshots/instruction-tasks-selbsttest-mobil.png). Im lokalen Browser wurde der eigene Ablauf bis zur Namensbestätigung vollständig durchgespielt und danach das Verschwinden der erledigten Aufgabe geprüft. Rollenabgrenzung, Pflichtschritte, ältere Bestätigungswege, externe Zertifikate und Auditmarkierung werden zusätzlich automatisiert geprüft. Reale Übernahme und Nutzerabnahme bleiben offen; Version 0.6.8 und Schema 0024 bleiben unverändert.
+
+### Gemeinsame Aufgabenübersicht
+
+Prüfnachweis der Selbsttestergänzung: 121 Fach-/Rechte-/Sprach-/Logprüfungen erfolgreich; die abschließend ergänzte Archivgrenze für eigene ältere Zertifikate zusätzlich in 37 Selbsttest-/Zertifikatsprüfungen bestätigt. Desktop-/Mobilbrowser, Dokumentationsprüfung und `git diff --check` erfolgreich. Die frühere vollständige Regression der ursprünglichen Aufgabenübersicht ist unten separat dokumentiert.
+
 Als berechtigter Mitarbeiter, Admin oder System-Admin **Verwaltung → Persönliche Einweisungen** öffnen. Der neue Menüpunkt steht auf allen normalen Portalseiten, auch unter **Konten**, und zeigt die Anzahl der offenen Aufgaben innerhalb der eigenen Kontoberechtigungen. Bei null Aufgaben bleiben Menüpunkt, eigene Aufgabenübersicht und die Karte auf **Persönlich → Übersicht** sichtbar. Die Anzahl zählt Einweisungsaufgaben, nicht unterschiedliche Personen: eine Person mit mehreren Modulen kann mehrfach vorkommen. Neuladen aktualisiert den Stand; es gibt keine zusätzliche automatische Abfrage.
 
 ![Neuer Verwaltungsmenüpunkt mit Aufgabenanzahl auf der Kontenseite, synthetischer Test](screenshots/instruction-tasks-konten-menue-desktop.png)
@@ -24,11 +44,11 @@ Die Zähler oberhalb der Tabelle öffnen den jeweiligen Statusfilter. Zusätzlic
 
 Eine bloße Kontoanlage weist **keine Module automatisch zu**. Ein Benutzer erscheint nach einer aktiven Modulzuweisung oder nach dem eigenen Start einer veröffentlichten Einweisung. Bei einer noch nicht begonnenen Zuweisung wird eine aktuelle Sprachfassung zur Orientierung angezeigt, bevorzugt in der Kontosprache und danach Englisch. Der tatsächliche Durchlauf behält später seine beim Start gewählte Sprache und Version. Bereits vorhandene Durchläufe, Nachweise oder anerkannte externe Zertifikate erzeugen keine zusätzliche unbegonnene Aufgabe aus derselben Zuweisung. Wiederholungen erscheinen nach Beginn eines neuen Durchlaufs; vorhandene Abschlüsse werden nicht automatisch wieder geöffnet.
 
-**Erstpasswortwechsel ausstehend** und **Kontoeinrichtung noch nicht abgeschlossen** stehen als zusätzliche Hinweise an den Aufgaben. Diese Konten werden nicht mehr pauschal aus der neuen Aufgabenanzeige entfernt; eine Durchführung wird dadurch nicht vorzeitig freigeschaltet. Für eine neue Zuweisung über die Kontoverwaltung gelten weiterhin die bisherigen Einrichtungsbedingungen. Abgewiesene/gelöschte externe Zertifikate, pausierte Zuweisungen, archivierte Versionen/Module und inaktive Konten sind ausgeblendet. Eigene persönliche Einweisungen muss auch ein System-Admin von einem anderen berechtigten Einweiser bestätigen lassen.
+**Erstpasswortwechsel ausstehend** und **Kontoeinrichtung noch nicht abgeschlossen** stehen als zusätzliche Hinweise an den Aufgaben. Diese Konten werden nicht mehr pauschal aus der neuen Aufgabenanzeige entfernt; eine Durchführung wird dadurch nicht vorzeitig freigeschaltet. Für eine neue Zuweisung über die Kontoverwaltung gelten weiterhin die bisherigen Einrichtungsbedingungen. Abgewiesene/gelöschte externe Zertifikate, pausierte Zuweisungen, archivierte Versionen/Module und inaktive Konten sind ausgeblendet. Eigene persönliche Einweisungen benötigen grundsätzlich einen anderen Einweiser; die oben beschriebene Ausnahme erlaubt System-Admins den ausdrücklich markierten Selbsttest.
 
 ![Online-Rückstände und Kontohinweise, synthetischer Mobiltest; Tabelle horizontal verschiebbar](screenshots/instruction-tasks-online-mobil.png)
 
-Der Zugang verwendet das bestehende Matrixrecht **Praktische Einweisung bestätigen** (`training.confirm_practice`) und die vorhandenen Kontoleserechte. Es wird keine neue, automatisch erteilte Rolle oder Berechtigung eingeführt. System-Admins sehen auch andere geschützte System-Admin-Konten; normale Admins und Mitarbeiter erhalten diese Sicht nicht. Der Zähler und die Modulfilter beachten dieselben Grenzen wie die Zeilen und die direkten Aufrufe. Für frühere Bestätigungswege bleiben die bisherigen Fortschritts-/Zertifikatsprüfrechte erforderlich. Bei fehlendem Detailrecht führt der Link zur erlaubten Kontoansicht. Entzogene Rechte wirken beim nächsten Seitenaufruf auch in bestehenden Sitzungen.
+Der Zugang verwendet das bestehende Matrixrecht **Praktische Einweisung bestätigen** (`training.confirm_practice`) und die vorhandenen Kontoleserechte. Die begrenzte Selbsttestausnahme verwendet zusätzlich das feste System-Admin-Recht `training.self_practice_test`; andere Rollen erhalten es nicht. System-Admins sehen auch andere geschützte System-Admin-Konten; normale Admins und Mitarbeiter erhalten diese Sicht nicht. Der Zähler und die Modulfilter beachten dieselben Grenzen wie die Zeilen und die direkten Aufrufe. Für frühere Bestätigungswege bleiben die bisherigen Fortschritts-/Zertifikatsprüfrechte erforderlich. Bei fehlendem Detailrecht führt der Link zur erlaubten Kontoansicht. Entzogene Rechte wirken beim nächsten Seitenaufruf auch in bestehenden Sitzungen.
 
 Auf der persönlichen **Übersicht** bleibt die Aufgabenkarte mit den drei Zahlen und dem Link **Offene Einweisungsaufgaben** stehen, selbst wenn gerade nichts anliegt. Sie zeigt höchstens fünf Durchführungsvorschauen und fünf ausstehende Teilnehmerbestätigungen; die eigene Liste enthält alle zugänglichen Aufgaben. Bei geöffnetem Protokoll ist **Persönliche Einweisungen** im Verwaltungsmenü aktiv, und ein Rücklink führt unmittelbar zur Aufgabenliste.
 
@@ -46,6 +66,7 @@ Weitere synthetische Laufzeitbilder: [Übersicht mobil](screenshots/instruction-
 | Mitarbeiter/Admin/System-Admin, geschützte Konten, eigene Einweisung und Rechteentzug | Automatisiert geprüft; zusätzlicher Browservergleich Mitarbeiter/System-Admin | Offen |
 | Suche/Status/Modul, Pagination, ungültige Filter, leere Trefferliste und lesende GET-Aufrufe | Automatisiert geprüft; Filter und Leeranzeige im Browser geprüft | Offen |
 | Deutsche Oberfläche, Version 0.6.8, aktive Navigation, 1440/390 px und Tabellenumbruch | Browser geprüft, Laufzeitbilder gesichtet | Offen |
+| System-Admin-Selbsttest, getrennte Teilnehmerbestätigung, gesperrte normale Rollen und Auditmarker | Eigener Ablauf im Desktop-/Mobilbrowser bis zum Nachweis geprüft; zusätzliche automatisierte Rechte-/Ablaufprüfungen | Offen |
 
 Gesamtnachweis 0.6.8: 89 gezielte Fach-/Navigations-/Sprachprüfungen und anschließend der vollständige Python-Regressionslauf mit **465 erfolgreichen Tests**, ohne Fehler oder ausgelassene Fälle. Dokumentationsprüfung und `git diff --check` erfolgreich. Die beim Test absichtlich ausgelösten Datenbank-/Auditfehler erzeugen erwartete Diagnosemeldungen.
 
@@ -123,7 +144,7 @@ Veröffentlichte Checklisten sind schreibgeschützt. Für Änderungen eine neue 
 
 ### Mitarbeiter: persönliche Einweisung durchführen
 
-Wer das Matrixrecht **Praktische Einweisung bestätigen** besitzt, öffnet ab 0.6.8 **Verwaltung → Persönliche Einweisungen** oder die dauerhaft sichtbare Aufgabenkarte auf seiner **Übersicht**. Die neue Liste zeigt auch offene Online-Schritte und Kontohinweise innerhalb der eigenen Kontoleserechte. Voraussetzung für die tatsächliche Durchführung: eingerichtetes aktives Teilnehmerkonto, erledigter Erstpasswortwechsel und abgeschlossener Online-Teil einschließlich eines erforderlichen Quiz. Pausierte und archivierte Durchläufe werden nicht als bearbeitbare Aufgaben angeboten. Die eigene Einweisung darf ein Mitarbeiter nicht selbst durchführen und bestätigen.
+Wer das Matrixrecht **Praktische Einweisung bestätigen** besitzt, öffnet ab 0.6.8 **Verwaltung → Persönliche Einweisungen** oder die dauerhaft sichtbare Aufgabenkarte auf seiner **Übersicht**. Die neue Liste zeigt auch offene Online-Schritte und Kontohinweise innerhalb der eigenen Kontoleserechte. Voraussetzung für die tatsächliche Durchführung: eingerichtetes aktives Teilnehmerkonto, erledigter Erstpasswortwechsel und abgeschlossener Online-Teil einschließlich eines erforderlichen Quiz. Pausierte und archivierte Durchläufe werden nicht als bearbeitbare Aufgaben angeboten. Mitarbeiter und normale Admins dürfen ihre eigene Durchführung nicht bestätigen; für System-Admins gilt die oben beschriebene Selbsttestausnahme.
 
 ![Mitarbeiterübersicht mit noch durchzuführender persönlicher Einweisung, synthetischer Desktoptest](screenshots/personal-instruction-staff-dashboard-desktop.png)
 

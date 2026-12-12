@@ -1047,7 +1047,8 @@ def training_person(account_id):
                 event("training.assigned" if assignment.is_active else "training.access_paused", target=target.id,
                       person_id=person.id, training_id=module.id)
             elif action in {"practice", "confirm"}:
-                if target.id == g.account.id:
+                from .personal_instruction import own_instruction_test
+                if target.id == g.account.id and not (action == 'practice' and own_instruction_test(person.id)):
                     abort(403, "A second authorised person must confirm your training.")
                 attempt = get(TrainingAttempt, number("attempt_id", 1, 999999999))
                 version = get(TrainingVersion, attempt.training_version_id)
@@ -1067,7 +1068,8 @@ def training_person(account_id):
                         abort(409)
                     attempt.staff_confirmed_at, attempt.staff_confirmed_by_account_id = utc_now(), g.account.id
                 event("training.practice_confirmed" if action == "practice" else "training.staff_confirmed", version,
-                      target=target.id, attempt_id=attempt.id, person_id=person.id)
+                      target=target.id, attempt_id=attempt.id, person_id=person.id,
+                      **({'self_instruction_test': True} if own_instruction_test(person.id) else {}))
                 complete(attempt, version)
             elif action == "in_person":
                 if target.id == g.account.id:

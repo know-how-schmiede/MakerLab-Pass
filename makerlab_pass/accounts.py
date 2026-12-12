@@ -377,7 +377,7 @@ def template_context():
     from .profile_media import avatar_view, address_values
     from .chat_routes import unread_state
     from .chat import can_start_team_chat, team_chat_unavailable_reason
-    from .personal_instruction import personal_tasks, personal_tasks_visible
+    from .personal_instruction import personal_tasks, personal_tasks_visible, own_instruction_test
     instruction_counts = None
     if personal_tasks_visible():
         instruction_counts = {state: len(rows) for state, rows in personal_tasks().items()}
@@ -385,6 +385,7 @@ def template_context():
     unread = unread_state(g.db, g.account, g.permission_policy)
     return dict(account=g.account, csrf=cookie.get("csrf"), version=__version__, roles=ROLES,
                 instruction_counts=instruction_counts,
+                own_instruction_test=own_instruction_test,
                 chat_unread=unread["unread"], chat_unread_own=unread["unread_own"], chat_unread_team=unread["unread_team"],
                 signed_in_person=g.db.get(Person, g.account.person_id) if g.account else None,
                 avatar_view=avatar_view, address_values=address_values,

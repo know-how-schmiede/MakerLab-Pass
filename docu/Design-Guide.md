@@ -6,6 +6,8 @@
 
 ## Verwaltungsaufgaben für persönliche Einweisungen ab 0.6.8
 
+Eigene Aufgaben von System-Admins auf Nutzerfreigabe als Selbsttest einschließen und in Liste/Dashboard kennzeichnen. Eigene Protokollansicht zeigt einen sichtbaren Selbsttesthinweis und nach dokumentierter Durchführung einen Button Teilnahme bestätigen zur separaten Teilnehmeransicht. Normale Admin-/Mitarbeiteransichten behalten die Sperre eigener Durchführung. Matrixeintrag schützt die Ausnahme fest für System-Admins. [Bedienung und synthetische Selbsttestbilder](Einweisungen.md#eigene-einweisung-als-super-admin-testen).
+
 Eigener Menüpunkt Persönliche Einweisungen in der Verwaltungszeile mit textlich zugänglichem Zähler, auch bei null. Die bestehende persönliche Übersicht zeigt die drei Statuszahlen und einen dauerhaften Einstieg. Die Aufgabenliste bietet drei Statuslinks, beschriftete Filter und eine Tabelle mit Teilnehmer, Modul/Sprachfassung, Status und passender Aktion. Maximal 30 Treffer je Seite; Menü-/Statuszahlen bleiben unabhängig von den Filtern. Online-Rückstände und Kontohindernisse textlich nennen; nur bereite Aufgaben mit Einweisung durchführen verlinken. Mobile Tabelle in einem beschrifteten, fokussierbaren Bereich horizontal verschieben; keine überbreite Gesamtseite. Neues Verwaltungsziel auch auf Protokollseiten aktiv markieren, Modulverwaltung dort nicht zusätzlich aktiv. [Synthetische Laufzeitbilder bei der Bedienung](Einweisungen.md#persönliche-einweisungen-auffinden-ab-068).
 
 ## Protokolleinstellungen ab 0.6.7

@@ -173,7 +173,8 @@ class PersonalInstructionTest(unittest.TestCase):
         self.assertEqual(self.client.get(f'/admin/training/attempts/{attempt}/personal').status_code, 403)
         self.assertNotIn(f'/admin/training/attempts/{attempt}/personal', self.client.get('/portal').text)
         self.login(participant)
-        self.assertEqual(self.client.get(f'/admin/training/attempts/{attempt}/personal').status_code, 403)
+        # A system admin can now open their own protocol for the explicit self-test.
+        self.assertEqual(self.client.get(f'/admin/training/attempts/{attempt}/personal').status_code, 200)
 
     def test_stale_forms_and_correction_preserve_previous_protocol(self):
         _, participant, attempt = self.ready()

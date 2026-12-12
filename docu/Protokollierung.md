@@ -53,6 +53,8 @@ Vollständiger Aktionskatalog: `ACTION_GROUPS` in [activity_log.py](../makerlab_
 
 ## Logdateien und Fehleranalyse
 
+Persönliche Selbsttests von System-Admins sind innerhalb 0.6.8 ausdrücklich freigegeben. Die vorhandenen Ereignisse für Entwurf, Durchführung, Korrekturrunde und Teilnehmerbestätigung beziehungsweise frühere persönliche Bestätigungen tragen dabei `details.self_instruction_test: true`. Die normale Aktionsauswahl gilt weiterhin. Der Marker steht zusätzlich in der Datenbank-Audithistorie; er ändert weder die Dateiaufbewahrung noch die normalen Abschlussbedingungen. [Bedienung des Selbsttests](Einweisungen.md#eigene-einweisung-als-super-admin-testen).
+
 Pro Tag entsteht `activity-YYYY-MM-DD.jsonl` im Unterordner `activity-logs` des konfigurierten Datenverzeichnisses; bei der Standardinstallation ist das `/var/lib/makerlab-pass/activity-logs`. Datum und Zeit sind UTC, unabhängig von Sommerzeit und Serverzeitzone. Jede UTF-8-Zeile ist ein eigenständiges JSON-Objekt. Auch an Tagen ohne Ereignisse entsteht eine leere Tagesdatei, solange der Timer läuft.
 
 Eine Zeile enthält Projektversion, UTC-Zeit, Aktionscode, Ergebnis, handelnde/betroffene Konto-ID, gegebenenfalls Stations-/Objekt-IDs, Audit-ID und eindeutige Export-ID (`log_id`). Rein technische Anfragefehler werden unmittelbar in die löschbare Dateiwarteschlange aufgenommen, erzeugen keinen dauerhaften Fachaudit und haben daher keine Audit-ID. Portalanfragen und Terminalanfragen tragen eine zufällig serverseitig erzeugte Anfragereferenz (`request_id`); sie steht auch im Antwortheader `X-Request-ID`. Hintergrundereignisse können keine Anfragereferenz besitzen. Die IDs erlauben eine Zuordnung zu Konten im Backend, ohne Namen und Adressen in jede Logzeile zu kopieren.

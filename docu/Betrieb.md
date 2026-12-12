@@ -6,6 +6,8 @@
 
 ## Persönliche Einweisungsaufgaben 0.6.8
 
+Auf ausdrücklichen Nutzerwunsch innerhalb derselben Version ist der persönliche Selbsttest für System-Admins freigegeben. Das neue feste Matrixrecht training.self_practice_test ist nicht delegierbar; die vorhandene Matrixbehandlung schützt alle System-Admin-Rechte weiterhin fest. Eigene Aufgaben erscheinen mit Kennzeichnung, beide Schritte des Checklistenablaufs bleiben erforderlich. Persönliche Testaktionen enthalten im Audit/ausgewählten Dateilog einen booleschen Selbsttestmarker. Keine Migration und keine neue Dienstkonfiguration. [Bedienung und Grenzen](Einweisungen.md#eigene-einweisung-als-super-admin-testen). Keine reale Installation verändert.
+
 Normales Backendupdate, Schema bleibt 0024. Keine neue Migration, Bibliothek, Dienstkonfiguration oder Desktop-App erforderlich. Bestehende Berechtigungen und Nachweise bleiben erhalten. Die neue Liste unter Verwaltung → Persönliche Einweisungen zeigt auch aktive Zuweisungen ohne Start und noch nicht erledigte Online-Schritte; Kontoanlage allein weist weiterhin keine Module zu. Der Menü-Zähler und die dauerhaft sichtbare Übersichtskarte werden bei jedem Seitenaufbau aus demselben, auf Kontorechte begrenzten Aufgabenstand erzeugt. [Bedienung, Rollenbedingungen und Prüfplan](Einweisungen.md#persönliche-einweisungen-auffinden-ab-068). Lokale Browser-/Fachprüfungen sind erfolgreich, reales Update und Nutzerabnahme offen.
 
 ## Aktivitätsprotokolle 0.6.7 und Schema 0024

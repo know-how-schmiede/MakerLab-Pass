@@ -116,12 +116,18 @@ def training_checklist_download(version_id):
                      as_attachment=True, download_name=checklist.filename)
 
 
+def own_instruction_test(person_id):
+    """The protected matrix permission cannot be delegated to other roles."""
+    return bool(g.account and person_id == g.account.person_id
+                and can('training.self_practice_test') and can('training.confirm_practice'))
+
+
 def staff_target(attempt, version):
     target = g.db.scalar(select(UserAccount).where(UserAccount.person_id == attempt.person_id))
     if not target:
         abort(404)
     target = target_account(target.id)
-    if target.person_id == g.account.person_id:
+    if target.person_id == g.account.person_id and not own_instruction_test(target.person_id):
         abort(403)
     if not version.practice_workflow or not (attempt.requires_practice if isinstance(attempt, Certificate) else version.requires_practice):
         abort(409)
@@ -145,6 +151,8 @@ def certificate_personal_instruction(certificate_id):
 
 def staff_protocol(attempt, version):
     target = staff_target(attempt, version)
+    self_test = own_instruction_test(target.person_id)
+    test_changes = {'self_instruction_test': True} if self_test else {}
     view = practice_view(attempt, version)
     protocol = view['protocol']
     writable = (subject_available(attempt, version) and target.status == 'active'
@@ -152,7 +160,8 @@ def staff_protocol(attempt, version):
     def show(status=200):
         return render_template('training/personal.html', attempt=attempt, course=version,
             target=target, person=get(Person, target.person_id), view=view,
-            writable=writable), status
+            writable=writable, self_instruction_test=self_test,
+            self_participant_url=protocol_url(attempt) + '#personal-instruction' if self_test else None), status
     if request.method == 'POST':
         if not writable or not view['categories']:
             abort(409)
@@ -178,7 +187,7 @@ def staff_protocol(attempt, version):
                 g.db.add(replacement)
                 g.db.flush()
                 event('training.practice_correction_started', version, target=target.id,
-                      **subject_reference(attempt), protocol_id=replacement.id, previous_protocol_id=protocol.id)
+                      **subject_reference(attempt), protocol_id=replacement.id, previous_protocol_id=protocol.id, **test_changes)
             elif action in {'save', 'confirm'}:
                 if protocol and protocol.staff_confirmed_at:
                     abort(409)
@@ -206,7 +215,7 @@ def staff_protocol(attempt, version):
                     protocol.staff_confirmed_at, protocol.staff_confirmed_by_account_id = utc_now(), g.account.id
                 g.db.flush()
                 event('training.practice_documented' if action == 'confirm' else 'training.practice_draft_saved',
-                      version, target=target.id, **subject_reference(attempt), protocol_id=protocol.id)
+                      version, target=target.id, **subject_reference(attempt), protocol_id=protocol.id, **test_changes)
             else:
                 abort(400)
         except ValueError as error:
@@ -272,7 +281,8 @@ def confirm_subject(attempt, version):
     protocol.edit_revision += 1
     attempt.practice_confirmed_at = protocol.participant_confirmed_at
     attempt.practice_confirmed_by_account_id = protocol.staff_confirmed_by_account_id
-    event('training.practice_participant_confirmed', version, **subject_reference(attempt), protocol_id=protocol.id)
+    test_changes = {'self_instruction_test': True} if protocol.staff_confirmed_by_account_id == g.account.id else {}
+    event('training.practice_participant_confirmed', version, **subject_reference(attempt), protocol_id=protocol.id, **test_changes)
     if is_certificate:
         from .certificate_routes import create_record
         create_record(attempt)
@@ -294,13 +304,14 @@ def personal_tasks():
     g.personal_instruction_tasks = tasks
     if not personal_tasks_visible():
         return tasks
+    account_selection = True if own_instruction_test(g.account.person_id) else UserAccount.person_id != g.account.person_id
 
     assignments = g.db.execute(select(TrainingAssignment, Training, UserAccount, Person)
         .join(Training, TrainingAssignment.training_id == Training.id)
         .join(UserAccount, TrainingAssignment.person_id == UserAccount.person_id)
         .join(Person, Person.id == UserAccount.person_id)
         .where(TrainingAssignment.is_active.is_(True), Training.status == 'active',
-               UserAccount.status == 'active', UserAccount.person_id != g.account.person_id)).all()
+               UserAccount.status == 'active', account_selection)).all()
     assignments = {(person.id, module.id): (assignment, module, target, person)
                    for assignment, module, target, person in assignments if can(account_scope_permission(target))}
     protocols = {}
@@ -338,7 +349,7 @@ def personal_tasks():
             module=module, protocol=protocol, state=state, blocker=blocker, since=since,
             source='External certificate' if isinstance(subject, Certificate) else ('Assigned, not started' if subject is None else 'Online training'),
             url=task_url,
-            actionable=actionable))
+            actionable=actionable, self_test=own_instruction_test(person.id)))
 
     rows = g.db.execute(select(TrainingAttempt, TrainingVersion, UserAccount, Person)
         .join(TrainingVersion, TrainingAttempt.training_version_id == TrainingVersion.id)
@@ -347,7 +358,7 @@ def personal_tasks():
         .where(TrainingAttempt.completed_at.is_(None), TrainingAttempt.practice_confirmed_at.is_(None),
                TrainingVersion.requires_practice.is_(True), TrainingVersion.status == 'published',
                UserAccount.status == 'active',
-               UserAccount.person_id != g.account.person_id)
+               account_selection)
         .order_by(TrainingAttempt.started_at, TrainingAttempt.id)).all()
     for attempt, version, target, person in rows:
         assignment = assignments.get((person.id, version.training_id))
@@ -378,7 +389,7 @@ def personal_tasks():
         .where(Certificate.review_status == 'accepted', Certificate.deleted_at.is_(None),
                Certificate.requires_practice.is_(True), Certificate.practice_confirmed_at.is_(None),
                UserAccount.status == 'active',
-               UserAccount.person_id != g.account.person_id)).all()
+               account_selection)).all()
     for certificate, version, target, person in certificates:
         module = get(Training, version.training_id)
         if (not can(account_scope_permission(target)) or version.status != 'published' or module.status != 'active'):
