@@ -1,0 +1,14 @@
+{% if trainings.open_training %}
+<section class="form-card own-training-tasks" id="own-training-tasks" data-own-training aria-labelledby="own-training-heading">
+<h2 id="own-training-heading">{{ _('Your open training') }} ({{ trainings.open_training|length }})</h2>
+<p>{{ _('Your assigned or started training appears here, with its current progress.') }}</p>
+<ul class="portal-training-list">
+{% for module, versions, assignment in trainings.open_training[:5] %}{% set badge = trainings.module_badges[module.id] %}
+<li class="portal-training-row" data-assigned-training-id="{{ module.id }}">
+<div class="portal-training-name"><h3>{{ versions[0].title }}</h3>{% if versions|length > 1 and module.id not in trainings.resumable %}<p class="hint">{{ _('Choose a language before starting.') }}</p>{% endif %}</div>
+<div class="portal-training-actions"><div>{% include 'training/status_badge.html' %}</div>{% include 'training/portal_action.html' %}</div>
+</li>{% endfor %}</ul>
+<p><a class="button quiet" href="{{ url_for('accounts.training_list') }}#available-modules">{{ _('Open My Training') }}</a></p>
+{% if trainings.open_training|length > 5 %}<p class="hint">{{ _('Showing the first five open training modules. Open My Training to see all modules.') }}</p>{% endif %}
+</section>
+{% endif %}

@@ -801,7 +801,10 @@ def training_overview(person_id):
     for attempt, version in attempts:
         if not attempt.completed_at and version.status == "published":
             resumable.setdefault(version.training_id, attempt)
+    open_training = [(module, courses, assignment) for module, courses, assignment in catalog
+                     if assignment and assignment.is_active and module_badges[module.id]['state'] != 'valid']
     return dict(catalog=catalog, attempts=attempts, records=records,
+                open_training=open_training,
                 module_badges=module_badges, attempt_badges=attempt_badges, resumable=resumable,
                 archive_notices=archive_notices)
 

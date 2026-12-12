@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 import test_training as fixtures
-from makerlab_pass.models import AccountSession, Person, UserAccount
+from makerlab_pass.models import AccountSession, Person, UserAccount, utc_now
 from makerlab_pass.training import today
 from makerlab_pass.training_models import Training, TrainingAssignment, TrainingAttempt, TrainingRecord
 
@@ -27,6 +27,75 @@ class PortalTrainingTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         return re.search(r'<li class="portal-training-row" data-training-id="' +
                          str(course['module']) + r'">(.*?)</li>', response.text, re.S).group(1)
+
+    def own_tasks(self, response):
+        return re.search(r'<section\b[^>]*\bdata-own-training\b.*?</section>', response.text, re.S)
+
+    def test_admin_assignment_is_visible_to_own_hiwi_before_start_and_until_completion(self):
+        course = self.setup_course(quiz=False, practice=True, staff=False)
+        hiwi = self.add_account('hiwi', verified=False)
+        with Session(self.engine) as db:
+            db.get(UserAccount, hiwi).admin_provisioned_at = utc_now()
+            db.commit()
+        self.login()
+        path = f'/admin/accounts/{hiwi}/training'
+        self.assertEqual(self.post(path, dict(action='assign', training_id=str(course['module']))).status_code, 302)
+        self.login(hiwi)
+        response = self.client.get('/portal')
+        own = self.own_tasks(response).group(0)
+        self.assertIn('Your open training (1)', own)
+        self.assertIn('Synthetic training', own)
+        self.assertIn('Not started', own)
+        self.assertIn(f'action="/training/versions/{course["version"]}/start"', own)
+        self.assertIn('data-instruction-count="0"', response.text)
+        self.assertLess(response.text.index('data-own-training'), response.text.index('class="grid account-status"'))
+        self.assertNotRegex(response.text, r'<details\b[^>]*id="portal-available-training"[^>]*\bopen\b')
+        with Session(self.engine) as db:
+            self.assertEqual(db.scalar(select(func.count()).select_from(TrainingAttempt)), 0)
+        started = self.post(f'/training/versions/{course["version"]}/start')
+        self.assertEqual(started.status_code, 302)
+        attempt = int(started.location.rsplit('/', 1)[-1])
+        self.assertIn(f'href="/training/attempts/{attempt}"', self.own_tasks(self.client.get('/portal')).group(0))
+        self.read(course, attempt)
+        self.assertIn('Online part completed', self.own_tasks(self.client.get('/portal')).group(0))
+        self.login()
+        self.assertEqual(self.post(path, dict(action='practice', attempt_id=str(attempt))).status_code, 302)
+        self.login(hiwi)
+        self.assertIsNone(self.own_tasks(self.client.get('/portal')))
+
+    def test_own_task_card_excludes_other_people_paused_archived_and_unassigned_modules(self):
+        account = self.add_account('hiwi')
+        other = self.add_account()
+        courses = {key: self.setup_course(code=key, status='draft' if key == 'draft' else 'published')
+                   for key in ('own', 'foreign', 'paused', 'archived', 'draft', 'unassigned')}
+        with Session(self.engine) as db:
+            for key, course in courses.items():
+                if key != 'unassigned':
+                    db.add(TrainingAssignment(person_id=db.get(UserAccount, other if key == 'foreign' else account).person_id,
+                        training_id=course['module'], is_active=key != 'paused', assigned_by_account_id=self.admin_id))
+            db.get(Training, courses['archived']['module']).status = 'archived'
+            db.commit()
+        self.login(account)
+        own = self.own_tasks(self.client.get('/portal')).group(0)
+        identifiers = re.findall(r'data-assigned-training-id="(\d+)"', own)
+        self.assertEqual(identifiers, [str(courses['own']['module'])])
+        self.login(self.add_account('hiwi'))
+        self.assertIsNone(self.own_tasks(self.client.get('/portal')))
+
+    def test_own_task_card_is_bounded_and_language_choice_uses_existing_deep_link(self):
+        account = self.add_account()
+        courses = [self.setup_course(code=f'own-{index}') for index in range(6)]
+        self.setup_course(code='own-0', language='de')
+        with Session(self.engine) as db:
+            db.add_all([TrainingAssignment(person_id=db.get(UserAccount, account).person_id,
+                training_id=course['module'], assigned_by_account_id=self.admin_id) for course in courses])
+            db.commit()
+        self.login(account)
+        own = self.own_tasks(self.client.get('/portal')).group(0)
+        self.assertIn('Your open training (6)', own)
+        self.assertEqual(len(re.findall('data-assigned-training-id=', own)), 5)
+        self.assertIn('href="/training#available-modules"', own)
+        self.assertIn(f'href="/training#training-{courses[0]["module"]}"', own)
 
     def test_homepage_starts_resumes_and_recognises_an_existing_completion(self):
         course = self.setup_course(quiz=False, practice=False, staff=False)

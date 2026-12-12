@@ -4,6 +4,10 @@
 
 **Version:** 0.6.10 · **Stand:** 12. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
 
+## Eigene Einweisungsaufgaben sichtbar halten, Korrektur 0.6.10
+
+Eigene offene aktive Einweisungen als sichtbare Karte Deine offenen Einweisungen vor den Kontokarten anzeigen. Modulname, textlicher Fortschritt und Start-/Fortsetzen-Button dürfen nicht nur im geschlossenen allgemeinen Katalog stehen. Eigene Gesamtzahl und höchstens fünf Vorschauen, mit Direktlink zur geöffneten vollständigen Modulliste. Kein leerer Zusatzbereich ohne offene Aufgaben. Aktuelle gültige Nachweise, pausierte oder nicht mehr veröffentlichte Inhalte nicht als aktive eigene Verpflichtung hervorheben. Vorhandene Start-/Fortsetzen-/Sprachwahlaktionen zentral mit dem Katalog teilen. Der Katalog bleibt standardmäßig geschlossen. Eigene Lernaufgaben und Verwaltungsaufgaben bleiben eigenständige Bereiche mit eigenen Zahlen; die System-Admin-Selbsttestausnahme erhalten. [Bedienung und synthetische Laufzeitbilder](Einweisungen.md#eigene-zugewiesene-einweisungen-auf-der-übersicht-korrektur-0610).
+
 ## Datensicherung und Hiwi-Ansichten ab 0.6.10
 
 Datensicherung als System-Admin-Ziel direkt nach Berechtigungen in der umrandeten Einstellungsnavigation. Getrennte Karten für vollständigen Download und vollständigen Ersatz. Umfang, Ausschluss der Logdateien, Vertraulichkeit der Datei und Folgen der Rücksicherung vor dem Formular nennen. Import mit beschriftetem Dateifeld, aktuellem Zieladminpasswort, wörtlicher RESTORE-Bestätigung und Pflichtcheckbox zum vollständigen Ersatz. Maximalgröße und nachfolgende Anmeldung/Mailprüfung sichtbar erklären. Neueste Zielsicherungen als geschützte Downloadbuttons, keine öffentlichen Dateilinks.

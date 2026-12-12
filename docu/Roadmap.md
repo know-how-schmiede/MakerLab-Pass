@@ -6,6 +6,16 @@
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der echte SMTP-Test bleibt auf Nutzerwunsch auf später verschoben. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
 
+## Vorgemerkt: Kontosperren mit Grund und sichtbarer Kennzeichnung
+
+Nutzerwunsch vom 12. Dezember 2026 für die nächste Umsetzung:
+
+- Beim **Sperren eines Kontos einen Sperrgrund verpflichtend angeben** und beim Konto speichern.
+- **Gesperrte Konten in der Kontenliste farbig hervorheben**; der textliche Status bleibt zusätzlich erkennbar.
+- Den **Sperrgrund in der Liste beim betreffenden gesperrten Konto anzeigen**, passend zur bestehenden Statuszeile.
+
+Bestehende Rollen-, Kontozugriffs- und Datenschutzgrenzen auch für die Ausgabe des Sperrgrunds beachten; insbesondere keine zusätzliche Hiwi-Ausnahme als vereinbart voraussetzen. Bei der Umsetzung Pflichtgrund und Listendarstellung prüfen. Noch nicht implementiert, keine neue Zielversion festgelegt.
+
 ## Portable Vollsicherung 0.6.10
 
 System-Admin-Export und vollständiger Import unter Einstellungen → Datensicherung lokal umgesetzt: konsistente SQLite-Daten einschließlich privater Dateien, Konten, Nachweise, Chats und Einstellungen als portable ZIP-Sicherung, ohne Logdateien. Kompatibilitäts-/Integritätsprüfung, Zielsicherung, Passwort/RESTORE-Bestätigung und atomarer Ersatz; nach Import erneute Anmeldung, alte Links/Sitzungen ungültig und Mailversand deaktiviert. [Bedienung, Bilder und Prüfplan](Datensicherung.md). Schema bleibt 0024, kein Desktopupdate. Reales Backendupdate und Abnahme offen. **Selektiver Nutzer-, Stammdaten- und Einweisungsimport/-export bleibt ausdrücklich eine spätere Erweiterung.**

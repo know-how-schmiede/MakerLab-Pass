@@ -2,7 +2,21 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.10 · **Stand:** 12. Dezember 2026 · **Status:** Hiwi-Einweisungseinsicht lokal geprüft; reale 0.6.10-Abnahme offen; frühere Abnahmen erhalten
+**Version:** 0.6.10 · **Stand:** 12. Dezember 2026 · **Status:** Eigene Zuweisungen und Hiwi-Einweisungseinsicht lokal geprüft; reale 0.6.10-Abnahme offen; frühere Abnahmen erhalten
+
+## Eigene zugewiesene Einweisungen auf der Übersicht (Korrektur 0.6.10)
+
+Unter **Deine offenen Einweisungen** (**Your open training**) stehen eigene aktive Zuweisungen und begonnene Einweisungen jetzt sichtbar vor den Kontokarten. Das gilt auch für Hiwis und vom Team angelegte Konten ohne E-Mail-Bestätigung, sobald die normale Kontoeinrichtung einschließlich erforderlichem Erstpasswortwechsel erledigt ist. Eine noch nicht begonnene Zuweisung zeigt **Nicht begonnen** und **Einweisung starten**. Nach dem Start führt **Einweisung fortsetzen** zum bestehenden Durchlauf mit seiner bisherigen Sprach-/Versionsbindung.
+
+![Eigene Admin-Zuweisung beim Hiwi sichtbar, während der Verwaltungszähler null ist; synthetischer englischer Desktoptest](screenshots/own-training-zuweisung-en-desktop.png)
+
+![Eigene offene Einweisung mit Startbutton, synthetischer deutscher Mobiltest](screenshots/own-training-zuweisung-de-mobil.png)
+
+[Deutsche Desktopansicht](screenshots/own-training-zuweisung-de-desktop.png) · [Englische Mobilansicht](screenshots/own-training-zuweisung-en-mobil.png) · [Fortsetzen am Desktop](screenshots/own-training-fortsetzen-desktop.png) · [Fortsetzen mobil](screenshots/own-training-fortsetzen-mobil.png).
+
+Die Zahl an dieser Karte zählt die **eigenen offenen Module**. **Verwaltung → Persönliche Einweisungen** betrifft beim Hiwi dagegen zugängliche Aufgaben anderer Nutzer; dort kann gleichzeitig **0** stehen. Für System-Admins gilt weiterhin die ausdrücklich freigegebene Selbsttestausnahme. Die allgemeine Liste **Verfügbare Einweisungen** bleibt anfangs geschlossen. Im bisherigen Stand lässt sich eine eigene Zuweisung durch Aufklappen dieser Liste oder unter **Meine Einweisungen → Verfügbare Module** finden.
+
+Die neue Karte zeigt höchstens fünf offene Module und die Gesamtzahl; **Meine Einweisungen öffnen** führt mit automatisch geöffnetem Zielbereich zur vollständigen Modulliste. Bei mehreren Sprachen zunächst die Sprache wählen. Pausierte Zuweisungen, archivierte/nicht veröffentlichte Module und Module mit bereits gültigem Nachweis werden nicht als eigene offene Aufgabe hervorgehoben. Der reine Seitenaufruf erzeugt keinen Durchlauf und keine neue Zuweisung. Kein neues Rollenrecht, keine Migration oder Desktop-App erforderlich; Serverübernahme der Korrektur offen.
 
 ## Hiwi-Einsicht ab 0.6.10
 

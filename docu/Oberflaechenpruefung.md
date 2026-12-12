@@ -6,6 +6,12 @@
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
 
+## Lokale Prüfung 0.6.10: eigene Hiwi-Zuweisung außerhalb des Klappkatalogs
+
+Gemeldete Aufnahme zeigt eine unbegonnene Admin-Zuweisung, eine geschlossene allgemeine Einweisungsliste und Verwaltungszähler null. Mit tools/preview_own_training.py ausschließlich synthetischen Hiwi nach Teamanlage ohne E-Mail-Bestätigung und echter Admin-Zuweisung erzeugt. tools/capture-own-training.mjs bestätigt eigene sichtbare Aufgabe mit Anzahl eins bei Verwaltungszähler null, geschlossenen allgemeinen Katalog, Direktlink zu Meine Einweisungen mit öffnendem Zielbereich, echten Start und anschließendes Fortsetzen desselben Durchlaufs. Keine reale Konto-/Serveränderung.
+
+Deutsch und Englisch bei 1440/390 px geprüft. Sechs synthetische Bilder erzeugt; Desktop-Zuweisung, deutsche Mobilansicht und Fortsetzen visuell kontrolliert. Beschriftungen, Ressourcen, Versionsanzeige und fehlender Gesamtseitenüberlauf geprüft. Drei neue Fachprüfungen decken den vollständigen Hiwi-Ablauf von unbegonnener Zuweisung bis zum gültigen Abschluss, personenbezogene Abgrenzung, Pause/Archiv/Entwurf, fünf Einträge mit Gesamtzahl und Sprach-Direktlink ab. Insgesamt 44 gezielte Portal-/Hiwi-/Aufgaben-/Sprach-/Status-/Archivprüfungen erfolgreich. [Bedienung und Bilder](Einweisungen.md#eigene-zugewiesene-einweisungen-auf-der-übersicht-korrektur-0610). Version bleibt 0.6.10, Schema 0024; reale Übernahme/Abnahme offen.
+
 ## Lokale Prüfung 0.6.10: Datensicherung und Hiwi-Ansichten
 
 Mit tools/preview_backups.py zwei getrennte Loopback-Installationen und ausschließlich synthetische Konten/Dateien/Nachrichten verwendet. tools/capture-backups.mjs prüft bei 1440/390 px die System-Admin-Sicherungsseite, ZIP-Export ohne Browsercache, bestätigten Import in die zweite Installation, erzwungene Abmeldung und erneute Anmeldung sowie den Downloadlink zur vorherigen Zielsicherung. Hiwi-Konten, Einweisungsstand und Teamchat zeigen E-Mail statt fremden Profilfeldern; private Testnamen/-adresse dürfen auch im HTML nicht vorkommen.
