@@ -2,9 +2,19 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.6.8 · **Stand:** 10. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.6.9 · **Stand:** 12. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
+
+## Auftrag 0.6.9: Oberfläche kompakter und klarer bedienen
+
+Nutzer beauftragt Umordnung der Protokollseite, nach Wichtigkeit sortierte erkennbare Einstellungsbuttons, geschlossene verfügbare Einweisungen/Module, fette Nachweistitel, Hinweise auf Chatnachrichten und kompaktere Verwaltungslisten. Tägliche Logdateien zuerst, danach Aufbewahrung/Aktionen mit anfangs geschlossenen Aktionsgruppen, automatischer Export zuletzt. Einstellungsreihenfolge: Allgemein, Berechtigungen, Einweisungsvorgaben, Zertifikate, Tätigkeiten, Stationen, E-Mail, Chat, Protokolle, Webpage; nur berechtigte Ziele anzeigen und das aktuelle Ziel markieren.
+
+Konten, NFC-Karten, Module und persönliche Einweisungsaufgaben verwenden kompakte Filter mit bis zu vier Feldern nebeneinander, hervorgehobene Suche direkt neben Filter anwenden und klar erkennbare Aktionsbuttons. Je Datensatz eine Hauptzeile mit Spalten und eine zugeordnete Statuszeile über alle Spalten; lange Texte dürfen bei Bedarf umbrechen. Neues Konto erstellen erhält den bestehenden gelben Primärstil und ein dekoratives Person-plus-Symbol. Kontorechte, CSRF, Revision, Sperren, Archivierung, Pagination und System-Admin-Selbsttestbedingungen erhalten.
+
+Dashboardhinweise verwenden die bestehenden eigenen beziehungsweise berechtigten Team-Ungelesenzähler und deren 15-Sekunden-Abfrage. Der Dashboardaufruf bestätigt keine Nachricht als gelesen. Der ausdrücklich als künftig bezeichnete Klapphinweis auf persönliche Einweisungstermine bereitet nur den Platz vor; keine Einladung, Terminverwaltung oder erfundene bevorstehende Veranstaltung anlegen. Direktlinks öffnen geschlossene Einweisungsbereiche weiterhin.
+
+Zentrale Version 0.6.9, Schema weiterhin 0024. Keine Migration, neue Abhängigkeit oder Desktop-App erforderlich. Lokale Desktop-/Mobilprüfung mit synthetischen Konten, kompletter Python-Regressionslauf und Dokumentationsprüfung; Ergebnisse und offene reale Übernahme in der [Timeline](Timeline.md) und unter [Oberflächenprüfung](Oberflaechenpruefung.md#lokale-prüfung-069-kompaktere-oberfläche). Bedienungsbilder bei den jeweiligen Anleitungen, Gestaltungsregeln im Design-Guide. Keine echte Installation ändern und keine Nutzerabnahme aus lokalen Prüfungen ableiten.
 
 ## Auftrag 0.6.8: persönliche Einweisungen im Verwaltungsmenü auffindbar machen
 

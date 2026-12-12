@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.8
+**Aktuelle Version:** 0.6.9
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 12. Dezember 2026 — Version 0.6.9 — Oberfläche und Verwaltungslisten aufräumen
+
+- Auf Nutzerauftrag tägliche Logdateien an den Anfang der Protokollseite verschoben, danach Aufbewahrung/Aktionen mit sämtlichen Aktionsgruppen anfangs geschlossen, Exportinformation zuletzt. Einstellungsziele in einer gemeinsamen Navigation nach Grundkonfiguration, Fachregeln, Infrastruktur und Diagnose sortiert; umrandete Buttons mit gelber aktueller Markierung. Berechtigungen und Protokollfunktionen erhalten.
+- Übersicht startet mit geschlossenen verfügbaren Einweisungen; Meine Einweisungen mit geschlossenen verfügbaren Modulen und fetten Nachweistiteln. Direktlinks öffnen ihren Bereich weiterhin. Neue Übersichtshinweise für ungelesene eigene und berechtigte Teamnachrichten verwenden die vorhandenen getrennten Zähler und deren 15-Sekunden-Abfrage, ohne Lesebestätigung auszulösen. Geschlossener Hinweis auf persönliche Einweisungstermine ausdrücklich als demnächst gekennzeichnet; Einladung, Terminverwaltung und Erinnerungen bleiben künftige Funktionen.
+- Konten, NFC-Karten, Module und persönliche Einweisungsaufgaben erhalten kompakte Filter mit bis zu vier Feldern nebeneinander, eine breite Suche direkt neben Anwenden/Zurücksetzen sowie Aktionsbuttons. Neues Konto erstellen als gelber Primärbutton mit Person-plus-Symbol. Datensätze bestehen aus einer Hauptzeile mit Spalten und einer zugeordneten Statuszeile über alle Spalten. Status, Archivbedingungen, Kontohindernisse und Selbsttestmarkierung bleiben erhalten; lange Inhalte dürfen umbrechen und mobile Tabellen innerhalb ihres Bereichs horizontal scrollen.
+- Vollständiger Python-Regressionslauf mit **471 Prüfungen ohne Fehler oder ausgelassene Tests** erfolgreich. Isolierter Chrome bei 1440/390 px bestätigt Reihenfolge, Klappzustände, Einstellungen, kompakte Filter, Zeilenpaare/Buttons, synthetisches Kartensperren/-aktivieren, fette Nachweise, Direktlink und Nachrichtenhinweise einschließlich Live-Ungelesen-Änderungen ohne Lesebestätigung. Teilnehmer erhalten keinen Teamhinweis, Mitarbeiter keinen Protokollzugang. Beschriftungen, Ressourcen, Versionsanzeige und fehlender Gesamtseitenüberlauf geprüft. Vierzehn synthetische Laufzeitbilder erzeugt und die Desktopansichten sowie Konten/Übersicht/Protokolle mobil visuell kontrolliert. JavaScript-Syntax, Dokumentationsprüfung und git diff --check erfolgreich.
+- Zentrale Version und aktuelle Dokumentationsmetadaten auf 0.6.9 fortgeschrieben. [Prüfung und verlinkte Bedienungsbilder](Oberflaechenpruefung.md#lokale-prüfung-069-kompaktere-oberfläche), Gestaltungsregeln, Arbeitsanweisung und Updatehinweise ergänzt. Schema bleibt **0024**; keine Migration, neue Abhängigkeit oder Desktop-App erforderlich. Kein reales Deployment ausgeführt; Serverübernahme und Nutzerabnahme der neuen Ansichten bleiben offen.
 
 ## 12. Dezember 2026 — Version 0.6.8 — eigene persönliche Einweisung als System-Admin testen
 

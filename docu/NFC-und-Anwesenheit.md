@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Installation](Installation-und-Updates.md) · [Betrieb](Betrieb.md) · [Kiosk](Kiosk-Testterminal.md) · [E-Mail und Zertifikate](E-Mail-und-Zertifikate.md)
 
-**Version:** 0.6.8 · **Stand:** 10. Dezember 2026
+**Version:** 0.6.9 · **Stand:** 12. Dezember 2026
 
 0.5.0 ergänzt NFC-Kartenzuordnung, Stationszertifikate, eine getrennte Terminalanwendung, explizite Anwesenheitsbuchungen und geschützte Besuchsauswertungen. Die folgenden Aufnahmen verwenden ausschließlich synthetische Personen und Testkarten. Die Browser-Testumgebung setzt eine synthetische Geräteidentität; echte mTLS-Handshakes werden separat mit einer lokalen Test-CA geprüft. Eine produktive LXC-/NGINX-/Reader-Abnahme ist damit nicht erfolgt.
+
+## Kompaktes Kartenregister ab 0.6.9
+
+Unter **NFC-Karten verwalten** stehen Konto- und Statusauswahl platzsparend nebeneinander. Das breite Suchfeld für Name, E-Mail, Kartennummer oder Bezeichnung steht unmittelbar neben **Filter anwenden**. Die erste Ergebniszeile enthält Kartennummer, Person, E-Mail, Bezeichnung und Buttons; der Kartenstatus steht darunter über die gesamte Tabellenbreite. **Karten des Kontos öffnen**, **Karte sperren/aktivieren** und die berechtigte **Kartenzuordnung löschen** sind als Buttons erkennbar. Rechte, Sicherheitsabfrage beim Löschen und Sperr-/Aktivierungsablauf bleiben erhalten.
+
+![Kompakte Kartenfilter und Aktionsbuttons, synthetischer Desktoptest](screenshots/ui-cleanup-nfc-karten-desktop.png)
+
+[Kartenregister mobil](screenshots/ui-cleanup-nfc-karten-mobil.png). Auf kleinen Bildschirmen wird nur der beschriftete Tabellenbereich horizontal verschoben.
 
 ## Terminalhinweis zum Erstpasswortwechsel (0.6.4)
 

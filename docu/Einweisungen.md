@@ -2,7 +2,23 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.8 · **Stand:** 12. Dezember 2026 · **Status:** Eigene persönliche Einweisungsaufgaben und Checklisten lokal geprüft; reale 0.6.8-Abnahme offen; frühere Abnahmen erhalten
+**Version:** 0.6.9 · **Stand:** 12. Dezember 2026 · **Status:** Eigene persönliche Einweisungsaufgaben und Checklisten lokal geprüft; reale 0.6.9-Abnahme offen; frühere Abnahmen erhalten
+
+## Kompakte Einweisungsansichten ab 0.6.9
+
+Auf der persönlichen **Übersicht** startet **Verfügbare Einweisungen** geschlossen. Unter **Meine Einweisungen** ist **Verfügbare Module** ebenfalls anfangs geschlossen; **Deine Nachweise** bleibt offen und zeigt die Einweisungstitel fett. Die Klappbereiche per Überschrift öffnen; Direktlinks öffnen ihren Zielbereich weiterhin automatisch. Der Zustand wird nicht als persönliche Einstellung gespeichert.
+
+![Meine Einweisungen mit offenen Nachweisen und geschlossenen verfügbaren Modulen, synthetischer Desktoptest](screenshots/ui-cleanup-meine-einweisungen-desktop.png)
+
+[Meine Einweisungen mobil](screenshots/ui-cleanup-meine-einweisungen-mobil.png) · [Persönliche Übersicht am Desktop](screenshots/ui-cleanup-nutzer-uebersicht-desktop.png) · [Persönliche Übersicht mobil](screenshots/ui-cleanup-nutzer-uebersicht-mobil.png).
+
+**Module verwalten** und **Persönliche Einweisungen** verwenden kompakte Filter, eine breite Suche direkt neben **Filter anwenden** und Aktionsbuttons. Oben stehen die wichtigsten Angaben in Spalten; darunter folgt die Statuszeile über alle Spalten. Bei Modulen stehen dort Veröffentlichungs-/Archivstatus und gegebenenfalls der gespeicherte Versionsstatus. Bei persönlichen Aufgaben stehen dort Arbeitsstand, Sprachfassung, Quelle, Hindernis und gegebenenfalls die System-Admin-Selbsttestmarkierung. Die bisherigen Durchführungsvoraussetzungen gelten weiterhin.
+
+![Kompakte persönliche Einweisungsaufgaben mit zugeordneten Statuszeilen, synthetischer Desktoptest](screenshots/ui-cleanup-persoenliche-einweisungen-desktop.png)
+
+[Aufgaben mobil](screenshots/ui-cleanup-persoenliche-einweisungen-mobil.png) · [Modulverwaltung am Desktop](screenshots/ui-cleanup-module-desktop.png) · [Modulverwaltung mobil](screenshots/ui-cleanup-module-mobil.png).
+
+Die Übersicht enthält unter **Deine Hinweise** einen geschlossenen Hinweis **Persönliche Einweisungstermine (demnächst)**. Er erklärt ausschließlich die spätere Einladung und Erinnerung. In 0.6.9 werden noch keine Termine geplant, angezeigt oder versandt. Eine echte Termin-/Einladungsfunktion bleibt eine spätere Erweiterung.
 
 ## Persönliche Einweisungen auffinden ab 0.6.8
 
@@ -190,17 +206,17 @@ Die vier Bereiche erscheinen in dieser Reihenfolge und lassen sich unabhängig �
 | Bereich | Standard beim Laden |
 | --- | --- |
 | Deine Nachweise | Aufgeklappt |
-| Verfügbare Module | Aufgeklappt |
+| Verfügbare Module | Zugeklappt (ab 0.6.9) |
 | Deine Durchläufe | Zugeklappt |
 | Archivierte Einweisungen | Zugeklappt |
 
 Die Überschriften sind auch per Tastatur bedienbar. Es wird keine persönliche Klappeinstellung gespeichert; beim erneuten Laden gelten die obigen Standards. Ein Direktlink zu einer Einweisung, einem Nachweisbereich oder einem Archivhinweis öffnet den zugehörigen Bereich bei Bedarf automatisch. Ein leeres Archiv bleibt als vierter Bereich mit einer Leermeldung verfügbar.
 
-![Meine Einweisungen mit Nachweisen und verfügbaren Modulen geöffnet, synthetischer Desktoptest](screenshots/training-sections-standard-desktop.png)
+![Früherer Standard 0.5.17 mit Nachweisen und verfügbaren Modulen geöffnet, synthetischer Desktoptest](screenshots/training-sections-standard-desktop.png)
 
 ![Alle vier Bereiche manuell geschlossen, synthetischer Mobiltest](screenshots/training-sections-geschlossen-mobil.png)
 
-Weitere Ansichten: [Standard mobil](screenshots/training-sections-standard-mobil.png), [Alle Bereiche geschlossen Desktop](screenshots/training-sections-geschlossen-desktop.png). Die folgenden Archivbilder erläutern die Archivfunktion und zeigen teilweise die frühere Reihenfolge ohne Klappbereiche. Version bleibt 0.5.17, Schema unverändert 0016; Auf-/Zuklappen der Module vom Nutzer bestätigt, weitere Einzelabnahmen offen.
+Weitere frühere Ansichten: [Standard 0.5.17 mobil](screenshots/training-sections-standard-mobil.png), [Alle Bereiche geschlossen Desktop](screenshots/training-sections-geschlossen-desktop.png). [Aktuelle Ansichten 0.6.9](#kompakte-einweisungsansichten-ab-069) zeigen verfügbare Module standardmäßig geschlossen. Die folgenden Archivbilder erläutern die Archivfunktion und zeigen teilweise die frühere Reihenfolge ohne Klappbereiche. Der damalige Stand 0.5.17 verwendete Schema 0016; Auf-/Zuklappen der Module vom Nutzer bestätigt, weitere Einzelabnahmen offen.
 
 ## Archivierung mit Grund und persönlichem Hinweis ab 0.5.17
 

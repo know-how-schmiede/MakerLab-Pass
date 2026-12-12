@@ -1,5 +1,5 @@
-<section class="form-card portal-trainings" aria-labelledby="portal-training-title">
-  <div class="section-heading"><h2 id="portal-training-title">{{ _("Available training") }}</h2><a href="{{ url_for('accounts.training_list') }}">{{ _("My Training and records") }}</a></div>
+<details class="form-card portal-trainings training-section" id="portal-available-training" aria-labelledby="portal-training-title">
+  <summary><h2 id="portal-training-title">{{ _("Available training") }}</h2></summary><div class="training-section-content"><p><a href="{{ url_for('accounts.training_list') }}">{{ _("My Training and records") }}</a></p>
   {% if trainings.archive_notices %}<aside class="notice"><p>{{ _('An instruction assigned to you or in your history was archived. Check the reason and any current replacement in My Training.') }}</p><a href="{{ url_for('accounts.training_list') }}#archived-instructions">{{ _('View archived instructions') }}</a></aside>{% endif %}
   <ul class="portal-training-list">
   {% for module, versions, assignment in trainings.catalog %}
@@ -16,4 +16,4 @@
     </li>
   {% else %}<li>{{ _("No published training is available yet.") }}</li>{% endfor %}
   </ul>
-</section>
+</div></details>

@@ -71,7 +71,7 @@ try{
   };
   const assertDefault=async()=>{
     assert.deepEqual((await state()).map(d=>d.id),['training-records','available-modules','training-attempts','archived-instructions']);
-    assert.deepEqual((await state()).map(d=>d.open),[true,true,false,false]);
+    assert.deepEqual((await state()).map(d=>d.open),[true,false,false,false]);
     assert.deepEqual((await state()).map(d=>d.label),['Deine Nachweise','Verf\u00fcgbare Module','Deine Durchl\u00e4ufe','Archivierte Einweisungen']);
   };
   await user.visit(origin+'/training'); await assertDefault();

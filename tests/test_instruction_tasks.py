@@ -38,7 +38,7 @@ class InstructionTasksTest(unittest.TestCase):
             db.commit()
 
     def rows(self, page):
-        return re.findall(r'<tr data-instruction-task.*?</tr>', page, re.S)
+        return re.findall(r'<tr\b[^>]*\bdata-instruction-task\b.*?</tr>\s*<tr class="record-status-row">.*?</tr>', page, re.S)
 
     def count(self, page):
         match = re.search(r'data-instruction-count="(\d+)"', page)

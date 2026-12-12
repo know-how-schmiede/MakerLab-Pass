@@ -4,9 +4,11 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.6.8** · **Status: dedicated personal-instruction task list and scoped navigation counts implemented and tested locally; deployment and live acceptance pending; email tests deferred**
+**Version: 0.6.9** · **Status: compact administration lists, settings tabs and dashboard notifications implemented and tested locally; deployment and live acceptance pending; email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
+
+Version **0.6.9** makes the portal more compact: daily logs appear first, action groups start collapsed, settings use ordered button-style tabs, and four administration lists share compact filters and full-width status rows. Account creation and row actions are visible buttons. Available training starts collapsed on the dashboard and in My Training; record titles are bold. Dashboard notices show unread personal/team messages with existing permission-scoped counts. The appointment hint explicitly describes a future feature; invitations and scheduling are not implemented. Schema remains **0024**, with no new dependency or desktop-app update. See the [UI checks and linked screenshots](docu/Oberflaechenpruefung.md#lokale-prüfung-069-kompaktere-oberfläche).
 
 Version **0.6.8** adds **Administration → Personal instructions** with a permission-scoped task count that remains visible at zero. The dedicated list separates pending online work, instruction to conduct and missing participant confirmations, with participant/module/status filters and 30 tasks per page. Active assignments without a started attempt and account-setup blockers are visible; existing confirmation rules, protected accounts and the normal ban on self-confirmation remain enforced. System admins may explicitly test their own personal instruction; their tasks are marked, the checklist still requires both confirmation steps, and the audit/file logs identify the self-test. The dashboard links to the list and shows the three counts. Schema remains **0024**, with no new dependency or desktop-app update. See the [workflow, screenshots and acceptance checks](docu/Einweisungen.md#persönliche-einweisungen-auffinden-ab-068).
 

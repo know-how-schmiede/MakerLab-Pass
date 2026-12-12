@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.6.8 · **Stand:** 12. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten sowie Aktivitätsprotokolle bis Schema 0024 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.6.9 · **Stand:** 12. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten sowie Aktivitätsprotokolle bis Schema 0024 implementiert; spätere Erweiterungen im Entwurf
+
+## Oberflächenupdate 0.6.9, Schema unverändert 0024
+
+Keine neue Tabelle, Migration oder gespeicherte Klapppräferenz. Nachrichtenhinweise verwenden die vorhandenen berechtigten Ungelesenzähler und erzeugen beim Übersichtaufruf keine Lesebestätigung. Termin-/Einladungsdaten werden noch nicht angelegt; der geschlossene Hinweis beschreibt eine spätere Funktion. Filterparameter, Datensatzaktionen und der begrenzte System-Admin-Selbsttest bleiben fachlich unverändert. [Prüfung und Bedienung](Oberflaechenpruefung.md#lokale-prüfung-069-kompaktere-oberfläche).
 
 ## Persönliche Einweisungsaufgaben 0.6.8, Schema unverändert 0024
 

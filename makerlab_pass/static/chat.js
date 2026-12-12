@@ -18,6 +18,10 @@
         indicator.querySelector('[data-chat-unread-label]').textContent=t(value===1?'%(count)s unread message':'%(count)s unread messages',{count:value});
       }
     }
+    const own=typeof data==='number'?data:(data.unread_own??data.unread??0);
+    const team=typeof data==='number'?data:(data.unread_team??0);
+    for(const notice of document.querySelectorAll('[data-portal-chat-notice]'))notice.hidden=!(notice.dataset.portalChatScope==='team'?team:own);
+    for(const empty of document.querySelectorAll('[data-portal-chat-empty]'))empty.hidden=!!(own+(empty.dataset.portalChatTeam==='yes'?team:0));
   };
   const json=async(url,options={})=>{
     let response;

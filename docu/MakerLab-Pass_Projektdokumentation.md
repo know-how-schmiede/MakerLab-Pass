@@ -2,9 +2,13 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.6.8 · **Stand** 12. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.6.9 · **Stand** 12. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Erweiterung 0.6.9: kompakte Verwaltung und persönliche Hinweise
+
+Normales Backendupdate mit neuen Templates und statischen Dateien. Schema bleibt **0024**; keine neue Migration, Bibliothek, Dienstkonfiguration oder Desktop-App erforderlich. Protokollvorschau, Einstellungsnavigation und vier Verwaltungslisten sind kompakter. Übersicht und Meine Einweisungen starten mit geschlossenen verfügbaren Angeboten; die Übersicht zeigt ungelesene eigene und berechtigte Teamnachrichten. Der Terminhinweis bezeichnet nur eine künftige Funktion, keine bereits verfügbaren Einladungen. [Bedienung, Bilder und Prüfstand](Oberflaechenpruefung.md#lokale-prüfung-069-kompaktere-oberfläche). Nach Übernahme die neuen Ansichten mit den jeweils berechtigten Rollen prüfen. Keine echte Installation verändert; Serverübernahme und Nutzerabnahme offen.
 
 ## Erweiterung 0.6.8: persönliche Einweisungsaufgaben im Verwaltungsmenü
 

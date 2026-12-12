@@ -2,9 +2,22 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.8 · **Stand:** 10. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.6.9 · **Stand:** 12. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.6.9: kompaktere Oberfläche
+
+Mit `tools/preview_ui_cleanup.py` und `tools/capture-ui-cleanup.mjs` ausschließlich synthetische Konten, Karten, Einweisungen und Nachrichten auf Loopback verwendet. Isolierter Chrome bei 1440 und 390 px bestätigt:
+
+- Reihenfolge Tagesdateien → Aufbewahrung/Aktionen → Export, geschlossene Aktionsgruppen und sortierte erkennbare Einstellungsbuttons.
+- Kontofilter in vier Desktopspalten, breite Suche neben Anwenden, kompakte Filterkarte und Kontoanlage mit Symbol.
+- Zusammengehörige Haupt-/Statuszeilen mit korrekten Spaltenbreiten und Buttons in Konten, NFC-Karten, Modulen und persönlichen Aufgaben; synthetische Karte erfolgreich gesperrt und wieder aktiviert.
+- Geschlossene verfügbare Einweisungen/Module, automatisch öffnender Direktlink und fette Nachweistitel.
+- Eigene Ungelesen-Hinweise und berechtigten Teamhinweis, Ein-/Ausblenden und Zähleraktualisierung ohne Lesebestätigung; kein Teamhinweis für Teilnehmer und kein Protokollzugang für Mitarbeiter.
+- Beschriftete Eingaben, geladene Bildressourcen, zentrale Versionsanzeige und keine horizontal überbreite Gesamtseite; mobile Tabellen bleiben innerhalb ihres Scrollbereichs.
+
+Vierzehn aktuelle Laufzeitbilder erzeugt; alle sieben Desktopansichten sowie Konten, Übersicht und Protokolle mobil visuell kontrolliert. Weitere Ansichten unter [Konten](Konten-und-Anmeldung.md#kompakte-kontenverwaltung-und-einstellungen-ab-069), [Einweisungen](Einweisungen.md#kompakte-einweisungsansichten-ab-069), [NFC](NFC-und-Anwesenheit.md#kompaktes-kartenregister-ab-069), [Chat](Chat-und-Nachrichten.md#nachrichtenhinweise-auf-der-übersicht-ab-069) und [Protokolle](Protokollierung.md#kompakte-anordnung-ab-069). Vollständiger Fachregressionslauf und Dokumentationsprüfung mit Ergebnissen in der [Timeline](Timeline.md). Echte Serverübernahme und Nutzerabnahme bleiben offen.
 
 ## Lokale Prüfung 0.6.4: Erstpasswort-Hinweis im Terminal
 

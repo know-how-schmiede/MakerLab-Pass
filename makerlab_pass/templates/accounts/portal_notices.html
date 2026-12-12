@@ -1,0 +1,12 @@
+{% if account.status == 'active' and account_setup_complete(account) and not account.must_change_password %}
+<section class="form-card portal-notices" aria-labelledby="portal-notices-title">
+<h2 id="portal-notices-title">{{ _('Your notifications') }}</h2>
+{% if can('chat.use') %}<div role="status" aria-live="polite">
+{% set team_notices = can('chat.contact') and account.role != 'participant' %}
+<div class="portal-chat-notice" data-portal-chat-notice data-portal-chat-scope="own" {{ 'hidden' if not chat_unread_own }}><p>{{ _('You have unread messages in your personal chat.') }}</p><a class="button" data-chat-scope="own" href="{{ url_for('accounts.chat_inbox', scope='own') }}">{{ _('Open messages') }}<span data-chat-unread data-count="{{ chat_unread_own }}"> ({{ chat_unread_own }})</span></a></div>
+{% if team_notices %}<div class="portal-chat-notice" data-portal-chat-notice data-portal-chat-scope="team" {{ 'hidden' if not chat_unread_team }}><p>{{ _('You have unread messages in the team inbox.') }}</p><a class="button quiet" data-chat-scope="team" href="{{ url_for('accounts.chat_inbox', scope='team') }}">{{ _('Team inbox') }}<span data-chat-unread data-count="{{ chat_unread_team }}"> ({{ chat_unread_team }})</span></a></div>{% endif %}
+<p class="hint" data-portal-chat-empty data-portal-chat-team="{{ 'yes' if team_notices else 'no' }}" {{ 'hidden' if chat_unread_own or (team_notices and chat_unread_team) }}>{{ _('No unread chat messages.') }}</p>
+</div>{% endif %}
+<details class="upcoming-instruction-hint" id="instruction-invitations"><summary>{{ _('Personal instruction appointments (coming soon)') }}</summary><p class="hint">{{ _('Invitations and reminders for upcoming personal instructions will appear here in a future version.') }}</p></details>
+</section>
+{% endif %}

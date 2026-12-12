@@ -1,5 +1,6 @@
 {% extends 'accounts/base.html' %}
 {% block title %}{{ _("Overview") }}{% endblock %}
+{% block extra_scripts %}<script src="{{ url_for('static', filename='training_sections.js') }}" defer></script>{% endblock %}
 {% block content %}
 <div class="account-heading"><p class="eyebrow">{{ _("Your MakerLab Pass") }}</p><h1>{{ _("Hello,") }} {{ person.first_name }}.</h1><p>{{ account.email_normalized }}</p></div>
 {% if show_first_steps %}<section class="form-card first-steps" data-first-steps aria-labelledby="first-steps-title">
@@ -9,6 +10,7 @@
   <p class="hint">{{ _('You can reopen this help at any time using Help in the footer.') }}</p>
   <div class="help-actions"><form method="post" action="{{ url_for('accounts.dismiss_first_steps') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button">{{ _('Continue to overview') }}</button></form><a href="{{ url_for('accounts.help_home') }}">{{ _('More help') }}</a></div>
 </section>{% endif %}
+{% include 'accounts/portal_notices.html' %}
 <div class="grid account-status">
 <article><span class="tag">{{ _("01 · Account setup") }}</span><h2>{{ _("Confirmed") if account.email_verified_at else _("Created by team") if account.admin_provisioned_at else _("Confirmation needed") }}</h2><p>{{ _("Your email address has been verified.") if account.email_verified_at else _("The team created your account. Email confirmation is optional for signing in.") if account.admin_provisioned_at else _("Open the email link and confirm your address.") }}</p>{% if not account.email_verified_at and mail_enabled %}<form method="post" action="{{ url_for('accounts.resend') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button">{{ _("Confirm email") if account.admin_provisioned_at else _("Resend email") }}</button></form>{% endif %}</article>
 <article><span class="tag">{{ _("02 · Staff approval") }}</span><h2>{{ _("Approved") if account.status == 'active' else _("Pending approval") }}</h2><p>{{ _("Your account is active.") if account.status == 'active' else _("The team can now approve your account.") if account_setup_complete(account) else _("The team can approve your account after email confirmation.") }}</p></article>

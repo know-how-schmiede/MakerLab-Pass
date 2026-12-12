@@ -82,7 +82,7 @@ try{
   assert.equal(await user.evaluate(`!!document.querySelector('[data-instruction-count]')`),false);
   assert.equal(await user.evaluate(`fetch('/admin/personal-instructions').then(r=>r.status)`),403);
   await admin.visit(origin+'/admin/personal-instructions');
-  const selfProtocol=await admin.evaluate(`document.querySelector('tr [data-self-instruction-test]').closest('tr').querySelector('a').href`);
+  const selfProtocol=await admin.evaluate(`document.querySelector('tr [data-self-instruction-test]').closest('tr').previousElementSibling.querySelector('a').href`);
   await admin.visit(selfProtocol);
   assert.equal(await admin.evaluate(`!!document.querySelector('[data-personal-protocol] [data-self-instruction-test]')`),true);
   await admin.capture('selbsttest');

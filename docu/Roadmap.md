@@ -2,9 +2,13 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.8 · **Stand:** 12. Dezember 2026
+**Aktuelle Version:** 0.6.9 · **Stand:** 12. Dezember 2026
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der echte SMTP-Test bleibt auf Nutzerwunsch auf später verschoben. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
+
+## Kompaktere Oberfläche 0.6.9
+
+Auf Nutzerauftrag lokal umgesetzt: Tagesprotokolle zuerst, anfangs geschlossene Aktionsgruppen, sortierte Einstellungsbuttons, geschlossene verfügbare Einweisungen/Module, fette Nachweistitel, Nachrichtenhinweise auf der Übersicht und kompakte Filter/zweizeilige Datensätze mit Aktionsbuttons in vier Verwaltungslisten. [Prüfung und Bedienungsbilder](Oberflaechenpruefung.md#lokale-prüfung-069-kompaktere-oberfläche). Schema bleibt 0024. Reales Backendupdate und Abnahme offen. Ein Hinweis bereitet den Platz für persönliche Termine vor; Einladung, Terminplanung und Erinnerungen bleiben künftige Funktionen ohne festgelegte Zielversion.
 
 ## Auffindbare persönliche Einweisungsaufgaben 0.6.8
 

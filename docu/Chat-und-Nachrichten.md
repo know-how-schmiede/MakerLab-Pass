@@ -4,9 +4,19 @@ Ab 0.5.18 öffnet **Nachrichten** in der oberen persönlichen Menüzeile auch f�
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Konten](Konten-und-Anmeldung.md) · [E-Mail](E-Mail-und-Zertifikate.md) · [Betrieb](Betrieb.md)
 
-**Version:** 0.6.8 · **Stand:** 6. Dezember 2026
+**Version:** 0.6.9 · **Stand:** 12. Dezember 2026
 
 Jedes Nutzerkonto hat einen bis zur ausdrücklichen Löschung gespeicherten Chat mit **MakerLab**. Auf der Systemseite arbeiten berechtigte Admins, Mitarbeitende und gegebenenfalls Hiwis gemeinsam im Team-Postfach. Nutzer wählen keinen einzelnen Ansprechpartner und benötigen keinen Betreff. Diese Umsetzung ersetzt auf Nutzerwunsch das persönliche Zwei-Personen-Modell aus 0.5.1. Die Aufnahmen zeigen ausschließlich synthetische Konten einer lokalen Testumgebung.
+
+## Nachrichtenhinweise auf der Übersicht ab 0.6.9
+
+**Deine Hinweise** steht auf der persönlichen Übersicht vor den Kontokarten. Bei ungelesenen eigenen Nachrichten erscheint **Nachrichten öffnen** mit Anzahl. Berechtigte Teammitglieder erhalten getrennt davon einen Hinweis mit Link zum **Team-Postfach**, wenn dort sichtbare ungelesene Nachrichten vorliegen. Ohne ungelesene Nachricht steht ein kurzer Leerhinweis. Die Angaben verwenden dieselben berechtigungsabhängigen Zähler wie das Menü und werden bei sichtbarer Seite über die bestehende 15-Sekunden-Abfrage aktualisiert.
+
+Der Besuch der Übersicht setzt **keine Lesebestätigung**. Erst die bestehende sichtbare Nachrichtenansicht führt den normalen Leseablauf aus. Personen ohne Teamzugriff sehen keinen Teamhinweis. Der neue Bereich ist für aktive, vollständig eingerichtete Konten nach dem erforderlichen Erstpasswortwechsel sichtbar.
+
+![Persönliche Übersicht mit eigenem Nachrichtenhinweis, synthetischer Mobiltest](screenshots/ui-cleanup-nutzer-uebersicht-mobil.png)
+
+[Übersicht am Desktop](screenshots/ui-cleanup-nutzer-uebersicht-desktop.png). Der daneben vorbereitete Klapphinweis auf persönliche Einweisungstermine bezeichnet eine künftige Funktion; in 0.6.9 erfolgen noch keine Termineinladungen oder Erinnerungen.
 
 ## Individuelle Lesebestätigung bei Admin-Absendern ab 0.5.19
 

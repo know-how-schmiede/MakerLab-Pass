@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.8 · **Stand:** 12. Dezember 2026
+**Version:** 0.6.9 · **Stand:** 12. Dezember 2026
+
+## Oberflächenupdate 0.6.9
+
+Normales Backendupdate mit neuen Templates und statischen Dateien. Schema bleibt **0024**; keine neue Migration, Bibliothek, Dienstkonfiguration oder Desktop-App erforderlich. Protokollvorschau, Einstellungsnavigation und vier Verwaltungslisten sind kompakter. Übersicht und Meine Einweisungen starten mit geschlossenen verfügbaren Angeboten; die Übersicht zeigt ungelesene eigene und berechtigte Teamnachrichten. Der Terminhinweis bezeichnet nur eine künftige Funktion, keine bereits verfügbaren Einladungen. [Bedienung, Bilder und Prüfstand](Oberflaechenpruefung.md#lokale-prüfung-069-kompaktere-oberfläche). Nach Übernahme die neuen Ansichten mit den jeweils berechtigten Rollen prüfen. Keine echte Installation verändert; Serverübernahme und Nutzerabnahme offen.
 
 ## Persönliche Einweisungsaufgaben 0.6.8
 

@@ -2,7 +2,15 @@
 
 [README](../README.md) · [Betrieb](Betrieb.md) · [Konten](Konten-und-Anmeldung.md) · [Einweisungen](Einweisungen.md) · [Datenbank](Datenbank.md)
 
-**Version:** 0.6.8 · **Stand:** 12. Dezember 2026 · **Status:** lokal implementiert und mit synthetischen Konten geprüft; Serverübernahme offen
+**Version:** 0.6.9 · **Stand:** 12. Dezember 2026 · **Status:** lokal implementiert und mit synthetischen Konten geprüft; Serverübernahme offen
+
+## Kompakte Anordnung ab 0.6.9
+
+**Tägliche Logdateien** steht jetzt direkt unter den Einstellungsreiter-Buttons: aktuelle Einträge lesen oder über **Logdateien herunterladen** zur Dateiliste wechseln. Darunter folgen **Aufbewahrung und Aktionen**; alle Aktionsgruppen starten zugeklappt und lassen sich unabhängig öffnen. Der Hinweis **Automatischer Export** mit Exportstatus steht ganz am Ende. Aufbewahrung und Auswahl weiterhin ausdrücklich speichern.
+
+![Aktuelle Reihenfolge der Protokollbereiche, synthetischer Desktoptest 0.6.9](screenshots/ui-cleanup-protokolle-desktop.png)
+
+[Aktuelle Protokollseite mobil](screenshots/ui-cleanup-protokolle-mobil.png). Ältere Bilder im folgenden Abschnitt dokumentieren die Anordnung von 0.6.7; Auswahl, Dateiaufbewahrung, Export und geschützte Downloads funktionieren unverändert.
 
 ## Einstellungen im Adminbereich
 

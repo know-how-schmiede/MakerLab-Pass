@@ -2,7 +2,15 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.8 · **Stand:** 12. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.6.9 · **Stand:** 12. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Kompakte Oberfläche ab 0.6.9
+
+Einstellungsziele als umrandete, abgerundete Navigationsbuttons mit mindestens 44 px Höhe; aktuelles Ziel gelb und mit aria-current=page markieren. Reihenfolge: Allgemein, Berechtigungen, Einweisungsvorgaben, Zertifikate, Tätigkeiten, Stationen, E-Mail, Chat, Protokolle, Webpage. Nach Rechten ausblenden, mobil umbrechen. Vollständige Seitenwechsel bleiben normale Navigationslinks. Protokollseite: Tagesvorschau und Downloadbutton zuerst, Aufbewahrung und anfangs geschlossene Aktionsgruppen danach, Exportinformation zuletzt.
+
+Verwaltungsfilter bei großer Desktopbreite in vier Spalten, bei mittlerer Breite drei beziehungsweise zwei, mobil eine Spalte. Suche erhält mehr Platz und steht direkt neben Anwenden/Zurücksetzen. Erläuterungen bei Bedarf aufklappbar. Mindesthöhe der Eingaben und Aktionsbuttons 44 px. Neues Konto erstellen als gelber Primärbutton mit dekorativem Person-plus-Symbol. Aktionen in den Ergebnissen als Buttons. Je Datensatz eine Spaltenzeile und eine beschreibend zugeordnete Statuszeile über die gesamte Tabellenbreite; Status möglichst einzeilig, bei langen Inhalten umbrechen. Mobile Tabellen bleiben im beschrifteten, fokussierbaren Scrollbereich.
+
+Auf Übersicht und Meine Einweisungen verfügbare Einweisungen beziehungsweise Module standardmäßig schließen; Deine Nachweise bleibt offen und verwendet fette Einweisungstitel. Native Details-/Summary-Bedienung und automatisch öffnende Direktlinks erhalten. Die Hinweise auf der Übersicht trennen eigene ungelesene Nachrichten vom berechtigten Team-Postfach und verlinken direkt zum passenden Chat. Vorbereitete Terminfläche geschlossen und eindeutig als künftige Funktion kennzeichnen; keine tatsächlichen Einladungen oder Termine suggerieren. [Bedienung und aktuelle synthetische Bilder](Oberflaechenpruefung.md#lokale-prüfung-069-kompaktere-oberfläche).
 
 ## Verwaltungsaufgaben für persönliche Einweisungen ab 0.6.8
 
@@ -26,7 +34,7 @@ Persönliche Funktionen in oberer Gruppe Persönlich, Verwaltungsfunktionen daru
 
 ## Klappbereiche in Meine Einweisungen, 0.5.17
 
-Vier unabhängig bedienbare Bereiche in der Reihenfolge Nachweise, verfügbare Module, Durchläufe, Archiv. Erste zwei standardmäßig geöffnet, letzte zwei geschlossen. Native Details-/Summary-Semantik mit sichtbarem Dreieck, Überschrift und Tastaturfokus; mindestens 44 px hohe Klickzeile. Keine gespeicherte Klapppräferenz. Direktlinks öffnen den Zielbereich, auch bei wiederholtem Klick. Aktuelle Bilder in [Einweisungen](Einweisungen.md).
+Vier unabhängig bedienbare Bereiche in der Reihenfolge Nachweise, verfügbare Module, Durchläufe, Archiv. Ursprünglich erste zwei geöffnet; ab 0.6.9 nur Nachweise standardmäßig geöffnet, verfügbare Module, Durchläufe und Archiv geschlossen. Native Details-/Summary-Semantik mit sichtbarem Dreieck, Überschrift und Tastaturfokus; mindestens 44 px hohe Klickzeile. Keine gespeicherte Klapppräferenz. Direktlinks öffnen den Zielbereich, auch bei wiederholtem Klick. Aktuelle Bilder in [Einweisungen](Einweisungen.md).
 
 ## Archivhinweise ab 0.5.17
 

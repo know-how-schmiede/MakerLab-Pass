@@ -2,7 +2,17 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.8 · **Stand:** 10. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.6.9 · **Stand:** 12. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+
+## Kompakte Kontenverwaltung und Einstellungen ab 0.6.9
+
+**Neues Konto erstellen** steht als gelber Button mit Person-plus-Symbol direkt unter der Seitenüberschrift. Die Filter zeigen am großen Desktop bis zu vier Auswahlfelder nebeneinander; mobil stehen sie untereinander. **Name oder E-Mail suchen** erhält die breite untere Zeile direkt neben **Filter anwenden** und **Filter zurücksetzen**. Die Filterhilfe ist anfangs geschlossen; Studiengang bleibt abhängig von der Personengruppe auswählbar.
+
+Ergebnisse bestehen aus zwei zusammengehörigen Zeilen: oben Name, E-Mail, Zugehörigkeit, Organisation, Rolle und Aktionsbuttons; darunter Status, E-Mail-Bestätigung und gegebenenfalls der Grund für einen nicht verfügbaren Chat über die volle Breite. **Konto öffnen** und **Chat öffnen** sind klar erkennbare Buttons. Lange Statusangaben dürfen umbrechen; auf schmalen Geräten wird nur die Tabelle horizontal verschoben.
+
+![Kompakte Filter, Kontoanlage und zweizeilige Ergebnisse, synthetischer Desktoptest](screenshots/ui-cleanup-konten-desktop.png)
+
+[Kontenverwaltung mobil](screenshots/ui-cleanup-konten-mobil.png). Unter **Einstellungen** sind die Ziele als umrandete Buttons erkennbar, das aktuelle Ziel gelb. Reihenfolge nach grundlegender Konfiguration, Fachregeln, Infrastruktur und Diagnose: **Allgemein → Berechtigungen → Einweisungsvorgaben → Zertifikate → Tätigkeiten → Stationen → E-Mail → Chat → Protokolle → Webpage**. Sichtbar bleiben ausschließlich erlaubte Ziele. [Aktuelle Einstellungsansicht](screenshots/ui-cleanup-protokolle-desktop.png).
 
 ## NFC-Kartenzuordnung ab 0.5.21
 
