@@ -2,9 +2,15 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.6.10 · **Stand:** 12. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.6.11 · **Stand:** 12. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
+
+## Auftrag 0.6.11: Modulzugang auf unbearbeitete Module begrenzen
+
+Nutzer beauftragt ausdrücklich als 0.6.11: Unter Modulzugang im Auswahlfeld Modul nur Module zeigen, die der betrachtete Nutzer noch nicht bearbeitet hat. Bearbeitung anhand begonnener Durchläufe, vorhandener Nachweise und anerkannter nicht gelöschter externer Zertifikate bestimmen; alle Sprachfassungen und Versionen eines Moduls gemeinsam betrachten. Abgelaufene/widerrufene Nachweise bleiben Historie. Ausstehende/abgelehnte/gelöschte externe Zertifikate allein verhindern keine Online-Zuweisung. Bloße unbegonnene Zuweisungen bleiben auswählbar.
+
+Einen Eintrag je Modul, neueste veröffentlichte Fassung bevorzugt in der Kontosprache, danach Englisch beziehungsweise andere Sprache. Die Zuweisung bleibt modulbezogen. Nur dieses Auswahlfeld filtern; vorhandene Pause-/Freigabebuttons, tatsächliche Zuweisungsaktionen und die getrennte Präsenznachweisauswahl nicht beschneiden. Ohne Treffer erklärenden Leerhinweis anzeigen. Keine Migration oder Datenänderung durch GET, Rollen-/Hiwi-/Kontogrenzen erhalten. Drei neue Regressionen, insgesamt 79 relevante Fachprüfungen und Deutsch-/Englisch-Browser bei Desktop-/Mobilbreite erfolgreich. [Bedienung, Bilder und Prüfstand](Einweisungen.md#modulzugang-nur-unbearbeitete-module-ab-0611). Schema 0024, keine neue Bibliothek oder Desktop-App. Vorgemerkte Sperrgründe bleiben ein separates Vorhaben; keine reale Installation verändern.
 
 ## Korrektur 0.6.10: eigene Einweisungszuweisung beim Hiwi sichtbar machen
 

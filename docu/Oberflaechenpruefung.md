@@ -2,9 +2,15 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.10 · **Stand:** 12. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.6.11 · **Stand:** 12. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.6.11: nur unbearbeitete Module zuweisen
+
+Mit tools/preview_module_access.py ausschließlich synthetische Konten und Einweisungen auf Loopback angelegt. tools/capture-module-access.mjs bestätigt bei 1440/390 px: bereits begonnene und abgeschlossene Module fehlen im Auswahlfeld training_id, das neue Modul erscheint trotz mehrerer Sprachen genau einmal. Die Sprache der Beschriftung folgt dem Teilnehmerkonto, die Oberfläche dem angemeldeten Admin. Ein Konto mit Nachweisen für alle Module erhält den Leerhinweis und keinen leeren Zuweisungsselect; die separate Präsenznachweisauswahl bleibt vorhanden. Tatsächliche Zuweisung des neuen Moduls erfolgreich.
+
+Deutsch und Englisch, beschriftete Eingaben, Bildressourcen, Versionsanzeige und fehlender Gesamtseitenüberlauf geprüft. Sechs synthetische Bilder erzeugt; deutsche Desktop-/Mobilauswahl und englischen mobilen Leerzustand visuell kontrolliert. Drei neue Regressionen prüfen personenbezogene Historie über Versionen/Sprachen, anerkannte gegenüber ausstehenden/abgelehnten/gelöschten Zertifikaten, abgelaufene/widerrufene Nachweise, unveränderte Fachdatensätze bei GET, repräsentative Sprach-/Versionswahl sowie erhaltenes Pausieren/Freigeben und die getrennte Präsenznachweisauswahl. Insgesamt **79 Modulzugangs-, Einweisungs-, Zertifikats-, Aufgaben-, Hiwi-, Sprach- und Selbsttestprüfungen ohne Fehler oder ausgelassene Tests erfolgreich**. [Bedienung und Bilder](Einweisungen.md#modulzugang-nur-unbearbeitete-module-ab-0611), Ergebnisse in der [Timeline](Timeline.md). Echte Serverübernahme und Nutzerabnahme offen.
 
 ## Lokale Prüfung 0.6.10: eigene Hiwi-Zuweisung außerhalb des Klappkatalogs
 

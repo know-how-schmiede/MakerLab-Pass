@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.10 · **Stand:** 12. Dezember 2026
+**Version:** 0.6.11 · **Stand:** 12. Dezember 2026
+
+## Modulzugang 0.6.11
+
+Normales Backendupdate, Schema bleibt **0024**; keine neue Migration, Bibliothek, Dienstkonfiguration oder Desktop-App erforderlich. Unter Modulzugang bietet der Zuweisungsselect nur noch nicht bearbeitete aktive veröffentlichte Module des betrachteten Kontos an. Historie gilt über Versionen/Sprachen, ein Eintrag je Modul, bei fehlenden Treffern ein Hinweis. Vorhandene Zugänge und Präsenznachweisauswahl behalten ihre bisherigen Regeln. [Bedienung, Bilder und Prüfstand](Einweisungen.md#modulzugang-nur-unbearbeitete-module-ab-0611). Keine echte Installation verändert; reale Übernahme/Abnahme offen.
 
 ## Datenbanksicherung und Hiwi-Grenze 0.6.10
 

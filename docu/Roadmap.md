@@ -2,9 +2,13 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.10 · **Stand:** 12. Dezember 2026
+**Aktuelle Version:** 0.6.11 · **Stand:** 12. Dezember 2026
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der echte SMTP-Test bleibt auf Nutzerwunsch auf später verschoben. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
+
+## Gefilterter Modulzugang 0.6.11
+
+Auf Nutzerauftrag lokal umgesetzt: Im Auswahlfeld Modul unter Modulzugang nur noch nicht bearbeitete veröffentlichte aktive Module des betrachteten Kontos anbieten. Beginn, Nachweise und anerkannte externe Zertifikate sperren die erneute Auswahl über alle Versionen/Sprachen; ein Eintrag pro verbleibendem Modul. Leere Auswahl durch einen Hinweis ersetzen. Vorhandene Pause/Freigabe, persönliche Wiederholungen und die gesonderte Präsenznachweisauswahl bleiben nutzbar. [Bedienung und Bilder](Einweisungen.md#modulzugang-nur-unbearbeitete-module-ab-0611). Schema 0024 unverändert, reales Backendupdate und Abnahme offen. Vorgemerkte Sperrgründe sind noch nicht Bestandteil dieses Schritts.
 
 ## Vorgemerkt: Kontosperren mit Grund und sichtbarer Kennzeichnung
 

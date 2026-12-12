@@ -2,9 +2,16 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.10
+**Aktuelle Version:** 0.6.11
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 12. Dezember 2026 — Version 0.6.11 — nur unbearbeitete Module im Modulzugang anbieten
+
+- Nutzer beauftragt das Auswahlfeld Modul im Modulzugang auf Module zu begrenzen, die das betrachtete Konto noch nicht bearbeitet hat. Begonnene Durchläufe, vorhandene Nachweise und anerkannte nicht gelöschte externe Zertifikate schließen das ganze Modul über alle Sprachfassungen/Versionen aus. Auch abgelaufene/widerrufene Nachweise bleiben Historie. Ausstehende/abgelehnte/gelöschte externe Zertifikate ohne sonstige Historie sowie bloß unbegonnene Zuweisungen bleiben auswählbar. Historie anderer Personen beeinflusst die Auswahl nicht.
+- Jedes verbleibende aktive veröffentlichte Modul genau einmal anbieten. Neueste veröffentlichte Beschriftung bevorzugt in der Kontosprache des Teilnehmers, danach Englisch beziehungsweise andere Sprache. Ohne Treffer erklärenden Hinweis anzeigen und leeres Select/Zuweisungsbutton entfallen lassen. Zuweisung bleibt modulbezogen; bestehende Pause-/Freigabeaktionen, persönliche Wiederholungen und die gesonderte Präsenznachweisauswahl behalten ihre bisherigen Regeln. Reiner GET verändert keine Zuweisungen, Durchläufe, Nachweise oder Zertifikate. Rollen-/Kontogrenzen und Hiwi-Privatgrenze erhalten.
+- Drei neue Modulzugangsregressionen decken komplette personenbezogene Historie einschließlich Fremdhistorie, Sprachen/Versionen, Nachweise ohne Durchlauf, externe Zertifikatszustände, Entwürfe/Archiv, unveränderte Daten bei GET, einen Eintrag je Modul, aktuelle bevorzugte Sprachfassung, Leerzustand sowie erhaltenes Pausieren/Freigeben und Präsenznachweisauswahl ab. **79 Modulzugangs-, Einweisungs-, Zertifikats-, Aufgaben-, Hiwi-, Sprach- und Selbsttestprüfungen ohne Fehler oder ausgelassene Tests erfolgreich.** Isolierter Chrome bei 1440/390 px auf Deutsch/Englisch bestätigt gefilterte Auswahl, einen Eintrag trotz mehrerer Sprachen, Leerzustand, Präsenznachweisauswahl und echte Zuweisung. Sechs synthetische Bedienungsbilder erstellt; deutsche Desktop-/Mobilauswahl und englischen mobilen Leerzustand visuell kontrolliert. Dokumentationsprüfung und git diff --check erfolgreich.
+- Zentrale Version und aktuelle Dokumentationsmetadaten auf 0.6.11 fortgeschrieben. [Bedienung und Bilder](Einweisungen.md#modulzugang-nur-unbearbeitete-module-ab-0611), Designregeln, Arbeitsanweisung, Roadmap sowie Betriebs-/Installations-/Projekthinweise ergänzt. Schema weiterhin **0024**, keine Migration, neue Bibliothek, Dienstkonfiguration oder Desktop-App erforderlich. Lokalen Prüfserver beendet. Keine echte Installation oder echten Nutzerkonten geändert; Serverübernahme und Nutzerabnahme offen. Vormerkung zu Sperrgrund und farbiger Kennzeichnung bleibt für ein separates Vorhaben erhalten.
 
 ## 12. Dezember 2026 — Version 0.6.10 — eigene zugewiesene Einweisungen sichtbar anzeigen
 

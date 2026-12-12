@@ -4,9 +4,11 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.6.10** · **Status: portable database backups and Hiwi privacy views implemented and tested locally; deployment and live acceptance pending; email tests deferred**
+**Version: 0.6.11** · **Status: unprocessed-module assignment selection implemented and tested locally; deployment and live acceptance pending; email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
+
+Version **0.6.11** limits the **Module access** assignment picker to modules the selected user has not yet worked on. Started attempts, records and accepted external certificates exclude the whole module across languages and versions. Each remaining module appears once; an empty selection shows a clear message. Existing pause/enable controls and separate in-person record choices retain their behavior. Schema remains **0024**, with no new dependency or desktop-app update. [Workflow, screenshots and checks](docu/Einweisungen.md#modulzugang-nur-unbearbeitete-module-ab-0611).
 
 Version **0.6.10** adds **Settings → Backups**, restricted to system admins: download a complete portable database snapshot without logfiles and restore it into a compatible installation. Import verifies the archive, creates a target safety backup and atomically replaces all target data after password and RESTORE confirmation. Local deployment configuration stays local; encrypted data and NFC assignments remain usable. Sessions and old links are revoked, pending mail is cancelled and SMTP is disabled for review. Hiwi users now see only email addresses and allowed training status for other accounts while retaining chat access; other personal profile fields and sensitive administration are protected even with older permissive matrices. Schema remains **0024**, with no new dependency or desktop-app update. [Backup and migration guide](docu/Datensicherung.md), [Hiwi views and screenshots](docu/Konten-und-Anmeldung.md#hiwi-datenschutz-ab-0610). Selective user/master-data/training transfer remains future work.
 

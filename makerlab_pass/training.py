@@ -1124,8 +1124,21 @@ def training_person(account_id):
         TrainingVersion.status == "published", Training.status == "active").order_by(TrainingVersion.title)).all()
     assignments = g.db.execute(select(TrainingAssignment, Training).join(Training).where(
         TrainingAssignment.person_id == person.id)).all()
+    # Assignment is module-wide: history in any language/version excludes it
+    # from the new-assignment picker, including recognised external evidence.
+    from .certificate_models import Certificate
+    processed = {course.training_id for _attempt, course in attempts}
+    processed.update(record.training_id for record, _course in records)
+    processed.update(g.db.scalars(select(TrainingVersion.training_id).join(Certificate,
+        Certificate.training_version_id == TrainingVersion.id).where(Certificate.person_id == person.id,
+        Certificate.review_status == 'accepted', Certificate.deleted_at.is_(None))))
+    choices = {}
+    for course in sorted(versions, key=lambda value: (value.language_code != target.ui_language,
+            value.language_code != 'en', value.language_code, -value.version_number)):
+        if course.training_id not in processed:
+            choices.setdefault(course.training_id, course)
     return render_template("training/person.html", target=target, person=person, attempts=attempts,
-        records=records, versions=versions,
+        records=records, assignment_versions=sorted(choices.values(), key=lambda value: (value.title.casefold(), value.training_id)),
         in_person_versions=[v for v in versions if not (v.practice_workflow and v.requires_practice)],
         assignments=assignments, record_status=record_status, record_badge=record_badge,
         available=available, online_ready=online_ready, today=today(), confirmation_key=secrets.token_hex(16))

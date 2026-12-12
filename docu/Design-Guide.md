@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.10 · **Stand:** 12. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.6.11 · **Stand:** 12. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Modulauswahl im Modulzugang ab 0.6.11
+
+Das Modul-Auswahlfeld bei einem fremden Konto nur mit veröffentlichten aktiven Modulen ohne dessen Bearbeitungshistorie füllen. Beginn eines Durchlaufs, Nachweise und anerkannte nicht gelöschte externe Zertifikate schließen das ganze Modul einschließlich anderer Sprachen/Versionen aus. Ein Eintrag je Modul, aktuelle veröffentlichte Beschriftung bevorzugt in der Teilnehmersprache. Ohne Treffer einen verständlichen Hinweis statt leerem Select/Zuweisungsbutton anzeigen. Vorhandene Pause-/Freigabebuttons und die gesonderte Präsenznachweisauswahl beibehalten. [Bedienung und Laufzeitbilder](Einweisungen.md#modulzugang-nur-unbearbeitete-module-ab-0611).
 
 ## Eigene Einweisungsaufgaben sichtbar halten, Korrektur 0.6.10
 

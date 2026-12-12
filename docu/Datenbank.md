@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.6.10 · **Stand:** 12. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten sowie Aktivitätsprotokolle bis Schema 0024 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.6.11 · **Stand:** 12. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten sowie Aktivitätsprotokolle bis Schema 0024 implementiert; spätere Erweiterungen im Entwurf
 
 ## Portable Sicherung 0.6.10, Schema weiterhin 0024
 

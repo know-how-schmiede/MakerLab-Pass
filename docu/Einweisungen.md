@@ -2,7 +2,23 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.10 · **Stand:** 12. Dezember 2026 · **Status:** Eigene Zuweisungen und Hiwi-Einweisungseinsicht lokal geprüft; reale 0.6.10-Abnahme offen; frühere Abnahmen erhalten
+**Version:** 0.6.11 · **Stand:** 12. Dezember 2026 · **Status:** Gefilterter Modulzugang und bisherige Einweisungsabläufe lokal geprüft; reale 0.6.11-Abnahme offen; frühere Abnahmen erhalten
+
+## Modulzugang: nur unbearbeitete Module ab 0.6.11
+
+Unter **Konten → Konto öffnen → Einweisungen → Modulzugang** bietet das Auswahlfeld **Modul** nur noch Module an, die das betreffende Konto noch nicht bearbeitet hat. Als bearbeitet gelten ein bereits begonnener Durchlauf, ein vorhandener Nachweis oder ein anerkanntes, nicht gelöschtes externes Zertifikat. Das gilt über alle Sprachfassungen und Versionen desselben Moduls hinweg. Auch abgelaufene oder widerrufene Nachweise gehören zur Bearbeitungshistorie; sie werden dadurch nicht erneut über dieses Auswahlfeld angeboten. Ausstehende, abgelehnte oder gelöschte externe Zertifikate ohne sonstige Historie schließen die Auswahl nicht aus.
+
+![Im Modulzugang bleibt nur das neue unbearbeitete Modul auswählbar, synthetischer deutscher Desktoptest](screenshots/module-access-auswahl-de-desktop.png)
+
+[Deutsche Mobilansicht](screenshots/module-access-auswahl-de-mobil.png) · [Englische Desktopansicht](screenshots/module-access-auswahl-en-desktop.png) · [Englische Mobilansicht](screenshots/module-access-auswahl-en-mobil.png).
+
+Jedes verbleibende Modul erscheint genau einmal. Zur Beschriftung dient die neueste veröffentlichte Fassung in der Kontosprache des Teilnehmers; ersatzweise Englisch, danach eine andere vorhandene Sprache. Die Zuweisung gilt weiterhin für das ganze Modul, die tatsächliche Sprach-/Versionswahl erfolgt beim Start. Entwürfe und archivierte Module bleiben ausgeschlossen. Die Historie anderer Personen beeinflusst die Auswahl nicht. Eine bloße Zuweisung ohne begonnenen Durchlauf oder Nachweis ist noch keine Bearbeitung und bleibt auswählbar.
+
+Wenn kein passendes Modul vorhanden ist, erscheint **Für dieses Konto sind keine unbearbeiteten veröffentlichten Module verfügbar.** Auswahl und Zuweisungsbutton entfallen dann. Bereits vorhandene Zugänge bleiben darüber mit **Zugang pausieren** beziehungsweise **Zugang freigeben** bedienbar. Die gesonderte Auswahl für einen direkten Präsenznachweis und die persönlichen Wiederholungswege behalten ihre bisherigen Regeln.
+
+![Keine unbearbeiteten Module mehr verfügbar, synthetischer englischer Mobiltest](screenshots/module-access-leere-auswahl-mobil.png)
+
+[Leerzustand am Desktop](screenshots/module-access-leere-auswahl-desktop.png). Der Aufruf ändert keine Zuweisungen, Durchläufe, Nachweise oder Zertifikate. Bestehende Rollen-/Kontoleserechte und die Hiwi-Privatgrenze bleiben erhalten. Schema weiterhin 0024; keine neue Bibliothek oder Desktop-App erforderlich. Lokale Fach-/Browserprüfungen erfolgreich, reale Serverübernahme und Nutzerabnahme offen.
 
 ## Eigene zugewiesene Einweisungen auf der Übersicht (Korrektur 0.6.10)
 

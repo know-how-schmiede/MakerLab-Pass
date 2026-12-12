@@ -2,9 +2,13 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.6.10 · **Stand** 12. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.6.11 · **Stand** 12. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Erweiterung 0.6.11: unbearbeitete Module im Modulzugang
+
+Normales Backendupdate, Schema bleibt **0024**; keine neue Migration, Bibliothek, Dienstkonfiguration oder Desktop-App erforderlich. Unter Modulzugang bietet der Zuweisungsselect nur noch nicht bearbeitete aktive veröffentlichte Module des betrachteten Kontos an. Historie gilt über Versionen/Sprachen, ein Eintrag je Modul, bei fehlenden Treffern ein Hinweis. Vorhandene Zugänge und Präsenznachweisauswahl behalten ihre bisherigen Regeln. [Bedienung, Bilder und Prüfstand](Einweisungen.md#modulzugang-nur-unbearbeitete-module-ab-0611). Keine echte Installation verändert; reale Übernahme/Abnahme offen.
 
 ## Erweiterung 0.6.10: portable Vollsicherung und Hiwi-Datenschutz
 
