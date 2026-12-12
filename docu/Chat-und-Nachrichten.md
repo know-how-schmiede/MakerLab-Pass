@@ -4,7 +4,7 @@ Ab 0.5.18 öffnet **Nachrichten** in der oberen persönlichen Menüzeile auch f�
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Konten](Konten-und-Anmeldung.md) · [E-Mail](E-Mail-und-Zertifikate.md) · [Betrieb](Betrieb.md)
 
-**Version:** 0.6.7 · **Stand:** 6. Dezember 2026
+**Version:** 0.6.8 · **Stand:** 6. Dezember 2026
 
 Jedes Nutzerkonto hat einen bis zur ausdrücklichen Löschung gespeicherten Chat mit **MakerLab**. Auf der Systemseite arbeiten berechtigte Admins, Mitarbeitende und gegebenenfalls Hiwis gemeinsam im Team-Postfach. Nutzer wählen keinen einzelnen Ansprechpartner und benötigen keinen Betreff. Diese Umsetzung ersetzt auf Nutzerwunsch das persönliche Zwei-Personen-Modell aus 0.5.1. Die Aufnahmen zeigen ausschließlich synthetische Konten einer lokalen Testumgebung.
 

@@ -2,9 +2,13 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.7 · **Stand:** 12. Dezember 2026
+**Aktuelle Version:** 0.6.8 · **Stand:** 12. Dezember 2026
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der echte SMTP-Test bleibt auf Nutzerwunsch auf später verschoben. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
+
+## Auffindbare persönliche Einweisungsaufgaben 0.6.8
+
+Auf Nutzerfreigabe umgesetzt: eigener Verwaltungsmenüpunkt mit berechtigungsabhängiger Anzahl und dauerhaftem Nullzustand, Aufgabenliste mit Online-Rückständen, offener Durchführung und ausstehender Teilnehmerbestätigung, Suche/Filter und 30 Aufgaben pro Seite. Auch aktive Zuweisungen ohne Start und Kontohindernisse sind sichtbar. Keine automatische neue Modulzuweisung, keine Selbstbestätigung und kein Zugriff auf geschützte fremde Konten. Bestehende Checklisten-/Bestätigungswege, Schema 0024 und App-Kompatibilität bleiben erhalten. [Bedienung, Bilder und Prüfplan](Einweisungen.md#persönliche-einweisungen-auffinden-ab-068). Lokale Fach-/Browserprüfungen erfolgreich, echtes Backendupdate und Abnahme offen. Auswahl betreuter Module im Mitarbeiterprofil und Terminplanung bleiben spätere Erweiterungen.
 
 ## Konfigurierbare Protokolle 0.6.7
 

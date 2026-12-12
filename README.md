@@ -4,9 +4,11 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.6.7** · **Status: configurable daily activity logs implemented and tested locally; deployment and live acceptance pending; email tests deferred**
+**Version: 0.6.8** · **Status: dedicated personal-instruction task list and scoped navigation counts implemented and tested locally; deployment and live acceptance pending; email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
+
+Version **0.6.8** adds **Administration → Personal instructions** with a permission-scoped task count that remains visible at zero. The dedicated list separates pending online work, instruction to conduct and missing participant confirmations, with participant/module/status filters and 30 tasks per page. Active assignments without a started attempt and account-setup blockers are visible; existing confirmation rules, protected accounts and the ban on self-confirmation remain enforced. The dashboard links to the list and shows the three counts. Schema remains **0024**, with no new dependency or desktop-app update. See the [workflow, screenshots and acceptance checks](docu/Einweisungen.md#persönliche-einweisungen-auffinden-ab-068).
 
 Version **0.6.7** adds **Settings → Logs**: select individual actions, set automatic retention (default 30 days), and download protected daily JSONL files. The pilot starts with broad logging of accounts, sign-ins, password resets, training and personal instruction, certificates, NFC, attendance, mail, chat metadata and request failures. A transactional export queue and independent minute timer support retry and daily cleanup without portal traffic. Secrets and free text are excluded. Migration **0024** and the new logging service/timer ship through the normal backend update; the desktop app needs no update for this feature. Existing database audit history has separate retention. See the [logging guide, extension points and checks](docu/Protokollierung.md).
 

@@ -2,13 +2,19 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.7 · **Stand:** 12. Dezember 2026
+**Version:** 0.6.8 · **Stand:** 12. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Sie unterscheidet den Produktionsbetrieb mit HTTPS vom privaten Homeoffice-Testbetrieb mit HTTP. Für die Produktion gilt die Reihenfolge: **Zertifikat beantragen → HTTPS-Reverse-Proxy einrichten → MakerLab Pass mit der endgültigen HTTPS-Adresse installieren → Zugriff und Anmeldung prüfen.** Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Ab **0.6.0** kann der NFC-Test mit der [Desktop-App für Windows und Linux](Desktop-Terminal.md) erfolgen, seit 0.6.1 auch mit eigenem Zorin-Paket. Reader direkt am App-PC anschließen, Server und bestehenden Stations-Anzeigeschlüssel im GUI einstellen. Für die **Einweisungsanzeige 0.6.2 zuerst den Server regulär auf den bereitgestellten 0.6.2-Stand und dann die Desktop-App aktualisieren**; Schema bleibt 0019, keine neue Migration oder Serverbibliothek. Desktop-Abhängigkeiten ausschließlich im App-Paket beziehungsweise eigener Desktop-Umgebung verwenden, nicht in der Server-Umgebung installieren. Der vorhandene Terminal-LXC muss nicht erneut eingerichtet werden.
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Update 0.6.8: persönliche Einweisungen als Verwaltungsaufgabe
+
+Den normalen Backendupdateweg verwenden. Schema bleibt 0024; keine zusätzliche Bibliothek und kein Desktop-Appupdate allein für diese Ergänzung. Nach erfolgreicher Übernahme erscheint für eingerichtete berechtigte Mitarbeiter/Admins **Verwaltung → Persönliche Einweisungen** mit einer Anzahl, auch wenn sie null ist. Erforderlich sind das bestehende Recht **Praktische Einweisung bestätigen** und die jeweiligen Kontoleserechte. Die neue Liste trennt Online-Rückstände, offene Durchführung und fehlende Teilnehmerbestätigung. [Bedienung, Bilder und Prüfplan](Einweisungen.md#persönliche-einweisungen-auffinden-ab-068).
+
+Eine Kontoanlage allein erzeugt keine Einweisungsaufgabe. Aufgaben entstehen durch aktive Modulzuweisung oder Beginn einer Einweisung; bestehende Abschlüsse werden nicht neu geöffnet. Konto-/Startpassworthinweise in der Aufgabenliste beachten. Es wurde keine echte Installation aktualisiert; Serverübernahme und Nutzerabnahme sind offen.
 
 ## Update 0.6.7: tägliche Protokolle und automatische Löschung
 

@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.7 · **Stand:** 12. Dezember 2026
+**Version:** 0.6.8 · **Stand:** 12. Dezember 2026
+
+## Persönliche Einweisungsaufgaben 0.6.8
+
+Normales Backendupdate, Schema bleibt 0024. Keine neue Migration, Bibliothek, Dienstkonfiguration oder Desktop-App erforderlich. Bestehende Berechtigungen und Nachweise bleiben erhalten. Die neue Liste unter Verwaltung → Persönliche Einweisungen zeigt auch aktive Zuweisungen ohne Start und noch nicht erledigte Online-Schritte; Kontoanlage allein weist weiterhin keine Module zu. Der Menü-Zähler und die dauerhaft sichtbare Übersichtskarte werden bei jedem Seitenaufbau aus demselben, auf Kontorechte begrenzten Aufgabenstand erzeugt. [Bedienung, Rollenbedingungen und Prüfplan](Einweisungen.md#persönliche-einweisungen-auffinden-ab-068). Lokale Browser-/Fachprüfungen sind erfolgreich, reales Update und Nutzerabnahme offen.
 
 ## Aktivitätsprotokolle 0.6.7 und Schema 0024
 

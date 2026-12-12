@@ -2,9 +2,13 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.6.7 · **Stand** 12. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.6.8 · **Stand** 12. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Erweiterung 0.6.8: persönliche Einweisungsaufgaben im Verwaltungsmenü
+
+Berechtigte Mitarbeiter, Admins und System-Admins finden persönliche Einweisungsaufgaben über einen eigenen Verwaltungsmenüpunkt mit Anzahl, auch bei null. Die neue Liste trennt Online-Teil noch offen, Durchführung offen und Teilnehmerbestätigung ausstehend und bietet Suche, Modul-/Statusfilter und 30 Aufgaben je Seite. Die persönliche Übersicht zeigt dieselben Zahlen und einen dauerhaften Einstieg. Aktive Zuweisungen ohne Start und Kontohindernisse sind erkennbar, ohne vorzeitige Durchführung freizugeben. Kontoanlage allein erzeugt keine Modulzuweisung; Nachweise und ursprüngliche Sprach-/Versionsbindungen bleiben erhalten. Bestehende Matrix- und Kontoleserechte, Schutz von System-Admin-Konten und Verbot der Selbstbestätigung gelten auch für Zähler und direkte Aufrufe. Schema bleibt 0024, kein Desktopupdate allein hierfür. [Bedienung, Bilder und Prüfplan](Einweisungen.md#persönliche-einweisungen-auffinden-ab-068). Reale Serverübernahme und Nutzerabnahme offen.
 
 ## Erweiterung 0.6.7: konfigurierbare tägliche Aktivitätsprotokolle
 

@@ -4,6 +4,7 @@
 {% macro security() %}<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="protocol_id" value="{{ view.protocol.id if view.protocol else 0 }}"><input type="hidden" name="protocol_revision" value="{{ view.protocol.edit_revision if view.protocol else 0 }}">{% endmacro %}
 {% block content %}
 <div class="account-heading"><p class="eyebrow">{{ _('Personal instruction') }} · {{ course.language_code }} · v{{ course.version_number }}</p><h1>{{ course.title }}</h1><p><strong>{{ person.first_name }} {{ person.last_name }}</strong> · {{ target.email_normalized }}</p><a href="{{ url_for('accounts.training_person', account_id=target.id) }}">{{ _('Back to account') }}</a> · <a href="{{ url_for('accounts.portal') }}">{{ _('Overview') }}</a></div>
+<p><a class="button quiet" href="{{ url_for('accounts.personal_instruction_overview') }}">{{ _('Back to personal instructions') }}</a></p>
 {% set readonly = not writable or (view.protocol and view.protocol.staff_confirmed_at) %}
 <section class="form-card" data-personal-protocol>
 <h2>{{ _('Personal instruction checklist') }}</h2>

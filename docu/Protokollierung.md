@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Betrieb](Betrieb.md) · [Konten](Konten-und-Anmeldung.md) · [Einweisungen](Einweisungen.md) · [Datenbank](Datenbank.md)
 
-**Version:** 0.6.7 · **Stand:** 12. Dezember 2026 · **Status:** lokal implementiert und mit synthetischen Konten geprüft; Serverübernahme offen
+**Version:** 0.6.8 · **Stand:** 12. Dezember 2026 · **Status:** lokal implementiert und mit synthetischen Konten geprüft; Serverübernahme offen
 
 ## Einstellungen im Adminbereich
 

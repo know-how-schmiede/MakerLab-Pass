@@ -2,9 +2,19 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.6.7 · **Stand:** 10. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.6.8 · **Stand:** 10. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
+
+## Auftrag 0.6.8: persönliche Einweisungen im Verwaltungsmenü auffindbar machen
+
+Nutzer findet als Super-Admin die durchzuführenden persönlichen Einweisungen nicht; Aufnahme zeigt Kontenverwaltung. Vorherige Aufgabenkarte war nur auf der persönlichen Übersicht und nur bei bereits bereiten Aufgaben sichtbar. Nutzer gibt eigenen Verwaltungsmenüpunkt mit Anzahl, dauerhaft sichtbarem Nullzustand und Trennung Online-Teil / Durchführung / Teilnehmerbestätigung ausdrücklich als 0.6.8 zur Umsetzung frei.
+
+Implementiert: **Verwaltung → Persönliche Einweisungen** auf normalen Portalseiten, Summe aller sichtbaren offenen Aufgaben einschließlich Online-Rückständen, eigene Seite mit drei Statuszählern, Teilnehmer-/Modulsuche, Status-/Modulfilter und 30 Aufgaben je Seite. Persönliche Übersicht behält eine permanente Karte mit Zahlen und Link. Protokoll und Übersicht verwenden den neuen aktiven Menüeintrag und einen Rücklink. Bestehende Kontoleserechte und `training.confirm_practice` wiederverwenden, keine neue feste Rollenprüfung oder automatische Rechtevergabe. Geschützte System-Admin-Konten und Selbstbestätigung bleiben geschützt; Zähler und Modulwahl dürfen keine fremden Aufgaben verraten.
+
+Aktive Zuweisungen ohne je begonnenen Durchlauf zählen als Online-Teil offen; eine aktuelle Sprachfassung zur Orientierung zeigen, die tatsächliche Wahl erfolgt weiterhin beim Start. Begonnene Durchläufe und persönliche Bestätigungen bleiben an ihre Fassung gebunden. Bestehende Durchläufe/Nachweise und anerkannte externe Zertifikate erzeugen keine zusätzliche unbegonnene Aufgabe derselben Zuweisung. Wiederholung erst nach neuem Start anzeigen. Kein automatisches Zuweisen aller Module an neu angelegte Konten. Noch ausstehende Kontoeinrichtung oder Erstpasswortwechsel als Hindernis anzeigen; keine vorzeitige Durchführung freigeben. Pausierte Zuweisungen, archivierte Fassungen/Module, inaktive Konten und eigene Aufgaben aus der Mitarbeiterliste ausschließen. Neue und frühere Zertifikats-/Bestätigungswege mit ihren bisherigen Rechten verwenden.
+
+Aufgaben einmal je Anfrage ermitteln und für Menü, Dashboard und Liste wiederverwenden. GET erzeugt keine Zuweisungen, Durchläufe, Protokolle oder Nachweise. Schema bleibt 0024; keine neue Bibliothek oder Desktop-App erforderlich. [Bedienung, Bilder und Prüfplan](Einweisungen.md#persönliche-einweisungen-auffinden-ab-068). 89 gezielte Fach-/Navigations-/Sprachprüfungen, vollständiger Python-Regressionslauf mit 465 Tests und isolierter Desktop-/Mobilbrowser erfolgreich. Kein reales Backenddeployment oder Nutzerabnahme aus lokalen Prüfungen ableiten.
 
 ## Auftrag 0.6.7: konfigurierbare tägliche Aktivitätsprotokolle
 

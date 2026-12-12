@@ -18,6 +18,7 @@ from makerlab_pass.activity_log import (ACTIONS, SETTINGS_KEY, STATUS_KEY, load_
 from makerlab_pass.database import check_database, make_engine, migrate, migration_config
 from makerlab_pass.models import ActivityLogEntry, AuditEvent, SystemSetting
 from makerlab_pass.permissions import POLICY_KEY, default_policy
+from version import __version__
 from makerlab_pass.log_routes import recent_entries, available_files
 import test_accounts as base
 import test_personal_instruction as instruction
@@ -78,7 +79,7 @@ class ActivityLogsTest(unittest.TestCase):
         for secret in (base.PASSWORD, reset_fixture.INITIAL, 'NEVER-LOG-THIS', '@hs-pforzheim.de', 'nonexistent@'):
             self.assertNotIn(secret, raw)
         self.assertTrue(all(row['request_id'] for row in records))
-        self.assertTrue(all(row['version'] == '0.6.7' for row in records))
+        self.assertTrue(all(row['version'] == __version__ for row in records))
 
     def test_action_selection_future_actions_and_unchanged_database_audit(self):
         self.policy(['login.succeeded'])

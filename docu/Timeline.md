@@ -2,9 +2,16 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.7
+**Aktuelle Version:** 0.6.8
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 12. Dezember 2026 — Version 0.6.8 — persönliche Einweisungen als sichtbare Verwaltungsaufgabe
+
+- Nutzer findet als Super-Admin die durchzuführenden persönlichen Einweisungen nicht; Aufnahme zeigt Kontenverwaltung. Nach Erklärung der bisherigen versteckten Dashboardanzeige beauftragt er die vorgeschlagene eigene Verwaltungsnavigation mit Anzahl und drei Zuständen ausdrücklich als 0.6.8. Neuer Menüpunkt Persönliche Einweisungen auf normalen Portalseiten einschließlich Konten, dauerhaft sichtbar auch bei null. Eigene Aufgabenübersicht mit Online-Teil noch offen, Durchführung offen und Teilnehmerbestätigung ausstehend; Suche, Status-/Modulfilter und 30 Aufgaben je Seite. Persönliche Übersicht behält eine permanente Karte mit Zahlen und Link.
+- Gemeinsamer Aufgabenstand je Anfrage für Menü, Dashboard und Liste. Aktive Zuweisungen ohne Start und bestehende Online-Rückstände anzeigen, Kontoeinrichtung/Erstpasswortwechsel als Hindernis benennen, keine Durchführung vorzeitig freigeben. Vorhandene Durchläufe und Nachweise erzeugen keine zusätzliche unbegonnene Aufgabe; bewusste neue Durchläufe behalten die normale Bestätigungslogik. Anerkannte externe Nachweise mit zusätzlicher Praxis im neuen und bisherigen Bestätigungsweg berücksichtigt. Keine automatische neue Modulzuweisung und keine Schreiboperation an Einweisungen durch GET.
+- Vorhandenes Matrixrecht training.confirm_practice und Kontoleserechte verwendet; Zähler, Modulfilter, Zeilen und direkte Zugriffe beachten geschützte System-Admin-Konten und Selbstbestätigungssperre. Protokollseiten markieren die neue Verwaltungsaufgabe aktiv und erhalten einen Rücklink. Schema bleibt 0024; keine neue Bibliothek, Dienstkonfiguration oder Desktop-App erforderlich. Zentrale Version auf 0.6.8 und aktuelle Dokumentationsmetadaten fortgeschrieben. [Bedienung, Bilder und Prüfplan](Einweisungen.md#persönliche-einweisungen-auffinden-ab-068), Arbeitsanweisung, Datenbank-, Betriebs-, Installations-, Projekt- und Roadmaphinweise ergänzt.
+- 89 gezielte Einweisungs-, Zertifikats-, Rechte-/Navigations- und Sprachprüfungen erfolgreich. Zehn neue Aufgabenprüfungen decken Nullzustand, frühe Zuweisung, Quiz-/Protokoll-/Teilnehmerfortschritt, Kontohindernisse, geschützte Konten, Rechteentzug, frühere Nachweise, externe Zertifikate, Filter und Pagination ab. Isolierter Chrome bei 1440/390 px bestätigt Menü auf Konten, richtige Anzahlen, drei Zustände, Filter/Leeranzeige, Protokollnavigation und Mitarbeiterscope. Synthetische Laufzeitbilder erzeugt, Desktopübersicht und Mobilfilter visuell kontrolliert. Vollständiger Python-Regressionslauf mit **465 Prüfungen ohne Fehler oder ausgelassene Tests** erfolgreich; Dokumentationsprüfung und git diff --check erfolgreich. Keine reale Serverübernahme oder Nutzerabnahme für 0.6.8 ausgeführt.
 
 ## 12. Dezember 2026 — Version 0.6.7 — aktuelle Protokolle kompakt anzeigen und Downloads auslagern
 

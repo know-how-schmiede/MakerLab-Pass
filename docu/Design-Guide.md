@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.7 · **Stand:** 12. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.6.8 · **Stand:** 12. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Verwaltungsaufgaben für persönliche Einweisungen ab 0.6.8
+
+Eigener Menüpunkt Persönliche Einweisungen in der Verwaltungszeile mit textlich zugänglichem Zähler, auch bei null. Die bestehende persönliche Übersicht zeigt die drei Statuszahlen und einen dauerhaften Einstieg. Die Aufgabenliste bietet drei Statuslinks, beschriftete Filter und eine Tabelle mit Teilnehmer, Modul/Sprachfassung, Status und passender Aktion. Maximal 30 Treffer je Seite; Menü-/Statuszahlen bleiben unabhängig von den Filtern. Online-Rückstände und Kontohindernisse textlich nennen; nur bereite Aufgaben mit Einweisung durchführen verlinken. Mobile Tabelle in einem beschrifteten, fokussierbaren Bereich horizontal verschieben; keine überbreite Gesamtseite. Neues Verwaltungsziel auch auf Protokollseiten aktiv markieren, Modulverwaltung dort nicht zusätzlich aktiv. [Synthetische Laufzeitbilder bei der Bedienung](Einweisungen.md#persönliche-einweisungen-auffinden-ab-068).
 
 ## Protokolleinstellungen ab 0.6.7
 

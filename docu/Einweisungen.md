@@ -2,7 +2,54 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.7 · **Stand:** 10. Dezember 2026 · **Status:** Persönliche Checklisten und doppelte Bestätigung lokal umgesetzt; reale 0.6.6-Abnahme offen; frühere Abnahmen erhalten
+**Version:** 0.6.8 · **Stand:** 12. Dezember 2026 · **Status:** Eigene persönliche Einweisungsaufgaben und Checklisten lokal geprüft; reale 0.6.8-Abnahme offen; frühere Abnahmen erhalten
+
+## Persönliche Einweisungen auffinden ab 0.6.8
+
+Als berechtigter Mitarbeiter, Admin oder System-Admin **Verwaltung → Persönliche Einweisungen** öffnen. Der neue Menüpunkt steht auf allen normalen Portalseiten, auch unter **Konten**, und zeigt die Anzahl der offenen Aufgaben innerhalb der eigenen Kontoberechtigungen. Bei null Aufgaben bleiben Menüpunkt, eigene Aufgabenübersicht und die Karte auf **Persönlich → Übersicht** sichtbar. Die Anzahl zählt Einweisungsaufgaben, nicht unterschiedliche Personen: eine Person mit mehreren Modulen kann mehrfach vorkommen. Neuladen aktualisiert den Stand; es gibt keine zusätzliche automatische Abfrage.
+
+![Neuer Verwaltungsmenüpunkt mit Aufgabenanzahl auf der Kontenseite, synthetischer Test](screenshots/instruction-tasks-konten-menue-desktop.png)
+
+Die Aufgabenliste trennt drei Zustände:
+
+| Zustand | Bedeutung und nächster Schritt |
+|---|---|
+| **Online-Teil noch offen** | Eine aktive Zuweisung ist noch nicht begonnen oder im begonnenen Durchlauf fehlt die Lesebestätigung beziehungsweise ein erforderliches bestandenes Quiz. Konto und Fortschritt ansehen; der Teilnehmer erledigt die offenen Online-Schritte. |
+| **Durchführung offen** | Der Online-Teil ist erledigt oder ein anerkannter externer Nachweis benötigt zusätzliche persönliche Einweisung. Bei vollständiger Kontoeinrichtung öffnet **Einweisung durchführen** die vorhandene Checkliste beziehungsweise den bisherigen Bestätigungsweg. Ein gespeicherter Zwischenstand wird gesondert bezeichnet. |
+| **Teilnehmerbestätigung ausstehend** | Die Durchführung ist durch den Mitarbeiter dokumentiert. **Einweisungsprotokoll ansehen** zeigt den Stand; der Teilnehmer bestätigt anschließend seine Teilnahme mit seinem Namen. |
+
+Die Zähler oberhalb der Tabelle öffnen den jeweiligen Statusfilter. Zusätzlich sind Suche nach Teilnehmername, E-Mail, Modultitel oder Modulcode sowie ein Modulfilter möglich. Pro Seite erscheinen höchstens **30 Aufgaben**. Filter beeinflussen die Trefferliste; Menü- und Gesamtzähler zeigen weiterhin alle offenen Aufgaben innerhalb der eigenen Berechtigungen. Die Reihenfolge ist Durchführung, Teilnehmerbestätigung, Online-Teil; innerhalb der Bereiche stehen ältere Aufgaben zuerst.
+
+![Aufgabenübersicht mit den drei Zuständen, synthetischer Desktoptest](screenshots/instruction-tasks-uebersicht-desktop.png)
+
+Eine bloße Kontoanlage weist **keine Module automatisch zu**. Ein Benutzer erscheint nach einer aktiven Modulzuweisung oder nach dem eigenen Start einer veröffentlichten Einweisung. Bei einer noch nicht begonnenen Zuweisung wird eine aktuelle Sprachfassung zur Orientierung angezeigt, bevorzugt in der Kontosprache und danach Englisch. Der tatsächliche Durchlauf behält später seine beim Start gewählte Sprache und Version. Bereits vorhandene Durchläufe, Nachweise oder anerkannte externe Zertifikate erzeugen keine zusätzliche unbegonnene Aufgabe aus derselben Zuweisung. Wiederholungen erscheinen nach Beginn eines neuen Durchlaufs; vorhandene Abschlüsse werden nicht automatisch wieder geöffnet.
+
+**Erstpasswortwechsel ausstehend** und **Kontoeinrichtung noch nicht abgeschlossen** stehen als zusätzliche Hinweise an den Aufgaben. Diese Konten werden nicht mehr pauschal aus der neuen Aufgabenanzeige entfernt; eine Durchführung wird dadurch nicht vorzeitig freigeschaltet. Für eine neue Zuweisung über die Kontoverwaltung gelten weiterhin die bisherigen Einrichtungsbedingungen. Abgewiesene/gelöschte externe Zertifikate, pausierte Zuweisungen, archivierte Versionen/Module und inaktive Konten sind ausgeblendet. Eigene persönliche Einweisungen muss auch ein System-Admin von einem anderen berechtigten Einweiser bestätigen lassen.
+
+![Online-Rückstände und Kontohinweise, synthetischer Mobiltest; Tabelle horizontal verschiebbar](screenshots/instruction-tasks-online-mobil.png)
+
+Der Zugang verwendet das bestehende Matrixrecht **Praktische Einweisung bestätigen** (`training.confirm_practice`) und die vorhandenen Kontoleserechte. Es wird keine neue, automatisch erteilte Rolle oder Berechtigung eingeführt. System-Admins sehen auch andere geschützte System-Admin-Konten; normale Admins und Mitarbeiter erhalten diese Sicht nicht. Der Zähler und die Modulfilter beachten dieselben Grenzen wie die Zeilen und die direkten Aufrufe. Für frühere Bestätigungswege bleiben die bisherigen Fortschritts-/Zertifikatsprüfrechte erforderlich. Bei fehlendem Detailrecht führt der Link zur erlaubten Kontoansicht. Entzogene Rechte wirken beim nächsten Seitenaufruf auch in bestehenden Sitzungen.
+
+Auf der persönlichen **Übersicht** bleibt die Aufgabenkarte mit den drei Zahlen und dem Link **Offene Einweisungsaufgaben** stehen, selbst wenn gerade nichts anliegt. Sie zeigt höchstens fünf Durchführungsvorschauen und fünf ausstehende Teilnehmerbestätigungen; die eigene Liste enthält alle zugänglichen Aufgaben. Bei geöffnetem Protokoll ist **Persönliche Einweisungen** im Verwaltungsmenü aktiv, und ein Rücklink führt unmittelbar zur Aufgabenliste.
+
+Weitere synthetische Laufzeitbilder: [Übersicht mobil](screenshots/instruction-tasks-uebersicht-mobil.png), [Kontenmenü mobil](screenshots/instruction-tasks-konten-menue-mobil.png), [Onlinefilter Desktop](screenshots/instruction-tasks-online-desktop.png), [Protokoll Desktop](screenshots/instruction-tasks-protokoll-desktop.png), [Protokoll mobil](screenshots/instruction-tasks-protokoll-mobil.png), [leere Trefferliste Desktop](screenshots/instruction-tasks-leer-desktop.png), [leere Trefferliste mobil](screenshots/instruction-tasks-leer-mobil.png).
+
+### Prüfplan der neuen Aufgabenübersicht
+
+| Prüfung | Lokaler Stand | Reale Installation |
+|---|---|---|
+| Menü auf Konten/Übersicht, sichtbarer Nullzustand und gleiche Zähler | Automatisiert geprüft; Desktop-/Mobilbrowser geprüft | Offen |
+| Zuweisung ohne Start, Lesebestätigung und Quiz, Entwurf, Durchführung, Teilnehmerabschluss | Automatisiert über echte Routen mit synthetischen Konten geprüft | Offen |
+| Kontoeinrichtung/Startpasswort sichtbar, ohne vorzeitige Bestätigung | Automatisiert und im Browser geprüft | Offen |
+| Aktive Sprachfassung ohne doppelte Zuweisungsaufgabe, bestehende Nachweise und neue Wiederholung | Automatisiert geprüft; vorhandene Nachweise bleiben erhalten | Offen |
+| Externe Nachweise im neuen und bisherigen Bestätigungsweg | Automatisiert geprüft | Offen |
+| Mitarbeiter/Admin/System-Admin, geschützte Konten, eigene Einweisung und Rechteentzug | Automatisiert geprüft; zusätzlicher Browservergleich Mitarbeiter/System-Admin | Offen |
+| Suche/Status/Modul, Pagination, ungültige Filter, leere Trefferliste und lesende GET-Aufrufe | Automatisiert geprüft; Filter und Leeranzeige im Browser geprüft | Offen |
+| Deutsche Oberfläche, Version 0.6.8, aktive Navigation, 1440/390 px und Tabellenumbruch | Browser geprüft, Laufzeitbilder gesichtet | Offen |
+
+Gesamtnachweis 0.6.8: 89 gezielte Fach-/Navigations-/Sprachprüfungen und anschließend der vollständige Python-Regressionslauf mit **465 erfolgreichen Tests**, ohne Fehler oder ausgelassene Fälle. Dokumentationsprüfung und `git diff --check` erfolgreich. Die beim Test absichtlich ausgelösten Datenbank-/Auditfehler erzeugen erwartete Diagnosemeldungen.
+
+Schema bleibt **0024**; keine neue Bibliothek, keine neue Migration und kein Desktop-Appupdate allein für diese Portalergänzung. Das Backend regulär auf den bereitgestellten 0.6.8-Stand aktualisieren. Keine echte Serverinstallation wurde durch die lokale Umsetzung verändert. Frühere Funktionsabnahmen bleiben erhalten; die neue Aufgabenübersicht ist noch nicht durch den Nutzer abgenommen.
 
 ## Version oder ganzes Modul archivieren ab 0.6.6
 
@@ -76,7 +123,7 @@ Veröffentlichte Checklisten sind schreibgeschützt. Für Änderungen eine neue 
 
 ### Mitarbeiter: persönliche Einweisung durchführen
 
-Wer das Matrixrecht **Praktische Einweisung bestätigen** besitzt, sieht auf seiner **Übersicht** die noch durchzuführenden persönlichen Einweisungen innerhalb seiner Kontoleserechte. Voraussetzung beim Teilnehmer: eingerichtetes aktives Konto, erledigter Erstpasswortwechsel und abgeschlossener Online-Teil einschließlich eines erforderlichen Quiz. Pausierte und archivierte Durchläufe werden nicht als bearbeitbare Aufgaben angeboten. Die eigene Einweisung darf ein Mitarbeiter nicht selbst durchführen und bestätigen.
+Wer das Matrixrecht **Praktische Einweisung bestätigen** besitzt, öffnet ab 0.6.8 **Verwaltung → Persönliche Einweisungen** oder die dauerhaft sichtbare Aufgabenkarte auf seiner **Übersicht**. Die neue Liste zeigt auch offene Online-Schritte und Kontohinweise innerhalb der eigenen Kontoleserechte. Voraussetzung für die tatsächliche Durchführung: eingerichtetes aktives Teilnehmerkonto, erledigter Erstpasswortwechsel und abgeschlossener Online-Teil einschließlich eines erforderlichen Quiz. Pausierte und archivierte Durchläufe werden nicht als bearbeitbare Aufgaben angeboten. Die eigene Einweisung darf ein Mitarbeiter nicht selbst durchführen und bestätigen.
 
 ![Mitarbeiterübersicht mit noch durchzuführender persönlicher Einweisung, synthetischer Desktoptest](screenshots/personal-instruction-staff-dashboard-desktop.png)
 

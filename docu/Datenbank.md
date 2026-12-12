@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.6.7 · **Stand:** 12. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten sowie Aktivitätsprotokolle bis Schema 0024 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.6.8 · **Stand:** 12. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten sowie Aktivitätsprotokolle bis Schema 0024 implementiert; spätere Erweiterungen im Entwurf
+
+## Persönliche Einweisungsaufgaben 0.6.8, Schema unverändert 0024
+
+Die neue Aufgabenübersicht ist eine lesende Sicht auf vorhandene Zuweisungen, Durchläufe, aktuelle Sprachfassungen, persönliche Protokolle und anerkannte externe Zertifikate. Es gibt keine zusätzliche Aufgabentabelle oder automatische Zuweisung beim Seitenaufruf. Auch das Abrufen von Zähler oder Nullzustand erzeugt weder Durchläufe noch Fach-Audits. Vergangene Durchläufe/Nachweise und anerkannte Zertifikate verhindern doppelte unbegonnene Zuweisungsaufgaben; bewusst neu begonnene Durchläufe behalten die normale persönliche Bestätigungslogik. Aufgaben und Anzahlen werden pro Anfrage gemeinsam und unter denselben Kontoleserechten ermittelt. Schema und bestehende Datensätze bleiben unverändert. [Bedienung und Prüfplan](Einweisungen.md#persönliche-einweisungen-auffinden-ab-068).
 
 ## Aktivitätsprotokolle 0.6.7, Schema 0024
 

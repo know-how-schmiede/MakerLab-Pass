@@ -13,7 +13,8 @@ from .accounts import (bp, can, require_permission, target_account, account_scop
 from .checklists import MAX_BYTES, parse_checklist, checklist_ids
 from .models import Person, UserAccount, utc_now
 from .certificate_models import Certificate
-from .training_models import Training, TrainingVersion, TrainingAttempt, TrainingChecklist, TrainingPractice
+from .training_models import (Training, TrainingVersion, TrainingAttempt, TrainingChecklist,
+                              TrainingPractice, TrainingAssignment, TrainingRecord)
 from .training import (get, number, event, editable, check_revision, available, online_ready,
                        complete, own_attempt, show_training_editor)
 
@@ -280,46 +281,148 @@ def confirm_subject(attempt, version):
     return redirect(protocol_url(attempt) + '#personal-instruction')
 
 
+def personal_tasks_visible():
+    return bool(g.account and can('training.confirm_practice') and g.account.status == 'active'
+                and account_setup_complete(g.account) and not g.account.must_change_password)
+
+
 def personal_tasks():
-    tasks = dict(todo=[], waiting=[])
-    if (not can('training.confirm_practice') or g.account.status != 'active'
-            or not account_setup_complete(g.account) or g.account.must_change_password):
+    """One permission-scoped snapshot shared by navigation, dashboard and list."""
+    if hasattr(g, 'personal_instruction_tasks'):
+        return g.personal_instruction_tasks
+    tasks = dict(online=[], todo=[], waiting=[])
+    g.personal_instruction_tasks = tasks
+    if not personal_tasks_visible():
         return tasks
+
+    assignments = g.db.execute(select(TrainingAssignment, Training, UserAccount, Person)
+        .join(Training, TrainingAssignment.training_id == Training.id)
+        .join(UserAccount, TrainingAssignment.person_id == UserAccount.person_id)
+        .join(Person, Person.id == UserAccount.person_id)
+        .where(TrainingAssignment.is_active.is_(True), Training.status == 'active',
+               UserAccount.status == 'active', UserAccount.person_id != g.account.person_id)).all()
+    assignments = {(person.id, module.id): (assignment, module, target, person)
+                   for assignment, module, target, person in assignments if can(account_scope_permission(target))}
+    protocols = {}
+    for protocol in g.db.execute(select(TrainingPractice.id, TrainingPractice.attempt_id,
+            TrainingPractice.certificate_id, TrainingPractice.staff_confirmed_at)
+            .order_by(TrainingPractice.round_number, TrainingPractice.id)):
+        key = ('certificate', protocol.certificate_id) if protocol.certificate_id else ('attempt', protocol.attempt_id)
+        protocols[key] = protocol
+
+    def account_blocker(target):
+        if target.must_change_password:
+            return 'Initial password change pending'
+        if not account_setup_complete(target):
+            return 'Account setup incomplete'
+        return ''
+
+    def progress_url(target):
+        return url_for('accounts.training_person', account_id=target.id) if can('training.view_participants') else url_for('accounts.manage_account', account_id=target.id)
+
+    def add(subject, course, target, person, module, protocol, ready, since):
+        blocker = account_blocker(target)
+        state = 'waiting' if protocol and protocol.staff_confirmed_at else ('todo' if ready else 'online')
+        actionable = ready and not blocker
+        task_url = progress_url(target)
+        if subject and actionable:
+            if course.practice_workflow:
+                task_url = protocol_url(subject, staff=True)
+            elif isinstance(subject, Certificate):
+                actionable = can('certificates.review')
+                if actionable:
+                    task_url = url_for('accounts.certificate_review', certificate_id=subject.id)
+            else:
+                actionable = can('training.view_participants')
+        tasks[state].append(dict(attempt=subject, course=course, person=person, target=target,
+            module=module, protocol=protocol, state=state, blocker=blocker, since=since,
+            source='External certificate' if isinstance(subject, Certificate) else ('Assigned, not started' if subject is None else 'Online training'),
+            url=task_url,
+            actionable=actionable))
+
     rows = g.db.execute(select(TrainingAttempt, TrainingVersion, UserAccount, Person)
         .join(TrainingVersion, TrainingAttempt.training_version_id == TrainingVersion.id)
         .join(UserAccount, TrainingAttempt.person_id == UserAccount.person_id)
         .join(Person, Person.id == UserAccount.person_id)
         .where(TrainingAttempt.completed_at.is_(None), TrainingAttempt.practice_confirmed_at.is_(None),
                TrainingVersion.requires_practice.is_(True), TrainingVersion.status == 'published',
-               TrainingAttempt.reading_confirmed_at.is_not(None), UserAccount.status == 'active',
+               UserAccount.status == 'active',
                UserAccount.person_id != g.account.person_id)
         .order_by(TrainingAttempt.started_at, TrainingAttempt.id)).all()
     for attempt, version, target, person in rows:
-        if (not can(account_scope_permission(target)) or not account_setup_complete(target)
-                or target.must_change_password or not available(attempt, version) or not online_ready(attempt, version)):
+        assignment = assignments.get((person.id, version.training_id))
+        if not assignment:
             continue
-        protocol = latest_practice(attempt.id) if version.practice_workflow else None
-        state = 'waiting' if protocol and protocol.staff_confirmed_at else 'todo'
-        tasks[state].append(dict(attempt=attempt, course=version, person=person, target=target,
-                                 protocol=protocol, url=protocol_url(attempt, staff=True) if version.practice_workflow
-                                 else url_for('accounts.training_person', account_id=target.id)))
+        protocol = protocols.get(('attempt', attempt.id)) if version.practice_workflow else None
+        add(attempt, version, target, person, assignment[1], protocol, online_ready(attempt, version), attempt.started_at)
+
+    # A module assignment has no language/version until the participant starts.
+    # Show one indicative current version, preferring the account's UI language.
+    history = set(g.db.execute(select(TrainingAttempt.person_id, TrainingVersion.training_id).join(TrainingVersion)).all())
+    history.update(g.db.execute(select(TrainingRecord.person_id, TrainingRecord.training_id)).all())
+    history.update(g.db.execute(select(Certificate.person_id, TrainingVersion.training_id).join(TrainingVersion)
+        .where(Certificate.review_status == 'accepted', Certificate.deleted_at.is_(None))).all())
+    versions = g.db.scalars(select(TrainingVersion).where(TrainingVersion.status == 'published')).all()
+    for pair, (assignment, module, target, person) in assignments.items():
+        if pair in history:
+            continue
+        choices = sorted((version for version in versions if version.training_id == module.id),
+            key=lambda version: (version.language_code != target.ui_language, version.language_code != 'en',
+                                 version.language_code, -version.version_number))
+        if choices and choices[0].requires_practice:
+            add(None, choices[0], target, person, module, None, False, assignment.assigned_at)
     certificates = g.db.execute(select(Certificate, TrainingVersion, UserAccount, Person)
         .join(TrainingVersion, Certificate.training_version_id == TrainingVersion.id)
         .join(UserAccount, Certificate.person_id == UserAccount.person_id)
         .join(Person, Person.id == UserAccount.person_id)
         .where(Certificate.review_status == 'accepted', Certificate.deleted_at.is_(None),
                Certificate.requires_practice.is_(True), Certificate.practice_confirmed_at.is_(None),
-               TrainingVersion.practice_workflow.is_(True), UserAccount.status == 'active',
+               UserAccount.status == 'active',
                UserAccount.person_id != g.account.person_id)).all()
     for certificate, version, target, person in certificates:
-        if (not can(account_scope_permission(target)) or not account_setup_complete(target)
-                or target.must_change_password or not subject_available(certificate, version)):
+        module = get(Training, version.training_id)
+        if (not can(account_scope_permission(target)) or version.status != 'published' or module.status != 'active'):
             continue
-        protocol = latest_practice(certificate.id, True)
-        state = 'waiting' if protocol and protocol.staff_confirmed_at else 'todo'
-        tasks[state].append(dict(attempt=certificate, course=version, person=person, target=target,
-                                protocol=protocol, url=protocol_url(certificate, staff=True)))
+        protocol = protocols.get(('certificate', certificate.id)) if version.practice_workflow else None
+        add(certificate, version, target, person, module, protocol, True, certificate.uploaded_at)
+    for group in tasks.values():
+        group.sort(key=lambda task: (task['since'], task['person'].last_name.casefold(), task['person'].first_name.casefold()))
     return tasks
+
+
+@bp.get('/admin/personal-instructions')
+@require_permission('training.confirm_practice')
+def personal_instruction_overview():
+    groups = personal_tasks()
+    rows = [task for state in ('todo', 'waiting', 'online') for task in groups[state]]
+    modules = sorted({task['module'].id: task['module'] for task in rows}.values(), key=lambda module: module.code.casefold())
+    search = request.args.get('q', '').strip()
+    state = request.args.get('state', '')
+    try:
+        module_id = int(request.args.get('module', '') or 0)
+        page = int(request.args.get('page', '1'))
+        if len(search) > 160 or state not in ('', 'online', 'todo', 'waiting') or not 0 <= module_id <= 999999999 or page < 1:
+            abort(400)
+    except ValueError:
+        abort(400)
+    if state:
+        rows = [task for task in rows if task['state'] == state]
+    if module_id:
+        rows = [task for task in rows if task['module'].id == module_id]
+    if search:
+        needle = search.casefold()
+        rows = [task for task in rows if needle in ' '.join((task['person'].first_name, task['person'].last_name,
+            task['target'].email_normalized, task['module'].code, task['course'].title)).casefold()]
+    total = len(rows)
+    pages = max(1, (total + 29) // 30)
+    if page > pages:
+        abort(404)
+    def page_url(value):
+        return url_for('accounts.personal_instruction_overview', q=search, state=state, module=module_id or '', page=value)
+    return render_template('training/personal_overview.html', tasks=rows[(page-1)*30:page*30],
+        modules=modules, search=search, selected_state=state, selected_module=module_id,
+        total=total, page=page, pages=pages, previous_url=page_url(page-1) if page > 1 else None,
+        next_url=page_url(page+1) if page < pages else None)
 
 
 def participant_tasks():

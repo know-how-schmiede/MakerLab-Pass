@@ -223,7 +223,10 @@ class PersonalInstructionTest(unittest.TestCase):
             db.commit()
         self.assertEqual(self.participant_post(attempt).status_code, 409)
         self.login()
-        self.assertNotIn('data-personal-tasks', self.client.get('/portal').text)
+        page = self.client.get('/portal').text
+        self.assertIn('data-personal-tasks', page)
+        self.assertIn('data-instruction-count="0"', page)
+        self.assertNotIn(f'/admin/training/attempts/{attempt}/personal', page)
 
     def test_upload_validation_draft_revision_preview_and_publication_gate(self):
         course = self.setup_course(quiz=False, staff=False, status='draft')
