@@ -1,5 +1,5 @@
 <nav class="settings-tabs" aria-label="{{ _("Settings") }}">
-  {% if can('logs.configure') or can('logs.read') %}<a href="{{ url_for('accounts.log_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.log_settings' }}>{{ _("Logs") }}</a>{% endif %}
+  {% if can('logs.configure') or can('logs.read') %}<a href="{{ url_for('accounts.log_settings') }}" {{ 'aria-current=page' if request.endpoint in ('accounts.log_settings', 'accounts.log_files') }}>{{ _("Logs") }}</a>{% endif %}
   {% if can('settings.system') %}<a href="{{ url_for('accounts.webpage_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.webpage_settings' }}>{{ _("Webpage") }}</a>{% endif %}
   {% if can('settings.domains') or can('mail.status') or can('settings.system') %}<a href="{{ url_for('accounts.settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.settings' }}>{{ _("General") }}</a>{% endif %}
   {% if can('permissions.manage') %}<a href="{{ url_for('accounts.permission_settings') }}" {{ 'aria-current=page' if request.endpoint == 'accounts.permission_settings' }}>{{ _("Permissions") }}</a>{% endif %}

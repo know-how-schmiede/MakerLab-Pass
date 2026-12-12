@@ -26,6 +26,17 @@
 <button class="button">{{ _("Save log settings") }}</button>
 </form>
 {% endif %}
-{% if can('logs.read') %}<section class="form-card"><h2>{{ _("Daily logfiles") }}</h2><p>{{ _("Download a daily file to investigate an issue. The newest 100 files are listed.") }}</p>
-<ul class="record-list">{% for file in files %}<li><span>{{ file.day }} · {{ file.bytes }} {{ _("bytes") }}</span><a class="button quiet" href="{{ url_for('accounts.log_download', day=file.day) }}">{{ _("Download") }} {{ file.day }}</a></li>{% else %}<li>{{ _("No logfiles yet. The logging service creates the first file automatically.") }}</li>{% endfor %}</ul></section>{% endif %}
+{% if can('logs.read') %}<section class="form-card" id="daily-logs"><h2>{{ _("Daily logfiles") }}</h2>
+<p>{{ _("The latest 20 entries appear below, newest first. Reload to update; entries awaiting export are included.") }}</p>
+<p><a class="button" href="{{ url_for('accounts.log_files') }}">{{ _("Download logfiles") }}</a></p>
+{% if entries %}<div class="log-preview" role="region" aria-label="{{ _('Current log entries') }}" tabindex="0"><ol>
+{% for entry in entries %}<li data-log-entry data-log-id="{{ entry.log_id }}">
+<div><time datetime="{{ entry.timestamp }}">{{ entry.timestamp[:19]|replace('T', ' ') }} UTC</time> · <strong>{{ _(labels.get(entry.action, entry.action)) }}</strong> · {{ _(entry.result) }}</div>
+{% if entry.actor_account_id %}<span>{{ _("Actor account ID:") }} {{ entry.actor_account_id }}</span>{% endif %}
+{% if entry.target_account_id %}<span>{{ _("Target account ID:") }} {{ entry.target_account_id }}</span>{% endif %}
+{% if entry.station_id %}<span>{{ _("Station ID:") }} {{ entry.station_id }}</span>{% endif %}
+{% if entry.pending %}<span class="hint">{{ _("Awaiting export") }}</span>{% endif %}
+<details><summary>{{ _("Entry details") }}</summary><pre>{{ entry|tojson(indent=2) }}</pre></details>
+</li>{% endfor %}</ol></div>{% else %}<p>{{ _("No log entries yet.") }}</p>{% endif %}
+</section>{% endif %}
 {% endblock %}

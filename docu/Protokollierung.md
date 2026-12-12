@@ -12,7 +12,11 @@ Im Feld **Logdateien löschen, die älter als diese Anzahl an Tagen sind** sind 
 
 Änderungen an Auswahl und Aufbewahrung ausdrücklich speichern. Ein veraltetes Formular wird mit HTTP 409 abgewiesen; danach neu laden. Die Auswahl gilt bei Entstehung des Ereignisses: bereits vorgemerkte Einträge behalten ihre bisherige Auswahl. Änderungen der Protokolleinstellungen selbst werden immer protokolliert, einschließlich ausgewählter Aktionen und verantwortlichem Konto. Es gibt keine nachträgliche Übernahme historischer Datenbankereignisse.
 
-Die Seite zeigt ausstehende Einträge, den letzten erfolgreichen Export und die neuesten 100 Tagesdateien zum Herunterladen. Die festen Matrixrechte `logs.configure` und `logs.read` schützen Konfiguration beziehungsweise Anzeige/Download für den **System-Admin**. Ganze Tagesdateien enthalten Aktivitäten verschiedener Konten einschließlich geschützter System-Admin-Konten; deshalb erhalten normale Admins, Mitarbeiter und Teilnehmer keinen Zugriff. Die bisher geplante, auf den jeweiligen Verwaltungsumfang beschränkte Auditansicht für normale Admins ist davon getrennt. Dateien liegen außerhalb öffentlich ausgelieferter Verzeichnisse.
+Die Seite zeigt ausstehende Einträge und den letzten erfolgreichen Export. Unter **Tägliche Logdateien** stehen die **neuesten 20 Einträge**, der neueste zuerst, in einem auf 24 rem begrenzten, per Tastatur fokussierbaren Scrollbereich. Noch nicht exportierte, bereits gespeicherte Ereignisse erscheinen sofort mit **Export ausstehend**. Eintragsdetails lassen sich einzeln aufklappen. Zum Aktualisieren die Seite neu laden. Während des Exports doppelt vorhandene Einträge erscheinen anhand ihrer Export-ID nur einmal; unvollständige letzte Dateizeilen werden übersprungen.
+
+Der Button **Logdateien herunterladen** führt auf eine separate Dateiliste mit **30 Tagesdateien pro Seite** und Vor-/Zurück-Navigation. Der Rücklink führt unmittelbar zur Vorschau. Die lange Dateiliste steht damit nicht mehr auf der Einstellungsseite. Die Vorschau liest begrenzte Dateiende-Ausschnitte und die neuesten vorgemerkten Einträge; der Aufruf verändert keine Logdatei und startet keinen Export.
+
+Die festen Matrixrechte `logs.configure` und `logs.read` schützen Konfiguration beziehungsweise Anzeige/Download für den **System-Admin**. Ganze Tagesdateien enthalten Aktivitäten verschiedener Konten einschließlich geschützter System-Admin-Konten; deshalb erhalten normale Admins, Mitarbeiter und Teilnehmer keinen Zugriff. Die bisher geplante, auf den jeweiligen Verwaltungsumfang beschränkte Auditansicht für normale Admins ist davon getrennt. Dateien liegen außerhalb öffentlich ausgelieferter Verzeichnisse.
 
 Synthetische Laufzeitbilder der neuen Bedienung:
 
@@ -23,6 +27,10 @@ Synthetische Laufzeitbilder der neuen Bedienung:
 ![Gespeicherte reduzierte Auswahl mit sieben Tagen Aufbewahrung](screenshots/activity-logs-gespeichert-desktop.png)
 
 Weitere Prüfbilder: alle Aktionsgruppen geöffnet ([Desktop](screenshots/activity-logs-aktionen-desktop.png), [Mobil](screenshots/activity-logs-aktionen-mobil.png)) und [gespeicherte Auswahl mobil](screenshots/activity-logs-gespeichert-mobil.png).
+
+Separate Downloadseite ([Mobilansicht](screenshots/activity-logs-downloads-mobil.png)):
+
+![Tagesdateien auf der separaten Downloadseite](screenshots/activity-logs-downloads-desktop.png)
 
 ## Welche Aktionen bereits erfasst werden
 
@@ -99,6 +107,8 @@ Lokale Readerfehler und Betriebssystemereignisse bleiben bis dahin in den jeweil
 | Geheimnisfreie Nutzdaten, sichere Fehlerreferenz, unkritische Codepositionen | Automatisiert geprüft | Reale Fehlerauswertung offen |
 | Befülltes Schema 0023 → 0024, wiederholbare Migration, kein historischer Export | Automatisiert geprüft | Servermigration offen |
 | Deutsch, Desktop 1440 px, Mobil 390 px, Labels, Umbruch und Downloads | Isolierter Chrome mit synthetischen Daten geprüft und Bilder gesichtet | Nutzerabnahme offen |
+| Kompakte aktuelle Vorschau, vorgemerkte Einträge, Exportüberschneidung, Teilzeilen und HTML als Text | 24 gezielte Protokoll-/Sprachprüfungen einschließlich neuer Vorschau-/Downloadfälle erfolgreich; Browser 1440/390 px geprüft | Nutzerabnahme offen |
+| Separate Downloadseite, 30 Dateien je Seite, Rücklink und Zugriffsschutz | Automatisiert und im Browser geprüft | Nutzerabnahme offen |
 | Gehärtete Dienstdateien, neuer Timer, Start nach Bereitschaft, Update-Stopp | Isolierte Betriebsskripttests geprüft | Echter systemd-Lauf offen |
 
 Es wurde keine echte Installation verändert und keine Nutzerabnahme für 0.6.7 vorweggenommen.

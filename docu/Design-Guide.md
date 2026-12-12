@@ -6,6 +6,8 @@
 
 ## Protokolleinstellungen ab 0.6.7
 
+Tägliche Logdateien zeigen die neuesten 20 Ereignisse mit Zeit, Aktion, Ergebnis, Konto-/Stationsreferenzen und optionalen Eintragsdetails. Auf 24 rem begrenzter, fokussierbarer Scrollbereich verhindert wachsende Seitenlänge; lange Inhalte auch mobil umbrechen. Button Logdateien herunterladen führt auf eine eigene Seite mit maximal 30 Tagesdateien und Seitennavigation. Rücklink direkt zur Vorschau. Noch ausstehender Export ist textlich markiert; Aktualisierung durch Neuladen.
+
 Bestehende Einstellungsreiter, Formularflächen und Checkboxen verwenden. Aufbewahrung als beschriftetes Zahlenfeld, Ereignisse in unabhängig per Tastatur bedienbaren Klappgruppen, Speichern ober- und unterhalb der langen Auswahl. Auf Mobilgeräten lange Aktionscodes umbrechen. Exportstatus, ausstehende Einträge und geschützte Tagesdownloads im selben Bereich. Zugang ausschließlich für System-Admins, da ganze Dateien auch geschützte Kontoaktivität enthalten. Englische/deutsche UI, Aktionscodes für die Zuordnung zur Datei unverändert lassen. Synthetische Laufzeitbilder bei der [Bedienung](Protokollierung.md), nicht als Designvorlage ablegen.
 
 ## Individuelle Admin-Lesungen ab 0.5.19

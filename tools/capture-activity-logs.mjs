@@ -58,6 +58,9 @@ try{
   await admin.visit(origin+'/admin/settings/logs');
   assert.equal(await admin.evaluate(`document.querySelector('[name=retention_days]').value`),'30');
   assert.equal(await admin.evaluate(`[...document.querySelectorAll('[name=actions]')].every(e=>e.checked)`),true);
+  assert.ok(await admin.evaluate(`document.querySelectorAll('[data-log-entry]').length>0 && document.querySelectorAll('[data-log-entry]').length<=20`));
+  assert.equal(await admin.evaluate(`!!document.querySelector('a[href$="/download"]')`),false);
+  assert.equal(await admin.evaluate(`getComputedStyle(document.querySelector('.log-preview')).overflowY`),'auto');
   await admin.capture('einstellungen');
   await admin.evaluate(`document.querySelectorAll('details').forEach(e=>e.open=true)`);
   await admin.capture('aktionen');
@@ -67,11 +70,15 @@ try{
   assert.equal(await admin.evaluate(`document.querySelector('[name=retention_days]').value`),'7');
   assert.deepEqual(await admin.evaluate(`[...document.querySelectorAll('[name=actions]:checked')].map(e=>e.value)`),['login.failed']);
   await admin.capture('gespeichert');
+  await admin.visit(origin+'/admin/settings/logs/files');
+  await admin.capture('downloads');
   const link=await admin.evaluate(`document.querySelector('a[href$="/download"]').href`);
   assert.equal(await admin.evaluate(`fetch(${JSON.stringify(link)}).then(r=>r.status)`),200);
   await staff.command('Page.navigate',{url:origin+'/admin/settings/logs'});
   await staff.waitFor(`document.readyState==='complete' && document.title.includes('403')`);
+  await staff.command('Page.navigate',{url:origin+'/admin/settings/logs/files'});
+  await staff.waitFor(`document.readyState==='complete' && document.title.includes('403')`);
   await user.command('Page.navigate',{url:origin+'/admin/settings/logs'});
   await user.waitFor(`document.readyState==='complete' && document.title.includes('403')`);
-  console.log('PASS: German log settings, all selected by default, selective save and retention, system-admin downloads, other roles denied, desktop/mobile labels and overflow.');
+  console.log('PASS: bounded current-entry preview with pending entries, separate download page, German settings, selective save, system-admin downloads, other roles denied, desktop/mobile labels and overflow.');
 } finally {for(const socket of sockets)socket.close();chrome.kill();}

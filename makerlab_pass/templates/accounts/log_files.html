@@ -1,0 +1,15 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ _("Download logfiles") }}{% endblock %}
+{% block content %}
+<div class="account-heading"><p class="eyebrow">{{ _("Administration") }}</p><h1>{{ _("Download logfiles") }}</h1></div>
+{% include 'accounts/settings_tabs.html' %}
+<p><a class="button quiet" href="{{ url_for('accounts.log_settings') }}#daily-logs">{{ _("Back to current log entries") }}</a></p>
+<section class="form-card"><h2>{{ _("Daily logfiles") }}</h2><p>{{ _("Choose a daily file to download. Up to 30 files are shown per page.") }}</p>
+{% if storage_error %}<p class="notice error" role="alert">{{ _("Log export needs attention. Check the logging service and available disk space.") }}</p>{% endif %}
+<ul class="record-list">{% for file in files %}<li><span>{{ file.day }} · {{ file.bytes }} {{ _("bytes") }}</span><a class="button quiet" href="{{ url_for('accounts.log_download', day=file.day) }}">{{ _("Download") }} {{ file.day }}</a></li>{% else %}<li>{{ _("No logfiles yet. The logging service creates the first file automatically.") }}</li>{% endfor %}</ul>
+{% if pages > 1 %}<nav class="action-row" aria-label="{{ _('Logfile pages') }}">
+{% if page > 1 %}<a class="button quiet" href="{{ url_for('accounts.log_files', page=page-1) }}">{{ _("Previous") }}</a>{% endif %}
+<span>{{ _("Page %(page)s of %(pages)s", page=page, pages=pages) }}</span>
+{% if page < pages %}<a class="button quiet" href="{{ url_for('accounts.log_files', page=page+1) }}">{{ _("Next") }}</a>{% endif %}
+</nav>{% endif %}</section>
+{% endblock %}

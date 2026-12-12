@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import json
 import os
+import re
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -17,6 +18,7 @@ from makerlab_pass.activity_log import (ACTIONS, SETTINGS_KEY, STATUS_KEY, load_
 from makerlab_pass.database import check_database, make_engine, migrate, migration_config
 from makerlab_pass.models import ActivityLogEntry, AuditEvent, SystemSetting
 from makerlab_pass.permissions import POLICY_KEY, default_policy
+from makerlab_pass.log_routes import recent_entries, available_files
 import test_accounts as base
 import test_personal_instruction as instruction
 import test_admin_password_reset as reset_fixture
@@ -210,6 +212,72 @@ class ActivityLogsTest(unittest.TestCase):
         self.login(self.add_account('admin'))
         self.assertEqual(self.client.get(f'/admin/logs/{day}/download').status_code, 403)
         self.assertNotIn('/admin/settings/logs', self.client.get('/admin/settings').text)
+
+    def test_compact_preview_includes_pending_entries_and_deduplicates_interrupted_export(self):
+        start = datetime.now(timezone.utc) - timedelta(minutes=2)
+        for index in range(25):
+            self.add_event('account.approved', timestamp=start + timedelta(seconds=index))
+        with patch('makerlab_pass.activity_log.os.fsync', side_effect=OSError('synthetic')):
+            with self.assertRaises(OSError):
+                process_logs(self.engine, self.config)
+        self.add_event('password.reset_completed')
+        files, failed = available_files(self.config)
+        self.assertFalse(failed)
+        with Session(self.engine) as db:
+            entries, failed = recent_entries(db, self.config, files)
+        self.assertFalse(failed)
+        self.assertEqual(len(entries), 20)
+        self.assertEqual(len({entry['log_id'] for entry in entries}), 20)
+        self.assertEqual(entries[0]['action'], 'password.reset_completed')
+        self.assertTrue(entries[0]['pending'])
+        self.assertFalse(entries[1]['pending'])
+        self.assertEqual(entries[-1]['details'], {})
+        self.login()
+        page = self.client.get('/admin/settings/logs')
+        self.assertEqual(len(re.findall(r'data-log-entry\b', page.text)), 20)
+        self.assertIn('href="/admin/settings/logs/files"', page.text)
+        self.assertNotIn('href="/admin/logs/', page.text)
+        self.assertIn('Awaiting export', page.text)
+
+    def test_logfile_download_page_pagination_and_access(self):
+        directory = log_directory(self.config)
+        directory.mkdir()
+        today = datetime.now(timezone.utc).date()
+        for offset in range(32):
+            (directory / f'activity-{today-timedelta(days=offset)}.jsonl').write_text('')
+        self.assertEqual(self.client.get('/admin/settings/logs/files').status_code, 302)
+        self.login(self.add_account('admin'))
+        self.assertEqual(self.client.get('/admin/settings/logs/files').status_code, 403)
+        self.login()
+        first = self.client.get('/admin/settings/logs/files')
+        second = self.client.get('/admin/settings/logs/files?page=2')
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(len(re.findall(r'href="/admin/logs/', first.text)), 30)
+        self.assertEqual(len(re.findall(r'href="/admin/logs/', second.text)), 2)
+        self.assertIn('/admin/settings/logs#daily-logs', second.text)
+        self.assertEqual(self.client.get('/admin/settings/logs/files?page=3').status_code, 404)
+        self.assertEqual(self.client.get('/admin/settings/logs/files?page=invalid').status_code, 400)
+        with self.client.get(f'/admin/logs/{today}/download') as response:
+            self.assertEqual(response.status_code, 200)
+
+    def test_preview_handles_empty_files_partial_lines_and_html_as_text(self):
+        files, _ = available_files(self.config)
+        with Session(self.engine) as db:
+            self.assertEqual(recent_entries(db, self.config, files), ([], False))
+        self.add_event('future.example')
+        process_logs(self.engine, self.config)
+        path = self.files()[0]
+        record = json.loads(path.read_text(encoding='utf-8').strip())
+        record['action'] = '<script>alert(1)</script>'
+        with path.open('ab') as target:
+            target.write((json.dumps(dict(record, log_id=999))+'\n').encode())
+            target.write(b'not-json\n{"incomplete":')
+        self.login()
+        page = self.client.get('/admin/settings/logs')
+        self.assertEqual(page.status_code, 200)
+        self.assertIn('&lt;script&gt;alert(1)&lt;/script&gt;', page.text)
+        self.assertNotIn('<script>alert(1)</script>', page.text)
+        self.assertNotIn('not-json', page.text)
 
     def test_failure_diagnostics_correlate_without_url_query_body_or_exception_message(self):
         def fail():
