@@ -35,6 +35,7 @@ def create_app(config_file=None, *, terminal=False):
         from . import kiosk_display
         from . import enrollment_stations
         from . import personal_instruction
+        from . import instruction_appointments
         from . import module_lifecycle
         from . import log_routes
         from . import backup_routes

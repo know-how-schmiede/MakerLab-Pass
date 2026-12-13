@@ -340,7 +340,7 @@ class ActivityLogsTest(unittest.TestCase):
             conn.execute(text("INSERT INTO audit_events(action,created_at,result) VALUES ('login.failed','2026-12-01T10:00:00+00:00','denied')"))
         migrate(engine)
         migrate(engine)
-        self.assertEqual(check_database(engine), '0024')
+        self.assertEqual(check_database(engine), '0025')
         with Session(engine) as db:
             self.assertEqual(len(db.scalars(select(AuditEvent)).all()), 1)
             self.assertEqual(db.scalars(select(ActivityLogEntry)).all(), [])

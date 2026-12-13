@@ -2,9 +2,15 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.11 · **Stand:** 12. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.6.12 · **Stand:** 13. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.6.12: persönliche Einweisungstermine
+
+tools/preview_appointments.py erzeugt eine isolierte Installation auf Loopback mit synthetischem Mitarbeiter, Admin und drei Teilnehmern; SMTP ist deaktiviert. tools/capture-appointments.mjs verwendet getrennte unsichtbare Browsersitzungen. Chrome bei 1440/390 px prüft beschriftete Eingaben, fehlenden horizontalen Überlauf, geladene Bilder und zentrale Version 0.6.12 im Seitentitel. Echte Erstellung/Bearbeitung/Buchung, geschlossenen Übersichtsbereich und Direktlink, Zahl und sichtbare Teilnehmer, persistierten Gruppenentwurf mit nur einem Anwesenden, gemeinsame Bestätigung, anschließende persönliche Namensbestätigung sowie fehlende Bestätigung beim No-Show durchgeführt. Deutsch/Englisch geprüft, 16 synthetische Bilder bei den [Bedienungsschritten](Einweisungen.md#persönliche-einweisungstermine-ab-0612) eingebunden. Deutsche Desktop-Anwesenheit und mobile Verwaltung visuell kontrolliert.
+
+Die lokale Prüfung ist keine reale Nutzer- oder Serverabnahme. Schema 0025 wird nur in temporären Installationen migriert; reale Übernahme und fachliche Abnahme offen. Keine echte Installation, echten Konten oder Mailkonfiguration verändert.
 
 ## Lokale Prüfung 0.6.11: nur unbearbeitete Module zuweisen
 

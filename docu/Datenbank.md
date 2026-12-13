@@ -2,7 +2,15 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.6.11 · **Stand:** 12. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten sowie Aktivitätsprotokolle bis Schema 0024 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.6.12 · **Stand:** 13. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten sowie Aktivitätsprotokolle bis Schema 0024 implementiert; spätere Erweiterungen im Entwurf
+
+## Schema 0025: persönliche Einweisungstermine
+
+Migration 0025 ergänzt instruction_appointments und instruction_bookings ohne Änderung vorhandener Fachdaten. Ein Termin verweist auf eine TrainingVersion und speichert UTC-Start, Dauer, Ort, Erstellerkonto/-name, Status scheduled/completed/cancelled, Revision, unveränderliche Checklistenquelle samt Hash, gemeinsamen Entwurf sowie Durchführungszeit/-konto. Die Buchung verweist auf Person und genau einen Online-Durchlauf oder ein externes Zertifikat; UNIQUE(appointment_id, person_id), Anwesenheit pending/present/absent und optionaler TrainingPractice-Verweis. Fremdschlüssel erhalten Historie; Ersteller-/Durchführerkonten verwenden bei Löschung SET NULL. Keine Löschung abgesagter oder abgeschlossener Termine über die Oberfläche.
+
+Portaltransaktionen werden vor dem Lesen mit BEGIN IMMEDIATE serialisiert. Terminrevision schützt auch Buchungen und Änderungen der Teilnehmerliste; ein zusätzlicher Hash über individuelle Protokoll-IDs/Revisionen verhindert Überschreiben paralleler Einzelbearbeitungen. Alle ausgewählten Personen werden vor Gruppenänderungen validiert, Anwesenheit/Protokolle/Audit gemeinsam atomar geschrieben. Ein finaler Nachweis entsteht erst durch die weiterhin erforderliche eigene Teilnehmerbestätigung. Gruppenentwürfe erzeugen keine Einzelprotokolle und keine Nachweise. Nicht ausgewählte Buchungen erhalten beim Abschluss absent und keinen Protokollverweis. Gruppennotizen werden nicht ins Dateilog übernommen. Neue Ereignisse appointment.created/updated/cancelled/booked/unbooked/draft_saved/conducted sind zentral auswählbar.
+
+Migration aus befülltem 0024, Wiederholung, Fremdschlüssel und portabler Sicherungs-/Rücksicherungsweg mit neuen Buchungen/Protokollen lokal geprüft. Reguläres Update mit Sicherung erforderlich; keine neue Bibliothek. [Fachablauf und Prüfplan](Einweisungen.md#persönliche-einweisungstermine-ab-0612).
 
 ## Portable Sicherung 0.6.10, Schema weiterhin 0024
 

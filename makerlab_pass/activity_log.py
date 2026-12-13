@@ -35,7 +35,9 @@ ACTION_GROUPS = {
         training.reading_confirmed training.quiz_passed training.quiz_failed training.completed
         training.checklist_uploaded training.practice_draft_saved training.practice_documented
         training.practice_participant_confirmed training.practice_correction_started training.practice_confirmed
-        training.staff_confirmed training.in_person_recorded training_record.revoked training.record_revoked""".split(),
+        training.staff_confirmed training.in_person_recorded training_record.revoked training.record_revoked
+        appointment.created appointment.updated appointment.cancelled appointment.booked appointment.unbooked
+        appointment.draft_saved appointment.conducted""".split(),
     "Certificates": """certificate.uploaded certificate.upload_rejected certificate.accepted certificate.rejected
         certificate.practice_confirmed certificate.deleted certificate.file_deleted certificate.policy_changed activity.changed""".split(),
     "Cards, stations and attendance": """nfc.assigned nfc.transferred nfc.activated nfc.blocked nfc.deleted

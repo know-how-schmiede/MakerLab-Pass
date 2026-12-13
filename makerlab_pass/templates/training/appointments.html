@@ -1,0 +1,8 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ _('Instruction appointments') }}{% endblock %}
+{% block content %}
+<div class="account-heading"><p class="eyebrow">{{ _('Personal instruction') }}</p><h1>{{ _('Instruction appointments') }}</h1><p>{{ _('Book an appointment after completing the online part of this exact version and language, or after approval of your external certificate.') }}</p></div>
+<p><a class="button quiet" href="{{ url_for('accounts.portal') }}#instruction-invitations">{{ _('Overview') }}</a>{% if can('appointments.manage') %} <a class="button" href="{{ url_for('accounts.instruction_appointment_new') }}">{{ _('Create appointment') }}</a>{% endif %}</p>
+{% include 'training/appointment_cards.html' %}
+{% if management %}<nav class="help-actions" aria-label="{{ _('Pages') }}">{% if page > 1 %}<a class="button quiet" href="{{ url_for('accounts.instruction_appointments', page=page-1) }}">{{ _('Previous') }}</a>{% endif %}<span>{{ page }}</span>{% if more %}<a class="button quiet" href="{{ url_for('accounts.instruction_appointments', page=page+1) }}">{{ _('Next') }}</a>{% endif %}</nav>{% endif %}
+{% endblock %}

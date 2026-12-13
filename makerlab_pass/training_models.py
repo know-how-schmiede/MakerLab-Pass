@@ -80,6 +80,44 @@ class TrainingPractice(Base):
                      CheckConstraint("round_number > 0 AND edit_revision > 0"),)
 
 
+class InstructionAppointment(Base):
+    __tablename__ = 'instruction_appointments'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    training_version_id: Mapped[int] = mapped_column(ForeignKey('training_versions.id'), index=True)
+    starts_at: Mapped[str] = mapped_column(String(40), index=True)
+    duration_minutes: Mapped[int]
+    location: Mapped[str] = mapped_column(String(300))
+    creator_account_id: Mapped[int | None] = mapped_column(ForeignKey('user_accounts.id', ondelete='SET NULL'))
+    creator_name: Mapped[str] = mapped_column(String(201))
+    created_at: Mapped[str] = mapped_column(String(40), default=utc_now)
+    status: Mapped[str] = mapped_column(String(20), default='scheduled')
+    edit_revision: Mapped[int] = mapped_column(default=1)
+    checklist_source: Mapped[str] = mapped_column(Text)
+    checklist_sha256: Mapped[str] = mapped_column(String(64))
+    checked_json: Mapped[str] = mapped_column(Text, default='[]')
+    notes: Mapped[str] = mapped_column(String(4000), default='')
+    completed_at: Mapped[str | None] = mapped_column(String(40))
+    conducted_by_account_id: Mapped[int | None] = mapped_column(ForeignKey('user_accounts.id', ondelete='SET NULL'))
+    __table_args__ = (CheckConstraint("status IN ('scheduled','completed','cancelled')"),
+                     CheckConstraint('duration_minutes BETWEEN 1 AND 1440 AND edit_revision > 0'),)
+
+
+class InstructionBooking(Base):
+    __tablename__ = 'instruction_bookings'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    appointment_id: Mapped[int] = mapped_column(ForeignKey('instruction_appointments.id'), index=True)
+    person_id: Mapped[int] = mapped_column(ForeignKey('people.id'), index=True)
+    attempt_id: Mapped[int | None] = mapped_column(ForeignKey('training_attempts.id'))
+    certificate_id: Mapped[int | None] = mapped_column(ForeignKey('certificates.id'))
+    booked_at: Mapped[str] = mapped_column(String(40), default=utc_now)
+    attendance: Mapped[str] = mapped_column(String(20), default='pending')
+    protocol_id: Mapped[int | None] = mapped_column(ForeignKey('training_practices.id'))
+    __table_args__ = (UniqueConstraint('appointment_id', 'person_id'),
+                     CheckConstraint("attendance IN ('pending','present','absent')"),
+                     CheckConstraint('(attempt_id IS NOT NULL AND certificate_id IS NULL) OR '
+                                     '(attempt_id IS NULL AND certificate_id IS NOT NULL)'),)
+
+
 class TrainingDocument(Base):
     __tablename__ = "training_documents"
     id: Mapped[int] = mapped_column(primary_key=True)

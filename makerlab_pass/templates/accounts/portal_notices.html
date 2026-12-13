@@ -7,6 +7,8 @@
 {% if team_notices %}<div class="portal-chat-notice" data-portal-chat-notice data-portal-chat-scope="team" {{ 'hidden' if not chat_unread_team }}><p>{{ _('You have unread messages in the team inbox.') }}</p><a class="button quiet" data-chat-scope="team" href="{{ url_for('accounts.chat_inbox', scope='team') }}">{{ _('Team inbox') }}<span data-chat-unread data-count="{{ chat_unread_team }}"> ({{ chat_unread_team }})</span></a></div>{% endif %}
 <p class="hint" data-portal-chat-empty data-portal-chat-team="{{ 'yes' if team_notices else 'no' }}" {{ 'hidden' if chat_unread_own or (team_notices and chat_unread_team) }}>{{ _('No unread chat messages.') }}</p>
 </div>{% endif %}
-<details class="upcoming-instruction-hint" id="instruction-invitations"><summary>{{ _('Personal instruction appointments (coming soon)') }}</summary><p class="hint">{{ _('Invitations and reminders for upcoming personal instructions will appear here in a future version.') }}</p></details>
+<details class="upcoming-instruction-hint training-section" id="instruction-invitations"><summary>{{ _('Personal instruction appointments') }} ({{ appointments|length }})</summary>
+<p><a class="button quiet" href="{{ url_for('accounts.instruction_appointments') }}">{{ _('All appointments') }}</a>{% if can('appointments.manage') %} <a class="button" href="{{ url_for('accounts.instruction_appointment_new') }}">{{ _('Create appointment') }}</a>{% endif %}</p>
+{% include 'training/appointment_cards.html' %}</details>
 </section>
 {% endif %}

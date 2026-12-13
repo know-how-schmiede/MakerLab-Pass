@@ -2,7 +2,64 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.11 · **Stand:** 12. Dezember 2026 · **Status:** Gefilterter Modulzugang und bisherige Einweisungsabläufe lokal geprüft; reale 0.6.11-Abnahme offen; frühere Abnahmen erhalten
+**Version:** 0.6.12 · **Stand:** 13. Dezember 2026 · **Status:** Gefilterter Modulzugang und bisherige Einweisungsabläufe lokal geprüft; reale 0.6.12-Abnahme offen; frühere Abnahmen erhalten
+
+## Persönliche Einweisungstermine ab 0.6.12
+
+Auf der **Übersicht → Hinweise → Termine für persönliche Einweisungen** zeigt ein eigener, zunächst geschlossener Bereich die Termine. Der Direktlink auf diesen Bereich öffnet ihn. **Alle Termine** führt zur eigenen Terminseite; berechtigte Mitarbeiter finden sie zusätzlich unter **Verwaltung → Einweisungstermine**. Dort stehen offene Termine zuerst, danach abgeschlossene und abgesagte Termine, mit 30 Terminen je Seite. Unter jedem Termin erscheinen die Zahl der gebuchten Plätze und für berechtigte Mitarbeiter die Teilnehmer. Teilnehmer selbst sehen die Platzzahl und ihre eigene Buchung, keine fremden Teilnehmerlisten.
+
+![Terminverwaltung mit gebuchten Plätzen und Teilnehmern, synthetischer Desktoptest](screenshots/appointments-verwaltung-desktop.png)
+
+[Mobile Terminverwaltung](screenshots/appointments-verwaltung-mobil.png) · [Buchung auf der Übersicht, Desktop](screenshots/appointments-buchung-desktop.png) · [Mobile Buchungsübersicht](screenshots/appointments-buchung-mobil.png).
+
+### Termine erstellen und verwalten
+
+Unter **Einstellungen → Berechtigungen** gibt es die neuen getrennten Rechte **Termine für persönliche Einweisungen erstellen, bearbeiten und absagen** (`appointments.manage`) und **Teilnehmer von Einweisungsterminen anzeigen** (`appointments.view`). Das zweite setzt das Kontoleserecht für Teilnehmer voraus. In einer frischen Matrix sind Mitarbeiter, Admins und System-Admins vorbelegt. In bereits gespeicherten Matrizen bleiben neue Rechte für andere Rollen zunächst ausgeschaltet und müssen ausdrücklich erteilt werden. System-Admins behalten ihre feste Freigabe. Die Durchführung erfordert zusätzlich das vorhandene Recht **Praxisbestätigung** (`training.confirm_practice`) und Zugriff auf alle angemeldeten Konten. Rechte wirken auch bei direkten Aufrufen und bestehenden Sitzungen.
+
+Mit **Termin erstellen** eine veröffentlichte persönliche Einweisungsfassung mit Checkliste auswählen und Datum, Startuhrzeit, Dauer in Minuten (1–1440) und Raum/Örtlichkeit eingeben. Die Zeiten gelten in **Europe/Berlin** und werden intern in UTC gespeichert. Nicht existierende oder doppeldeutige Uhrzeiten beim Zeitwechsel werden abgewiesen. Der Erstellername wird aus dem angemeldeten Konto übernommen und angezeigt; eine fremde Identität kann nicht im Formular angegeben werden. Der tatsächliche durchführende Mitarbeiter wird beim Abschluss zusätzlich am Protokoll erfasst.
+
+![Termin mit frei gewähltem Datum, Uhrzeit, Dauer und Örtlichkeit erstellen](screenshots/appointments-erstellen-desktop.png)
+
+[Mobile Erstellung](screenshots/appointments-erstellen-mobil.png).
+
+Ein Termin bindet genau eine Fassung, Sprache und unveränderliche Checkliste. Unterschiedliche Checklisten werden dadurch nicht gemeinsam bestätigt. Vor Beginn lassen sich Zeit, Dauer und Ort ändern; vorhandene Buchungen bleiben erhalten. Teilnehmer über Änderungen im vorhandenen Chat informieren: Diese Version sendet keine automatischen Einladungs- oder Änderungsmails. **Termin absagen** verlangt eine ausdrückliche Checkbox; Termin und Buchungen bleiben als abgesagte Historie erhalten und erzeugen keine Einweisungsbestätigung. Abgeschlossene Termine sind unveränderlich. Eine Platzobergrenze oder Warteliste gehört nicht zu diesem Schritt; angezeigt wird die tatsächliche Zahl der Buchungen.
+
+### Termin buchen
+
+Mit **Termin buchen** können aktive eingerichtete Nutzer einen zukünftigen offenen Termin buchen, wenn ihre persönliche Einweisung für genau diese Fassung noch offen und ihr Online-Teil abgeschlossen ist. Alternativ ist ein anerkanntes externes Zertifikat dieser Fassung mit noch offener Praxis möglich. Bei fehlender Voraussetzung erscheint ein Hinweis. Pausierte Zuweisungen, archivierte Fassungen/Module, ausstehende Praxisbestätigungen und erledigte persönliche Einweisungen erlauben keine neue Buchung für denselben Durchlauf. Eine Buchung startet keine neue Online-Teilnahme und erstellt keinen Nachweis.
+
+**Buchung stornieren** ist bis zum Beginn möglich. Eine Person hat höchstens eine laufende Buchung desselben Moduls und kann keine zeitlich überlappenden Termine buchen. Bereits vollständig vergangene Termine blockieren eine neue zukünftige Buchung nicht. Abgesagte und abgeschlossene eigene Termine bleiben in der Übersicht sichtbar; nicht erschienene Personen können einen neuen passenden Termin buchen.
+
+### Gemeinsame Checkliste und Anwesenheit
+
+In den **Termindetails** werden die sichtbaren Teilnehmer unter **Teilnehmer und gemeinsame Checkliste** angezeigt. Die Durchführung wird ab der Startzeit angeboten. Der Ablauf ist bewusst in dieser Reihenfolge aufgebaut:
+
+1. Nur die tatsächlich **Anwesenden auswählen**. Anfangs ist niemand vorausgewählt. Nicht mehr zur Bestätigung bereite Konten werden gekennzeichnet und können nicht ausgewählt werden.
+2. Die gemeinsame Checkliste **einmal für die ganze anwesende Gruppe** abhaken. Gemeinsame optionale Notizen gelten für deren individuelle Protokolle.
+3. Bei Unterbrechung **Gruppenentwurf speichern**; dabei entsteht noch keine Einweisungsbestätigung. Bei unvollständiger Abschlussabgabe bleiben gültige Eingaben sichtbar, ohne sie vorzeitig zu speichern.
+4. Die ausdrückliche Abschlusscheckbox setzen und **Gruppe für Anwesende bestätigen**. Alle ausgewählten Teilnehmer und ihre Voraussetzungen werden vor der ersten Änderung nochmals gemeinsam geprüft. Bei Konflikten neu laden und die Anwesenheit prüfen.
+
+![Gespeicherte Anwesenheitsauswahl und einmalige gemeinsame Checkliste](screenshots/appointments-anwesenheit-desktop.png)
+
+[Mobile Anwesenheitsauswahl](screenshots/appointments-anwesenheit-mobil.png) · [Abgeschlossene Gruppe, Desktop](screenshots/appointments-gruppe-bestaetigt-desktop.png) · [Abgeschlossene Gruppe, mobil](screenshots/appointments-gruppe-bestaetigt-mobil.png) · [Englische Desktopansicht](screenshots/appointments-group-en-desktop.png) · [Englische Mobilansicht](screenshots/appointments-group-en-mobil.png).
+
+Der Gruppenabschluss erzeugt beziehungsweise vervollständigt atomar die individuellen Mitarbeiterprotokolle **ausschließlich für die ausgewählten Anwesenden**. Die Mitarbeiterbestätigung ist noch kein vollständiger Nachweis: Jede anwesende Person bestätigt weiterhin separat ihre eigene Teilnahme mit ihrem vollständigen Namen. Die Übersicht und die Termindetails führen direkt zu diesem bestehenden Protokoll. Die Mitarbeiteransicht zeigt die noch ausstehende oder bereits erfolgte Teilnehmerbestätigung.
+
+![Anwesender Teilnehmer mit direktem Bestätigungsweg](screenshots/appointments-teilnehmer-desktop.png)
+
+[Mobile Teilnehmeransicht](screenshots/appointments-teilnehmer-mobil.png).
+
+Nicht ausgewählte Personen erhalten **Nicht erschienen**, kein neues Mitarbeiterprotokoll, keine Bestätigungsaufgabe und keinen Abschlussnachweis. Ihre persönliche Einweisung bleibt offen. Eine Buchung allein reicht niemals als Anwesenheitsnachweis. Normale Mitarbeiter dürfen ihre eigene Einweisung auch über den Gruppenweg nicht bestätigen; die bestehende ausdrücklich erlaubte System-Admin-Selbsttestausnahme bleibt gekennzeichnet erhalten. Geschützte Konten und Kontolesebereiche gelten ebenfalls. Hiwis mit erteiltem Terminleserecht sehen im zulässigen Bereich nur E-Mail-Adressen und Status, keine fremden Namen oder Gruppennotizen; sie können keine Praxis bestätigen.
+
+![Nicht erschienene Person ohne Bestätigungslink](screenshots/appointments-nicht-erschienen-desktop.png)
+
+[Mobile Ansicht für nicht erschienene Teilnehmer](screenshots/appointments-nicht-erschienen-mobil.png).
+
+### Prüfplan 0.6.12
+
+21 neue automatisierte Fachprüfungen decken Anlegen/Ändern/Absagen, Online- und Zertifikatsbuchungen, aktive Konten/Zuweisungen, Fassung/Archivierung, Doppel- und Überschneidungsbuchungen, veraltete Formulare, CSRF, HTML-Escaping, fehlende/revidierte Einzelprotokolle, Rechteentzug, Hiwi-/System-Admin-Grenzen, fehlende Anwesenheit, Entwürfe, vollständige Gruppenkriterien und Eingabeerhalt ab. Gleichzeitige Buchung/Bestätigung darf nur einmal erfolgreich sein; Auditfehler müssen die ganze Gruppe zurückrollen. Zusätzlich befüllte Migration 0024 → 0025 mit Wiederholung und portablen Export/Import einschließlich Buchungen und Gruppenprotokollen prüfen. Der isolierte Browserlauf unter tools/preview_appointments.py und tools/capture-appointments.mjs prüft echte Erstellung/Bearbeitung/Buchung, eingeklappten Bereich samt Direktlink, Mitarbeiterlisten, Gruppenentwurf, Abschluss, tatsächliche Teilnehmerbestätigung und den ausgeschlossenen No-Show auf Deutsch/Englisch bei 1440/390 px. Die Aufnahmen zeigen ausschließlich synthetische Daten; englische Checklisteninhalte sind unveränderte Testinhalte.
+
+Schema **0025** über das reguläre Backendupdate migrieren, vorher Sicherung erstellen. Keine neue Bibliothek oder Desktop-App erforderlich. Lokale Tests ersetzen keine reale Serverübernahme oder fachliche Nutzerabnahme. Diese bleiben offen; es wurde keine echte Installation verändert. Die Versionsanzeige stammt weiterhin zentral aus version.py und wurde in den Browser-Seitentiteln mit 0.6.12 geprüft.
 
 ## Modulzugang: nur unbearbeitete Module ab 0.6.11
 

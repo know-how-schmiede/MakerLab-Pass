@@ -162,3 +162,15 @@ footer .footer-content{align-items:flex-start;flex-wrap:wrap;gap:20px}
 @media(max-width:520px){.compact-filter-grid{grid-template-columns:1fr}.filter-search-bar .filter-search{flex-basis:100%}.filter-search-bar .filter-actions{width:100%}.filter-search-bar .button{flex:1}.compact-filter-card{padding:16px}}
 .account-table thead th:nth-child(n),.record-main-row th,.record-main-row td{min-width:0}.portal-chat-notice+.portal-chat-notice{margin-top:12px}
 .limited-account-list li{flex-wrap:wrap}.limited-account-list strong{overflow-wrap:anywhere;min-width:0}
+/* Personal instruction appointments: compact cards and explicit group attendance. */
+.appointment-heading {display:flex;justify-content:space-between;align-items:start;gap:1rem;flex-wrap:wrap}
+.appointment-heading h2 {margin:.4rem 0}
+.appointment-heading p {margin:.25rem 0}
+.appointment-card {margin-top:1rem;overflow-wrap:anywhere}
+.appointment-card .appointment-booking {display:inline-block;margin:0 .5rem .5rem 0}
+.appointment-roster {margin:.5rem 0 1rem;padding-left:1.3rem}
+.appointment-fields {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.appointment-participant {padding:.6rem 0;border-bottom:1px solid var(--line,#d6dbd5)}
+.appointment-participant .check {margin:0}
+.appointment-participant p {margin:.3rem 0}
+@media(max-width:640px){.appointment-fields {grid-template-columns:1fr}.appointment-heading {display:block}}

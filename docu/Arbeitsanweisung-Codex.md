@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.6.11 · **Stand:** 12. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.6.12 · **Stand:** 13. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
+
+## Auftrag 0.6.12: buchbare persönliche Gruppeneinweisungen
+
+Nutzer beauftragt eine Terminverwaltungsseite, eigene aufklappbare Übersicht, konfigurierbare Erstellungs-/Verwaltungsrechte, freies Datum/Startzeit/Dauer/Ort und Erstellername, persönliche Buchung sowie gebuchte Plätze und Teilnehmerlisten für Mitarbeiter. Gemeinsame Checkliste mit ausdrücklicher Anwesenheitsauswahl: nur tatsächlich Anwesende erhalten ein Mitarbeiterprotokoll; Nicht-Erschienene erhalten keine Bestätigung. Bestehende eigene Teilnehmerbestätigung und Kontodatenschutz bleiben erhalten.
+
+Umsetzung: Verwaltung → Einweisungstermine und Übersichtsbereich; feste Fassung/Sprache/Checkliste je Termin; neue Matrixrechte appointments.manage und appointments.view mit Kontoleserechtsabhängigkeit. Neue Rechte in gespeicherten Matrizen zunächst aus. Durchführung zusätzlich mit training.confirm_practice, allen erforderlichen Kontoleserechten und bestehender Selbsttestgrenze. Buchung nach Onlinebereitschaft beziehungsweise anerkanntem externen Zertifikat; keine automatische Zuweisung. Berlin-Zeit/UTC-Speicherung, Doppel-/Zeitkonflikte, Entwürfe, Gruppenabschluss atomar, CSRF/Revision/Protokollsnapshot und Audit. Bei unvollständigem Abschluss Eingaben erhalten. Keine ungefragte Kapazitätsgrenze oder automatische Mail einführen. [Bedienung, Bilder und Prüfplan](Einweisungen.md#persönliche-einweisungstermine-ab-0612).
+
+Version 0.6.12 und Migration 0025. 21 neue Fachprüfungen, Desktop-/Mobilbrowser mit synthetischen Konten, kompletter Regressionstest und Dokumentationsprüfung. Neue Tabellen in portable Sicherung/Rücksicherung einschließen. Keine echte Installation ändern; reale Serverübernahme und Nutzerabnahme offen. Vorgemerkte Kontosperrgründe bleiben separat.
 
 ## Auftrag 0.6.11: Modulzugang auf unbearbeitete Module begrenzen
 
@@ -470,7 +478,7 @@ Neue Nutzerentscheidung: Bestehende PDF-Einweisungen einmal hochladen und Seite 
 
 Lokal umgesetzt: PDF-Import bis 20 MiB/150 Seiten, Hoch-/Querformat, Seitenfortschritt mit Vor-/Zurück und Zoom, abschließende profilbezogene Namensprüfung, leeres Namensfeld, Zeitpunkt/Version/Name in der Teilnahme. Online-Teil bearbeitet ist von persönlicher Einweisung offen getrennt; keine vorzeitige vollständige Freigabe. Bestehende Quiz-/Praxis-/Matrixrechte verwenden, keine neue feste Rollenprüfung einführen. Bereits veröffentlichte Inhalte und Nachweise bleiben unverändert; alte Lesebestätigungen erhalten keinen erfundenen Namen. Neue Veröffentlichungen benötigen eine PDF.
 
-Schema 0006 ergänzt PDF-Quelle/Seitenbindung und Namensbestätigung. PDFium läuft in einem begrenzten separaten Prozess; währenddessen keine SQLite-Schreibsperre halten. Nach dem Rendern Sitzung, Matrixrecht und Entwurfsrevision erneut prüfen. Original und PNG-Seiten mit der Datenbank sichern. 93 Pythonprüfungen, 24 Betriebs-/Kiosktests und vollständiger Browserablauf mit 20 neuen Bedienungsbildern lokal geprüft. Bedienungsbilder bleiben außerhalb des Design-Guides. Update und Nutzerabnahme mit eigenen PDFs offen; keine neue Kopier-/Installationsfreigabe daraus ableiten.
+Schema 0006 ergänzt PDF-Quelle/Seitenbindung und Namensbestätigung. PDFium läuft in einem begrenzten separaten Prozess; währenddessen keine SQLite-Schreibsperre halten. Nach dem Rendern Sitzung, Matrixrecht und Entwurfsrevision erneut prüfen. Original und PNG-Seiten mit der Datenbank sichern. 93 Pythonprüfungen, 24 Betriebs-/Kiosktests und vollständiger Browserablauf mit 21 neuen Bedienungsbildern lokal geprüft. Bedienungsbilder bleiben außerhalb des Design-Guides. Update und Nutzerabnahme mit eigenen PDFs offen; keine neue Kopier-/Installationsfreigabe daraus ableiten.
 
 ### Aktueller Einweisungsstand 0.3.0
 

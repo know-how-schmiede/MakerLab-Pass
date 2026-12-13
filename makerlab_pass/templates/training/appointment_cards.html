@@ -1,0 +1,12 @@
+<div class="appointment-list">
+{% for row in appointments %}{% set appointment = row.appointment %}
+<article class="form-card appointment-card" data-appointment="{{ appointment.id }}">
+  <div class="appointment-heading"><div><span class="tag">{{ _(appointment.status|capitalize) }}</span><h2><a href="{{ url_for('accounts.instruction_appointment_detail', appointment_id=appointment.id) }}">{{ row.course.title }}</a></h2><p>{{ row.course.language_code|upper }} · V{{ row.course.version_number }}</p></div><strong>{{ row.date }} · {{ row.time }}</strong></div>
+  <p>{{ appointment.duration_minutes }} {{ _('minutes') }} · {{ appointment.location }}{% if row.creator %} · {{ _('Created by') }} {{ row.creator }}{% endif %}</p>
+  <p><strong>{{ _('%(count)s booked places', count=row.count) }}</strong>{% if row.own %} · <strong>{{ _('You are booked') }}</strong>{% if appointment.status == 'completed' %} · {{ _('Present') if row.own.attendance == 'present' else _('Did not attend — instruction remains open') }}{% endif %}{% endif %}</p>
+  {% if row.participants %}<ul class="appointment-roster">{% for participant in row.participants %}<li>{{ participant.label }}{% if appointment.status == 'completed' %} · {{ _('Present') if participant.booking.attendance == 'present' else _('Absent') }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+  {% include 'training/appointment_booking.html' %}
+  <a class="button quiet" href="{{ url_for('accounts.instruction_appointment_detail', appointment_id=appointment.id) }}">{{ _('Appointment details') }}</a>
+</article>
+{% else %}<p class="hint">{{ _('No appointments available.') }}</p>{% endfor %}
+</div>

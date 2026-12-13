@@ -2,13 +2,19 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.11 · **Stand:** 12. Dezember 2026
+**Version:** 0.6.12 · **Stand:** 13. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Sie unterscheidet den Produktionsbetrieb mit HTTPS vom privaten Homeoffice-Testbetrieb mit HTTP. Für die Produktion gilt die Reihenfolge: **Zertifikat beantragen → HTTPS-Reverse-Proxy einrichten → MakerLab Pass mit der endgültigen HTTPS-Adresse installieren → Zugriff und Anmeldung prüfen.** Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Ab **0.6.0** kann der NFC-Test mit der [Desktop-App für Windows und Linux](Desktop-Terminal.md) erfolgen, seit 0.6.1 auch mit eigenem Zorin-Paket. Reader direkt am App-PC anschließen, Server und bestehenden Stations-Anzeigeschlüssel im GUI einstellen. Für die **Einweisungsanzeige 0.6.2 zuerst den Server regulär auf den bereitgestellten 0.6.2-Stand und dann die Desktop-App aktualisieren**; Schema bleibt 0019, keine neue Migration oder Serverbibliothek. Desktop-Abhängigkeiten ausschließlich im App-Paket beziehungsweise eigener Desktop-Umgebung verwenden, nicht in der Server-Umgebung installieren. Der vorhandene Terminal-LXC muss nicht erneut eingerichtet werden.
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Einweisungstermine 0.6.12 und Schema 0025
+
+Reguläres Backendupdate mit vorheriger Sicherung und Migration **0024 → 0025**. Neue Tabellen instruction_appointments und instruction_bookings speichern versionierte Termine, unveränderliche Checklistenquelle, Buchungen, Anwesenheit und Verweise auf individuelle Protokolle. Bestehende Einweisungen und Nachweise bleiben erhalten. Keine neue Bibliothek, Dienstkonfiguration oder Desktop-App erforderlich. Portable Sicherungen enthalten die neuen Tabellen; für einen Import müssen Quelle und Ziel dasselbe Schema haben. Alte Sicherungen gegebenenfalls zuerst in einer passenden isolierten Version wiederherstellen und regulär migrieren.
+
+**Verwaltung → Einweisungstermine** und der aufklappbare Übersichtsbereich bieten Planung, Buchung und gemeinsame Durchführung mit expliziter Anwesenheitsauswahl. Neue Rechte **appointments.manage** und **appointments.view** in bestehenden Matrizen ausdrücklich erteilen; Durchführung zusätzlich mit dem vorhandenen Praxisrecht und Kontoleserechten. Nicht erschienene Personen erhalten keine Bestätigungsaufgabe. [Bedienung, Bilder und Prüfplan](Einweisungen.md#persönliche-einweisungstermine-ab-0612). Keine echte Installation verändert; reale Übernahme/Abnahme offen.
 
 ## Update 0.6.11: gefilterte Modulauswahl
 

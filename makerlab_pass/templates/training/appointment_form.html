@@ -1,0 +1,21 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ _('Edit appointment') if appointment else _('Create appointment') }}{% endblock %}
+{% block content %}
+<div class="account-heading"><p class="eyebrow">{{ _('Instruction appointments') }}</p><h1>{{ _('Edit appointment') if appointment else _('Create appointment') }}</h1></div>
+<p><a href="{{ url_for('accounts.instruction_appointment_detail', appointment_id=appointment.id) if appointment else url_for('accounts.instruction_appointments') }}">{{ _('Back') }}</a></p>
+<section class="form-card">
+{% if appointment or courses %}<form method="post" class="appointment-editor">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+{% if appointment %}<input type="hidden" name="revision" value="{{ appointment.edit_revision }}"><p><strong>{{ row.course.title }} · {{ row.course.language_code|upper }} · V{{ row.course.version_number }}</strong></p><p class="hint">{{ _('Changing the time or location retains existing bookings. Inform participants of changes through the existing chat.') }}</p>
+{% else %}<label>{{ _('Training version') }}<select name="course_id" required>{% for course in courses %}<option value="{{ course.id }}" {{ 'selected' if request.form.get('course_id') == course.id|string }}>{{ course.title }} · {{ course.language_code|upper }} · V{{ course.version_number }}</option>{% endfor %}</select></label>{% endif %}
+<div class="appointment-fields">
+<label>{{ _('Date') }}<input type="date" name="date" value="{{ request.form.get('date', appointment.starts_at|appointment_local_date if appointment else '') }}" required></label>
+<label>{{ _('Start time (Europe/Berlin)') }}<input type="time" name="time" value="{{ request.form.get('time', appointment.starts_at|appointment_local_time if appointment else '') }}" required></label>
+<label>{{ _('Duration in minutes') }}<input type="number" name="duration_minutes" min="1" max="1440" value="{{ request.form.get('duration_minutes', appointment.duration_minutes if appointment else '60') }}" required></label>
+</div>
+<label>{{ _('Room / location') }}<input name="location" maxlength="300" value="{{ request.form.get('location', appointment.location if appointment else '') }}" required></label>
+<p class="hint">{{ _('The creator name is taken from your signed-in account. Each appointment uses one fixed version, language and checklist. There is no seat limit.') }}</p>
+<button class="button">{{ _('Save appointment') }}</button>
+</form>{% else %}<p>{{ _('Publish a personal instruction version with a checklist before creating an appointment.') }}</p>{% endif %}
+</section>
+{% endblock %}

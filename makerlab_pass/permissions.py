@@ -77,6 +77,8 @@ PERMISSIONS = (
     Permission("training.own", "Complete assigned training and view own records", fixed="all"),
     Permission("training.assign", "Assign / unlock training for participants", STAFF, requires=("accounts.read_participants",)),
     Permission("training.confirm_practice", "Confirm practical training", STAFF, requires=("accounts.read_participants",)),
+    Permission("appointments.manage", "Create, edit and cancel personal instruction appointments", STAFF),
+    Permission("appointments.view", "View appointment participants", STAFF, requires=("accounts.read_participants",)),
     Permission("training.self_practice_test", "Test own personal instruction as system admin", fixed="system"),
     Permission("training.confirm_staff", "Confirm training completion as team", STAFF, requires=("accounts.read_participants",)),
     Permission("training.record_in_person", "Record completed in-person training", STAFF, requires=("accounts.read_participants",)),

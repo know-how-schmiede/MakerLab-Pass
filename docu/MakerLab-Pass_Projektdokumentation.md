@@ -2,9 +2,15 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.6.11 · **Stand** 12. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.6.12 · **Stand** 13. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Einweisungstermine 0.6.12 und Schema 0025
+
+Reguläres Backendupdate mit vorheriger Sicherung und Migration **0024 → 0025**. Neue Tabellen instruction_appointments und instruction_bookings speichern versionierte Termine, unveränderliche Checklistenquelle, Buchungen, Anwesenheit und Verweise auf individuelle Protokolle. Bestehende Einweisungen und Nachweise bleiben erhalten. Keine neue Bibliothek, Dienstkonfiguration oder Desktop-App erforderlich. Portable Sicherungen enthalten die neuen Tabellen; für einen Import müssen Quelle und Ziel dasselbe Schema haben. Alte Sicherungen gegebenenfalls zuerst in einer passenden isolierten Version wiederherstellen und regulär migrieren.
+
+**Verwaltung → Einweisungstermine** und der aufklappbare Übersichtsbereich bieten Planung, Buchung und gemeinsame Durchführung mit expliziter Anwesenheitsauswahl. Neue Rechte **appointments.manage** und **appointments.view** in bestehenden Matrizen ausdrücklich erteilen; Durchführung zusätzlich mit dem vorhandenen Praxisrecht und Kontoleserechten. Nicht erschienene Personen erhalten keine Bestätigungsaufgabe. [Bedienung, Bilder und Prüfplan](Einweisungen.md#persönliche-einweisungstermine-ab-0612). Keine echte Installation verändert; reale Übernahme/Abnahme offen.
 
 ## Erweiterung 0.6.11: unbearbeitete Module im Modulzugang
 

@@ -1,0 +1,29 @@
+{% extends 'accounts/base.html' %}
+{% set appointment = row.appointment %}
+{% block title %}{{ _('Appointment details') }}{% endblock %}
+{% block content %}
+<div class="account-heading"><p class="eyebrow">{{ _('Personal instruction') }}</p><h1>{{ row.course.title }}</h1><p>{{ row.course.language_code|upper }} · V{{ row.course.version_number }} · {{ _(appointment.status|capitalize) }}</p></div>
+<p><a class="button quiet" href="{{ url_for('accounts.instruction_appointments') }}">{{ _('All appointments') }}</a></p>
+<section class="form-card"><h2>{{ row.date }} · {{ row.time }}</h2><p>{{ appointment.duration_minutes }} {{ _('minutes') }} · {{ _('Until') }} {{ row.end }} · Europe/Berlin</p><p><strong>{{ appointment.location }}</strong></p>{% if row.creator %}<p>{{ _('Created by') }} {{ row.creator }}</p>{% endif %}<p><strong>{{ _('%(count)s booked places', count=row.count) }}</strong>{% if row.own %} · {{ _('You are booked') }}{% endif %}</p>
+{% include 'training/appointment_booking.html' %}
+{% if row.own and appointment.status == 'cancelled' %}<p class="hint">{{ _('This appointment was cancelled. Your personal instruction remains open; you can book another appointment.') }}</p>{% endif %}
+{% if row.own and appointment.status == 'completed' %}{% if row.own.attendance == 'present' %}<p>{{ _('You attended. Confirm your personal instruction in your own protocol.') }}</p>{% if own_protocol_url %}<a class="button" href="{{ own_protocol_url }}#personal-instruction">{{ _('Confirm participation') }}</a>{% endif %}{% else %}<p>{{ _('Did not attend — instruction remains open') }}</p>{% endif %}{% endif %}
+{% if can('appointments.manage') and appointment.status == 'scheduled' %}
+{% if row.bookable %}<p><a class="button quiet" href="{{ url_for('accounts.instruction_appointment_edit', appointment_id=appointment.id) }}">{{ _('Edit appointment') }}</a></p>{% endif %}
+<details class="training-details"><summary>{{ _('Cancel appointment') }}</summary><form method="post" action="{{ url_for('accounts.instruction_appointment_cancel', appointment_id=appointment.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="revision" value="{{ appointment.edit_revision }}"><label class="check"><input type="checkbox" name="confirmed" value="yes" required>{{ _('Cancel this appointment for all booked participants.') }}</label><button class="quiet">{{ _('Cancel appointment') }}</button></form></details>
+{% endif %}</section>
+{% if can('appointments.view') %}<section class="form-card"><h2>{{ _('Participants and group checklist') }}</h2>
+<p>{{ _('First mark only the people who are actually present. Then check the shared checklist once for this group. Unselected people receive no confirmation.') }}</p>
+{% if not can_conduct and appointment.status == 'scheduled' %}<p class="hint">{{ _('Group instruction is available from the start time with practical-confirmation permission and access to every booked account. Normal staff cannot confirm their own instruction.') }}</p>{% endif %}
+<form method="post" action="{{ url_for('accounts.instruction_appointment_conduct', appointment_id=appointment.id) }}" data-group-instruction>
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="revision" value="{{ appointment.edit_revision }}"><input type="hidden" name="roster_snapshot" value="{{ snapshot }}">
+<fieldset><legend>{{ _('Attendance — select those present') }}</legend>
+{% for participant in row.participants %}<div class="appointment-participant"><label class="check"><input type="checkbox" name="present" value="{{ participant.booking.id }}" {{ 'checked' if participant.selected }} {{ 'disabled' if not can_conduct or not participant.ready }}><span><strong>{{ participant.label }}</strong>{% if participant.self_test %} · {{ _('Self-test') }}{% endif %}</span></label>{% if appointment.status == 'completed' %}<p class="hint">{{ _('Absent') if participant.booking.attendance == 'absent' else _('Participation confirmed') if participant.protocol and participant.protocol.participant_confirmed_at else _('Waiting for participant confirmation') }}</p>{% elif not participant.ready %}<p class="hint">{{ _('Not ready for confirmation — check account and instruction status.') }}</p>{% endif %}</div>
+{% else %}<p class="hint">{{ _('No visible participants.') }}</p>{% endfor %}
+</fieldset>
+{% if can_view_group %}{% set readonly = not can_conduct %}{% include 'training/checklist_items.html' %}
+<label>{{ _('Notes for the participant (optional)') }}<textarea name="notes" maxlength="4000" {{ 'readonly' if readonly }}>{{ view.notes }}</textarea></label>
+{% if can_conduct %}<p class="hint">{{ _('Drafts do not confirm an instruction. After group confirmation, each person present must still confirm their own participation with their full name.') }}</p><button class="quiet" name="action" value="save">{{ _('Save group draft') }}</button>
+<label class="check"><input type="checkbox" name="confirmed" value="yes">{{ _('I confirm that every checkpoint was completed with all selected people present.') }}</label><button class="button" name="action" value="confirm">{{ _('Confirm group for those present') }}</button>{% endif %}
+{% endif %}</form></section>{% endif %}
+{% endblock %}

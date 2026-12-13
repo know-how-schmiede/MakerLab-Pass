@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.11 · **Stand:** 12. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.6.12 · **Stand:** 13. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Einweisungstermine ab 0.6.12
+
+Auf der Übersicht eigenen nativen, zunächst geschlossenen Terminbereich anbieten; Direktlinks öffnen ihn. Terminkarten zeigen Fassung/Sprache, Datum und Uhrzeit, Dauer, Ort, Ersteller und gebuchte Plätze. Berechtigte Mitarbeiter sehen Teilnehmer direkt unter dem Termin; persönliche Ansichten zeigen nur eigene Buchung und Gesamtzahl. Datum/Start/Dauer im Formular bei großer Breite nebeneinander, mobil untereinander. Status immer als Text.
+
+Gruppendurchführung führt zuerst durch die Anwesenheitsauswahl ohne Vorauswahl, danach durch eine gemeinsame Checkliste und optionale gemeinsame Notizen. Entwurf und endgültigen Abschluss klar unterscheiden, ausdrückliche Bestätigungscheckbox vor dem Primärbutton. Nach dem Abschluss Anwesende/Abwesende und ausstehende/eigene Bestätigungen erklären. Fehlende Voraussetzungen am jeweiligen Teilnehmer kennzeichnen; gültige Eingaben bei unvollständiger Abgabe erhalten. Laufzeitbilder gehören zur [Bedienungsanleitung](Einweisungen.md#persönliche-einweisungstermine-ab-0612).
 
 ## Modulauswahl im Modulzugang ab 0.6.11
 

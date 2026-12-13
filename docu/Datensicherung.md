@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Installation](Installation-und-Updates.md) · [Betrieb](Betrieb.md) · [Datenbank](Datenbank.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.11 · **Stand:** 12. Dezember 2026 · **Status:** lokal mit zwei synthetischen Installationen geprüft; reale Übernahme und Abnahme offen
+**Version:** 0.6.12 · **Stand:** 13. Dezember 2026 · **Status:** lokal mit zwei synthetischen Installationen geprüft; reale Übernahme und Abnahme offen
 
 ## Aktuellen Stand exportieren
 

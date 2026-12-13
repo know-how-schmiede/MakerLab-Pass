@@ -489,13 +489,14 @@ def register():
 @require(active=False)
 def portal():
     from .training import training_overview
+    from .instruction_appointments import dashboard_appointments
     from .personal_instruction import personal_tasks, participant_tasks
     from .help_routes import first_steps_visible, workflows_available
     trainings = training_overview(g.account.person_id) if (
         g.account.status == "active" and account_setup_complete(g.account) and can("training.own")) else None
     return render_template("accounts/portal.html", person=g.db.get(Person, g.account.person_id),
                            mail_enabled=mail_available(), trainings=trainings, personal_tasks=personal_tasks(),
-                           personal_pending=participant_tasks(),
+                           personal_pending=participant_tasks(), appointments=dashboard_appointments(),
                            show_first_steps=first_steps_visible(), help_ready=workflows_available())
 
 
