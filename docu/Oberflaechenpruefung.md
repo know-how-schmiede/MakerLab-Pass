@@ -2,9 +2,13 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.12 · **Stand:** 13. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.6.13 · **Stand:** 13. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.6.13: Termine im persönlichen Menü
+
+Mit tools/preview_appointments.py und tools/capture-appointments.mjs ausschließlich synthetische Konten und Termine auf Loopback geprüft; SMTP deaktiviert. Deutsch-/Englischbrowser bei 1440/390 px zeigt nach tatsächlicher persönlicher Bestätigung weiterhin alle drei Termine in der neuen Tabelle, obwohl die persönlichen Hinweise erledigter Einweisungen leer sind. Tabelle entspricht dem Nachweisaufbau, zeigt keine fremden Teilnehmernamen, hat beschrifteten Scrollbereich und verhindert horizontalen Seitenüberlauf. Details markieren ausschließlich den persönlichen Menüpunkt Termine und führen zurück zur Tabelle. Browser-Seitentitel zeigt Version 0.6.13. Vier neue synthetische Bilder bei den [Bedienungsschritten](Einweisungen.md#persönliches-menü-termine-ab-0613), deutsche Desktop-/Mobilansicht visuell kontrolliert. 51 gezielte Pythonprüfungen erfolgreich; reales Backendupdate und Nutzerabnahme offen.
 
 ## Lokale Prüfung 0.6.12: persönliche Einweisungstermine
 

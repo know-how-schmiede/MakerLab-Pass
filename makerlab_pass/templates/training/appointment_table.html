@@ -1,0 +1,21 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ _('Appointments') }}{% endblock %}
+{% block content %}
+<div class="account-heading"><p class="eyebrow">{{ _('Personal') }}</p><h1>{{ _('Appointments') }}</h1><p>{{ _('All personal instruction appointments, including appointments you have not booked and instructions you have already completed.') }}</p></div>
+<p class="hint">{{ _('Times are shown in Europe/Berlin. Open the appointment details to book or cancel your place.') }}</p>
+<p class="hint training-records-hint">{{ _('Scroll sideways to see all appointment details on small screens.') }}</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="{{ _('Instruction appointments') }}">
+<table class="training-records-table appointment-table" data-appointment-table>
+<caption>{{ _('All instruction appointments') }}</caption>
+<thead><tr><th scope="col">{{ _('Training / version') }}</th><th scope="col">{{ _('Date / start') }}</th><th scope="col">{{ _('Duration / location') }}</th><th scope="col">{{ _('Booked places') }}</th><th scope="col">{{ _('Status') }}</th><th scope="col">{{ _('Action') }}</th></tr></thead>
+<tbody>{% for row in appointments %}{% set appointment = row.appointment %}<tr data-appointment="{{ appointment.id }}">
+<td><strong>{{ row.course.title }}</strong><span class="table-detail">{{ row.course.language_code|upper }} · V{{ row.course.version_number }}</span>{% if row.creator %}<span class="table-detail">{{ _('Created by') }} {{ row.creator }}</span>{% endif %}</td>
+<td>{{ row.date }}<span class="table-detail">{{ row.time }}</span></td>
+<td>{{ appointment.duration_minutes }} {{ _('minutes') }}<span class="table-detail">{{ appointment.location }}</span></td>
+<td>{{ row.count }}{% if row.own %}<span class="table-detail"><strong>{{ _('You are booked') }}</strong></span>{% endif %}</td>
+<td><span class="training-badge training-badge--{{ 'success' if appointment.status == 'completed' else 'danger' if appointment.status == 'cancelled' else 'neutral' }}">{{ _(appointment.status|capitalize) }}</span>{% if row.own and appointment.status == 'completed' %}<span class="table-detail">{{ _('Present') if row.own.attendance == 'present' else _('Did not attend — instruction remains open') }}</span>{% endif %}</td>
+<td><a class="button quiet" href="{{ url_for('accounts.instruction_appointment_detail', appointment_id=appointment.id, scope='own') }}">{{ _('Appointment details') }}<span class="sr-only"> · {{ row.course.title }} · {{ row.date }} {{ row.time }}</span></a></td>
+</tr>{% else %}<tr><td colspan="6">{{ _('No appointments available.') }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if page > 1 or more %}<nav class="help-actions" aria-label="{{ _('Pages') }}">{% if page > 1 %}<a class="button quiet" rel="prev" href="{{ url_for('accounts.personal_appointments', page=page-1) }}">{{ _('Previous') }}</a>{% endif %}<span>{{ page }}</span>{% if more %}<a class="button quiet" rel="next" href="{{ url_for('accounts.personal_appointments', page=page+1) }}">{{ _('Next') }}</a>{% endif %}</nav>{% endif %}
+{% endblock %}

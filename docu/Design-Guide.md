@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.12 · **Stand:** 13. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.6.13 · **Stand:** 13. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Persönliche Termintabelle ab 0.6.13
+
+Termine im persönlichen Menü direkt nach Meine Einweisungen platzieren, mit Kalendericon und gelber aktiver Markierung. Alle Termine in einer semantischen Tabelle wie Deine Nachweise zeigen: fett gesetzter Titel mit Fassung/Ersteller als Detailzeilen, Datum/Beginn, Dauer/Ort, gebuchte Plätze, textlicher Status mit Farbergänzung und Detailbutton. Eigene Buchung/Anwesenheit unter den passenden Zellen. Keine fremden Teilnehmerlisten in dieser persönlichen Tabelle. Auf kleinen Bildschirmen beschrifteten fokussierbaren Scrollbereich und seitlichen Scrollhinweis verwenden; lange Texte dürfen umbrechen. 30 Termine je Seite mit Zurück/Weiter. Persönliches Ziel auch in den zugehörigen Details aktiv halten und Rücklink zur Tabelle anbieten. [Laufzeitbilder bei der Bedienung](Einweisungen.md#persönliches-menü-termine-ab-0613).
 
 ## Einweisungstermine ab 0.6.12
 

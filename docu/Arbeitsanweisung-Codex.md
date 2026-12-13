@@ -2,9 +2,15 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.6.12 · **Stand:** 13. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.6.13 · **Stand:** 13. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
+
+## Auftrag 0.6.13: persönliche Terminübersicht als Tabelle
+
+Nutzer beauftragt zusätzlichen Bereich Termine im persönlichen Menü und alle Einweisungstermine als Tabelle ähnlich Deine Nachweise. Unter /appointments allen aktiven eingerichteten Konten unabhängig von Terminverwaltungsrechten dieselbe vollständige Terminmenge mit 30 Terminen je Seite anbieten. Geplante Termine aufsteigend, Historie anschließend; stabile Sortierung. Einweisung/Fassung/Ersteller, Datum/Start, Dauer/Ort, gebuchte Plätze, Status, eigene Buchung/Anwesenheit und Detailbutton. Fremde Teilnehmerlisten bleiben in der geschützten Verwaltung, Hiwi-Grenze erhalten. Persönlichen aktiven Menüeintrag und Rückweg aus Details/Buchung/Stornierung erhalten; Alle Termine im Hinweisbereich öffnet die Tabelle. Die zuvor bestätigte Ausblendung erledigter Termine ausschließlich unter Deine Hinweise bleibt bestehen.
+
+Version 0.6.13, Schema 0025 unverändert; vorhandenes persönliches training.own verwenden, keine neue Matrixfreigabe. Vier neue Regressionen, insgesamt 51 gezielte Termin-/Portal-/Navigations-/Sprachprüfungen und Deutsch-/Englischbrowser bei Desktop-/Mobilbreite erfolgreich. [Bedienung, Bilder und Prüfplan](Einweisungen.md#persönliches-menü-termine-ab-0613). Keine reale Installation verändern; Backendübernahme und Nutzerabnahme offen.
 
 ## Ergänzung 0.6.12: erledigte Einweisungstermine aus persönlichen Hinweisen ausblenden
 

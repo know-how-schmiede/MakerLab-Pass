@@ -8,7 +8,7 @@
 <p class="hint" data-portal-chat-empty data-portal-chat-team="{{ 'yes' if team_notices else 'no' }}" {{ 'hidden' if chat_unread_own or (team_notices and chat_unread_team) }}>{{ _('No unread chat messages.') }}</p>
 </div>{% endif %}
 <details class="upcoming-instruction-hint training-section" id="instruction-invitations"><summary>{{ _('Personal instruction appointments') }} ({{ appointments|length }})</summary>
-<p><a class="button quiet" href="{{ url_for('accounts.instruction_appointments') }}">{{ _('All appointments') }}</a>{% if can('appointments.manage') %} <a class="button" href="{{ url_for('accounts.instruction_appointment_new') }}">{{ _('Create appointment') }}</a>{% endif %}</p>
+<p><a class="button quiet" href="{{ url_for('accounts.personal_appointments') }}">{{ _('All appointments') }}</a>{% if can('appointments.manage') %} <a class="button" href="{{ url_for('accounts.instruction_appointment_new') }}">{{ _('Create appointment') }}</a>{% endif %}</p>
 {% include 'training/appointment_cards.html' %}</details>
 </section>
 {% endif %}

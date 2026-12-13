@@ -2,7 +2,25 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.12 · **Stand:** 13. Dezember 2026 · **Status:** Gefilterter Modulzugang und bisherige Einweisungsabläufe lokal geprüft; reale 0.6.12-Abnahme offen; frühere Abnahmen erhalten
+**Version:** 0.6.13 · **Stand:** 13. Dezember 2026 · **Status:** Gefilterter Modulzugang und bisherige Einweisungsabläufe lokal geprüft; reale 0.6.13-Abnahme offen; frühere Abnahmen erhalten
+
+## Persönliches Menü Termine ab 0.6.13
+
+Unter **Persönlich → Termine** steht allen aktiven eingerichteten Konten eine eigene Terminübersicht zur Verfügung. Sie zeigt **alle Einweisungstermine**, auch ohne eigene Buchung und nach bereits abgeschlossener Einweisung. Geplante Termine stehen mit dem frühesten Beginn zuerst; abgeschlossene und abgesagte Termine folgen als gekennzeichnete Historie. Je Seite werden 30 Termine angezeigt. Unter **Deine Hinweise** bleibt die bisherige Ausblendung erledigter persönlicher Einweisungen bestehen.
+
+![Persönliches Menü Termine mit Tabelle im Stil der Nachweise, synthetischer deutscher Desktoptest](screenshots/appointments-tabelle-de-desktop.png)
+
+[Deutsche Mobilansicht](screenshots/appointments-tabelle-de-mobil.png) · [Englische Desktopansicht](screenshots/appointments-table-en-desktop.png) · [Englische Mobilansicht](screenshots/appointments-table-en-mobil.png).
+
+Die Tabelle verwendet denselben Grundaufbau wie **Deine Nachweise**: fett gesetzte Einweisungstitel mit Sprach-/Versionsangabe und Ersteller, Datum und Beginn, Dauer und Ort, gebuchte Plätze, Terminstatus und ein Button **Termindetails**. Eigene Buchungen und bei abgeschlossenen Terminen die eigene Anwesenheit sind erkennbar. Auf kleinen Bildschirmen lässt sich die beschriftete Tabelle seitlich scrollen; ein Hinweis erklärt dies. Fremde Teilnehmernamen und E-Mail-Adressen erscheinen in dieser persönlichen Tabelle auch bei Mitarbeiterkonten nicht. Die bestehende geschützte Mitarbeiterverwaltung zeigt ihre Teilnehmerlisten weiterhin separat; die Hiwi-Grenze für fremde Namen bleibt erhalten.
+
+**Termindetails** führt zum vorhandenen Buchungs-/Stornierungsablauf. Der Menüpunkt Termine bleibt dabei aktiv und **Alle Termine** führt zurück zur persönlichen Tabelle. Auch nach Buchung oder Stornierung bleibt dieser persönliche Rückweg erhalten. Der Link Alle Termine im Hinweisbereich öffnet jetzt dieselbe Tabelle. Die Mitarbeiterverwaltung bleibt zusätzlich unter Verwaltung → Einweisungstermine erreichbar.
+
+### Prüfplan 0.6.13
+
+Vier neue Regressionen prüfen die persönliche Tabelle für alle fünf Rollen, ungebuchte/abgeschlossene/abgesagte und bereits persönlich bestätigte Termine, Schutz fremder Teilnehmerdaten, eigene Buchungskennzeichnung, 30er-Pagination mit 31 Datensätzen, Reihenfolge, leere Liste, ungültige Seitenwerte, lesende Aufrufe ohne Fachdatenänderung sowie aktive/eingerichtete Konten und persönlichen Menü-/Buchungsrückweg. Zusammen mit den bisherigen Termin-, Portal-, Navigations- und Sprachprüfungen sind **51 gezielte Pythonprüfungen erfolgreich**. Der isolierte Browserlauf prüft Deutsch/Englisch bei 1440/390 px, Tabellenanzeige nach tatsächlicher Einweisungsbestätigung, erhaltene Hinweiseausblendung, persönliche Detailnavigation, beschrifteten mobilen Scrollbereich und Version 0.6.13 im Seitentitel. Vier neue synthetische Bedienungsbilder; deutsche Desktop-/Mobilansicht visuell kontrolliert.
+
+Version **0.6.13**, Schema unverändert **0025**. Keine neue Migration, Bibliothek, Berechtigung oder Desktop-App erforderlich; das vorhandene persönliche Grundrecht training.own gilt. Normales Backendupdate mit Templates und statischen Dateien. Keine reale Installation verändert; reale Übernahme und Nutzerabnahme offen.
 
 ## Persönliche Einweisungstermine ab 0.6.12
 

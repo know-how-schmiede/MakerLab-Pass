@@ -1,5 +1,5 @@
 {% if row.bookable and (row.own or row.eligible) %}
-<form class="appointment-booking" method="post" action="{{ url_for('accounts.instruction_appointment_book', appointment_id=appointment.id) }}">
+<form class="appointment-booking" method="post" action="{{ url_for('accounts.instruction_appointment_book', appointment_id=appointment.id, scope='own' if personal_scope else none) }}">
 <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="revision" value="{{ appointment.edit_revision }}">
 <button class="{{ 'quiet' if row.own else 'button' }}" name="action" value="{{ 'unbook' if row.own else 'book' }}">{{ _('Cancel booking') if row.own else _('Book appointment') }}</button>
 </form>

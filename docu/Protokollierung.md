@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Betrieb](Betrieb.md) · [Konten](Konten-und-Anmeldung.md) · [Einweisungen](Einweisungen.md) · [Datenbank](Datenbank.md)
 
-**Version:** 0.6.12 · **Stand:** 13. Dezember 2026 · **Status:** lokal implementiert und mit synthetischen Konten geprüft; Serverübernahme offen
+**Version:** 0.6.13 · **Stand:** 13. Dezember 2026 · **Status:** lokal implementiert und mit synthetischen Konten geprüft; Serverübernahme offen
 
 ## Kompakte Anordnung ab 0.6.9
 

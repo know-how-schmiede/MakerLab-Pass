@@ -2,9 +2,13 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.12 · **Stand:** 13. Dezember 2026
+**Aktuelle Version:** 0.6.13 · **Stand:** 13. Dezember 2026
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der echte SMTP-Test bleibt auf Nutzerwunsch auf später verschoben. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
+
+## Persönliche Termintabelle 0.6.13
+
+Auf Nutzerauftrag lokal umgesetzt: Persönlich → Termine mit vollständiger tabellarischer Einweisungsterminübersicht im Stil von Deine Nachweise, eigener Buchung/Anwesenheit, allen Terminstatus und 30er-Pagination. Persönliche Detail-/Buchungsnavigation, Hiwi-/Teilnehmerdatenschutz und getrennte Mitarbeiterverwaltung erhalten. Die Hinweiseausblendung nach persönlicher Bestätigung gilt weiterhin nur auf der Übersicht. 51 gezielte Pythonprüfungen und Deutsch-/Englischbrowser auf Desktop/Mobil erfolgreich; [Bedienung und Bilder](Einweisungen.md#persönliches-menü-termine-ab-0613). Schema unverändert 0025; reale Übernahme/Abnahme offen.
 
 ## Buchbare Gruppeneinweisungen 0.6.12
 
@@ -128,6 +132,7 @@ Windows und das vom Nutzer bestätigte **Ubuntu 26.04 LTS** sind Zielplattformen
 | 0.6.5 | Lokal umgesetzt; reale Modul-/Teilnehmerabnahme offen | Markdown-Checkliste des Modulerstellers, Mitarbeiter-Dashboard und Protokoll, Sicherheitsabfrage, Teilnehmer bestätigt im Modul mit Namen, Schema 0023 | Upload-/Versionsbindung, Rechte und Selbstbestätigung, Zwischenstände, Korrekturen, parallele Abgaben und vollständiger Abschluss; Desktop-/Mobilbrowser mit synthetischen Konten, anschließend echte Datei und LXC getrennt abnehmen |
 | 0.6.6 | Lokal umgesetzt; neue Nutzerabnahme offen | Getrennte Versions-/Modularchivierung, Rohstatusübersicht, bestätigte Wiederaktivierung, Schutz vor veralteten Formularen, Schema unverändert 0023 | 64 gezielte Fachprüfungen und Desktop-/Mobilbrowser erfolgreich; Versionen, Sprachen, Pausen und Nachweise erhalten; Backendupdate und tatsächliche Versionsstatusprüfung im Nutzerbetrieb offen |
 | 0.6.12 | Lokal umgesetzt; reale Abnahme offen | Buchbare Gruppeneinweisungen, Terminrechte, Anwesenheit und gemeinsame Checkliste, Schema 0025 | Fach-/Rechte-/Parallel-/Migrations-/Rücksicherungstests und Desktop-/Mobilbrowser; danach reale Serverübernahme und fachliche Abnahme |
+| 0.6.13 | Lokal umgesetzt; reale Abnahme offen | Persönliches Menü Termine mit vollständiger tabellarischer Übersicht, eigener Buchung und Detailrückweg | 51 gezielte Fach-/Navigations-/Sprachprüfungen und Desktop-/Mobilbrowser erfolgreich; reale Übernahme/Abnahme offen |
 | 0.7.0 | Geplant; bisher unter 0.6.0 vorgesehen | Audit-Ansicht mit Filtern; vertiefte Betriebsabnahme auf Basis der frühen Installations-/Updatetests: Skripte, Konsolenübersichten, mehrere Web-Worker und Sicherung/Wiederherstellung | Protokollzugriff geschützt; GitHub-Update ohne Benutzereingriff einschließlich Migration und Bereitschaft geprüft; Fehlerfälle und Wiederherstellung im LXC erprobt |
 | 0.9.0 | Geplant | Pilot mit Grundunterweisung, FDM und CO₂-Laser, einer Station und kleiner Testgruppe | Abnahmekriterien der Projektdokumentation sind geprüft; offene Punkte sind festgehalten |
 | 1.0.0 | Geplant | Für den vereinbarten Betrieb freigegebener Umfang und Betriebsdokumentation | Hochschule hat Inhalte, Zuständigkeiten und Betrieb abgestimmt; Pilotmängel sind behoben |

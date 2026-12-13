@@ -1568,5 +1568,13 @@
   "Select the people present, check every checkpoint and explicitly confirm the group.": "Wähle die Anwesenden aus, hake alle Prüfpunkte ab und bestätige die Gruppe ausdrücklich.",
   "Group instruction documented. Only those present can now confirm participation.": "Gruppeneinweisung dokumentiert. Nur Anwesende können jetzt ihre Teilnahme bestätigen.",
   "Group draft saved.": "Gruppenentwurf gespeichert.",
-  "Not ready for confirmation — check account and instruction status.": "Nicht bereit zur Bestätigung – Konto- und Einweisungsstatus prüfen."
+  "Not ready for confirmation — check account and instruction status.": "Nicht bereit zur Bestätigung – Konto- und Einweisungsstatus prüfen.",
+  "Appointments": "Termine",
+  "All instruction appointments": "Alle Einweisungstermine",
+  "All personal instruction appointments, including appointments you have not booked and instructions you have already completed.": "Alle Termine für persönliche Einweisungen, einschließlich nicht gebuchter Termine und bereits abgeschlossener Einweisungen.",
+  "Times are shown in Europe/Berlin. Open the appointment details to book or cancel your place.": "Die Uhrzeiten gelten in Europe/Berlin. Öffne die Termindetails, um einen Platz zu buchen oder deine Buchung zu stornieren.",
+  "Scroll sideways to see all appointment details on small screens.": "Scrolle auf kleinen Bildschirmen seitlich, um alle Termindetails zu sehen.",
+  "Date / start": "Datum / Beginn",
+  "Duration / location": "Dauer / Ort",
+  "Booked places": "Gebuchte Plätze"
 }

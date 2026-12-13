@@ -103,6 +103,103 @@ class AppointmentTest(unittest.TestCase):
             self.assertIsNone(db.scalar(select(TrainingRecord)))
             self.assertEqual(db.get(InstructionAppointment, appointment).creator_account_id, self.admin_id)
 
+    def test_personal_table_lists_all_appointments_for_every_active_role(self):
+        course = self.course()
+        scheduled = self.create(course)
+        completed = self.create(course, date='2090-05-11')
+        cancelled = self.create(course, date='2090-05-12')
+        participant, attempt, booking = self.enroll(course, completed)
+        with Session(self.engine) as db:
+            db.get(Person, db.get(UserAccount, participant).person_id).first_name = 'Private-attendee'
+            db.get(InstructionAppointment, completed).status = 'completed'
+            db.get(TrainingAttempt, attempt).practice_confirmed_at = datetime.now(timezone.utc).isoformat()
+            db.get(InstructionAppointment, cancelled).status = 'cancelled'
+            db.commit()
+        for role in ('participant', 'hiwi', 'staff', 'admin', 'system_admin'):
+            self.login(self.add_account(role))
+            response = self.client.get('/appointments')
+            self.assertEqual(response.status_code, 200)
+            self.assertIn('data-appointment-table', response.text)
+            self.assertIn('training-records-table', response.text)
+            self.assertIn('scope="col"', response.text)
+            for identifier in (scheduled, completed, cancelled):
+                self.assertIn(f'data-appointment="{identifier}"', response.text)
+            self.assertIn('Scheduled', response.text)
+            self.assertIn('Completed', response.text)
+            self.assertIn('Cancelled', response.text)
+            self.assertNotIn('Private-attendee', response.text)
+            self.assertNotIn(f'test-{participant}@hs-pforzheim.de', response.text)
+            nav = re.search(r'<nav class="wrap account-nav".*?</nav>', response.text, re.S).group()
+            self.assertEqual(re.findall(r'href="([^"]+)"[^>]* aria-current="page"', nav), ['/appointments'])
+        self.login(participant)
+        self.assertNotIn(f'data-appointment="{completed}"', self.client.get('/portal').text)
+        page = self.client.get('/appointments').text
+        self.assertIn(f'data-appointment="{completed}"', page)
+        self.assertIn('You are booked', page)
+        with Session(self.engine) as db:
+            self.assertIsNotNone(db.get(InstructionBooking, booking))
+
+    def test_personal_table_pagination_order_validation_and_read_only_empty_state(self):
+        course = self.course()
+        first = self.create(course)
+        self.assertIn('data-appointment-table', self.client.get('/appointments').text)
+        with Session(self.engine) as db:
+            original = db.get(InstructionAppointment, first)
+            for number in range(1, 31):
+                db.add(InstructionAppointment(training_version_id=original.training_version_id,
+                    starts_at=(datetime(2090, 5, 10, tzinfo=timezone.utc) + timedelta(days=number)).isoformat(),
+                    duration_minutes=original.duration_minutes, location=f'Room {number}',
+                    creator_account_id=self.admin_id, creator_name=original.creator_name,
+                    checklist_source=original.checklist_source, checklist_sha256=original.checklist_sha256))
+            db.commit()
+            audit_count = len(db.scalars(select(AuditEvent)).all())
+        page = self.client.get('/appointments').text
+        second = self.client.get('/appointments?page=2').text
+        self.assertEqual(len(re.findall(r'<tr data-appointment=', page)), 30)
+        self.assertEqual(len(re.findall(r'<tr data-appointment=', second)), 1)
+        self.assertIn('/appointments?page=2', page)
+        self.assertIn('/appointments?page=1', second)
+        self.assertIn(f'<tr data-appointment="{first}"', page)
+        for value in ('0', '-1', 'invalid', '1000000000'):
+            self.assertEqual(self.client.get('/appointments?page=' + value).status_code, 400)
+        with Session(self.engine) as db:
+            self.assertEqual(len(db.scalars(select(AuditEvent)).all()), audit_count)
+        self.assertIn('No appointments available.', self.client.get('/appointments?page=3').text)
+
+    def test_personal_table_detail_and_booking_keep_personal_navigation(self):
+        course = self.course()
+        appointment = self.create(course)
+        participant, attempt = self.start(course)
+        self.read(course, attempt)
+        for role in ('participant', 'staff'):
+            with Session(self.engine) as db:
+                db.get(UserAccount, participant).role = role
+                db.commit()
+            response = self.client.get(f'{ROOT}/{appointment}?scope=own')
+            nav = re.search(r'<nav class="wrap account-nav".*?</nav>', response.text, re.S).group()
+            self.assertEqual(re.findall(r'href="([^"]+)"[^>]* aria-current="page"', nav), ['/appointments'])
+            self.assertIn('href="/appointments">All appointments', response.text)
+            self.assertIn(f'action="{ROOT}/{appointment}/book?scope=own"', response.text)
+        response = self.post(f'{ROOT}/{appointment}/book?scope=own', dict(action='book', revision=self.revision(appointment)))
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.location.endswith('?scope=own'))
+        self.assertIn('You are booked', self.client.get('/appointments').text)
+
+    def test_personal_table_requires_active_ready_account_and_handles_no_appointments(self):
+        self.assertEqual(self.client.get('/appointments').status_code, 302)
+        self.login()
+        self.assertIn('No appointments available.', self.client.get('/appointments').text)
+        self.login(self.add_account(status='pending'))
+        self.assertEqual(self.client.get('/appointments').status_code, 302)
+        self.assertNotIn('href="/appointments"', self.client.get('/portal').text)
+        self.login(self.add_account(verified=False))
+        self.assertEqual(self.client.get('/appointments').status_code, 302)
+        self.login()
+        with Session(self.engine) as db:
+            db.get(UserAccount, self.admin_id).must_change_password = True
+            db.commit()
+        self.assertEqual(self.client.get('/appointments').status_code, 302)
+
     def test_booking_requires_exact_version_ready_online_assignment_and_active_module(self):
         course = self.course()
         appointment = self.create(course)

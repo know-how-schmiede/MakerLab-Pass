@@ -31,7 +31,7 @@ class NavigationGroupsTest(unittest.TestCase):
             page=self.client.get('/portal').text
             groups=self.groups(page)
             own_messages='/messages?scope=own' if role in {'hiwi','staff','admin','system_admin'} else '/messages'
-            self.assertEqual(groups['personal'],['/portal','/training','/certificates','/expiry','/attendance',own_messages])
+            self.assertEqual(groups['personal'],['/portal','/training','/appointments','/certificates','/expiry','/attendance',own_messages])
             self.assertEqual('/admin/training' in groups['admin'],role in {'admin','system_admin'})
             self.assertEqual('/admin' in groups['admin'],role!='participant')
             for path in ('/expiry?scope=team','/attendance?scope=team','/messages?scope=team','/admin/certificates'):
@@ -45,6 +45,7 @@ class NavigationGroupsTest(unittest.TestCase):
         self.login()
         for path, target in (('/training','/training'),('/admin/training','/admin/training'),
                 ('/admin/training/new','/admin/training'),('/admin/settings','/admin/settings'),
+                ('/appointments','/appointments'),('/instruction-appointments','/instruction-appointments'),
                 ('/expiry','/expiry'),('/expiry?scope=team','/expiry?scope=team'),
                 ('/attendance','/attendance'),('/attendance?scope=team','/attendance?scope=team'),
                 ('/messages?scope=own','/messages?scope=own'),('/messages','/messages?scope=team')):
@@ -113,5 +114,5 @@ class NavigationGroupsTest(unittest.TestCase):
         self.assertIn('>Persönlich</span>',page)
         self.assertIn('>Verwaltung</span>',page)
         self.assertIn('>Team-Postfach</span>',page)
-        self.assertEqual(len(self.groups(page)['personal']),6)
+        self.assertEqual(len(self.groups(page)['personal']),7)
         self.assertEqual(len(self.groups(page)['admin']),10)

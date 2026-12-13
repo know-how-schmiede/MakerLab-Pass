@@ -2,9 +2,13 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.6.12 · **Stand** 13. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.6.13 · **Stand** 13. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Persönliche Terminübersicht 0.6.13
+
+Reguläres Backendupdate mit neuen Templates und statischen Dateien; Schema bleibt **0025**. Keine neue Migration, Bibliothek, Matrixfreigabe oder Desktop-App erforderlich. Alle aktiven eingerichteten Konten finden **Persönlich → Termine** mit allen Einweisungsterminen als Tabelle, 30 Terminen je Seite, eigener Buchung/Anwesenheit und Detailzugang. Die Hinweiseausblendung erledigter persönlicher Einweisungen und die geschützte Mitarbeiterverwaltung bleiben erhalten. [Bedienung, Bilder und Prüfplan](Einweisungen.md#persönliches-menü-termine-ab-0613). Keine echte Installation verändert; reale Übernahme/Abnahme offen.
 
 ## Einweisungstermine 0.6.12 und Schema 0025
 

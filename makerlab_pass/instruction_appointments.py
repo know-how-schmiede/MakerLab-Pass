@@ -98,7 +98,7 @@ def booking_row(booking):
                 self_test=own_instruction_test(booking.person_id))
 
 
-def card(appointment):
+def card(appointment, *, include_participants=True):
     course = get(TrainingVersion, appointment.training_version_id)
     bookings = roster(appointment)
     own = next((booking for booking in bookings if booking.person_id == g.account.person_id), None)
@@ -107,7 +107,7 @@ def card(appointment):
         date=local.strftime('%d.%m.%Y'), time=local.strftime('%H:%M'),
         end=(start(appointment) + timedelta(minutes=appointment.duration_minutes)).astimezone(BERLIN).strftime('%d.%m.%Y %H:%M'),
         creator=appointment.creator_name if g.account.role != 'hiwi' or appointment.creator_account_id == g.account.id else '',
-        participants=[booking_row(booking) for booking in bookings if visible(booking)],
+        participants=[booking_row(booking) for booking in bookings if visible(booking)] if include_participants else [],
         bookable=appointment.status == 'scheduled' and start(appointment) > now(),
         eligible=bool(own_subject(course)) if not own else False)
 
@@ -141,20 +141,39 @@ def dashboard_appointments(*, include_confirmed=True):
 @require_permission('training.own')
 def instruction_appointments():
     management = can('appointments.manage') or can('appointments.view')
-    scheduled = InstructionAppointment.status == 'scheduled'
-    statement = select(InstructionAppointment).order_by(case((scheduled, 0), else_=1),
-        case((scheduled, InstructionAppointment.starts_at)), InstructionAppointment.starts_at.desc())
-    try:
-        page = number('page', 1, 999999999, request.args) if 'page' in request.args else 1
-    except ValueError:
-        abort(400)
+    page = appointment_page_number()
     if management:
-        appointments = g.db.scalars(statement.offset((page - 1) * 30).limit(31)).all()
-        rows, more = [card(appointment) for appointment in appointments[:30]], len(appointments) > 30
+        rows, more = appointment_page(page)
     else:
         rows, more = dashboard_appointments(), False
     return render_template('training/appointments.html', appointments=rows, page=page, more=more,
                            management=management)
+
+
+def appointment_page_number():
+    try:
+        return number('page', 1, 999999999, request.args) if 'page' in request.args else 1
+    except ValueError:
+        abort(400)
+
+
+def appointment_page(page, *, include_participants=True):
+    scheduled = InstructionAppointment.status == 'scheduled'
+    statement = select(InstructionAppointment).order_by(case((scheduled, 0), else_=1),
+        case((scheduled, InstructionAppointment.starts_at)), InstructionAppointment.starts_at.desc(),
+        InstructionAppointment.id)
+    appointments = g.db.scalars(statement.offset((page - 1) * 30).limit(31)).all()
+    return ([card(appointment, include_participants=include_participants) for appointment in appointments[:30]],
+            len(appointments) > 30)
+
+
+@bp.get('/appointments')
+@require_permission('training.own')
+def personal_appointments():
+    page = appointment_page_number()
+    rows, more = appointment_page(page, include_participants=False)
+    return render_template('training/appointment_table.html', appointments=rows, page=page, more=more,
+                           personal_scope=True)
 
 
 def revision(appointment):
@@ -290,7 +309,8 @@ def instruction_appointment_book(appointment_id):
     event('appointment.booked' if action == 'book' else 'appointment.unbooked', course,
           appointment_id=appointment.id)
     flash('Booking saved.' if action == 'book' else 'Booking cancelled.')
-    return redirect(url_for('accounts.instruction_appointment_detail', appointment_id=appointment.id))
+    return redirect(url_for('accounts.instruction_appointment_detail', appointment_id=appointment.id,
+                            scope='own' if request.args.get('scope') == 'own' else None))
 
 
 def roster_snapshot(bookings):
@@ -326,6 +346,7 @@ def show_detail(appointment, submitted=None, status=200):
         for participant in row['participants']:
             participant['selected'] = str(participant['booking'].id) in submitted['present']
     return render_template('training/appointment_detail.html', row=row,
+        personal_scope=request.args.get('scope') == 'own',
         can_conduct=conduct_allowed(appointment, bookings), snapshot=roster_snapshot(bookings),
         can_view_group=g.account.role != 'hiwi' and all(visible(booking) for booking in bookings),
         own_protocol_url=own_protocol_url, view=view), status

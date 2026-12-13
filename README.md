@@ -4,9 +4,11 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.6.12** · **Status: personal instruction appointment management implemented and tested locally; deployment and live acceptance pending; email tests deferred**
+**Version: 0.6.13** · **Status: personal appointment table implemented and tested locally; deployment and live acceptance pending; email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
+
+Version **0.6.13** adds **Personal → Appointments**, listing all instruction appointments in a table styled like training records. It includes unbooked and completed appointments, date/time, duration/location, creator, booked places, status and your own booking, with 30 rows per page and a personal detail/booking return path. Completed personal instruction remains hidden only from dashboard notices. Existing roster permissions and Hiwi privacy remain enforced. Schema stays **0025**, with no new dependency, permission or desktop-app update. [Workflow, screenshots and checks](docu/Einweisungen.md#persönliches-menü-termine-ab-0613). Deployment and live acceptance remain pending.
 
 Version **0.6.12** adds bookable personal instruction appointments: free date/time/duration/location, creator name, a collapsible dashboard section, configurable management/roster permissions and staff participant lists. Instructors select those actually present and complete one shared checklist. Only attendees receive individual staff protocols; each still confirms their own participation. No-shows receive no confirmation. Migration **0025** adds appointments and bookings, included in portable backups. No new dependency or desktop-app update. [Workflow, screenshots and checks](docu/Einweisungen.md#persönliche-einweisungstermine-ab-0612). Deployment and live acceptance remain pending.
 

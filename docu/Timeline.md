@@ -2,9 +2,16 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.12
+**Aktuelle Version:** 0.6.13
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 13. Dezember 2026 — Version 0.6.13 — persönliche Terminübersicht als Tabelle
+
+- Nutzer beauftragt zusätzlichen persönlichen Menübereich Termine mit allen Einweisungsterminen als Tabelle ähnlich Deine Nachweise. Neuer geschützter persönlicher Endpunkt /appointments mit allen geplanten, abgeschlossenen und abgesagten Terminen unabhängig von eigener Buchung/erledigter Einweisung, 30 Terminen je Seite und stabiler Sortierung. Einweisung/Fassung/Ersteller, Datum/Beginn, Dauer/Ort, Plätze, Status, eigene Buchung/Anwesenheit und Detailzugang.
+- Persönliche Detailnavigation und Rückweg nach Buchung/Stornierung erhalten; Alle Termine im Hinweisbereich führt zur Tabelle. Vorherige Hinweiseausblendung nach persönlicher Bestätigung und geschützte Mitarbeiterverwaltung bleiben bestehen. Keine fremden Teilnehmerlisten in der persönlichen Tabelle, Hiwi-Grenze erhalten. Vorhandenes persönliches Grundrecht training.own, keine zusätzliche Matrixfreigabe.
+- Vier neue Regressionen, insgesamt **51 gezielte Pythonprüfungen** für Termine, Portal, Navigation und Sprache erfolgreich. Isolierter Deutsch-/Englischbrowser bei 1440/390 px bestätigt Tabelle nach tatsächlich bestätigter Einweisung, leeren Hinweisbereich, Datenschutz, persönliche Detailnavigation, mobile Scrollbarkeit und zentrale Version im Titel. Vier neue synthetische Bedienungsbilder; deutsche Desktop-/Mobilansicht visuell kontrolliert. [Bedienung und Prüfplan](Einweisungen.md#persönliches-menü-termine-ab-0613), Arbeitsanweisung, Roadmap sowie Design-/Betriebs-/Updatehinweise ergänzt.
+- Zentrale Version 0.6.13, Schema weiterhin 0025. Keine Migration, neue Bibliothek oder Desktop-App erforderlich. Keine reale Installation verändert; Backendübernahme und Nutzerabnahme offen.
 
 ## 13. Dezember 2026 — Version 0.6.12 — erledigte Termine aus persönlichen Hinweisen ausblenden
 

@@ -44,7 +44,7 @@ try{
         assert.equal(await evaluate(`!!document.querySelector('header .wordmark .brand-tagline')`),true);
         assert.equal(await evaluate(`!!document.querySelector('nav .session-controls')`),false);
         assert.equal(await evaluate(`!!document.querySelector('header .header-login') !== !!document.querySelector('header .session-controls')`),true);
-        const metrics=await command('Page.getLayoutMetrics');const result=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width,height:Math.ceil(metrics.cssContentSize.height),scale:1}});
+        const height=await evaluate('Math.ceil(document.body.getBoundingClientRect().bottom + scrollY)');const result=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width,height,scale:1}});
         await writeFile(`docu/screenshots/appointments-${name}-${mobile?'mobil':'desktop'}.png`,Buffer.from(result.data,'base64'));
       }
       console.log(name+': desktop/mobile labels, assets and layout verified');
@@ -126,5 +126,21 @@ try{
   await absent.visit(origin+'/portal');
   assert.equal(await absent.evaluate(`!!document.querySelector('[data-personal-pending]')`),false);
   assert.equal(await absent.evaluate(`!!document.querySelector('#instruction-invitations [data-appointment="2"]')`),true);
-  console.log('PASS: real browser create/edit/booking, collapsed dashboard and deep link, staff roster, saved attendance draft, one shared group checklist, one attendee confirmation, no-show excluded, DE/EN 1440/390 px.');
+  await present.visit(origin+'/appointments');
+  assert.equal(await present.evaluate(`document.querySelector('h1').textContent`),'Termine');
+  assert.equal(await present.evaluate(`document.querySelectorAll('[data-appointment-table] tbody tr[data-appointment]').length`),3);
+  assert.equal(await present.evaluate(`document.querySelector('nav.account-nav [aria-current=page]').getAttribute('href')`),'/appointments');
+  assert.equal(await present.evaluate(`document.querySelector('[data-appointment-table]').textContent.includes('Kim Probe')`),false);
+  assert.equal(await present.evaluate(`document.querySelector('[data-appointment-table]').textContent.includes('Mia Beispiel')`),false);
+  await present.capture('tabelle-de');
+  await present.evaluate(`fetch('/profile/language',{method:'POST',body:new URLSearchParams({csrf:document.querySelector('input[name=csrf]').value,ui_language:'en'})})`);
+  await present.visit(origin+'/appointments');
+  assert.equal(await present.evaluate(`document.querySelector('h1').textContent`),'Appointments');
+  await present.capture('table-en');
+  const personalDetail=await present.evaluate(`document.querySelector('[data-appointment-table] [data-appointment="2"] a').href`);
+  await present.visit(personalDetail);
+  assert.equal(await present.evaluate(`document.querySelectorAll('nav.account-nav [aria-current=page]').length`),1);
+  assert.equal(await present.evaluate(`document.querySelector('nav.account-nav [aria-current=page]').getAttribute('href')`),'/appointments');
+  assert.equal(await present.evaluate(`document.querySelector('main > p a').getAttribute('href')`),'/appointments');
+  console.log('PASS: booking/group workflow and personal appointment table include all three dates after completion, protect participant names, preserve personal detail navigation, DE/EN 1440/390 px.');
 } finally {for(const socket of sockets)socket.close();chrome.kill();}
