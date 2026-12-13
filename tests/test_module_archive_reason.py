@@ -107,7 +107,7 @@ class ModuleArchiveReasonTest(unittest.TestCase):
             before={name:conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY id').all()
                     for name in ('trainings','training_versions')}
         migrate(engine);migrate(engine)
-        self.assertEqual(check_database(engine),'0025')
+        self.assertEqual(check_database(engine),'0026')
         with engine.connect() as conn:
             after=conn.exec_driver_sql('SELECT * FROM trainings ORDER BY id').all()
             self.assertTrue(all(row[-1]=='' for row in after))

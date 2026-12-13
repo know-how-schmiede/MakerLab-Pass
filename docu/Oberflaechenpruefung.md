@@ -2,9 +2,13 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.13 · **Stand:** 13. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.6.14 · **Stand:** 13. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.6.14: Teilnehmergrenze und ausgebuchte Termine
+
+tools/preview_appointments.py und tools/capture-appointments.mjs verwenden ausschließlich synthetische Konten/Termine auf Loopback ohne SMTP. Der Browser trägt bei der Neuanlage 8 Teilnehmer ein und setzt beim Bearbeiten eines anderen Termins die Grenze auf 1. Nach einer Buchung sieht ein weiterer berechtigter Nutzer Ausgebucht ohne Buchungsbutton. Die registrierte Person kann weiterhin stornieren; nach Neuladen ist der Platz frei und der andere Nutzer kann buchen. Grenzen erscheinen auch in der persönlichen Tabelle. Deutsch/Englisch bei 1440/390 px, Version 0.6.14 im Titel, beschriftete Felder und fehlender horizontaler Seitenüberlauf geprüft. Acht neue synthetische Bilder bei den [Bedienungsschritten](Einweisungen.md#maximale-teilnehmerzahl-ab-0614); Erstellung auf Desktop, volle Belegung mobil und Desktop-Tabelle visuell kontrolliert. Reale Serverübernahme und fachliche Abnahme offen.
 
 ## Lokale Prüfung 0.6.13: Termine im persönlichen Menü
 

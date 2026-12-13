@@ -2,9 +2,15 @@
 
 *Safety training, certificates, and NFC check-in for makerspaces.*
 
-**GitHub-Repository** `makerlab-pass` · **Version** 0.6.13 · **Stand** 13. Dezember 2026 · **Projektentwurf für Codex**
+**GitHub-Repository** `makerlab-pass` · **Version** 0.6.14 · **Stand** 13. Dezember 2026 · **Projektentwurf für Codex**
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md) · [Zentrale Projektversion](../version.py)
+
+## Teilnehmergrenze für Termine 0.6.14 und Schema 0026
+
+Reguläres Backendupdate nach vorheriger Sicherung mit Migration **0025 → 0026**. Die neue optionale Spalte max_participants erhält alle bestehenden Termine und Buchungen zunächst ohne Teilnehmergrenze. Neue Termine und Formularbearbeitungen verlangen eine maximale Teilnehmerzahl von 1–9999; ein Absenken unter vorhandene Buchungen ist gesperrt. Freie Plätze und Ausgebucht werden angezeigt; Buchungen werden auch bei gleichzeitigem Zugriff gegen die Grenze geprüft. Eine eigene Stornierung gibt den Platz wieder frei. [Bedienung, Bilder und Prüfplan](Einweisungen.md#maximale-teilnehmerzahl-ab-0614).
+
+Keine neue Bibliothek, Dienstkonfiguration, Matrixfreigabe oder Desktop-App erforderlich. Portable Sicherungen enthalten die Grenze und erfordern wie bisher denselben Schemastand auf Quelle und Ziel. Keine reale Installation verändert; echte Übernahme/Abnahme offen.
 
 ## Persönliche Terminübersicht 0.6.13
 

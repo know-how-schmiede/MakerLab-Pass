@@ -58,12 +58,14 @@ try{
 
   const staff=await newPage();await staff.login(5);
   await staff.visit(origin+'/instruction-appointments/new');
+  await staff.evaluate(`document.querySelector('[name=max_participants]').value='8'`);
   await staff.capture('erstellen');
-  await staff.submit('form.appointment-editor',{date:'2091-05-10',time:'13:15',duration_minutes:'90',location:'Testwerkstatt 3'});
+  await staff.capture('kapazitaet-erstellen');
+  await staff.submit('form.appointment-editor',{date:'2091-05-10',time:'13:15',duration_minutes:'90',location:'Testwerkstatt 3',max_participants:'8'});
   await staff.waitFor(`location.pathname==='/instruction-appointments/3'`);
   assert.ok(await staff.evaluate(`document.querySelector('main').textContent.includes('Lena Muster')`));
   await staff.visit(origin+'/instruction-appointments/1/edit');
-  await staff.submit('form.appointment-editor',{date:'2090-05-10',time:'11:00',duration_minutes:'75',location:'MakerLab · Werkraum 2'});
+  await staff.submit('form.appointment-editor',{date:'2090-05-10',time:'11:00',duration_minutes:'75',location:'MakerLab · Werkraum 2',max_participants:'1'});
   await staff.waitFor(`location.pathname==='/instruction-appointments/1'`);
 
   const user=await newPage();await user.login(2);
@@ -126,6 +128,22 @@ try{
   await absent.visit(origin+'/portal');
   assert.equal(await absent.evaluate(`!!document.querySelector('[data-personal-pending]')`),false);
   assert.equal(await absent.evaluate(`!!document.querySelector('#instruction-invitations [data-appointment="2"]')`),true);
+  await absent.visit(origin+'/instruction-appointments/1?scope=own');
+  assert.ok(await absent.evaluate(`document.querySelector('main').textContent.includes('Ausgebucht')`));
+  assert.equal(await absent.evaluate(`!!document.querySelector('button[value=book]')`),false);
+  assert.equal(await absent.evaluate(`document.querySelector('[data-appointment-capacity]').dataset.appointmentCapacity`),'1');
+  await absent.capture('kapazitaet-voll');
+  await absent.evaluate(`fetch('/profile/language',{method:'POST',body:new URLSearchParams({csrf:document.querySelector('input[name=csrf]').value,ui_language:'en'})})`);
+  await absent.visit(origin+'/instruction-appointments/1?scope=own');
+  assert.ok(await absent.evaluate(`document.querySelector('main').textContent.includes('Fully booked')`));
+  await absent.capture('capacity-full-en');
+  await user.visit(origin+'/instruction-appointments/1?scope=own');
+  await user.evaluate(`document.querySelector('button[value=unbook]').click()`);
+  await user.waitFor(`document.querySelector('main').textContent.includes('Buchung storniert')`);
+  await absent.visit(origin+'/instruction-appointments/1?scope=own');
+  assert.equal(await absent.evaluate(`!!document.querySelector('button[value=book]')`),true);
+  await absent.evaluate(`document.querySelector('button[value=book]').click()`);
+  await absent.waitFor(`document.querySelector('main').textContent.includes('You are booked')`);
   await present.visit(origin+'/appointments');
   assert.equal(await present.evaluate(`document.querySelector('h1').textContent`),'Termine');
   assert.equal(await present.evaluate(`document.querySelectorAll('[data-appointment-table] tbody tr[data-appointment]').length`),3);
@@ -133,6 +151,7 @@ try{
   assert.equal(await present.evaluate(`document.querySelector('[data-appointment-table]').textContent.includes('Kim Probe')`),false);
   assert.equal(await present.evaluate(`document.querySelector('[data-appointment-table]').textContent.includes('Mia Beispiel')`),false);
   await present.capture('tabelle-de');
+  await present.capture('kapazitaet-tabelle');
   await present.evaluate(`fetch('/profile/language',{method:'POST',body:new URLSearchParams({csrf:document.querySelector('input[name=csrf]').value,ui_language:'en'})})`);
   await present.visit(origin+'/appointments');
   assert.equal(await present.evaluate(`document.querySelector('h1').textContent`),'Appointments');

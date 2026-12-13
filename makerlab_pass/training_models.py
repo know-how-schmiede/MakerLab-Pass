@@ -86,6 +86,7 @@ class InstructionAppointment(Base):
     training_version_id: Mapped[int] = mapped_column(ForeignKey('training_versions.id'), index=True)
     starts_at: Mapped[str] = mapped_column(String(40), index=True)
     duration_minutes: Mapped[int]
+    max_participants: Mapped[int | None]
     location: Mapped[str] = mapped_column(String(300))
     creator_account_id: Mapped[int | None] = mapped_column(ForeignKey('user_accounts.id', ondelete='SET NULL'))
     creator_name: Mapped[str] = mapped_column(String(201))
@@ -99,6 +100,7 @@ class InstructionAppointment(Base):
     completed_at: Mapped[str | None] = mapped_column(String(40))
     conducted_by_account_id: Mapped[int | None] = mapped_column(ForeignKey('user_accounts.id', ondelete='SET NULL'))
     __table_args__ = (CheckConstraint("status IN ('scheduled','completed','cancelled')"),
+                     CheckConstraint('max_participants IS NULL OR max_participants BETWEEN 1 AND 9999'),
                      CheckConstraint('duration_minutes BETWEEN 1 AND 1440 AND edit_revision > 0'),)
 
 

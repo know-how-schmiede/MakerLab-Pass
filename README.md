@@ -4,9 +4,11 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.6.13** · **Status: personal appointment table implemented and tested locally; deployment and live acceptance pending; email tests deferred**
+**Version: 0.6.14** · **Status: appointment capacity implemented and tested locally; deployment and live acceptance pending; email tests deferred**
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
+
+Version **0.6.14** adds a required numeric **Maximum participants** field to appointment creation and editing. Maximum and available places are shown throughout the appointment views; full appointments reject further bookings while retaining cancellation. Server-side checks inside the existing serialised transaction prevent overbooking, including simultaneous attempts for the last place. Limits cannot be reduced below existing bookings. Migration **0026** preserves existing appointments and bookings with their former unlimited capacity until explicitly edited. No new dependency, permission or desktop-app update. [Workflow, screenshots and checks](docu/Einweisungen.md#maximale-teilnehmerzahl-ab-0614). Deployment and live acceptance remain pending.
 
 Version **0.6.13** adds **Personal → Appointments**, listing all instruction appointments in a table styled like training records. It includes unbooked and completed appointments, date/time, duration/location, creator, booked places, status and your own booking, with 30 rows per page and a personal detail/booking return path. Completed personal instruction remains hidden only from dashboard notices. Existing roster permissions and Hiwi privacy remain enforced. Schema stays **0025**, with no new dependency, permission or desktop-app update. [Workflow, screenshots and checks](docu/Einweisungen.md#persönliches-menü-termine-ab-0613). Deployment and live acceptance remain pending.
 

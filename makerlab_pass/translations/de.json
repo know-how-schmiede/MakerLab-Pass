@@ -1576,5 +1576,15 @@
   "Scroll sideways to see all appointment details on small screens.": "Scrolle auf kleinen Bildschirmen seitlich, um alle Termindetails zu sehen.",
   "Date / start": "Datum / Beginn",
   "Duration / location": "Dauer / Ort",
-  "Booked places": "Gebuchte Plätze"
+  "Booked places": "Gebuchte Plätze",
+  "Maximum participants": "Maximale Teilnehmerzahl",
+  "Enter a whole number from 1 to 9999. The limit cannot be lower than the number of existing bookings.": "Gib eine ganze Zahl von 1 bis 9999 ein. Die Grenze darf nicht unter der Anzahl vorhandener Buchungen liegen.",
+  "The creator name is taken from your signed-in account. Each appointment uses one fixed version, language and checklist.": "Der Erstellername wird aus deinem angemeldeten Konto übernommen. Jeder Termin verwendet eine feste Fassung, Sprache und Checkliste.",
+  "Enter a maximum participant count from 1 to 9999.": "Gib eine maximale Teilnehmerzahl von 1 bis 9999 ein.",
+  "The maximum participant count cannot be lower than the number of existing bookings.": "Die maximale Teilnehmerzahl darf nicht unter der Anzahl vorhandener Buchungen liegen.",
+  "This appointment is fully booked.": "Dieser Termin ist ausgebucht.",
+  "Fully booked": "Ausgebucht",
+  "%(count)s participants maximum": "Maximal %(count)s Teilnehmer",
+  "%(count)s places available": "%(count)s Plätze frei",
+  "No participant limit (existing appointment)": "Ohne Teilnehmergrenze (bestehender Termin)"
 }

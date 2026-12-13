@@ -2,7 +2,35 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.13 · **Stand:** 13. Dezember 2026 · **Status:** Gefilterter Modulzugang und bisherige Einweisungsabläufe lokal geprüft; reale 0.6.13-Abnahme offen; frühere Abnahmen erhalten
+**Version:** 0.6.14 · **Stand:** 13. Dezember 2026 · **Status:** Einweisungsabläufe und Terminverwaltung mit Teilnehmergrenzen lokal geprüft; reale 0.6.14-Abnahme offen; frühere Abnahmen erhalten
+
+## Maximale Teilnehmerzahl ab 0.6.14
+
+Unter **Verwaltung → Einweisungstermine → Termin erstellen** gibt es das Pflichtfeld **Maximale Teilnehmerzahl**. Die Zahl wird frei als ganze Zahl von **1 bis 9999** eingegeben. Es werden keine auswählbaren Mengen vorgegeben; deshalb wird keine Liste mit Auswahlwerten in den Einstellungen benötigt. Beim Bearbeiten eines zukünftigen offenen Termins ist die Grenze ebenfalls einstellbar. Sie darf nicht unter der Anzahl bereits vorhandener Buchungen liegen. Bei einer fehlerhaften Eingabe bleiben die Formularwerte sichtbar, ohne den Termin oder bestehende Buchungen zu ändern.
+
+![Termin erstellen mit frei eingegebener maximaler Teilnehmerzahl, synthetischer Desktoptest](screenshots/appointments-kapazitaet-erstellen-desktop.png)
+
+[Mobile Erstellung mit Teilnehmergrenze](screenshots/appointments-kapazitaet-erstellen-mobil.png).
+
+In der persönlichen Termintabelle, den Übersichtskarten, der Mitarbeiterverwaltung und den Termindetails stehen die maximale Teilnehmerzahl und bei offenen Terminen die noch freien Plätze. Ist die Grenze erreicht, zeigt die Ansicht **Ausgebucht** und bietet anderen Personen keine Buchung mehr an. Die Grenze wird beim Speichern der Buchung nochmals serverseitig geprüft; zwei gleichzeitige Anmeldungen können den letzten Platz nicht doppelt belegen. Bereits angemeldete Personen können vor Beginn weiterhin stornieren. Dadurch wird sofort ein Platz frei und ein anderer berechtigter Nutzer kann buchen. Es gibt keine automatische Warteliste. Die bisherigen Voraussetzungen für Buchung, Anwesenheit und persönliche Bestätigung gelten weiter.
+
+![Ausgebuchter Termin ohne weitere Buchungsmöglichkeit, synthetischer Desktoptest](screenshots/appointments-kapazitaet-voll-desktop.png)
+
+[Deutsche Mobilansicht](screenshots/appointments-kapazitaet-voll-mobil.png) · [Englische Desktopansicht](screenshots/appointments-capacity-full-en-desktop.png) · [Englische Mobilansicht](screenshots/appointments-capacity-full-en-mobil.png).
+
+![Teilnehmergrenzen und freie Plätze in der persönlichen Termintabelle](screenshots/appointments-kapazitaet-tabelle-desktop.png)
+
+[Mobile Termintabelle](screenshots/appointments-kapazitaet-tabelle-mobil.png).
+
+Bereits vor diesem Update angelegte Termine behalten ihre bisherigen Buchungen und zunächst die Kennzeichnung **Ohne Teilnehmergrenze (bestehender Termin)**. Es wird keine nachträgliche Grenze geraten. Beim nächsten Bearbeiten eines solchen Termins ist eine konkrete maximale Teilnehmerzahl einzutragen; auch dann bleiben sämtliche Buchungen erhalten.
+
+### Prüfplan 0.6.14
+
+Fünf neue Regressionen prüfen verpflichtende ganzzahlige Eingabe und Grenzwerte, Datenbankprüfung, Anzeige freier/ausgebuchter Plätze, Abweisung manipulierter Buchungsrequests, Stornierung und anschließende Neubuchung, Absenkung/Erhöhung mit vorhandenen Buchungen, Formularerhalt und Rechte-/Revisionsschutz. Zwei unterschiedliche Personen buchen gleichzeitig den letzten Platz: exakt eine Buchung darf erfolgreich sein. Eine befüllte Migration 0025 → 0026 bewahrt sämtliche bisherigen Termin- und Buchungsdaten und setzt nur die neue optionale Grenze zunächst auf leer; wiederholte Migration und Fremdschlüssel werden geprüft. Die portable Sicherungs-/Rücksicherungsprüfung enthält die Teilnehmergrenze. Insgesamt 32 Terminprüfungen und der vollständige Python-Regressionslauf mit **520 Prüfungen ohne Fehler oder ausgelassene Tests** erfolgreich. Dokumentationsprüfung mit 134 Markdown-/HTML-Dokumenten und 1103 lokalen Verweisen sowie git diff --check erfolgreich.
+
+Der isolierte Browserlauf unter tools/preview_appointments.py und tools/capture-appointments.mjs prüft Erstellung/Bearbeitung mit Zahlenfeld, ausgebuchten Termin ohne Buchungsbutton, erlaubte Stornierung, erneut freien Platz und anschließende Buchung sowie die Grenzen in der Tabelle. Deutsch/Englisch, 1440/390 px, Versionsanzeige 0.6.14, beschriftete Eingaben und kein horizontaler Seitenüberlauf; acht synthetische Bilder, deutsche Erstellung, mobile Vollbelegung und Desktop-Tabelle visuell kontrolliert.
+
+Version **0.6.14**, neue Migration **0026** über das reguläre Backendupdate nach vorheriger Sicherung einspielen. Keine neue Bibliothek, Matrixfreigabe oder Desktop-App erforderlich. Portable Sicherungen erfordern wie bisher auf Quelle und Ziel denselben Schemastand. Keine reale Installation verändert; reale Übernahme/Abnahme offen.
 
 ## Persönliches Menü Termine ab 0.6.13
 

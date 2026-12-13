@@ -5,6 +5,7 @@
 <div class="account-heading"><p class="eyebrow">{{ _('Personal instruction') }}</p><h1>{{ row.course.title }}</h1><p>{{ row.course.language_code|upper }} · V{{ row.course.version_number }} · {{ _(appointment.status|capitalize) }}</p></div>
 <p><a class="button quiet" href="{{ url_for('accounts.personal_appointments' if personal_scope else 'accounts.instruction_appointments') }}">{{ _('All appointments') }}</a></p>
 <section class="form-card"><h2>{{ row.date }} · {{ row.time }}</h2><p>{{ appointment.duration_minutes }} {{ _('minutes') }} · {{ _('Until') }} {{ row.end }} · Europe/Berlin</p><p><strong>{{ appointment.location }}</strong></p>{% if row.creator %}<p>{{ _('Created by') }} {{ row.creator }}</p>{% endif %}<p><strong>{{ _('%(count)s booked places', count=row.count) }}</strong>{% if row.own %} · {{ _('You are booked') }}{% endif %}</p>
+{% include 'training/appointment_capacity.html' %}
 {% include 'training/appointment_booking.html' %}
 {% if row.own and appointment.status == 'cancelled' %}<p class="hint">{{ _('This appointment was cancelled. Your personal instruction remains open; you can book another appointment.') }}</p>{% endif %}
 {% if row.own and appointment.status == 'completed' %}{% if row.own.attendance == 'present' %}<p>{{ _('You attended. Confirm your personal instruction in your own protocol.') }}</p>{% if own_protocol_url %}<a class="button" href="{{ own_protocol_url }}#personal-instruction">{{ _('Confirm participation') }}</a>{% endif %}{% else %}<p>{{ _('Did not attend — instruction remains open') }}</p>{% endif %}{% endif %}

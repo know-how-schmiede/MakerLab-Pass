@@ -2,9 +2,15 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.6.13 · **Stand:** 13. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.6.14 · **Stand:** 13. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
+
+## Auftrag 0.6.14: maximale Teilnehmerzahl je Termin
+
+Nutzer beauftragt zusätzliches Feld bei Termin erstellen für die maximale Anzahl an Teilnehmern. Falls eine Auswahlliste verwendet wird, sollen deren Mengen in Einstellungen konfigurierbar sein. Umsetzung als frei beschriftetes Pflicht-Zahlenfeld 1–9999, daher keine Auswahlliste und keine zugehörige globale Einstellung. Feld auch in der Terminbearbeitung; vorhandene Buchungen dürfen nicht durch Absenken der Grenze verdrängt werden. Maximale und freie Plätze in Übersicht, Verwaltung, persönlicher Tabelle und Details anzeigen. Ausgebuchte Termine bieten keine neue Buchung, erlauben aber die eigene Stornierung. Grenze innerhalb der bestehenden serialisierten Portaltransaktion nochmals serverseitig prüfen, einschließlich paralleler letzter Plätze. Keine Warteliste und keine Änderung bestehender Einweisungs-/Anwesenheitsbedingungen.
+
+Version 0.6.14, Migration 0026 mit nullable max_participants für unveränderte unbegrenzte Bestandstermine. Neue Formularanlagen und Bearbeitungen verlangen eine konkrete Grenze; beim Update keine unbekannten alten Grenzen erfinden oder Buchungen löschen. Numerischen Grenzwert als sichere Auditmetadaten aufnehmen. Fünf neue Regressionen, 32 Terminprüfungen und alle 520 Pythonprüfungen ohne Fehler oder ausgelassene Tests erfolgreich. Deutsch-/Englischbrowser bei Desktop/Mobil, portable Sicherung/Rücksicherung, Dokumentationsprüfung und git diff --check erfolgreich. [Bedienung, Bilder und Prüfplan](Einweisungen.md#maximale-teilnehmerzahl-ab-0614). Keine echte Installation ändern; reale Übernahme/Abnahme offen.
 
 ## Auftrag 0.6.13: persönliche Terminübersicht als Tabelle
 

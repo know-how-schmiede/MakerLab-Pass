@@ -1,0 +1,2 @@
+{% if appointment.max_participants is not none %}<span class="table-detail" data-appointment-capacity="{{ appointment.max_participants }}">{{ _('%(count)s participants maximum', count=appointment.max_participants) }}</span>{% if appointment.status == 'scheduled' %}<span class="table-detail">{{ _('%(count)s places available', count=row.free_places) }}</span>{% endif %}
+{% else %}<span class="table-detail">{{ _('No participant limit (existing appointment)') }}</span>{% endif %}

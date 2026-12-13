@@ -2,9 +2,16 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.13
+**Aktuelle Version:** 0.6.14
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 13. Dezember 2026 — Version 0.6.14 — maximale Teilnehmerzahl für Einweisungstermine
+
+- Nutzer beauftragt zusätzliches Feld bei Termin erstellen; Auswahlwerte wären bei einer Auswahlliste über Einstellungen konfigurierbar zu machen. Frei eingebbares Pflicht-Zahlenfeld Maximale Teilnehmerzahl mit Ganzzahlbereich 1–9999 umgesetzt; keine Auswahlliste und kein neuer globaler Einstellungsbereich. Auch zukünftige offene Termine bearbeiten, ohne vorhandene Buchungen durch niedrigere Grenzen zu verdrängen.
+- Maximale und freie Plätze in Übersichtskarten, Mitarbeiterverwaltung, persönlicher Tabelle und Details. Ausgebucht blendet weitere Buchung aus; eigene Stornierung bleibt möglich und gibt einen Platz frei. Buchung prüft Grenze und aktuelle Belegung innerhalb der bestehenden BEGIN-IMMEDIATE-Transaktion zusätzlich zur Revision; parallele letzte Plätze bleiben eindeutig. Numerische Teilnehmergrenze in create/update-Audit und sicherer Dateilog-Positivliste. Bestehende Rechte, Nachweise, Anwesenheit, persönliche Bestätigungen und Hinweiseausblendung erhalten.
+- Migration 0026 ergänzt eine optionale Spalte mit Werteprüfung; alte Termine behalten sämtliche Buchungen und zunächst ihr unbegrenztes Verhalten. Neue Formularanlagen/-änderungen verlangen eine explizite Grenze. Fünf neue Regressionen, alle 32 Terminprüfungen erfolgreich, einschließlich zwei verschiedener paralleler Bucher, manipulierter Requests, Absenkung/Erhöhung, Stornierung, Migrationserhalt, Datenbankgrenze und portabler Rücksicherung. Deutsch-/Englischbrowser bei 1440/390 px bestätigt echten Neu-/Bearbeitungs-/Buchungsablauf, volle Belegung, Stornierung und Neubuchung. Acht synthetische Bedienungsbilder; deutsche Erstellung, mobile Vollbelegung und Desktop-Tabelle visuell kontrolliert. Vollständiger Python-Regressionslauf mit **520 Prüfungen ohne Fehler oder ausgelassene Tests** in vier isolierten Testprozessen erfolgreich. Dokumentationsprüfung mit 134 Markdown-/HTML-Dokumenten und 1103 lokalen Verweisen sowie git diff --check erfolgreich; lokalen Prüfserver beendet.
+- Zentrale Version 0.6.14, Schema 0026, keine neue Bibliothek, Matrixfreigabe oder Desktop-App. [Bedienung und Prüfplan](Einweisungen.md#maximale-teilnehmerzahl-ab-0614), Arbeitsanweisung, Roadmap sowie Design-/Datenbank-/Betriebs-/Updatehinweise ergänzt. Keine reale Installation verändert; Serverübernahme und Nutzerabnahme offen.
 
 ## 13. Dezember 2026 — Version 0.6.13 — persönliche Terminübersicht als Tabelle
 

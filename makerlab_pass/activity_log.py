@@ -89,7 +89,7 @@ def safe_details(changes):
         if (key.endswith(("_id", "_ids")) or key in {
                 "revision", "pages", "bytes", "score", "passed", "must_change_password",
                 "initial_password_replaced", "enabled", "other_actions", "retention_days", "status_code", "duration_ms",
-                "self_instruction_test"}):
+                "self_instruction_test", "max_participants"}):
             if type(value) in (int, bool) or value is None:
                 result[key] = value
             elif isinstance(value, list) and all(type(item) is int for item in value):

@@ -104,6 +104,8 @@ def card(appointment, *, include_participants=True):
     own = next((booking for booking in bookings if booking.person_id == g.account.person_id), None)
     local = start(appointment).astimezone(BERLIN)
     return dict(appointment=appointment, course=course, count=len(bookings), own=own,
+        full=appointment.max_participants is not None and len(bookings) >= appointment.max_participants,
+        free_places=max(0, appointment.max_participants - len(bookings)) if appointment.max_participants is not None else None,
         date=local.strftime('%d.%m.%Y'), time=local.strftime('%H:%M'),
         end=(start(appointment) + timedelta(minutes=appointment.duration_minutes)).astimezone(BERLIN).strftime('%d.%m.%Y %H:%M'),
         creator=appointment.creator_name if g.account.role != 'hiwi' or appointment.creator_account_id == g.account.id else '',
@@ -202,8 +204,15 @@ def appointment_values():
     location = request.form.get('location', '').strip()
     if not location or len(location) > 300:
         raise ValueError('Enter a location with 1–300 characters.')
+    if len(request.form.getlist('max_participants')) != 1:
+        raise ValueError('Enter a maximum participant count from 1 to 9999.')
+    try:
+        capacity = number('max_participants', 1, 9999)
+    except ValueError:
+        raise ValueError('Enter a maximum participant count from 1 to 9999.') from None
     return dict(starts_at=local.astimezone(timezone.utc).isoformat(),
-                duration_minutes=number('duration_minutes', 1, 1440), location=location)
+                duration_minutes=number('duration_minutes', 1, 1440), location=location,
+                max_participants=capacity)
 
 
 @bp.route('/instruction-appointments/new', methods=['GET', 'POST'])
@@ -228,7 +237,7 @@ def instruction_appointment_new():
             checklist_source=checklist.source, checklist_sha256=checklist.sha256)
         g.db.add(appointment)
         g.db.flush()
-        event('appointment.created', course, appointment_id=appointment.id)
+        event('appointment.created', course, appointment_id=appointment.id, max_participants=appointment.max_participants)
         flash('Appointment created.')
         return redirect(url_for('accounts.instruction_appointment_detail', appointment_id=appointment.id))
     return render_template('training/appointment_form.html', courses=courses, appointment=None)
@@ -244,13 +253,15 @@ def instruction_appointment_edit(appointment_id):
         revision(appointment)
         try:
             values = appointment_values()
+            if values['max_participants'] < len(roster(appointment)):
+                raise ValueError('The maximum participant count cannot be lower than the number of existing bookings.')
         except ValueError as error:
             flash(str(error), 'error')
             return render_template('training/appointment_form.html', appointment=appointment, row=card(appointment)), 400
         for key, value in values.items():
             setattr(appointment, key, value)
         appointment.edit_revision += 1
-        event('appointment.updated', appointment_id=appointment.id)
+        event('appointment.updated', appointment_id=appointment.id, max_participants=appointment.max_participants)
         flash('Appointment updated. Existing bookings are retained.')
         return redirect(url_for('accounts.instruction_appointment_detail', appointment_id=appointment.id))
     return render_template('training/appointment_form.html', appointment=appointment, row=card(appointment))
@@ -289,6 +300,9 @@ def instruction_appointment_book(appointment_id):
         subject = own_subject(course)
         if own or not subject:
             abort(409)
+        if appointment.max_participants is not None and len(bookings) >= appointment.max_participants:
+            flash('This appointment is fully booked.', 'error')
+            return show_detail(appointment, status=409)
         other_bookings = g.db.scalars(select(InstructionBooking).join(InstructionAppointment).where(
             InstructionBooking.person_id == g.account.person_id,
             InstructionAppointment.status == 'scheduled')).all()

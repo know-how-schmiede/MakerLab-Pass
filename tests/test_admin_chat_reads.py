@@ -221,7 +221,7 @@ class AdminChatReadsTest(unittest.TestCase):
         with engine.connect() as conn:
             before={name:conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all() for name in names}
         migrate(engine);migrate(engine)
-        self.assertEqual(check_database(engine),'0025')
+        self.assertEqual(check_database(engine),'0026')
         with engine.connect() as conn:
             for name in names:
                 after=conn.exec_driver_sql(f'SELECT * FROM "{name}" ORDER BY 1').all()

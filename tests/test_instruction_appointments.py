@@ -6,6 +6,7 @@ import re
 import unittest
 
 from sqlalchemy import event, select, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from makerlab_pass.database import check_database, make_engine, migrate, migration_config
@@ -37,7 +38,7 @@ class AppointmentTest(unittest.TestCase):
         course = course or self.course()
         self.login()
         data = dict(course_id=str(course['version']), date='2090-05-10', time='10:00',
-                    duration_minutes='60', location='Workshop A')
+                    duration_minutes='60', location='Workshop A', max_participants='10')
         data.update(extra)
         response = self.post(ROOT + '/new', data)
         self.assertEqual(response.status_code, 302)
@@ -59,6 +60,128 @@ class AppointmentTest(unittest.TestCase):
             booking = db.scalar(select(InstructionBooking).where(InstructionBooking.appointment_id == appointment,
                 InstructionBooking.attempt_id == attempt))
             return participant, attempt, booking.id
+
+    def edit_capacity(self, appointment, capacity, **extra):
+        data = dict(revision=self.revision(appointment), date='2090-05-10', time='10:00',
+                    duration_minutes='60', location='Workshop A', max_participants=capacity)
+        data.update(extra)
+        return self.post(f'{ROOT}/{appointment}/edit', data)
+
+    def test_capacity_field_requires_positive_integer_and_database_rejects_invalid_limit(self):
+        course = self.course()
+        self.login()
+        page = self.client.get(ROOT + '/new').text
+        self.assertIn('type="number" name="max_participants" min="1" max="9999" step="1"', page)
+        self.assertNotIn('<select name="max_participants"', page)
+        data = dict(course_id=str(course['version']), date='2090-05-10', time='10:00', duration_minutes='60', location='A')
+        self.assertEqual(self.post(ROOT + '/new', data).status_code, 400)
+        for value in ('', '0', '-1', '1.5', '2e1', '10000', 'abc'):
+            response = self.post(ROOT + '/new', {**data, 'max_participants': value})
+            self.assertEqual(response.status_code, 400, value)
+            self.assertIn('Enter a maximum participant count', response.text)
+        with Session(self.engine) as db:
+            self.assertIsNone(db.scalar(select(InstructionAppointment)))
+        for capacity in ('1', '9999'):
+            identifier = self.create(course, max_participants=capacity)
+            with Session(self.engine) as db:
+                self.assertEqual(db.get(InstructionAppointment, identifier).max_participants, int(capacity))
+            with self.assertRaises(IntegrityError):
+                with self.engine.begin() as connection:
+                    connection.execute(text('UPDATE instruction_appointments SET max_participants=0 WHERE id=:id'), {'id': identifier})
+
+    def test_full_capacity_blocks_forged_booking_and_cancellation_releases_place(self):
+        course = self.course()
+        appointment = self.create(course, max_participants='2')
+        first, _, _ = self.enroll(course, appointment)
+        self.assertIn('1 places available', self.client.get(f'{ROOT}/{appointment}').text)
+        self.enroll(course, appointment)
+        third, attempt = self.start(course)
+        self.read(course, attempt)
+        for path in (f'{ROOT}/{appointment}', ROOT, '/appointments', '/portal'):
+            page = self.client.get(path).text
+            self.assertIn('Fully booked', page)
+            self.assertIn('data-appointment-capacity="2"', page)
+            self.assertNotIn('value="book"', page)
+        before = self.revision(appointment)
+        self.assertEqual(self.book(appointment, max_participants='9999').status_code, 409)
+        self.assertEqual(self.revision(appointment), before)
+        with Session(self.engine) as db:
+            self.assertEqual(db.get(InstructionAppointment, appointment).max_participants, 2)
+            self.assertEqual(len(db.scalars(select(InstructionBooking)).all()), 2)
+        self.login(first)
+        self.assertIn('value="unbook"', self.client.get(f'{ROOT}/{appointment}').text)
+        self.assertEqual(self.book(appointment, 'unbook').status_code, 302)
+        self.login(third)
+        self.assertIn('value="book"', self.client.get(f'{ROOT}/{appointment}').text)
+        self.assertEqual(self.book(appointment).status_code, 302)
+
+    def test_capacity_edit_preserves_bookings_and_rejects_lower_limit_invalid_or_stale_changes(self):
+        course = self.course()
+        appointment = self.create(course, max_participants='2')
+        self.enroll(course, appointment)
+        self.enroll(course, appointment)
+        self.login()
+        original_revision = self.revision(appointment)
+        response = self.edit_capacity(appointment, '1', location='Must not be saved')
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('cannot be lower', response.text)
+        self.assertIn('name="max_participants" min="1" max="9999" step="1" value="1"', response.text)
+        self.assertEqual(self.edit_capacity(appointment, '').status_code, 400)
+        with Session(self.engine) as db:
+            current = db.get(InstructionAppointment, appointment)
+            self.assertEqual((current.max_participants, current.location, str(current.edit_revision)), (2, 'Workshop A', original_revision))
+            self.assertEqual(len(db.scalars(select(InstructionBooking)).all()), 2)
+        self.assertEqual(self.edit_capacity(appointment, '2').status_code, 302)
+        self.assertEqual(self.edit_capacity(appointment, '3').status_code, 302)
+        self.assertEqual(self.edit_capacity(appointment, '4', revision=original_revision).status_code, 409)
+        self.enroll(course, appointment)
+        staff = self.add_account('staff')
+        self.grant('staff', 'appointments.manage', False)
+        self.login(staff)
+        self.assertEqual(self.edit_capacity(appointment, '4').status_code, 403)
+
+    def test_parallel_distinct_participants_cannot_overbook_last_place(self):
+        course = self.course()
+        appointment = self.create(course, max_participants='1')
+        clients = [self.app.test_client(), self.app.test_client()]
+        for client in clients:
+            participant = self.add_account()
+            _, attempt = self.start(course, participant, client)
+            self.read(course, attempt, client)
+        data = dict(action='book', revision=self.revision(appointment))
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            statuses = list(pool.map(lambda client: self.post(f'{ROOT}/{appointment}/book', data, client).status_code, clients))
+        self.assertEqual(sorted(statuses), [302, 409])
+        with Session(self.engine) as db:
+            self.assertEqual(len(db.scalars(select(InstructionBooking)).all()), 1)
+            self.assertEqual(db.get(InstructionAppointment, appointment).max_participants, 1)
+
+    def test_populated_0025_upgrade_keeps_existing_appointments_unlimited_and_bookings_intact(self):
+        course = self.course()
+        appointment = self.create(course, max_participants='1')
+        _, _, booking = self.enroll(course, appointment)
+        with self.engine.begin() as connection:
+            connection.exec_driver_sql('ALTER TABLE instruction_appointments DROP COLUMN max_participants')
+            connection.exec_driver_sql("UPDATE alembic_version SET version_num='0025'")
+            before = connection.exec_driver_sql('SELECT * FROM instruction_appointments').all()
+            booked = connection.exec_driver_sql('SELECT * FROM instruction_bookings').all()
+        migrate(self.engine)
+        migrate(self.engine)
+        self.assertEqual(check_database(self.engine), '0026')
+        with self.engine.connect() as connection:
+            after = connection.exec_driver_sql('SELECT * FROM instruction_appointments').all()
+            self.assertEqual([tuple(row[:-1]) for row in after], before)
+            self.assertTrue(all(row[-1] is None for row in after))
+            self.assertEqual(connection.exec_driver_sql('SELECT * FROM instruction_bookings').all(), booked)
+            self.assertIsNone(connection.exec_driver_sql('PRAGMA foreign_key_check').first())
+        self.enroll(course, appointment)
+        self.login()
+        self.assertIn('No participant limit (existing appointment)', self.client.get(f'{ROOT}/{appointment}').text)
+        self.assertEqual(self.edit_capacity(appointment, '1').status_code, 400)
+        self.assertEqual(self.edit_capacity(appointment, '2').status_code, 302)
+        with Session(self.engine) as db:
+            self.assertIsNotNone(db.get(InstructionBooking, booking))
+            self.assertEqual(db.get(InstructionAppointment, appointment).max_participants, 2)
 
     def make_due(self, appointment):
         with Session(self.engine) as db:
@@ -422,7 +545,7 @@ class AppointmentTest(unittest.TestCase):
         self.login()
         old_revision = self.revision(appointment)
         response = self.post(f'{ROOT}/{appointment}/edit', dict(revision=old_revision,
-            date='2090-05-11', time='14:00', duration_minutes='90', location='Room B'))
+            date='2090-05-11', time='14:00', duration_minutes='90', location='Room B', max_participants='10'))
         self.assertEqual(response.status_code, 302)
         with Session(self.engine) as db:
             self.assertIsNotNone(db.get(InstructionBooking, booking))
@@ -563,7 +686,7 @@ class AppointmentTest(unittest.TestCase):
     def test_invalid_times_locations_and_courses_do_not_create_appointments(self):
         course = self.course()
         self.login()
-        data = dict(course_id=str(course['version']), date='2090-05-10', time='10:00', duration_minutes='60', location='A')
+        data = dict(course_id=str(course['version']), date='2090-05-10', time='10:00', duration_minutes='60', location='A', max_participants='10')
         for values in [dict(date='2020-01-01'), dict(date='not-a-date'), dict(time='25:00'),
                        dict(date='2090-03-26', time='02:30'), dict(date='2090-10-29', time='02:30'),
                        dict(location=' '), dict(location='x'*301), dict(duration_minutes='0'), dict(duration_minutes='1441')]:
@@ -652,7 +775,7 @@ class AppointmentTest(unittest.TestCase):
             before = connection.execute(text('SELECT * FROM trainings')).all()
         migrate(engine)
         migrate(engine)
-        self.assertEqual(check_database(engine), '0025')
+        self.assertEqual(check_database(engine), '0026')
         with engine.connect() as connection:
             self.assertEqual(connection.execute(text('SELECT * FROM trainings')).all(), before)
             self.assertEqual(connection.execute(text('SELECT count(*) FROM instruction_appointments')).scalar(), 0)
@@ -674,12 +797,14 @@ class AppointmentTest(unittest.TestCase):
         response.close()
         with Session(self.engine) as db:
             db.get(InstructionAppointment, appointment).location = 'Changed after export'
+            db.get(InstructionAppointment, appointment).max_participants = 20
             db.commit()
         response = self.post('/admin/settings/backups/import', dict(backup=(io.BytesIO(backup), 'backup.zip'),
             password=PASSWORD, confirm='RESTORE', replace='yes'))
         self.assertEqual(response.status_code, 302)
         with Session(self.engine) as db:
             self.assertEqual(db.get(InstructionAppointment, appointment).location, 'Workshop A')
+            self.assertEqual(db.get(InstructionAppointment, appointment).max_participants, 10)
             self.assertEqual(db.get(InstructionBooking, booking).attendance, 'present')
             self.assertIsNotNone(db.get(InstructionBooking, booking).protocol_id)
             self.assertEqual(len(db.scalars(select(TrainingPractice)).all()), 1)

@@ -413,7 +413,7 @@ class PersonalInstructionTest(unittest.TestCase):
             before = [dict(row._mapping) for row in connection.execute(text('SELECT * FROM training_versions'))]
         migrate(engine)
         migrate(engine)
-        self.assertEqual(check_database(engine), '0025')
+        self.assertEqual(check_database(engine), '0026')
         with engine.connect() as connection:
             after = [dict(row._mapping) for row in connection.execute(text('SELECT * FROM training_versions ORDER BY id'))]
             self.assertFalse(after[0].pop('practice_workflow'))

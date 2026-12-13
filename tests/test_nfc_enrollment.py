@@ -263,7 +263,7 @@ class NfcEnrollmentTest(TestCase):
             connection.exec_driver_sql('DROP TABLE kiosk_credentials')
             connection.exec_driver_sql('DROP TABLE nfc_enrollments')
             connection.exec_driver_sql("UPDATE alembic_version SET version_num='0017'")
-        migrate(self.engine); self.assertEqual(check_database(self.engine),'0025')
+        migrate(self.engine); self.assertEqual(check_database(self.engine),'0026')
         self.assertEqual(self.active(target),[first,second])
         self.login(); self.manual(target,'11223344')
         self.assertEqual(self.active(target),[first,second])

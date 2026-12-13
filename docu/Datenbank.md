@@ -2,7 +2,15 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.6.13 · **Stand:** 13. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Sprachwahl, Chatlöschung und optionale Profildaten sowie Aktivitätsprotokolle bis Schema 0024 implementiert; spätere Erweiterungen im Entwurf
+**Version:** 0.6.14 · **Stand:** 13. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Profildaten, Aktivitätsprotokolle und Einweisungstermine mit Teilnehmergrenzen bis Schema 0026 implementiert
+
+## Schema 0026: Teilnehmergrenze für Einweisungstermine
+
+Additive Migration 0026 ergänzt instruction_appointments.max_participants als optionale Ganzzahl mit CHECK auf NULL oder 1–9999. NULL erhält das frühere unbegrenzte Verhalten existierender Termine; keine Änderung ihrer Buchungen oder Protokollverweise. Neue Anlagen und Änderungen über das Formular verlangen einen konkreten ganzzahligen Grenzwert. Eine Bearbeitung unterhalb der vorhandenen Buchungszahl wird vollständig abgewiesen, bevor Terminwerte verändert werden.
+
+Die bereits vor dem Lesen serialisierte BEGIN-IMMEDIATE-Portaltransaktion umfasst Revisionsprüfung, Lesen der aktuellen Buchungen, Prüfung der Grenze, Buchungsanlage und Audit. Dadurch können parallele Web-Worker den letzten Platz nicht doppelt vergeben. Stornierungen prüfen dieselbe Revision, erlauben den eigenen Austrag auch bei voller Belegung und geben einen Platz frei. create/update-Audits enthalten den numerischen Grenzwert; die Dateilog-Positivliste erlaubt max_participants. Keine Namen oder Formulartexte ergänzen.
+
+Befüllte Migration 0025 → 0026, Wiederholung, Fremdschlüssel, Datenbankgrenze und portabler Sicherungs-/Rücksicherungsweg einschließlich Teilnehmergrenze lokal geprüft. Quelle und Ziel eines portablen Imports müssen denselben Schemastand haben; alte Sicherungen zunächst in passender isolierter Version wiederherstellen und regulär migrieren. [Fachablauf und Prüfplan](Einweisungen.md#maximale-teilnehmerzahl-ab-0614).
 
 ## Schema 0025: persönliche Einweisungstermine
 

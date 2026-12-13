@@ -14,7 +14,9 @@
 <label>{{ _('Duration in minutes') }}<input type="number" name="duration_minutes" min="1" max="1440" value="{{ request.form.get('duration_minutes', appointment.duration_minutes if appointment else '60') }}" required></label>
 </div>
 <label>{{ _('Room / location') }}<input name="location" maxlength="300" value="{{ request.form.get('location', appointment.location if appointment else '') }}" required></label>
-<p class="hint">{{ _('The creator name is taken from your signed-in account. Each appointment uses one fixed version, language and checklist. There is no seat limit.') }}</p>
+<label>{{ _('Maximum participants') }}<input type="number" name="max_participants" min="1" max="9999" step="1" value="{{ request.form.get('max_participants', appointment.max_participants if appointment and appointment.max_participants is not none else '') }}" required></label>
+<p class="hint">{{ _('Enter a whole number from 1 to 9999. The limit cannot be lower than the number of existing bookings.') }}</p>
+<p class="hint">{{ _('The creator name is taken from your signed-in account. Each appointment uses one fixed version, language and checklist.') }}</p>
 <button class="button">{{ _('Save appointment') }}</button>
 </form>{% else %}<p>{{ _('Publish a personal instruction version with a checklist before creating an appointment.') }}</p>{% endif %}
 </section>

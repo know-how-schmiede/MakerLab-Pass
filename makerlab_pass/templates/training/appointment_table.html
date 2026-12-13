@@ -12,7 +12,7 @@
 <td><strong>{{ row.course.title }}</strong><span class="table-detail">{{ row.course.language_code|upper }} · V{{ row.course.version_number }}</span>{% if row.creator %}<span class="table-detail">{{ _('Created by') }} {{ row.creator }}</span>{% endif %}</td>
 <td>{{ row.date }}<span class="table-detail">{{ row.time }}</span></td>
 <td>{{ appointment.duration_minutes }} {{ _('minutes') }}<span class="table-detail">{{ appointment.location }}</span></td>
-<td>{{ row.count }}{% if row.own %}<span class="table-detail"><strong>{{ _('You are booked') }}</strong></span>{% endif %}</td>
+<td>{{ row.count }}{% include 'training/appointment_capacity.html' %}{% if appointment.status == 'scheduled' and row.full %}<span class="table-detail"><strong>{{ _('Fully booked') }}</strong></span>{% endif %}{% if row.own %}<span class="table-detail"><strong>{{ _('You are booked') }}</strong></span>{% endif %}</td>
 <td><span class="training-badge training-badge--{{ 'success' if appointment.status == 'completed' else 'danger' if appointment.status == 'cancelled' else 'neutral' }}">{{ _(appointment.status|capitalize) }}</span>{% if row.own and appointment.status == 'completed' %}<span class="table-detail">{{ _('Present') if row.own.attendance == 'present' else _('Did not attend — instruction remains open') }}</span>{% endif %}</td>
 <td><a class="button quiet" href="{{ url_for('accounts.instruction_appointment_detail', appointment_id=appointment.id, scope='own') }}">{{ _('Appointment details') }}<span class="sr-only"> · {{ row.course.title }} · {{ row.date }} {{ row.time }}</span></a></td>
 </tr>{% else %}<tr><td colspan="6">{{ _('No appointments available.') }}</td></tr>{% endfor %}</tbody>

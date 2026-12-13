@@ -163,7 +163,7 @@ footer .footer-content{align-items:flex-start;flex-wrap:wrap;gap:20px}
 .account-table thead th:nth-child(n),.record-main-row th,.record-main-row td{min-width:0}.portal-chat-notice+.portal-chat-notice{margin-top:12px}
 .limited-account-list li{flex-wrap:wrap}.limited-account-list strong{overflow-wrap:anywhere;min-width:0}
 /* Personal instruction appointments: compact cards and explicit group attendance. */
-.appointment-table{min-width:960px}.appointment-table td{overflow-wrap:anywhere}.appointment-table td:first-child{min-width:230px;max-width:320px}.appointment-table td:nth-child(3){min-width:160px;max-width:240px}
+.appointment-table{min-width:960px}.appointment-table td{overflow-wrap:anywhere}.appointment-table td:first-child{min-width:230px;max-width:320px}.appointment-table td:nth-child(3){min-width:160px;max-width:240px}.appointment-table td:last-child,.appointment-table .button{white-space:nowrap;overflow-wrap:normal}
 .appointment-heading {display:flex;justify-content:space-between;align-items:start;gap:1rem;flex-wrap:wrap}
 .appointment-heading h2 {margin:.4rem 0}
 .appointment-heading p {margin:.25rem 0}

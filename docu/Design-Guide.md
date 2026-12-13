@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.13 · **Stand:** 13. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.6.14 · **Stand:** 13. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Maximale Teilnehmerzahl ab 0.6.14
+
+Bei Erstellung/Bearbeitung von Terminen ein beschriftetes Pflicht-Zahlenfeld Maximale Teilnehmerzahl mit Schrittweite 1 anbieten. Ganzzahlbereich und Schutz bereits gebuchter Plätze verständlich erläutern. Keine ungefragte Vorgabe auswählen. Maximale und bei offenen Terminen freie Plätze als kurze Detailzeilen bei der Platzzahl anzeigen, Ausgebucht zusätzlich als Text. Bei Vollbelegung Buchung für weitere Personen ausblenden; die eigene Stornierung bleibt verfügbar. In der persönlichen Tabelle die Detailbuttons vollständig lesbar halten und Kapazitäts-/Freizeilen umbrechen lassen. Unbegrenzte alte Termine ausdrücklich als bestehende Termine kennzeichnen. [Laufzeitbilder bei der Bedienung](Einweisungen.md#maximale-teilnehmerzahl-ab-0614).
 
 ## Persönliche Termintabelle ab 0.6.13
 
