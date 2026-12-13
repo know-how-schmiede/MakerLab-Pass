@@ -496,7 +496,7 @@ def portal():
         g.account.status == "active" and account_setup_complete(g.account) and can("training.own")) else None
     return render_template("accounts/portal.html", person=g.db.get(Person, g.account.person_id),
                            mail_enabled=mail_available(), trainings=trainings, personal_tasks=personal_tasks(),
-                           personal_pending=participant_tasks(), appointments=dashboard_appointments(),
+                           personal_pending=participant_tasks(), appointments=dashboard_appointments(include_confirmed=False),
                            show_first_steps=first_steps_visible(), help_ready=workflows_available())
 
 

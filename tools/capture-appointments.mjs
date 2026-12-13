@@ -36,6 +36,7 @@ try{
     const visit=async url=>{await command('Page.navigate',{url});await waitFor(`document.readyState==='complete' && location.href===${JSON.stringify(url)}`);};
     const submit=async(selector,values={})=>{await evaluate(`(()=>{const form=document.querySelector(${JSON.stringify(selector)});if(!form)throw Error('Form missing');for(const[key,value]of Object.entries(${JSON.stringify(values)})){const field=form.elements.namedItem(key);if(field.type==='checkbox')field.checked=value;else field.value=value;}if(!form.checkValidity())throw Error('Invalid form');form.requestSubmit();})()`);await delay(400);};
     const capture=async name=>{
+      if(process.env.APPOINTMENT_CAPTURE_NAMES && !process.env.APPOINTMENT_CAPTURE_NAMES.split(',').includes(name))return;
       for(const [width,mobile]of[[1440,false],[390,true]]){
         await command('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile});await delay(200);
         const state=await evaluate(`({width:innerWidth,scroll:document.documentElement.scrollWidth,broken:[...document.images].filter(i=>!i.complete||!i.naturalWidth).length,labels:[...document.querySelectorAll('input:not([type=hidden]),select,textarea')].every(e=>e.labels.length>0),title:document.title})`);
@@ -108,6 +109,13 @@ try{
   await present.waitFor(`!!document.querySelector('[name=participant_name]')`);
   await present.submit('form:has([name=participant_name])',{participant_name:'Noah Test',confirmed:true});
   await present.waitFor(`!document.querySelector('[name=participant_name]')`);
+  await present.visit(origin+'/portal#instruction-invitations');
+  await present.waitFor(`document.querySelector('#instruction-invitations').open`);
+  assert.equal(await present.evaluate(`document.querySelectorAll('#instruction-invitations [data-appointment]').length`),0);
+  assert.equal(await present.evaluate(`!!document.querySelector('[data-personal-pending]')`),false);
+  await present.capture('hinweise-erledigt');
+  await staff.visit(origin+'/instruction-appointments');
+  assert.equal(await staff.evaluate(`!!document.querySelector('[data-appointment="2"]')`),true);
 
   const absent=await newPage();await absent.login(4);
   await absent.visit(origin+'/instruction-appointments/2');
@@ -117,5 +125,6 @@ try{
   await absent.capture('nicht-erschienen');
   await absent.visit(origin+'/portal');
   assert.equal(await absent.evaluate(`!!document.querySelector('[data-personal-pending]')`),false);
+  assert.equal(await absent.evaluate(`!!document.querySelector('#instruction-invitations [data-appointment="2"]')`),true);
   console.log('PASS: real browser create/edit/booking, collapsed dashboard and deep link, staff roster, saved attendance draft, one shared group checklist, one attendee confirmation, no-show excluded, DE/EN 1440/390 px.');
 } finally {for(const socket of sockets)socket.close();chrome.kill();}

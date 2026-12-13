@@ -178,13 +178,80 @@ class AppointmentTest(unittest.TestCase):
         self.assertEqual(self.post(f'/training/attempts/{attempt_b}/personal/confirm', {}).status_code, 409)
         self.login(a)
         self.assertIn('Confirm your personal instruction', self.client.get('/portal').text)
+        self.assertIn(f'data-appointment="{appointment}"', self.client.get('/portal').text)
         self.assertEqual(self.participant_post(attempt_a).status_code, 302)
+        self.assertNotIn(f'data-appointment="{appointment}"', self.client.get('/portal').text)
+        self.assertIn(f'data-appointment="{appointment}"', self.client.get(ROOT).text)
         with Session(self.engine) as db:
             self.assertEqual(len(db.scalars(select(TrainingRecord)).all()), 1)
             self.assertEqual(db.scalar(select(TrainingRecord)).attempt_id, attempt_a)
         next_appointment = self.create(course, date='2090-05-11')
         self.login(b)
+        self.assertIn(f'data-appointment="{appointment}"', self.client.get('/portal').text)
         self.assertEqual(self.book(next_appointment).status_code, 302)
+
+    def test_confirmed_module_offers_leave_personal_notices_but_staff_history_stays(self):
+        course = self.course()
+        appointment = self.create(course)
+        participant, attempt, booking = self.enroll(course, appointment)
+        self.make_due(appointment)
+        self.login()
+        self.assertEqual(self.conduct(appointment, [booking]).status_code, 302)
+        other_language = self.course(language='de')
+        offer = self.create(other_language, date='2090-05-11')
+        other_course = self.course(code='still-required')
+        other_appointment = self.create(other_course, date='2090-05-12')
+        self.login(participant)
+        self.assertEqual(self.participant_post(attempt).status_code, 302)
+        for role in ('participant', 'staff'):
+            with Session(self.engine) as db:
+                db.get(UserAccount, participant).role = role
+                before = db.get(InstructionAppointment, appointment).edit_revision
+                db.commit()
+            page = self.client.get('/portal').text
+            self.assertNotIn(f'data-appointment="{appointment}"', page)
+            self.assertNotIn(f'data-appointment="{offer}"', page)
+            self.assertIn(f'data-appointment="{other_appointment}"', page)
+            with Session(self.engine) as db:
+                self.assertEqual(db.get(InstructionAppointment, appointment).edit_revision, before)
+                self.assertIsNotNone(db.get(InstructionBooking, booking))
+            self.assertIn(f'data-appointment="{appointment}"', self.client.get(ROOT).text)
+        self.login()
+        self.assertIn(f'data-appointment="{appointment}"', self.client.get(ROOT).text)
+
+    def test_expired_or_revoked_records_do_not_hide_future_offers_or_new_repeat_bookings(self):
+        from makerlab_pass.training import today
+        course = self.course()
+        appointment = self.create(course)
+        participant, attempt, booking = self.enroll(course, appointment)
+        self.make_due(appointment)
+        self.login()
+        self.assertEqual(self.conduct(appointment, [booking]).status_code, 302)
+        offer = self.create(course, date='2090-05-11')
+        self.login(participant)
+        self.assertEqual(self.participant_post(attempt).status_code, 302)
+        with Session(self.engine) as db:
+            record = db.scalar(select(TrainingRecord))
+            record_id = record.id
+            record.completed_on = today() - timedelta(days=31)
+            record.expires_on = today() - timedelta(days=1)
+            db.commit()
+        self.assertIn(f'data-appointment="{offer}"', self.client.get('/portal').text)
+        with Session(self.engine) as db:
+            record = db.get(TrainingRecord, record_id)
+            record.expires_on = today() + timedelta(days=1)
+            record.revoked_at = datetime.now(timezone.utc).isoformat()
+            db.commit()
+        self.assertIn(f'data-appointment="{offer}"', self.client.get('/portal').text)
+        with Session(self.engine) as db:
+            db.get(TrainingRecord, record_id).revoked_at = None
+            db.commit()
+        _, repeat = self.start(course, participant)
+        self.read(course, repeat)
+        self.assertEqual(self.book(offer).status_code, 302)
+        page = self.client.get('/portal').text
+        self.assertIn(f'data-appointment="{offer}"', page)
+        self.assertNotIn(f'data-appointment="{appointment}"', page)
 
     def test_empty_incomplete_forged_and_early_group_confirmation_cannot_write(self):
         course = self.course()
@@ -451,7 +518,9 @@ class AppointmentTest(unittest.TestCase):
             self.assertEqual(len(db.scalars(select(TrainingPractice)).all()), 2)
             self.assertIsNone(db.scalar(select(TrainingRecord)))
         self.login(participant)
+        self.assertIn(f'data-appointment="{appointment}"', self.client.get('/portal').text)
         self.assertEqual(self.post(f'/certificates/{certificate_id}/personal', data).status_code, 302)
+        self.assertNotIn(f'data-appointment="{appointment}"', self.client.get('/portal').text)
         with Session(self.engine) as db:
             self.assertEqual(db.scalar(select(TrainingRecord)).certificate_id, certificate_id)
 

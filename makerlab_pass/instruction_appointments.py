@@ -12,8 +12,8 @@ from .accounts import (bp, can, require_permission, ensure_permission, account_s
 from .models import Person, UserAccount, utc_now
 from .certificate_models import Certificate
 from .training_models import (InstructionAppointment, InstructionBooking, Training, TrainingVersion,
-                              TrainingAttempt, TrainingPractice)
-from .training import get, number, event
+                              TrainingAttempt, TrainingPractice, TrainingRecord)
+from .training import get, number, event, today
 from .personal_instruction import (checklist_for, latest_practice, subject_available,
     subject_reference, own_instruction_test, protocol_url)
 from .checklists import parse_checklist, checklist_ids
@@ -112,7 +112,7 @@ def card(appointment):
         eligible=bool(own_subject(course)) if not own else False)
 
 
-def dashboard_appointments():
+def dashboard_appointments(*, include_confirmed=True):
     if not (g.account and g.account.status == 'active' and account_setup_complete(g.account)
             and not g.account.must_change_password):
         return []
@@ -122,10 +122,19 @@ def dashboard_appointments():
         (InstructionAppointment.status == 'scheduled') | InstructionAppointment.id.in_(own_ids)
         ).order_by(InstructionAppointment.starts_at)).all()
     management = can('appointments.manage') or can('appointments.view')
-    return [card(appointment) for appointment in appointments if management
+    rows = [card(appointment) for appointment in appointments if management
             or start(appointment) + timedelta(minutes=appointment.duration_minutes) > now()
             or g.db.scalar(select(InstructionBooking.id).where(InstructionBooking.appointment_id == appointment.id,
                 InstructionBooking.person_id == g.account.person_id))]
+    if include_confirmed:
+        return rows
+    # Personal notices stop at completion. Keep full appointment history on the
+    # separate list, and never mistake the staff step for participant confirmation.
+    valid_modules = set(g.db.scalars(select(TrainingRecord.training_id).where(
+        TrainingRecord.person_id == g.account.person_id, TrainingRecord.revoked_at.is_(None),
+        TrainingRecord.expires_on >= today())))
+    return [row for row in rows if (not subject_for(row['own']).practice_confirmed_at
+            if row['own'] else row['course'].training_id not in valid_modules)]
 
 
 @bp.get('/instruction-appointments')

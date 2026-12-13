@@ -6,6 +6,12 @@
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
 
+## 13. Dezember 2026 — Version 0.6.12 — erledigte Termine aus persönlichen Hinweisen ausblenden
+
+- Nutzer ergänzt: Nach bereits bestätigter persönlicher Einweisung einen vorhandenen Termin nicht mehr unter Deine Hinweise anzeigen. Persönliche Hinweisabfrage entsprechend gefiltert: erledigte eigene Buchung ausblenden, andere ungebuchte Angebote desselben Moduls bei gültigem Nachweis ebenfalls ausblenden. Fehlende Teilnehmerbestätigung, Nicht-Erscheinen und offene gebuchte Wiederholung weiterhin anzeigen; abgelaufene oder widerrufene Nachweise blenden neue Angebote nicht aus.
+- Separate Terminseite und Mitarbeiterhistorie behalten Buchungen und Teilnehmerlisten. Keine Änderung von Terminen, Buchungen oder Nachweisen durch GET. Dieselbe persönliche Ausblendung gilt für Mitarbeiterkonten; der Verwaltungszugang bleibt erhalten. 23 Terminprüfungen einschließlich zweier neuer Regressionen sowie 9 Portal- und 6 Navigationsprüfungen erfolgreich. Der isolierte Browser bestätigt bei 1440/390 px den leeren Hinweisbereich nach tatsächlicher Namensbestätigung und den erhaltenen Termin für Nicht-Erschienene sowie in der Mitarbeiterverwaltung. Zwei neue synthetische Bedienungsbilder, mobile Ansicht visuell kontrolliert.
+- [Bedienung, Bilder und Prüfplan](Einweisungen.md#persönliche-einweisungstermine-ab-0612) und Arbeitsanweisung ergänzt. Version 0.6.12 und Schema 0025 unverändert. Keine reale Installation verändert; reale Übernahme/Abnahme offen.
+
 ## 13. Dezember 2026 — Version 0.6.12 — buchbare persönliche Gruppeneinweisungen
 
 - Nutzer beauftragt Termine mit freier Zeit/Dauer/Ort/Erstellername, eigenen aufklappbaren Übersichtsbereich, einstellbare Verwaltungsrechte, persönliche Buchung, Mitarbeiter-Platzzahlen und Teilnehmerlisten sowie gemeinsame Checkliste mit Ausschluss nicht erschienener Personen.

@@ -8,6 +8,12 @@
 
 Auf der **Übersicht → Hinweise → Termine für persönliche Einweisungen** zeigt ein eigener, zunächst geschlossener Bereich die Termine. Der Direktlink auf diesen Bereich öffnet ihn. **Alle Termine** führt zur eigenen Terminseite; berechtigte Mitarbeiter finden sie zusätzlich unter **Verwaltung → Einweisungstermine**. Dort stehen offene Termine zuerst, danach abgeschlossene und abgesagte Termine, mit 30 Terminen je Seite. Unter jedem Termin erscheinen die Zahl der gebuchten Plätze und für berechtigte Mitarbeiter die Teilnehmer. Teilnehmer selbst sehen die Platzzahl und ihre eigene Buchung, keine fremden Teilnehmerlisten.
 
+**Ergänzung innerhalb 0.6.12:** Sobald die persönliche Einweisung vollständig bestätigt ist, erscheint die zugehörige eigene Buchung nicht mehr unter **Deine Hinweise**. Solange die eigene Teilnehmerbestätigung aussteht, bleibt sie sichtbar. Weitere ungebuchte Angebote desselben Moduls werden bei einem aktuell gültigen Nachweis ebenfalls ausgeblendet, auch über andere Sprachen und Fassungen hinweg. Abgelaufene oder widerrufene Nachweise blenden neue Angebote nicht aus. Neu gebuchte Wiederholungen mit noch offener persönlicher Einweisung bleiben sichtbar. Die Terminseite, Mitarbeiterverwaltung, Buchungen und Teilnehmerlisten behalten ihre vollständige Historie; die Ausblendung storniert oder verändert keine Daten. Nicht erschienene Personen behalten ihre Hinweise.
+
+![Nach persönlicher Bestätigung enthält der Hinweisbereich keine erledigten Einweisungstermine mehr, synthetischer Desktoptest](screenshots/appointments-hinweise-erledigt-desktop.png)
+
+[Mobile Ansicht ohne erledigte Terminhinweise](screenshots/appointments-hinweise-erledigt-mobil.png).
+
 ![Terminverwaltung mit gebuchten Plätzen und Teilnehmern, synthetischer Desktoptest](screenshots/appointments-verwaltung-desktop.png)
 
 [Mobile Terminverwaltung](screenshots/appointments-verwaltung-mobil.png) · [Buchung auf der Übersicht, Desktop](screenshots/appointments-buchung-desktop.png) · [Mobile Buchungsübersicht](screenshots/appointments-buchung-mobil.png).
@@ -28,7 +34,7 @@ Ein Termin bindet genau eine Fassung, Sprache und unveränderliche Checkliste. U
 
 Mit **Termin buchen** können aktive eingerichtete Nutzer einen zukünftigen offenen Termin buchen, wenn ihre persönliche Einweisung für genau diese Fassung noch offen und ihr Online-Teil abgeschlossen ist. Alternativ ist ein anerkanntes externes Zertifikat dieser Fassung mit noch offener Praxis möglich. Bei fehlender Voraussetzung erscheint ein Hinweis. Pausierte Zuweisungen, archivierte Fassungen/Module, ausstehende Praxisbestätigungen und erledigte persönliche Einweisungen erlauben keine neue Buchung für denselben Durchlauf. Eine Buchung startet keine neue Online-Teilnahme und erstellt keinen Nachweis.
 
-**Buchung stornieren** ist bis zum Beginn möglich. Eine Person hat höchstens eine laufende Buchung desselben Moduls und kann keine zeitlich überlappenden Termine buchen. Bereits vollständig vergangene Termine blockieren eine neue zukünftige Buchung nicht. Abgesagte und abgeschlossene eigene Termine bleiben in der Übersicht sichtbar; nicht erschienene Personen können einen neuen passenden Termin buchen.
+**Buchung stornieren** ist bis zum Beginn möglich. Eine Person hat höchstens eine laufende Buchung desselben Moduls und kann keine zeitlich überlappenden Termine buchen. Bereits vollständig vergangene Termine blockieren eine neue zukünftige Buchung nicht. Abgesagte und abgeschlossene eigene Termine bleiben auf der separaten Terminseite sichtbar; unter Deine Hinweise werden vollständig bestätigte eigene Einweisungen ausgeblendet. Nicht erschienene Personen können einen neuen passenden Termin buchen.
 
 ### Gemeinsame Checkliste und Anwesenheit
 
@@ -56,6 +62,8 @@ Nicht ausgewählte Personen erhalten **Nicht erschienen**, kein neues Mitarbeite
 [Mobile Ansicht für nicht erschienene Teilnehmer](screenshots/appointments-nicht-erschienen-mobil.png).
 
 ### Prüfplan 0.6.12
+
+Die ergänzende Ausblendung nach persönlicher Bestätigung ist mit 23 Terminprüfungen einschließlich Online- und Zertifikatsabschluss, noch ausstehender Teilnehmerbestätigung, Nicht-Erscheinen, sprachübergreifenden Angeboten, Ablauf/Widerruf, neu gebuchter Wiederholung und unveränderter Mitarbeiterhistorie geprüft. Zusätzlich 9 Portal- und 6 Navigationsprüfungen sowie der isolierte Browserablauf mit tatsächlicher Namensbestätigung, anschließend leerem Hinweisbereich und erhaltenem No-Show-/Verwaltungstermin bei 1440/390 px. Version und Schema bleiben 0.6.12/0025. Reale Übernahme und Nutzerabnahme bleiben offen.
 
 21 neue automatisierte Fachprüfungen decken Anlegen/Ändern/Absagen, Online- und Zertifikatsbuchungen, aktive Konten/Zuweisungen, Fassung/Archivierung, Doppel- und Überschneidungsbuchungen, veraltete Formulare, CSRF, HTML-Escaping, fehlende/revidierte Einzelprotokolle, Rechteentzug, Hiwi-/System-Admin-Grenzen, fehlende Anwesenheit, Entwürfe, vollständige Gruppenkriterien und Eingabeerhalt ab. Gleichzeitige Buchung/Bestätigung darf nur einmal erfolgreich sein; Auditfehler müssen die ganze Gruppe zurückrollen. Zusätzlich befüllte Migration 0024 → 0025 mit Wiederholung und portablen Export/Import einschließlich Buchungen und Gruppenprotokollen prüfen. Der isolierte Browserlauf unter tools/preview_appointments.py und tools/capture-appointments.mjs prüft echte Erstellung/Bearbeitung/Buchung, eingeklappten Bereich samt Direktlink, Mitarbeiterlisten, Gruppenentwurf, Abschluss, tatsächliche Teilnehmerbestätigung und den ausgeschlossenen No-Show auf Deutsch/Englisch bei 1440/390 px. Die Aufnahmen zeigen ausschließlich synthetische Daten; englische Checklisteninhalte sind unveränderte Testinhalte.
 
