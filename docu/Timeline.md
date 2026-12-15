@@ -6,6 +6,17 @@
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
 
+## 15. Dezember 2026 — Version 0.6.18 — Plakatentwurf 02 mit größerer Schrift
+
+- Nutzer wünscht größere Schrift und bessere Nutzung des A1-Formats. [Neue Bildvorschau](../output/poster/MakerPass_A1_Entwurf_02.png) und [SVG-Fassung](../output/poster/MakerPass_A1_Entwurf_02.svg) erstellt; erste Fassung erhalten. Hauptüberschrift von 29 auf 43 mm Schriftgröße erhöht, Kachelüberschriften von 8,5 auf 17 mm verdoppelt und zweizeilig gesetzt, Erklärungstexte von 7 auf 11,5 mm vergrößert. Seitliche Außenränder von 36 auf 26 mm reduziert; größere Kacheln, Accountaufforderung und Webadresse, Texte gekürzt.
+- QR-Code unten rechts von 103 auf 118 mm einschließlich Weißrand vergrößert. Exakte Zieladresse https://makerpass.hs-pforzheim.de/ erneut unabhängig aus der Gesamtvorschau dekodiert. SVG als XML und Textbreiten gegen Spaltengrenzen geprüft; neue Gesamtansicht visuell kontrolliert. A1-Hochformat und Websitegestaltung bleiben erhalten. Weiterhin Bildentwurf zur Nutzerfreigabe, keine PDF-Datei erstellt; keine Anwendungs- oder Serveränderung.
+
+## 15. Dezember 2026 — Version 0.6.18 — deutscher A1-Plakatentwurf zur Nutzerfreigabe
+
+- Nutzer beauftragt ein deutsches A1-Plakat zur Vorstellung von MakerPass im MakerLab, nach dem Aufbau der Website und mit QR-Code unten rechts zur Adresse https://makerpass.hs-pforzheim.de/. Vor der PDF-Erstellung ausdrücklich zuerst den Entwurf zeigen.
+- [Bildvorschau](../output/poster/MakerPass_A1_Entwurf.png) und [bearbeitbarer SVG-Entwurf](../output/poster/MakerPass_A1_Entwurf.svg) im Hochformat 594 × 841 mm erstellt. Vorhandenes Logo, dunkler Kopf, Gelb und heller Hintergrund; Titel „Dein Einstieg ins MakerLab.“, drei Funktionskacheln für Online-Einweisungen, persönliche Termine und Nachweise/Gültigkeit. Teamnachrichten, Accountaufforderung und kurzer Spamhinweis ergänzen den Entwurf.
+- QR-Code mit Fehlerkorrektur Q und freiem weißen Rand erzeugt und aus der vollständigen PNG-Vorschau unabhängig dekodiert: exakte Zieladresse bestätigt. SVG als XML erfolgreich geprüft. Keine PDF-Datei erstellt, keine Anwendungs- oder Serveränderung und keine neue Softwareversion. Gestalterische Freigabe und anschließende PDF-Druckprüfung stehen aus; Entwurf wird dem Nutzer zur Ansicht vorgelegt.
+
 ## 15. Dezember 2026 — Version 0.6.18 — automatische Startseitenlisten und 100 Logeinträge
 
 - Nutzer bestimmt Version 0.6.18 und erhöht die gewünschte Anzeige unter Tägliche Logdateien von 20 auf 100. Vorschau und Hinweis angepasst; wartende und bereits exportierte Ereignisse weiter dedupliziert, neueste zuerst. Test mit 125 Ereignissen plus wartendem Eintrag und unterbrochenem Export auf 100 eindeutige Vorschauzeilen erweitert. Downloadpaginierung und Aufbewahrung bleiben eigenständig.

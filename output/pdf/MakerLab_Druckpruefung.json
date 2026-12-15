@@ -1,0 +1,58 @@
+{
+  "poster": "C:\\Data\\GitHub\\MakerLab-Pass\\output\\pdf\\MakerPass_MakerLab_A1.pdf",
+  "guide": "C:\\Data\\GitHub\\MakerLab-Pass\\output\\pdf\\MakerLab_Plakate_Designguide.pdf",
+  "poster_pages": 1,
+  "poster_mm": [
+    594,
+    841
+  ],
+  "guide_pages": 5,
+  "guide_mm": [
+    210,
+    297
+  ],
+  "qr_decoded": "https://makerpass.hs-pforzheim.de/",
+  "qr_link": "https://makerpass.hs-pforzheim.de/",
+  "embedded_fonts": {
+    "MakerPass_MakerLab_A1.pdf": [
+      "/AAAAAA+SegoeUI-Bold",
+      "/AAAAAA+SegoeUI"
+    ],
+    "MakerLab_Plakate_Designguide.pdf": [
+      "/AAAAAA+SegoeUI-Bold",
+      "/AAAAAA+SegoeUI"
+    ]
+  },
+  "poster_image_pixels": [
+    1254,
+    1254
+  ],
+  "qr_vector_modules": 583,
+  "poster_render": "C:\\Data\\GitHub\\MakerLab-Pass\\.test-artifacts\\makerlab-print-0618\\MakerPass_A1-01.png",
+  "guide_renders": [
+    "C:\\Data\\GitHub\\MakerLab-Pass\\.test-artifacts\\makerlab-print-0618\\MakerLab_Designguide-01.png",
+    "C:\\Data\\GitHub\\MakerLab-Pass\\.test-artifacts\\makerlab-print-0618\\MakerLab_Designguide-02.png",
+    "C:\\Data\\GitHub\\MakerLab-Pass\\.test-artifacts\\makerlab-print-0618\\MakerLab_Designguide-03.png",
+    "C:\\Data\\GitHub\\MakerLab-Pass\\.test-artifacts\\makerlab-print-0618\\MakerLab_Designguide-04.png",
+    "C:\\Data\\GitHub\\MakerLab-Pass\\.test-artifacts\\makerlab-print-0618\\MakerLab_Designguide-05.png"
+  ],
+  "visual_review": {
+    "poster_pages": [
+      1
+    ],
+    "guide_pages": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "result": "No clipped text, missing glyphs or overlaps in final rendered pages",
+    "renderer": "PDFium",
+    "physical_print_test": "not performed"
+  },
+  "sha256": {
+    "MakerPass_MakerLab_A1.pdf": "39ee35853320f48320a12638a8dab23dfe564b077f25d2a427000bfc5c6631ab",
+    "MakerLab_Plakate_Designguide.pdf": "de7a61c659d46542571aa99e371ace4cef61a1af6b8b2e7faf9832aa6d2371b9"
+  }
+}
