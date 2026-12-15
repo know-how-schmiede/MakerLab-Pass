@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Version:** 0.6.16 · **Stand:** 15. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Profildaten, Aktivitätsprotokolle und Einweisungstermine mit Teilnehmergrenzen bis Schema 0026 implementiert
+**Version:** 0.6.17 · **Stand:** 15. Dezember 2026 · **Status:** Konten, Training, Zertifikate, Terminal, Besuche, Chat, Profildaten, Aktivitätsprotokolle und Einweisungstermine mit Teilnehmergrenzen bis Schema 0026 implementiert
 
 ## Schema 0026: Teilnehmergrenze für Einweisungstermine
 

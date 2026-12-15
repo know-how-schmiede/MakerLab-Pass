@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.16 · **Stand:** 15. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.6.17 · **Stand:** 15. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+
+## Öffentliche Sprache und Anmeldung ab 0.6.17
+
+Ohne bewusste Auswahl sind Startseite, Anmeldung, Registrierung und Hilfe durchgängig englisch. Besucher können im Kopf **Language** auf **Deutsch** stellen und **Apply language** wählen. Danach bleiben diese öffentlichen Seiten für die aktuelle Sitzung deutsch; **English** stellt sie wieder zurück. Der Spam-/Junkhinweis der Anmeldung wird in derselben Sprache angezeigt. Die Kachelaufteilung, Registrierung und der wichtige Hinweis aus 0.6.16 bleiben bestehen.
+
+Bei der Anmeldung übernimmt MakerPass die gespeicherte Profilsprache; die temporäre Auswahl wird dabei gelöscht. Neue Konten beginnen mit Englisch. Eine dauerhafte Änderung erfolgt im eigenen Profil unter **Interface language / Oberflächensprache**. Für eine Prüfung des englischen Standards eine neue private Browsersitzung ohne vorherige Sprachwahl öffnen. [Sprachregeln und Prüfstand](Sprachen.md#englisch-als-standard-und-temporäre-sprachwahl-ab-0617). Auf dem echten Server noch nicht abgenommen.
 
 ## Öffentliche Startseite ab 0.6.16
 

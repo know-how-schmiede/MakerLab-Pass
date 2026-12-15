@@ -2,7 +2,38 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.16 · **Stand:** 15. Dezember 2026 · **Status:** Einweisungsabläufe und Terminverwaltung mit Teilnehmergrenzen lokal geprüft; reale 0.6.16-Abnahme offen; frühere Abnahmen erhalten
+**Version:** 0.6.17 · **Stand:** 15. Dezember 2026 · **Status:** Einweisungsabläufe und Terminverwaltung mit Teilnehmergrenzen lokal geprüft; reale 0.6.17-Abnahme offen; frühere Abnahmen erhalten
+
+## Persönliche Checklisten zu den zehn PDF-Beispielen
+
+Zu jeder vorhandenen Sicherheitseinweisung unter **docu/einweisungen_bsp/** liegt jetzt eine passende persönliche Checkliste vor. Der Dateistamm ist exakt derselbe wie beim jeweiligen PDF, nur die Endung lautet **.md**. Alle zehn Vorlagen sind aus den vollständigen November-2026-Unterlagen abgeleitet und als **Beispiel 0.6.16** gekennzeichnet. Die ursprünglichen PDFs und die beiden bisherigen allgemeinen beziehungsweise Transferpressen-Testvorlagen bleiben erhalten.
+
+| Bereich | Sicherheitseinweisung | Persönliche Checkliste | Kategorien | Checkpunkte |
+|---|---|---|---:|---:|
+| 3D-Scanner | [PDF](einweisungen_bsp/Sicherheitseinweisung_3DScanner_nov26.pdf) | [Sicherheitseinweisung_3DScanner_nov26.md](einweisungen_bsp/Sicherheitseinweisung_3DScanner_nov26.md) | 7 | 31 |
+| Airbrush und Lackieren | [PDF](einweisungen_bsp/Sicherheitseinweisung_Airbrush_Lackieren_nov26.pdf) | [Sicherheitseinweisung_Airbrush_Lackieren_nov26.md](einweisungen_bsp/Sicherheitseinweisung_Airbrush_Lackieren_nov26.md) | 7 | 38 |
+| Akkus | [PDF](einweisungen_bsp/Sicherheitseinweisung_Akkus_nov26.pdf) | [Sicherheitseinweisung_Akkus_nov26.md](einweisungen_bsp/Sicherheitseinweisung_Akkus_nov26.md) | 8 | 42 |
+| Drohnen | [PDF](einweisungen_bsp/Sicherheitseinweisung_Drohnen_nov26.pdf) | [Sicherheitseinweisung_Drohnen_nov26.md](einweisungen_bsp/Sicherheitseinweisung_Drohnen_nov26.md) | 8 | 42 |
+| FDM-Druck | [PDF](einweisungen_bsp/Sicherheitseinweisung_FDM_MakerLab_nov26.pdf) | [Sicherheitseinweisung_FDM_MakerLab_nov26.md](einweisungen_bsp/Sicherheitseinweisung_FDM_MakerLab_nov26.md) | 7 | 34 |
+| Kleben und Schmieren | [PDF](einweisungen_bsp/Sicherheitseinweisung_Kleben_Schmieren_nov26.pdf) | [Sicherheitseinweisung_Kleben_Schmieren_nov26.md](einweisungen_bsp/Sicherheitseinweisung_Kleben_Schmieren_nov26.md) | 8 | 43 |
+| Lasercutter | [PDF](einweisungen_bsp/Sicherheitseinweisung_LaserCutter_nov26.pdf) | [Sicherheitseinweisung_LaserCutter_nov26.md](einweisungen_bsp/Sicherheitseinweisung_LaserCutter_nov26.md) | 7 | 35 |
+| Elektroniklöten | [PDF](einweisungen_bsp/Sicherheitseinweisung_Loeten_nov26.pdf) | [Sicherheitseinweisung_Loeten_nov26.md](einweisungen_bsp/Sicherheitseinweisung_Loeten_nov26.md) | 7 | 38 |
+| SLA-/Resin-Druck | [PDF](einweisungen_bsp/Sicherheitseinweisung_SLA_Resin_nov26.pdf) | [Sicherheitseinweisung_SLA_Resin_nov26.md](einweisungen_bsp/Sicherheitseinweisung_SLA_Resin_nov26.md) | 8 | 38 |
+| Transferpressen | [PDF](einweisungen_bsp/Sicherheitseinweisung_Transferpressen_nov26.pdf) | [Sicherheitseinweisung_Transferpressen_nov26.md](einweisungen_bsp/Sicherheitseinweisung_Transferpressen_nov26.md) | 7 | 34 |
+
+Die Vorlagen gliedern Vorbereitung, Geräteeinweisung, Schutzmaßnahmen, angeleitete Übung beziehungsweise Vorführung, Störungen und sicheren Abschluss in beobachtbare Gesprächs- und Handlungspunkte. In Summe enthalten sie **375 Checkpunkte**. Sie sind auszufüllende Beispielvorlagen, keine bereits bestätigten persönlichen Einweisungen. Vor der Modulfreigabe gleicht der fachlich zuständige Modulersteller sie mit dem tatsächlich verwendeten Gerät, Zubehör, Produkt, Arbeitsplatz und den örtlichen Betriebsanweisungen ab. Unterschiedliche Geräte oder Verfahren können eigene Fassungen benötigen; nicht durchgeführte Punkte dürfen nicht als erledigt bestätigt werden.
+
+Besondere Grenzen aus den Quellen bleiben ausdrücklich erhalten: Resin-Druck einschließlich Befüllen, Entnehmen, Waschen, Nachhärten und Entsorgen bleibt befugtem MakerLab-Personal vorbehalten; Teilnehmende beobachten die Vorführung. Lasercutter benötigen unmittelbare Aufsicht, die Durchreiche bleibt ausschließlich Personal vorbehalten. Akkus sind auf den Quellumfang bis höchstens 60 V DC einschließlich Ladeschluss begrenzt. Airbrush-/Sprühübungen umfassen keine 2K- oder isocyanathaltigen Spritzprodukte. Drohnen benötigen eine getrennte Bewertung des vorgesehenen Indoor-/Außenbetriebs; die Checkliste ersetzt keine aktuell erforderlichen Nachweise oder Betriebserlaubnisse.
+
+### Hochladen und verwenden
+
+Im passenden **Modul-Entwurf → Checkliste für die persönliche Einweisung** die gleichnamige Markdown-Datei wählen und hochladen. Beispiel: **Sicherheitseinweisung_Akkus_nov26.pdf** gehört zu **Sicherheitseinweisung_Akkus_nov26.md**. Anschließend die erzeugte Formularvorschau fachlich prüfen und die Modulversion erst nach Freigabe veröffentlichen. Bei einer bereits veröffentlichten Fassung zunächst eine neue Fassung anlegen; bestehende Nachweise und laufende Einweisungen nicht überschreiben. Diese Dateiergänzung benötigt weder Backendupdate noch Schemaänderung; es erfolgt kein automatischer Upload in die echte Installation.
+
+Jede Datei enthält ausschließlich **# Kategorie**, **- Checkpunkt** und Leerzeilen. Keine vorgegebenen Kästchen, Unterschriftsfelder, Metadatenblöcke oder zusätzliche Markdown-Strukturen. Freitext und Mitarbeiter-/Teilnehmerbestätigung stellt die Anwendung selbst bereit. Alle Checkpunkte werden im Formular zunächst leer angezeigt.
+
+### Technische Prüfung der Beispielchecklisten
+
+Alle zehn Dateien mit dem tatsächlichen **parse_checklist**-Parser geprüft: gültiges UTF-8 ohne BOM, jeweils 7–8 Kategorien und 31–43 Checkpunkte, höchstens 6256 Byte pro Datei und höchstens 233 Zeichen pro Punkt. Die Grenzen von 64 KiB, 30 Kategorien, 200 Checkpunkten und 500 Zeichen pro Punkt werden eingehalten; alle erzeugten Checkpunkt-IDs sind eindeutig. Dateinamen und PDF-Zuordnung vollständig geprüft. Alle 231 PDF-Seiten ausgelesen; die zentralen Zuständigkeitsregeln für Resin und Laser zusätzlich anhand gerenderter Quellseiten kontrolliert. Git-Blob-Vergleich bestätigt sämtliche zehn Original-PDFs unverändert. Dokumentationsprüfung mit 144 Markdown-/HTML-Dokumenten und 1140 lokalen Verweisen sowie git diff --check erfolgreich. Fachliche Freigabe am konkreten Arbeitsplatz sowie Upload und Anwendung in echten Modulen stehen noch aus.
 
 ## Maximale Teilnehmerzahl ab 0.6.14
 

@@ -93,7 +93,7 @@ try {
     await evaluate('document.fonts.ready');
     const state = await evaluate(`({ title: document.title, text: document.body.innerText, width: innerWidth, scroll: document.documentElement.scrollWidth, broken: [...document.images].filter(i => !i.complete || i.naturalWidth === 0).length })`);
     assert.ok(state.title.includes(version));
-    assert.match(state.text, /Dein Einstieg/);
+    assert.match(state.text, /Your start/);
     assert.equal(state.broken, 0);
     assert.ok(state.scroll <= state.width, `${name}: horizontal overflow`);
     const metrics = await command('Page.getLayoutMetrics');

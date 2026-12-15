@@ -67,11 +67,11 @@ class HelpTest(unittest.TestCase):
             self.assertIsNone(db.get(AccountHelpState,self.admin_id))
         self.assertIn('data-first-steps', self.client.get('/portal').text)
 
-    def test_public_help_keeps_english_and_german_landing_links_to_help(self):
+    def test_public_help_and_landing_default_to_english_and_keep_footer_help(self):
         for path in ('/','/login','/register','/help','/help/profile','/help/training','/help/messages'):
             page = self.client.get(path,headers={'Accept-Language':'de'})
             self.assertIn('href="/help" data-footer-help',page.text)
-            self.assertIn('<html lang="de">' if path == '/' else '<html lang="en">',page.text)
+            self.assertIn('<html lang="en">',page.text)
             self.assertNotIn('test-1@hs-pforzheim.de',page.text)
         self.assertIn('The essentials for your next steps.',self.client.get('/help').text)
         self.assertNotIn('href="/profile"',self.client.get('/help').text)

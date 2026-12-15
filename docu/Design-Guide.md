@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.16 · **Stand:** 15. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.6.17 · **Stand:** 15. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Temporäre Sprachwahl im öffentlichen Kopf ab 0.6.17
+
+Englisch überall als Ausgangssprache verwenden, einschließlich öffentlicher Startseite und Spamhinweis der Anmeldung. Sprachwahl vor Anmeldung im bestehenden dunklen Kopf als beschriftetes Auswahlfeld **Language**, Optionen **English / Deutsch** und expliziter Button **Apply language**. Optionen behalten verständliche Eigennamen. Tooltip erläutert den Sitzungsumfang und den Vorrang der gespeicherten Profilsprache nach Anmeldung. Keine automatische Umschaltung per Browsererkennung und keine ungefragte Änderung persönlicher Einstellungen.
+
+Sprachformular und Anmeldelink in einer gemeinsamen flexiblen Gruppe anordnen; auf schmalen Bildschirmen dürfen Kopf und Gruppe umbrechen. Kontrastreiche native Auswahl und vorhandenen hell umrandeten Kopfbutton verwenden. Sprachwechsel lädt die aktuelle öffentliche Seite in der gewählten Sprache neu. Nach Anmeldung weiterhin Kontoname und Abmelden statt öffentlichem Sprachformular; dauerhafte Wahl bleibt im Profil. Spamhinweis mit bestehendem gelbem Hinweisblock und Titel erhalten, aber nur in der aktiven Sprache. [Bedienung](Sprachen.md#englisch-als-standard-und-temporäre-sprachwahl-ab-0617). Visuelle Desktop-/Mobilabnahme wegen ausgefallenem Browserzugang offen.
 
 ## Nutzerorientierte öffentliche Startseite 0.6.16
 

@@ -2,9 +2,13 @@
 
 [README](../README.md) · [Installation](Installation-und-Updates.md) · [Konten](Konten-und-Anmeldung.md) · [Einweisungen](Einweisungen.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.16 · **Stand:** 15. Dezember 2026
+**Version:** 0.6.17 · **Stand:** 15. Dezember 2026
 
 Version 0.4.0 ergänzt SMTP im Backend, externe PDF-Zertifikate, Tätigkeitsregeln und automatische Ablaufmails. Die folgenden Bilder stammen aus einem isolierten lokalen Test mit synthetischen Konten und simuliertem Mailserver. Sie belegen keine echte E-Mail-Zustellung oder Installation von 0.4.0 im LXC. Die englische Anwendungssprache bleibt bestehen.
+
+## Sprache des Spamhinweises ab 0.6.17
+
+Der wichtige Spam-/Junkhinweis auf /login bleibt erhalten und folgt nun der aktiven Oberflächensprache. Ohne ausdrückliche temporäre Auswahl erscheint er auf Englisch. Bei der öffentlichen Sprachwahl Deutsch werden Hinweis und übrige Kontooberfläche deutsch angezeigt. Die feste gleichzeitige Ausgabe beider Sprachen aus 0.6.15 wird damit ersetzt. SMTP-Modus, Test-/Aktivierungssperre und Mailinhalte bleiben unverändert. [Sprachwahl](Sprachen.md#englisch-als-standard-und-temporäre-sprachwahl-ab-0617).
 
 ## Reale Teilabnahme 0.6.15 am 15. Dezember 2026
 

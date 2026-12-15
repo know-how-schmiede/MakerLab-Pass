@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.16 · **Stand:** 15. Dezember 2026
+**Version:** 0.6.17 · **Stand:** 15. Dezember 2026
 
 ## SMTP-Betrieb 0.6.15
 

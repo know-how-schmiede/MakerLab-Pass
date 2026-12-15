@@ -1,13 +1,15 @@
 """Explicit UI translations; account data and learning content are never translated.
 
-English message IDs remain the default. The anonymous landing page is German.
+English message IDs remain the default. Anonymous visitors may explicitly choose
+a temporary session language. Account preferences always take precedence.
 Missing German entries fall back to English.
 No browser header, query argument or process-global language changes a user's choice.
 """
 import json
 from pathlib import Path
+import secrets
 
-from flask import g, has_request_context, request
+from flask import current_app, g, has_request_context, request, session
 
 LANGUAGES = {"en": "English", "de": "Deutsch"}
 GERMAN = json.loads((Path(__file__).parent / "translations" / "de.json").read_text(encoding="utf-8"))
@@ -31,10 +33,10 @@ CLIENT_MESSAGES = (
 
 
 def language():
-    account = getattr(g, "account", None) if has_request_context() else None
-    if account is None and has_request_context() and request.endpoint == "index":
-        return "de"
-    selected = getattr(account, "ui_language", "en")
+    if not has_request_context():
+        return "en"
+    account = getattr(g, "account", None)
+    selected = account.ui_language if account is not None else session.get("public_ui_language", "en")
     return selected if selected in LANGUAGES else "en"
 
 
@@ -58,6 +60,13 @@ def init_app(app):
 
     @app.context_processor
     def translations():
-        return {"ui_languages": LANGUAGES,
-                "ui_messages": {key: GERMAN.get(key, key) for key in CLIENT_MESSAGES}
-                if language() == "de" else {}}
+        values = {"ui_languages": LANGUAGES,
+                  "ui_messages": {key: GERMAN.get(key, key) for key in CLIENT_MESSAGES}
+                  if language() == "de" else {}}
+        if (has_request_context() and current_app.config.get("MAKERLAB_SURFACE") == "portal"
+                and not getattr(g, "account", None)):
+            if "csrf" not in session:
+                session["csrf"] = secrets.token_urlsafe(32)
+            values.update(public_language_csrf=session["csrf"],
+                          public_language_next=request.full_path if request.query_string else request.path)
+        return values

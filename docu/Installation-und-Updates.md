@@ -2,13 +2,19 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.16 · **Stand:** 15. Dezember 2026
+**Version:** 0.6.17 · **Stand:** 15. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Sie unterscheidet den Produktionsbetrieb mit HTTPS vom privaten Homeoffice-Testbetrieb mit HTTP. Für die Produktion gilt die Reihenfolge: **Zertifikat beantragen → HTTPS-Reverse-Proxy einrichten → MakerLab Pass mit der endgültigen HTTPS-Adresse installieren → Zugriff und Anmeldung prüfen.** Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Ab **0.6.0** kann der NFC-Test mit der [Desktop-App für Windows und Linux](Desktop-Terminal.md) erfolgen, seit 0.6.1 auch mit eigenem Zorin-Paket. Reader direkt am App-PC anschließen, Server und bestehenden Stations-Anzeigeschlüssel im GUI einstellen. Für die **Einweisungsanzeige 0.6.2 zuerst den Server regulär auf den bereitgestellten 0.6.2-Stand und dann die Desktop-App aktualisieren**; Schema bleibt 0019, keine neue Migration oder Serverbibliothek. Desktop-Abhängigkeiten ausschließlich im App-Paket beziehungsweise eigener Desktop-Umgebung verwenden, nicht in der Server-Umgebung installieren. Der vorhandene Terminal-LXC muss nicht erneut eingerichtet werden.
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Update 0.6.17: konsistentes Englisch und temporäre Sprachwahl
+
+Reguläres Backendupdate über **bash /opt/makerlab-pass/current/script/upDateMakerLabPassService**. Schema bleibt **0026**; keine neue Bibliothek, Desktop-App oder Dienstneueinrichtung. Kontosprachen, Mail-Einstellungen und vorhandene Daten bleiben erhalten. Die Startseite und alle übrigen öffentlichen Einstiegsseiten beginnen wieder auf Englisch; eine explizite Auswahl im Kopf kann die aktuelle anonyme Sitzung vorübergehend auf Deutsch umstellen. Die Profilsprache gewinnt nach der Anmeldung. [Bedienung und Sprachregeln](Sprachen.md#englisch-als-standard-und-temporäre-sprachwahl-ab-0617).
+
+Nach erfolgreichem Update Version 0.6.17 und Bereitschaft prüfen. In einer neuen privaten Browsersitzung ohne Anmeldung die englische Startseite öffnen, im Kopf Deutsch wählen und übernehmen, danach Anmeldung und Registrierung öffnen: dieselbe temporäre Sprache muss erhalten bleiben. Anschließend mit einem Testkonto anmelden und prüfen, dass dessen gespeicherte Profilsprache gilt. Abmelden setzt die öffentliche Sprache auf Englisch zurück. Visuelle Desktop-/Mobilprüfung, echtes Serverupdate und Nutzerabnahme noch offen. Die zehn vorher erstellten Markdown-Beispielchecklisten können weiterhin unabhängig von der UI-Sprache als Inhalte hochgeladen werden; ihre fachliche Freigabe erfolgt gesondert.
 
 ## Update 0.6.16: öffentliche Startseite
 
@@ -418,7 +424,7 @@ Die Adresse kannst du dir erneut anzeigen lassen:
 printf 'http://%s\n' "$MAKERLAB_TEST_IP"
 ```
 
-Öffne diese Adresse im Browser deines PCs im selben erreichbaren Netzwerk. Sie gehört in die Adresszeile des Browsers, nicht als Befehl in die Proxmox-Konsole. Ab 0.6.16 zeigt die öffentliche Startseite **Dein Einstieg ins MakerLab.**, den Button **Account erstellen** und die installierte Version im Footer. Den technischen Bereitschaftsstatus über das Statusskript beziehungsweise /health/ready prüfen. Der bestätigte erste Serverstand war 0.1.0; inzwischen ist auch der erfolgreiche Updateweg auf 0.1.2 mit passender Revision und Bereitschaft belegt. Ab dem tatsächlich eingespielten 0.2.0 ist der Web-Login unter `/login` vorhanden; erste Adminanlage und Mailkonfiguration sind in [Konten und Anmeldung](Konten-und-Anmeldung.md) beschrieben.
+Öffne diese Adresse im Browser deines PCs im selben erreichbaren Netzwerk. Sie gehört in die Adresszeile des Browsers, nicht als Befehl in die Proxmox-Konsole. Die öffentliche Startseite zeigt standardmäßig **Your start in the MakerLab.**, den Registrierungsbutton und die installierte Version im Footer; die temporäre Sprachwahl ist ab 0.6.17 im Kopf verfügbar. Den technischen Bereitschaftsstatus über das Statusskript beziehungsweise /health/ready prüfen. Der bestätigte erste Serverstand war 0.1.0; inzwischen ist auch der erfolgreiche Updateweg auf 0.1.2 mit passender Revision und Bereitschaft belegt. Ab dem tatsächlich eingespielten 0.2.0 ist der Web-Login unter `/login` vorhanden; erste Adminanlage und Mailkonfiguration sind in [Konten und Anmeldung](Konten-und-Anmeldung.md) beschrieben.
 
 Port `80` wird in der Browseradresse weggelassen. Wenn du ausdrücklich einen anderen Port wie `8080` wählst, muss dieser als `:8080` in der Testadresse und den Diagnosebefehlen stehen. Eine ausdrücklich angegebene URL mit abweichendem Port schlägt diesen Port auch im Installationsdialog vor. Der Homeoffice-Modus verwendet HTTP innerhalb des privaten Netzes. Den Weg für einen neuen Produktions-LXC beschreibt [Produktionsinstallation mit HTTPS](#produktionsinstallation-mit-https); weitere Betriebsdetails stehen im [Betriebsleitfaden](Betrieb.md).
 

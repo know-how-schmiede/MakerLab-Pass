@@ -2,11 +2,21 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Einweisungen](Einweisungen.md) · [Oberflächenprüfung](Oberflaechenpruefung.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.16 · **Stand:** 15. Dezember 2026
+**Version:** 0.6.17 · **Stand:** 15. Dezember 2026
+
+## Englisch als Standard und temporäre Sprachwahl ab 0.6.17
+
+Englisch ist wieder durchgängig die Standardsprache der Oberfläche, auch auf der öffentlichen Startseite /. Die deutsche Sonderbehandlung aus 0.6.16 entfällt. Es gibt keine automatische Sprachwahl anhand von Browserheader, IP-Adresse oder URL-Parametern.
+
+Vor der Anmeldung steht im Kopf der öffentlichen Seiten **Language → English / Deutsch → Apply language**. Die Auswahl gilt temporär für die aktuelle Browsersitzung und begleitet den Wechsel zwischen Startseite, Anmeldung, Registrierung, Passwort-Hilfe und Hilfe. Eine neue unabhängige Browsersitzung beginnt mit Englisch. Die Auswahl wird ausschließlich in der signierten Sitzung gespeichert, nicht in einem Benutzerkonto, im Browser-LocalStorage oder in einer globalen Einstellung. Der Spamhinweis auf /login folgt derselben Sprache und wird nicht mehr gleichzeitig auf Deutsch und Englisch ausgegeben.
+
+Nach erfolgreicher Anmeldung hat die gespeicherte Profilsprache Vorrang. Die Anmeldung erneuert wie bisher die Sitzung und entfernt die temporäre Auswahl. Neue Konten behalten Englisch als Standard, auch wenn ihre Registrierung vorübergehend auf Deutsch angezeigt wurde. Dauerhafte Auswahl weiterhin über **My profile → Interface language**. Eine Abmeldung beendet die Sitzung; die öffentliche Anmeldung beginnt wieder mit Englisch. Die sichtbaren Inhalte von PDFs, Checklisten, Nachrichten und anderen Nutzereingaben werden weiterhin nicht automatisch übersetzt.
+
+Die Umschaltung erfolgt per POST mit CSRF-Prüfung; unbekannte oder mehrfach übermittelte Sprachwerte werden abgewiesen. Die Rückkehr zur vorherigen Seite erlaubt nur lokale Ziele und erhält sichere lokale Abfrageparameter. Angemeldete können über die öffentliche Umschaltung keine gespeicherte Profilsprache überschreiben; dafür führt der Weg zum eigenen Profil. Der getrennte mTLS-Terminaldienst erhält keinen solchen Endpunkt. Sechs neue Regressionen prüfen Standard, Navigation/Sitzungsisolation, Registrierung, Profilvorrang, CSRF, Wertevalidierung und sichere Rückleitungen. Visuelle Desktop-/Mobilabnahme und Serverübernahme noch offen.
 
 ## Öffentliche Startseite auf Deutsch ab 0.6.16
 
-Der vorab freigegebene deutsche Textentwurf gilt ausschließlich für die öffentliche Startseite /. Dort werden deutsche Katalogtexte, HTML-lang de und Content-Language de ausgeliefert. Die Auswahl ist ausdrücklich festgelegt und erfolgt nicht anhand von Browserheader, IP-Adresse oder URL-Parametern. Englische Originalkennungen bleiben im Katalog vorhanden. Andere öffentliche Seiten behalten Englisch, die Anmeldeseite zusätzlich den zweisprachigen Spamhinweis aus 0.6.15. Persönliche Kontosprachen bleiben unverändert; angemeldete Nutzer werden von / zur eigenen Übersicht weitergeleitet.
+Historischer Stand 0.6.16: Der damals freigegebene deutsche Entwurf galt ausschließlich für /. Diese Sonderbehandlung wird durch den englischen Standard und die temporäre Wahl ab 0.6.17 ersetzt. Die Auswahl ist ausdrücklich festgelegt und erfolgt nicht anhand von Browserheader, IP-Adresse oder URL-Parametern. Englische Originalkennungen bleiben im Katalog vorhanden. Andere öffentliche Seiten behalten Englisch, die Anmeldeseite zusätzlich den zweisprachigen Spamhinweis aus 0.6.15. Persönliche Kontosprachen bleiben unverändert; angemeldete Nutzer werden von / zur eigenen Übersicht weitergeleitet.
 
 Öffentliche Kacheltexte verwenden eigene Kennungen, damit die vorhandene Übersetzung **Termine für persönliche Einweisungen** im geschützten Portal unverändert bleibt. Root-/Login-/Portalsprachabgrenzung, unveränderte Kontopräferenz und Katalogabdeckung sind Teil der Regressionen.
 
@@ -20,7 +30,7 @@ Die Auswahl wird am eigenen Benutzerkonto gespeichert. Sie bleibt nach Abmeldung
 
 Das separate Sprachformular benötigt keine erneute Eingabe der übrigen Profildaten. Das Speichern der persönlichen Angaben verändert die Sprache nicht. Bei der Verwaltung eines fremden Kontos bleibt die eigene Oberflächensprache maßgeblich; die Sprachwahl ändert ausschließlich das angemeldete Konto.
 
-Englisch bleibt der Standard für neue und bestehende Konten. Öffentliche Konto-/Hilfeseiten bleiben ohne angemeldetes Konto englisch; Ausnahme ist die ausdrücklich deutsch gestaltete Startseite / ab 0.6.16. Es gibt keine automatische Auswahl anhand von Browser, IP-Adresse oder URL-Parametern.
+Englisch bleibt der Standard für neue und bestehende Konten. Alle öffentlichen Einstiegsseiten beginnen ohne explizite temporäre Auswahl auf Englisch; die deutsche Startseiten-Ausnahme aus 0.6.16 ist aufgehoben. Es gibt keine automatische Auswahl anhand von Browser, IP-Adresse oder URL-Parametern.
 
 ## Umfang und Inhalte
 

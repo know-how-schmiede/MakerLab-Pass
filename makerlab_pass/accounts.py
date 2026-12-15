@@ -409,6 +409,28 @@ def render_profile(template, **kwargs):
         default_unit=setting("default_organization"), **kwargs)
 
 
+@bp.post("/language")
+def public_language():
+    from .i18n import LANGUAGES
+    if g.account:
+        return redirect(url_for("accounts.profile") + "#interface-language")
+    selected = request.form.get("ui_language", "")
+    if len(request.form.getlist("ui_language")) != 1 or selected not in LANGUAGES:
+        return render_template("accounts/message.html", title="Language could not be changed",
+                               message="Select a supported interface language."), 400
+    cookie["public_ui_language"] = selected
+    destination = request.form.get("next", "/")
+    try:
+        parsed = urlsplit(destination)
+        if (len(destination) > 2048 or not destination.startswith("/") or destination.startswith("//")
+                or parsed.scheme or parsed.netloc or "\\" in destination
+                or any(ord(char) < 32 or ord(char) == 127 for char in destination)):
+            destination = "/"
+    except ValueError:
+        destination = "/"
+    return redirect(destination)
+
+
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":

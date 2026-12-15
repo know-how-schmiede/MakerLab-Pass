@@ -38,12 +38,12 @@ class PublicHomeTest(unittest.TestCase):
         with patch('makerlab_pass.ROOT', self.directory):
             page = self.client.get('/')
         self.assertEqual(page.status_code, 200)
-        self.assertEqual(page.headers['Content-Language'], 'de')
-        self.assertIn('<html lang="de">', page.text)
-        for expected in ('Dein Einstieg', 'ins MakerLab.', 'Online-Einweisungen', 'Nachrichten',
-                         'Starte mit deinem eigenen Account.', 'Account erstellen',
-                         'Persönliche Einweisungen', 'Neue Einweisungen', 'Wichtige Hinweise',
-                         'Spam- oder Junkordner', 'Hier findest du künftig', 'Hier stellen wir dir künftig'):
+        self.assertEqual(page.headers['Content-Language'], 'en')
+        self.assertIn('<html lang="en">', page.text)
+        for expected in ('Your start', 'in the MakerLab.', 'online training', 'messages',
+                         'Start with your own account.', 'Create a MakerPass account',
+                         'Upcoming personal instruction', 'New training', 'Important notices',
+                         'spam or junk folder', 'will appear here', 'will be introduced here'):
             self.assertIn(expected, page.text)
         structure = PageStructure()
         structure.feed(page.text)
@@ -63,8 +63,8 @@ class PublicHomeTest(unittest.TestCase):
 
     def test_landing_language_is_scoped_and_account_preferences_are_preserved(self):
         with patch('makerlab_pass.ROOT', self.directory):
-            page = self.client.get('/?lang=en', headers={'Accept-Language': 'en'})
-        self.assertEqual(page.headers['Content-Language'], 'de')
+            page = self.client.get('/?lang=de', headers={'Accept-Language': 'de'})
+        self.assertEqual(page.headers['Content-Language'], 'en')
         self.assertEqual(self.client.get('/login').headers['Content-Language'], 'en')
         self.login()
         self.assertEqual(self.client.get('/').location, '/portal')

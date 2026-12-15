@@ -109,7 +109,7 @@ class RuntimeTest(unittest.TestCase):
         self.assertIn(f"Version {__version__}", page.text)
         footer = page.text.split("<footer>", 1)[1].split("</footer>", 1)[0]
         self.assertIn(f"MakerLab Pass · Version {__version__}", footer)
-        self.assertIn("Dein Einstieg", page.text)
+        self.assertIn("Your start", page.text)
         self.assertNotIn("Application ready", page.text)
         self.assertNotIn(self.config["secret_key"], page.text)
         self.assertNotIn(str(self.directory), page.text)

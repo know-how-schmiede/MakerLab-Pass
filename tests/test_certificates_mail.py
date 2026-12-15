@@ -240,12 +240,11 @@ class CertificatesMailTest(unittest.TestCase):
             self.assertEqual(send_mail(self.engine, {**self.config, "account_mail": settings}), 0)
             smtp.assert_not_called()
 
-    def test_public_login_has_bilingual_spam_notice_before_credentials(self):
+    def test_public_login_has_english_spam_notice_before_credentials(self):
         page = self.client.get("/login")
         self.assertEqual(page.status_code, 200)
         self.assertIn('role="note"', page.text)
-        self.assertIn('lang="de"', page.text)
-        self.assertIn("Spam- oder Junkordner", page.text)
+        self.assertNotIn("Spam- oder Junkordner", page.text)
         self.assertIn("confirmation emails and password reset links", page.text)
         self.assertLess(page.text.index('id="login-mail-notice-title"'), page.text.index('name="password"'))
 

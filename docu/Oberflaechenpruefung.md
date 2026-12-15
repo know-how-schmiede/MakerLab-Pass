@@ -2,9 +2,15 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.16 · **Stand:** 15. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.6.17 · **Stand:** 15. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.6.17: Englisch und anonyme Sprachwahl
+
+Sechs neue synthetische Sprachprüfungen decken den englischen Standard einschließlich Startseite, Anmeldung, Registrierung, Passwort- und Hilfeseiten ab. Deutsch wird ausschließlich nach explizitem POST für dieselbe Browsersitzung verwendet; unabhängige Sitzungen bleiben englisch. Root-Formular erzeugt einen gültigen CSRF-Wert, Auswahl und lokales Rückleitungsziel werden geprüft, ungültige/multiple Werte, GET und fehlendes CSRF abgewiesen. Sichere lokale Login-Query bleibt erhalten. Anmeldung rotiert die Sitzung, gespeicherte Profilsprache gewinnt, neue Profile bleiben Englisch. Authentifizierte öffentliche Umschaltung verändert keine Kontopräferenz, und der Terminaldienst enthält keine Sprachroute. Bestehende Homepage-/Hilfe-/Footer-/Spamhinweisprüfungen an den wieder konsistenten Standard angepasst.
+
+Browserzugang für die visuelle Prüfung erneut versucht; nach Inaktivitätsreset weiterhin **browser access host is unavailable**. Keine visuelle Desktop-/Mobilabnahme oder neuen Screenshots behaupten. Kein Vorschauprozess gestartet, keine Produktionsanmeldung, tatsächliche E-Mail oder Einstellung durch Codex ausgelöst. Alle **535 Pythonprüfungen ohne Fehler oder ausgelassene Tests** in vier isolierten Testprozessen erfolgreich. Zusätzlich alle **23 Betriebs-/Updateprüfungen**, JavaScript-Syntaxprüfung, Dokumentationsprüfung mit 144 Markdown-/HTML-Dokumenten und 1147 lokalen Verweisen sowie git diff --check erfolgreich. Die öffentliche Kopfgestaltung benötigt nach Serverübernahme den visuellen Nachtest.
 
 ## Lokale Prüfung 0.6.16: öffentliche Startseite
 

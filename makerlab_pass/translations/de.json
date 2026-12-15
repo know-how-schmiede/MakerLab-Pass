@@ -1610,5 +1610,11 @@
   "Good to know": "Gut zu wissen",
   "Important notices": "Wichtige Hinweise",
   "Please also check your spam or junk folder for confirmation emails and password reset links.": "Bitte prüfe auch deinen Spam- oder Junkordner auf Bestätigungs-E-Mails und Passwortlinks.",
-  "Upcoming personal instruction": "Persönliche Einweisungen"
+  "Upcoming personal instruction": "Persönliche Einweisungen",
+  "Temporary interface language": "Temporäre Oberflächensprache",
+  "Temporary language for this browser session. After sign-in, the language saved in your profile is used.": "Temporäre Sprache für diese Browsersitzung. Nach der Anmeldung gilt die im Profil gespeicherte Sprache.",
+  "Apply language": "Sprache anwenden",
+  "Language could not be changed": "Sprache konnte nicht geändert werden",
+  "Important: check your spam folder": "Wichtig: Spamordner prüfen",
+  "Emails from MakerLab Pass may arrive in your spam or junk folder, including confirmation emails and password reset links.": "E-Mails von MakerLab Pass können im Spam- oder Junkordner landen, insbesondere Bestätigungs-E-Mails und Links zum Zurücksetzen des Passworts."
 }

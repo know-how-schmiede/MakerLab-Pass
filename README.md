@@ -4,7 +4,9 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.6.16** · **Status: 0.6.16 production revision verified; actual email receipt confirmed; normal delivery activation and visual acceptance pending**
+**Version: 0.6.17** · **Status: 0.6.17 production revision verified; actual email receipt confirmed; normal delivery activation and visual acceptance pending**
+
+Version **0.6.17** restores English as the default across the public landing page and account/help pages. An explicit language control in the public header can temporarily switch the anonymous browser session to German. On sign-in, the saved profile language takes precedence; new accounts remain English by default. The spam-folder notice follows the selected language. Selection is CSRF-protected and uses validated local redirects; no global or account preference is changed by the temporary control. Schema remains **0026**. [Language workflow](docu/Sprachen.md#englisch-als-standard-und-temporäre-sprachwahl-ab-0617). Includes the ten previously created matching personal-instruction Markdown examples. Server rollout and visual desktop/mobile acceptance remain open.
 
 Version **0.6.16** turns the public landing page into a German introduction for new MakerPass users. It explains training, personal instruction appointments, records and team messages; the existing dark logo card invites visitors to create an account. Three cards prepare future appointment/training listings and show the current spam-folder notice. The first two cards are explicit placeholders. Authenticated users still go to their private overview; account language preferences and the readiness endpoint are preserved. Schema remains **0026**. [Workflow and checks](docu/Konten-und-Anmeldung.md#öffentliche-startseite-ab-0616). Server rollout and visual desktop/mobile acceptance remain open.
 

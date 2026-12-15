@@ -1,5 +1,5 @@
 <header>
-  <div class="wrap masthead">
+  <div class="wrap masthead {{ 'public-masthead' if not account else '' }}">
     <a class="wordmark" href="{{ url_for('accounts.portal') if account else url_for('index') }}">
       <span>MakerLab <strong>Pass</strong></span>
       <span class="brand-tagline">Safety. Skills. Making.</span>
@@ -10,7 +10,15 @@
       <form method="post" action="{{ url_for('accounts.logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="quiet">{{ _("Sign out") }}</button></form>
     </div>
     {% else %}
+    <div class="public-controls">
+    <form method="post" action="{{ url_for('accounts.public_language') }}" class="public-language-form" aria-label="{{ _('Temporary interface language') }}">
+      <input type="hidden" name="csrf" value="{{ public_language_csrf }}">
+      <input type="hidden" name="next" value="{{ public_language_next }}">
+      <label for="public-ui-language">{{ _('Language') }}<select id="public-ui-language" name="ui_language" title="{{ _('Temporary language for this browser session. After sign-in, the language saved in your profile is used.') }}">{% for code, label in ui_languages.items() %}<option value="{{ code }}" {{ 'selected' if ui_language() == code }}>{{ label }}</option>{% endfor %}</select></label>
+      <button class="quiet">{{ _('Apply language') }}</button>
+    </form>
     <a class="button header-login" href="{{ url_for('accounts.login') }}">{{ _("Log in") }}</a>
+    </div>
     {% endif %}
   </div>
 </header>

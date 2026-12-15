@@ -2,9 +2,13 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.16 · **Stand:** 15. Dezember 2026
+**Aktuelle Version:** 0.6.17 · **Stand:** 15. Dezember 2026
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der Nutzer hat den echten SMTP-Test inzwischen begonnen; der TLS-Versuch scheitert am abgelaufenen selbstsignierten Relayzertifikat. Die ausdrückliche Freigabe für Plain-SMTP in 0.6.15 ersetzt die frühere Verschiebung. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
+
+## Englischer Standard und temporäre Sprachwahl 0.6.17
+
+Auf Nutzerkorrektur Englisch wieder durchgängig als Standard umgesetzt, auch für die öffentliche Startseite. Vor Anmeldung kann im Kopf eine temporäre Sprache für die aktuelle Sitzung gewählt werden; Anmeldung, Registrierung und Hilfe folgen ihr. Nach Anmeldung hat die gespeicherte Profilsprache Vorrang; neue Konten bleiben Englisch. Spamhinweis folgt der aktiven Sprache. Kein Schemawechsel und keine neue Bibliothek. [Bedienung](Sprachen.md#englisch-als-standard-und-temporäre-sprachwahl-ab-0617). Serverupdate und visuelle Desktop-/Mobilabnahme offen. Zuvor erstellte zehn persönliche Beispielchecklisten mit 375 Punkten werden im Projekt erhalten.
 
 ## Öffentliche Startseite 0.6.16
 
