@@ -6,6 +6,10 @@
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der Nutzer hat den echten SMTP-Test inzwischen begonnen; der TLS-Versuch scheitert am abgelaufenen selbstsignierten Relayzertifikat. Die ausdrückliche Freigabe für Plain-SMTP in 0.6.15 ersetzt die frühere Verschiebung. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
 
+## Teilabnahme 0.6.15: Serverupdate und Mail-Empfang
+
+Stand 15. Dezember 2026: 0.6.15 veröffentlicht und anhand der HTTPS-Bereitschaftsrevision auf dem Produktionsserver bestätigt. Nutzer bestätigt echten E-Mail-Empfang; beide Spamhinweise im öffentlichen Login-HTML nachgewiesen. Offen bleiben normale Versandaktivierung, Posteingang-/Spamablage, visuelle Desktop-/Mobilabnahme und späterer verschlüsselter SMTP-Zugang nach RZ-Abstimmung. [Teilabnahme](E-Mail-und-Zertifikate.md#reale-teilabnahme-0615-am-15-dezember-2026).
+
 ## SMTP-Relay und Spamhinweis 0.6.15
 
 Auf ausdrücklichen Nutzerwunsch lokal umgesetzt und mit 526 Pythonprüfungen getestet: wählbares unverschlüsseltes SMTP ohne Anmeldung, sichere TLS-Modi ohne automatische Herabstufung und wichtiger öffentlicher Spamhinweis auf Deutsch/Englisch. Schema bleibt 0026. 0.6.14 ist inzwischen im neuen Produktions-LXC mit HTTPS und Adminanmeldung bestätigt; der verschlüsselte Mailtest scheitert am selbstsignierten, abgelaufenen Relayzertifikat. [SMTP-Bedienung und Prüfplan](E-Mail-und-Zertifikate.md#smtp-relay-ohne-verschlüsselung-ab-0615). Veröffentlichung von 0.6.15 vom Nutzer freigegeben; reales Update, visueller Browsernachtest und echte Mailzustellung offen. Verschlüsselten SMTP-Zugang später mit dem RZ klären.

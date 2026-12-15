@@ -6,6 +6,12 @@
 
 Version 0.4.0 ergänzt SMTP im Backend, externe PDF-Zertifikate, Tätigkeitsregeln und automatische Ablaufmails. Die folgenden Bilder stammen aus einem isolierten lokalen Test mit synthetischen Konten und simuliertem Mailserver. Sie belegen keine echte E-Mail-Zustellung oder Installation von 0.4.0 im LXC. Die englische Anwendungssprache bleibt bestehen.
 
+## Reale Teilabnahme 0.6.15 am 15. Dezember 2026
+
+Der Nutzer bestätigt nach dem Update **eMail ist angekommen**. Der tatsächliche Empfang ist damit nachgewiesen. Ergänzende lesende HTTPS-Prüfung bestätigt auf dem Produktionsserver Version 0.6.15, Bereitschaftsrevision **2c01c7cd120191037d5dfac8f53cd2394daf38a2** sowie deutschen und englischen Spamhinweis im öffentlichen Login-HTML. Der zuvor offene Serverupdate-/Empfangsnachweis ist damit erbracht. Die tatsächliche Ablage im Posteingang oder Spamordner wurde noch nicht genannt.
+
+Als nächster Bedienungsschritt auf der E-Mail-Seite den Teststatus prüfen und bei **accepted** **Versand aktivieren**, sofern noch nicht erfolgt. Eine erfolgreiche Testmail aktiviert den normalen Versand nicht automatisch. Nutzerbestätigung der Aktivierung und visuelle Desktop-/Mobilabnahme stehen noch aus; ebenso ein verschlüsselter SMTP-Zugang nach RZ-Abstimmung. Die folgenden älteren Prüfstände dokumentieren den jeweiligen Stand vor dieser Rückmeldung.
+
 ## SMTP-Relay ohne Verschlüsselung ab 0.6.15
 
 Auf ausdrücklichen Nutzerwunsch steht unter **Einstellungen → E-Mail → Verschlüsselung** zusätzlich **Ohne Verschlüsselung (Relay ohne Anmeldung)** zur Auswahl. Dieser Modus überträgt E-Mail-Inhalte im Klartext und ist für das bestätigte interne Hochschul-Relay vorgesehen. Benutzername und Passwort bleiben leer; ein früher gespeichertes Passwort vor dem Wechsel ausdrücklich über **Gespeichertes Passwort entfernen** löschen. Der Server lehnt Zugangsdaten bei diesem Modus ab, auch wenn Formulardaten manipuliert werden. STARTTLS bleibt die Vorgabe. Bei STARTTLS und direktem TLS bleiben Vertrauens-, Namens- und Gültigkeitsprüfung eingeschaltet; es gibt keinen automatischen Rückfall auf unverschlüsselten Versand.

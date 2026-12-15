@@ -4,6 +4,10 @@
 
 **Version:** 0.6.15 · **Stand:** 15. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
 
+## Spamhinweis 0.6.15 auf dem Produktionsserver ausgeliefert
+
+Lesende HTTPS-Prüfung am 15. Dezember 2026 bestätigt HTTP 200, Version 0.6.15 sowie den deutsch-/englischsprachigen Spam-/Junkhinweis im öffentlichen HTML von /login. Nutzer bestätigt tatsächlichen Mail-Empfang. Visuelle Desktop-/Mobilabnahme und der tatsächliche Ablageordner bleiben offen; aus HTML-Prüfung keine Screenshotabnahme ableiten. Die folgenden ursprünglichen lokalen Prüfstände bleiben als Verlauf erhalten.
+
 ## Wichtiger Spamhinweis auf der Anmeldeseite ab 0.6.15
 
 Vor den Zugangsfeldern steht ein gelb hinterlegter, als Hinweis ausgezeichneteter Block **Wichtig / Important**. Er bittet auf Deutsch und Englisch ausdrücklich darum, Spam- oder Junkordner nach Bestätigungs-E-Mails und Passwortlinks von MakerLab Pass zu durchsuchen. Beide Sprachen sind bewusst schon vor der Anmeldung sichtbar, bevor eine persönliche Sprachwahl bekannt ist. Die bestehende Kontosprachwahl und die englische öffentliche Oberfläche bleiben bestehen. Der Hinweis behauptet keine garantierte Zustellung und keine bereits nachgewiesene Spamklassifizierung des neuen Servers. Nutzer meldet Spamablage bei NeoFab und erwartet sie auch bei MakerPass.

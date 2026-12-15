@@ -10,6 +10,10 @@ Ab **0.6.0** kann der NFC-Test mit der [Desktop-App für Windows und Linux](Desk
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
 
+## Produktionsübernahme 0.6.15 bestätigt
+
+Am 15. Dezember 2026 bestätigt der Bereitschaftsendpunkt über HTTPS die installierte Revision **2c01c7cd120191037d5dfac8f53cd2394daf38a2**. /login zeigt im ausgelieferten HTML Version **0.6.15** und beide Spamhinweise; beide Endpunkte liefern HTTP 200. Der Nutzer bestätigt den tatsächlichen E-Mail-Empfang. Normale Versandaktivierung, Ablageordner und visuelle Desktop-/Mobilprüfung bleiben separat offen. Kein erneutes Backendupdate allein für diese Dokumentationsnachführung erforderlich. [Mail-Teilabnahme und nächster Schritt](E-Mail-und-Zertifikate.md#reale-teilabnahme-0615-am-15-dezember-2026).
+
 ## Update 0.6.15: internes SMTP-Relay und Spamhinweis
 
 Reguläres Backendupdate mit vorheriger Sicherung; **Schema 0026 bleibt unverändert**. Keine neue Bibliothek, Desktop-App oder Dienstneueinrichtung erforderlich. Neue Auswahl **Ohne Verschlüsselung (Relay ohne Anmeldung)** wird erst nach dem Update sichtbar. Vorhandene Mail-Einstellungen werden beim Update nicht automatisch auf diesen Modus umgestellt. Anschließend den ausdrücklichen Nutzerwunsch unter [SMTP-Relay ohne Verschlüsselung](E-Mail-und-Zertifikate.md#smtp-relay-ohne-verschlüsselung-ab-0615) umsetzen: speichern, Testmail und tatsächlichen Empfang prüfen, dann Versand aktivieren. Der wichtige Spamhinweis erscheint öffentlich auf /login.

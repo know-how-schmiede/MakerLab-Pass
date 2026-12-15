@@ -6,6 +6,12 @@
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
 
+## 15. Dezember 2026 — Version 0.6.15 — realer E-Mail-Empfang und Serverübernahme bestätigt
+
+- Nach Freigabe V0.6.15 Commit **2c01c7cd120191037d5dfac8f53cd2394daf38a2** nach GitHub main veröffentlicht und Remote-Revision überprüft. Nutzer meldet anschließend ausdrücklich **eMail ist angekommen**. Tatsächlicher Empfang damit bestätigt; keine pauschale Abnahme aller Konten-/Chat-/Erinnerungsmails daraus ableiten.
+- Ergänzende lesende HTTPS-Prüfung: /health/ready liefert HTTP 200 und exakt den veröffentlichten Commit, /login liefert HTTP 200 und Version 0.6.15 sowie den deutschen und englischen Spamhinweis im ausgelieferten HTML. Produktionsübernahme damit technisch belegt. Keine Produktionskonfiguration durch Codex verändert oder zusätzliche E-Mail versendet.
+- Noch offen: Bestätigung der normalen Versandaktivierung, tatsächlicher Ablageordner der empfangenen Mail und visuelle Desktop-/Mobilabnahme des Hinweises. RZ-Klärung für verschlüsselten SMTP-Zugang und Webzertifikatserneuerung vor 2. Juli 2027 bleiben bestehen. Die frühere Browserstörung betrifft die visuelle Prüfung; der öffentliche HTML-Nachweis ist inzwischen erfolgreich. Reine Dokumentationsnachführung innerhalb 0.6.15, kein Code-/Schemawechsel.
+
 ## 15. Dezember 2026 — Version 0.6.15 — freigegebenes SMTP-Relay und wichtiger Spamhinweis
 
 - Nutzer gibt ausdrücklich unverschlüsselten Relaybetrieb analog NeoFab frei, bis SMTP-TLS mit dem RZ geklärt ist. Neue auswählbare Option ohne Verschlüsselung ausschließlich ohne Anmeldung; serverseitige Prüfung in Formular, Konfiguration und beiden Versandwegen. TLS-Modi behalten Zertifikatsprüfung ohne automatischen Rückfall. Bestehende SMTP-Einstellungen, Rechte, Revisions-/CSRF-Schutz und Test-/Aktivierungssperre erhalten. Spätere Umstellung auf STARTTLS/TLS bleibt im selben Dialog möglich.
