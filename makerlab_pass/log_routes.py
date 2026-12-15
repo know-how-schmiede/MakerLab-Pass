@@ -30,7 +30,7 @@ def available_files(config):
     return sorted(files, key=lambda row: row["day"], reverse=True), False
 
 
-def recent_entries(db, config, files, limit=20):
+def recent_entries(db, config, files, limit=100):
     """Bounded file tails plus committed queue entries, deduplicated during export."""
     entries = {}
     failed = False

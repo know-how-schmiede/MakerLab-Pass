@@ -2,9 +2,15 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.17 · **Stand:** 15. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.6.18 · **Stand:** 15. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.6.18: Startseitenlisten und 100 Logeinträge
+
+Synthetische Daten in temporären Installationen: anstehende Termine korrekt auf drei begrenzt und chronologisch sortiert; vergangene, abgeschlossene, abgesagte Termine sowie unveröffentlichte/archivierte Inhalte ausgeschlossen. Winter- und Sommerzeit für Europe/Berlin geprüft. Drei aktuelle veröffentlichte Einweisungen verschiedener Module, Sprachvorzug und neueste Version je Sprache, korrekte Veröffentlichungssortierung, fehlendes Veröffentlichungsdatum und HTML-Escaping abgedeckt. Öffentliche Ausgabe enthält weder interne Beschreibungen/Kontakte noch Ersteller, Notizen oder Checklisten. Geschützte Übersichten bleiben hinter der Anmeldung. Englische Leermeldungen und deutsche Sprachwahl sowie gesonderte Datenbankfehlermeldung mit HTTP 503 geprüft.
+
+Logvorschau anhand von mehr als 100 Ereignissen einschließlich unterbrochenem Export und noch ausstehenden Einträgen geprüft: exakt 100 eindeutige Export-IDs, neueste zuerst, keine Duplikate. Downloadliste und Rechteprüfungen bleiben erhalten. Gesamtergebnis der lokalen Regressionen siehe [Timeline](Timeline.md). Visuelle Prüfung bei breitem und schmalem Browserfenster sowie reale Serverübernahme noch offen; keine neue Bildschirmaufnahme oder Produktionsabnahme behauptet.
 
 ## Lokale Prüfung 0.6.17: Englisch und anonyme Sprachwahl
 

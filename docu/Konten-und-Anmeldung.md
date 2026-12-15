@@ -2,7 +2,15 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.17 · **Stand:** 15. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.6.18 · **Stand:** 15. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+
+## Automatische Startseitenlisten ab 0.6.18
+
+Vor der Anmeldung zeigen die ersten beiden Kacheln automatisch jeweils höchstens drei vorhandene Einträge. **Upcoming personal instruction / Anstehende persönliche Einweisungen** enthält die nächsten drei geplanten Termine in zeitlicher Reihenfolge: Titel, Inhaltssprache, Datum/Uhrzeit in Europe/Berlin, Dauer und Ort. Vergangene, abgesagte und abgeschlossene Termine sowie Entwürfe und archivierte Module/Versionen erscheinen nicht. Ohne passende Termine steht eine ausdrückliche Leermeldung in der Kachel.
+
+**New training / Neue Einweisungen** enthält die drei zuletzt veröffentlichten aktuellen Einweisungen aktiver Module, einmal pro Modul. Bevorzugt wird die ausgewählte Oberflächensprache, danach Englisch, danach eine vorhandene andere Inhaltssprache. Aktuelle Versionsnummer je Sprache berücksichtigen und die ausgewählten Veröffentlichungen nach Veröffentlichungszeit absteigend ordnen; ältere Veröffentlichungen ohne Datumsangabe zuletzt. Entwürfe und archivierte Inhalte erscheinen nicht. Titel bleiben im Original, Sprachkürzel sind sichtbar. Ohne veröffentlichte Einweisungen zeigt auch diese Kachel eine Leermeldung.
+
+Die Listen aktualisieren sich bei jedem Seitenaufruf. Anmeldelinks führen anschließend zu den geschützten Übersichten; die öffentliche Vorschau bestätigt keine persönliche Buchbarkeit oder Modulzuweisung. Teilnehmer und interne Notizen erscheinen nicht. Bei einer Ladefehlfunktion steht eine Verfügbarkeitsmeldung statt einer falschen Leermeldung. Die dritte Kachel behält den wichtigen Spam-/Junkhinweis. Englisch bleibt Standard; die temporäre Sprachwahl gilt für Beschriftungen und Meldungen. [Prüfstand](Oberflaechenpruefung.md#lokale-prüfung-0618-startseitenlisten-und-100-logeinträge).
 
 ## Öffentliche Sprache und Anmeldung ab 0.6.17
 

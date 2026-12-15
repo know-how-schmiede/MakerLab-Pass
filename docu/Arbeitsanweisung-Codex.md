@@ -2,9 +2,19 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.6.17 · **Stand:** 15. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.6.18 · **Stand:** 15. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
+
+## Auftrag 0.6.18: 100 Logeinträge und automatische Startseitenlisten
+
+Nutzer beauftragt Version 0.6.18, erhöht die Anzeige unter **Tägliche Logdateien** von 20 auf 100 und möchte jeweils die neuesten drei vorhandenen Termine und Einweisungen mit verständlicher Leermeldung. Für Termine gilt die angekündigte Auslegung: die nächsten drei noch bevorstehenden, geplanten Termine, zeitlich aufsteigend. Nur veröffentlichte Versionen aktiver Module berücksichtigen; abgeschlossene, abgesagte und vergangene Termine auslassen. Titel, Inhaltssprache, Datum/Uhrzeit in Europe/Berlin, Dauer und Ort öffentlich anzeigen. Keine Teilnehmer, Kontaktdaten, Ersteller, Checklisten, Notizen oder internen Verwaltungsfelder laden beziehungsweise veröffentlichen.
+
+Einweisungen einmal pro aktivem Modul anzeigen, aktuelle veröffentlichte Version bevorzugt in der gewählten Oberflächensprache, danach Englisch, danach weitere Inhaltssprachen. Diese Auswahl nach Veröffentlichungszeit absteigend auf drei begrenzen. Entwürfe und archivierte Inhalte auslassen; bestehende Veröffentlichungen ohne Zeitstempel zuletzt einsortieren. Titel nicht übersetzen; Inhaltssprache sichtbar kennzeichnen. Anmeldung führt zu den bestehenden geschützten Termin-/Einweisungsübersichten. Englischer Standard und temporäre Sprachwahl aus 0.6.17 gelten weiter. Datenbankfehler mit eigener Verfügbarkeitsmeldung und HTTP 503 von tatsächlich leeren Listen unterscheiden.
+
+Logvorschau enthält maximal 100 nach Zeit sortierte, anhand der Export-ID deduplizierte Einträge aus Tagesdateien und noch ausstehenden Ereignissen. Dateidownload-Paginierung und Aufbewahrung bleiben eigenständige Einstellungen. Zentrale Version 0.6.18, Schema 0026, keine zusätzliche Bibliothek oder Dienstneueinrichtung. Lokale Prüfungen, Serverübernahme und visuelle Desktop-/Mobilabnahme getrennt dokumentieren; keine echten Nutzerdaten für Testfixtures verwenden.
+
+Alle **539 Pythonprüfungen** erfolgreich, ohne ausgelassene Tests. Der Gesamtlauf deckte eine fehlende Katalogkennung für die feste Zeitzonenbezeichnung auf; die Kennung wird jetzt unverändert ausgegeben. Danach alle neun betroffenen Sprachprüfungen und alle sieben Startseitenprüfungen erneut erfolgreich. Zusätzlich alle **23 Betriebs-/Updateprüfungen**, JavaScript-Syntaxprüfung des angepassten Log-Capture-Skripts, Dokumentationsprüfung mit 144 Dokumenten und 1158 lokalen Verweisen sowie git diff --check erfolgreich. Keine neue visuelle Browseraufnahme; Desktop-/Mobilabnahme und Serverübernahme offen.
 
 ## Auftrag 0.6.17: Englisch überall als Standard, temporäre öffentliche Sprachwahl
 

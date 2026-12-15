@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Einweisungen](Einweisungen.md) · [Oberflächenprüfung](Oberflaechenpruefung.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.17 · **Stand:** 15. Dezember 2026
+**Version:** 0.6.18 · **Stand:** 15. Dezember 2026
 
 ## Englisch als Standard und temporäre Sprachwahl ab 0.6.17
 

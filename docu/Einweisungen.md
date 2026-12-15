@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.17 · **Stand:** 15. Dezember 2026 · **Status:** Einweisungsabläufe und Terminverwaltung mit Teilnehmergrenzen lokal geprüft; reale 0.6.17-Abnahme offen; frühere Abnahmen erhalten
+**Version:** 0.6.18 · **Stand:** 15. Dezember 2026 · **Status:** Einweisungsabläufe und Terminverwaltung mit Teilnehmergrenzen lokal geprüft; reale 0.6.18-Abnahme offen; frühere Abnahmen erhalten
+
+## Öffentliche Vorschau ab 0.6.18
+
+Die Startseite zeigt ohne Anmeldung bis zu drei aktuelle veröffentlichte Einweisungen und drei nächste persönliche Einweisungstermine aktiver Module. Entwürfe und archivierte Inhalte erscheinen nicht. Nur Titel, Inhaltssprache, Veröffentlichungsdatum beziehungsweise Terminzeit, Dauer und Ort sind öffentlich. Teilnehmer, interne Notizen und Checklisten bleiben geschützt; die Vorschau erteilt keine persönliche Buchungs- oder Modulfreigabe. Auswahl, Sprache und Leermeldungen sind unter [Automatische Startseitenlisten](Konten-und-Anmeldung.md#automatische-startseitenlisten-ab-0618) beschrieben.
 
 ## Persönliche Checklisten zu den zehn PDF-Beispielen
 

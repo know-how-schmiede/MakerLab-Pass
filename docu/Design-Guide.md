@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.17 · **Stand:** 15. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.6.18 · **Stand:** 15. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Dynamische Startseitenkacheln ab 0.6.18
+
+Die drei vorhandenen Kacheln behalten ihre Anordnung und Hierarchie. Erste Kachel: nächste drei öffentliche Termine mit Titel, Sprachkürzel, lokalem Datum/Uhrzeit, Dauer und Ort. Zweite Kachel: drei aktuelle veröffentlichte Einweisungen mit Titel, Sprachkürzel und vorhandenem Veröffentlichungsdatum. Listen ohne zusätzliche Unterkacheln, mit dezenten Trennlinien und umbrechenden langen Titeln/Orten. Leere Listen ausdrücklich in der jeweiligen Kachel erklären; Ladefehler gesondert kennzeichnen. Bestehende Anmeldeseite als Zugang zu den geschützten Übersichten verwenden. Dritte Kachel bleibt der wichtige Spam-/Junkhinweis. Keine Teilnehmernamen oder Verwaltungsdaten anzeigen. [Auswahlregeln](Konten-und-Anmeldung.md#automatische-startseitenlisten-ab-0618). Visuelle Desktop-/Mobilabnahme offen.
 
 ## Temporäre Sprachwahl im öffentlichen Kopf ab 0.6.17
 

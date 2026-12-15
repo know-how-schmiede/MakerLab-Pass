@@ -215,8 +215,8 @@ class ActivityLogsTest(unittest.TestCase):
         self.assertNotIn('/admin/settings/logs', self.client.get('/admin/settings').text)
 
     def test_compact_preview_includes_pending_entries_and_deduplicates_interrupted_export(self):
-        start = datetime.now(timezone.utc) - timedelta(minutes=2)
-        for index in range(25):
+        start = datetime.now(timezone.utc) - timedelta(minutes=5)
+        for index in range(125):
             self.add_event('account.approved', timestamp=start + timedelta(seconds=index))
         with patch('makerlab_pass.activity_log.os.fsync', side_effect=OSError('synthetic')):
             with self.assertRaises(OSError):
@@ -227,15 +227,15 @@ class ActivityLogsTest(unittest.TestCase):
         with Session(self.engine) as db:
             entries, failed = recent_entries(db, self.config, files)
         self.assertFalse(failed)
-        self.assertEqual(len(entries), 20)
-        self.assertEqual(len({entry['log_id'] for entry in entries}), 20)
+        self.assertEqual(len(entries), 100)
+        self.assertEqual(len({entry['log_id'] for entry in entries}), 100)
         self.assertEqual(entries[0]['action'], 'password.reset_completed')
         self.assertTrue(entries[0]['pending'])
         self.assertFalse(entries[1]['pending'])
         self.assertEqual(entries[-1]['details'], {})
         self.login()
         page = self.client.get('/admin/settings/logs')
-        self.assertEqual(len(re.findall(r'data-log-entry\b', page.text)), 20)
+        self.assertEqual(len(re.findall(r'data-log-entry\b', page.text)), 100)
         self.assertIn('href="/admin/settings/logs/files"', page.text)
         self.assertNotIn('href="/admin/logs/', page.text)
         self.assertIn('Awaiting export', page.text)

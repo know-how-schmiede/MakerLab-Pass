@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Betrieb](Betrieb.md) · [Konten](Konten-und-Anmeldung.md) · [Einweisungen](Einweisungen.md) · [Datenbank](Datenbank.md)
 
-**Version:** 0.6.17 · **Stand:** 15. Dezember 2026 · **Status:** lokal implementiert und mit synthetischen Konten geprüft; Serverübernahme offen
+**Version:** 0.6.18 · **Stand:** 15. Dezember 2026 · **Status:** lokal implementiert und mit synthetischen Konten geprüft; Serverübernahme offen
+
+## 100 aktuelle Logeinträge ab 0.6.18
+
+Unter **Tägliche Logdateien / Daily logfiles** zeigt die Vorschau jetzt höchstens **100 Einträge** statt 20, neueste zuerst. Auch noch nicht exportierte Ereignisse werden einbezogen und bei unterbrochenem Export nicht doppelt dargestellt. Der vorhandene Scrollbereich und die einzeln aufklappbaren Details bleiben bestehen. Zum Aktualisieren die Seite neu laden. Die separate Downloadliste zeigt weiterhin bis zu 30 Tagesdateien je Seite; die Aufbewahrungsdauer wird separat festgelegt. [Lokaler Prüfstand](Oberflaechenpruefung.md#lokale-prüfung-0618-startseitenlisten-und-100-logeinträge).
 
 ## Kompakte Anordnung ab 0.6.9
 
@@ -20,7 +24,7 @@ Im Feld **Logdateien löschen, die älter als diese Anzahl an Tagen sind** sind 
 
 Änderungen an Auswahl und Aufbewahrung ausdrücklich speichern. Ein veraltetes Formular wird mit HTTP 409 abgewiesen; danach neu laden. Die Auswahl gilt bei Entstehung des Ereignisses: bereits vorgemerkte Einträge behalten ihre bisherige Auswahl. Änderungen der Protokolleinstellungen selbst werden immer protokolliert, einschließlich ausgewählter Aktionen und verantwortlichem Konto. Es gibt keine nachträgliche Übernahme historischer Datenbankereignisse.
 
-Die Seite zeigt ausstehende Einträge und den letzten erfolgreichen Export. Unter **Tägliche Logdateien** stehen die **neuesten 20 Einträge**, der neueste zuerst, in einem auf 24 rem begrenzten, per Tastatur fokussierbaren Scrollbereich. Noch nicht exportierte, bereits gespeicherte Ereignisse erscheinen sofort mit **Export ausstehend**. Eintragsdetails lassen sich einzeln aufklappen. Zum Aktualisieren die Seite neu laden. Während des Exports doppelt vorhandene Einträge erscheinen anhand ihrer Export-ID nur einmal; unvollständige letzte Dateizeilen werden übersprungen.
+Die Seite zeigt ausstehende Einträge und den letzten erfolgreichen Export. Unter **Tägliche Logdateien** stehen die **neuesten 100 Einträge**, der neueste zuerst, in einem auf 24 rem begrenzten, per Tastatur fokussierbaren Scrollbereich. Noch nicht exportierte, bereits gespeicherte Ereignisse erscheinen sofort mit **Export ausstehend**. Eintragsdetails lassen sich einzeln aufklappen. Zum Aktualisieren die Seite neu laden. Während des Exports doppelt vorhandene Einträge erscheinen anhand ihrer Export-ID nur einmal; unvollständige letzte Dateizeilen werden übersprungen.
 
 Der Button **Logdateien herunterladen** führt auf eine separate Dateiliste mit **30 Tagesdateien pro Seite** und Vor-/Zurück-Navigation. Der Rücklink führt unmittelbar zur Vorschau. Die lange Dateiliste steht damit nicht mehr auf der Einstellungsseite. Die Vorschau liest begrenzte Dateiende-Ausschnitte und die neuesten vorgemerkten Einträge; der Aufruf verändert keine Logdatei und startet keinen Export.
 

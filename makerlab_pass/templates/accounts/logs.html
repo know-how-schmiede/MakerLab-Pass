@@ -4,7 +4,7 @@
 <div class="account-heading"><p class="eyebrow">{{ _("Administration") }}</p><h1>{{ _("Activity logs") }}</h1><p>{{ _("Choose which actions are recorded for troubleshooting. The pilot starts with all actions enabled and 30 days of retention.") }}</p></div>
 {% include 'accounts/settings_tabs.html' %}
 {% if can('logs.read') %}<section class="form-card" id="daily-logs"><h2>{{ _("Daily logfiles") }}</h2>
-<p>{{ _("The latest 20 entries appear below, newest first. Reload to update; entries awaiting export are included.") }}</p>
+<p>{{ _("The latest 100 entries appear below, newest first. Reload to update; entries awaiting export are included.") }}</p>
 <p><a class="button" href="{{ url_for('accounts.log_files') }}">{{ _("Download logfiles") }}</a></p>
 {% if entries %}<div class="log-preview" role="region" aria-label="{{ _('Current log entries') }}" tabindex="0"><ol>
 {% for entry in entries %}<li data-log-entry data-log-id="{{ entry.log_id }}">

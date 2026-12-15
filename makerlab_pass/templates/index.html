@@ -29,8 +29,33 @@
     <section class="next" aria-labelledby="next-title">
       <div class="section-heading"><h2 id="next-title">{{ _("News from the MakerLab") }}</h2></div>
       <div class="grid">
-        <article><span class="tag">{{ _("Coming here soon") }}</span><h3>{{ _("Upcoming personal instruction") }}</h3><p>{{ _("Upcoming appointments for personal instruction will appear here.") }}</p></article>
-        <article><span class="tag">{{ _("Coming here soon") }}</span><h3>{{ _("New training") }}</h3><p>{{ _("New training will be introduced here.") }}</p></article>
+        <article>
+          <span class="tag">{{ _("Next appointments") }}</span><h3>{{ _("Upcoming personal instruction") }}</h3>
+          {% if news_unavailable %}<p>{{ _("News is currently unavailable. Please try again later.") }}</p>
+          {% elif public_appointments %}
+          <ul class="public-news-list">
+            {% for item in public_appointments %}<li data-public-appointment>
+              <strong lang="{{ item.language_code }}">{{ item.title }}</strong> <span class="tag" lang="en">{{ item.language_code|upper }}</span>
+              <div><time datetime="{{ item.starts_at }}">{{ item.date }} · {{ item.time }}</time> Europe/Berlin</div>
+              <div>{{ _("%(minutes)s minutes", minutes=item.duration_minutes) }} · {{ item.location }}</div>
+            </li>{% endfor %}
+          </ul>
+          {% else %}<p>{{ _("No upcoming personal instruction appointments are currently available.") }}</p>{% endif %}
+          <a href="{{ url_for('accounts.login', next=url_for('accounts.personal_appointments')) }}">{{ _("Sign in to view appointments") }}</a>
+        </article>
+        <article>
+          <span class="tag">{{ _("Latest publications") }}</span><h3>{{ _("New training") }}</h3>
+          {% if news_unavailable %}<p>{{ _("News is currently unavailable. Please try again later.") }}</p>
+          {% elif public_training %}
+          <ul class="public-news-list">
+            {% for item in public_training %}<li data-public-training>
+              <strong lang="{{ item.language_code }}">{{ item.title }}</strong> <span class="tag" lang="en">{{ item.language_code|upper }}</span>
+              {% if item.published_at %}<div>{{ _("Published") }}: <time datetime="{{ item.published_at }}">{{ item.published_at[:10] }}</time></div>{% endif %}
+            </li>{% endfor %}
+          </ul>
+          {% else %}<p>{{ _("No published training is currently available.") }}</p>{% endif %}
+          <a href="{{ url_for('accounts.login', next=url_for('accounts.training_list')) }}">{{ _("Sign in to view training") }}</a>
+        </article>
         <article class="landing-card-notice"><span class="tag">{{ _("Good to know") }}</span><h3>{{ _("Important notices") }}</h3><p><strong>{{ _("Please also check your spam or junk folder for confirmation emails and password reset links.") }}</strong></p></article>
       </div>
     </section>

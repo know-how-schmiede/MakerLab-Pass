@@ -1616,5 +1616,14 @@
   "Apply language": "Sprache anwenden",
   "Language could not be changed": "Sprache konnte nicht geändert werden",
   "Important: check your spam folder": "Wichtig: Spamordner prüfen",
-  "Emails from MakerLab Pass may arrive in your spam or junk folder, including confirmation emails and password reset links.": "E-Mails von MakerLab Pass können im Spam- oder Junkordner landen, insbesondere Bestätigungs-E-Mails und Links zum Zurücksetzen des Passworts."
+  "Emails from MakerLab Pass may arrive in your spam or junk folder, including confirmation emails and password reset links.": "E-Mails von MakerLab Pass können im Spam- oder Junkordner landen, insbesondere Bestätigungs-E-Mails und Links zum Zurücksetzen des Passworts.",
+  "The latest 100 entries appear below, newest first. Reload to update; entries awaiting export are included.": "Die neuesten 100 Einträge stehen unten, neueste zuerst. Zum Aktualisieren neu laden; noch nicht exportierte Einträge sind enthalten.",
+  "Next appointments": "Nächste Termine",
+  "Latest publications": "Neueste Veröffentlichungen",
+  "No upcoming personal instruction appointments are currently available.": "Derzeit sind keine anstehenden persönlichen Einweisungstermine vorhanden.",
+  "No published training is currently available.": "Derzeit sind keine veröffentlichten Einweisungen vorhanden.",
+  "News is currently unavailable. Please try again later.": "Neuigkeiten sind derzeit nicht verfügbar. Bitte versuche es später erneut.",
+  "Sign in to view appointments": "Anmelden, um Termine anzusehen",
+  "Sign in to view training": "Anmelden, um Einweisungen anzusehen",
+  "%(minutes)s minutes": "%(minutes)s Minuten"
 }

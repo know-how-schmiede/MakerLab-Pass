@@ -4,7 +4,9 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.6.17** · **Status: 0.6.17 production revision verified; actual email receipt confirmed; normal delivery activation and visual acceptance pending**
+**Version: 0.6.18** · **Status: implemented locally; server rollout and visual desktop/mobile acceptance pending**
+
+Version **0.6.18** fills the public home page with up to three upcoming personal instruction appointments and three current published training modules. Each card explains when no matching entries are available; database failures have a separate message. Public fields exclude participants and internal notes. The daily log preview now shows up to **100 entries** instead of 20, including pending events without export duplicates. English remains the default with the existing temporary language control. Schema stays **0026**. [Home page rules](docu/Konten-und-Anmeldung.md#automatische-startseitenlisten-ab-0618), [log preview](docu/Protokollierung.md#100-aktuelle-logeinträge-ab-0618). Server rollout and visual desktop/mobile acceptance remain open.
 
 Version **0.6.17** restores English as the default across the public landing page and account/help pages. An explicit language control in the public header can temporarily switch the anonymous browser session to German. On sign-in, the saved profile language takes precedence; new accounts remain English by default. The spam-folder notice follows the selected language. Selection is CSRF-protected and uses validated local redirects; no global or account preference is changed by the temporary control. Schema remains **0026**. [Language workflow](docu/Sprachen.md#englisch-als-standard-und-temporäre-sprachwahl-ab-0617). Includes the ten previously created matching personal-instruction Markdown examples. Server rollout and visual desktop/mobile acceptance remain open.
 

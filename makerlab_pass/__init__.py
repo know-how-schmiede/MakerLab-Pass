@@ -62,7 +62,20 @@ def create_app(config_file=None, *, terminal=False):
         if session.get("account_session"):
             return redirect(url_for("accounts.portal"))
         healthy, _revision = ready()
+        appointments, courses = [], []
+        news_unavailable = not healthy
+        if healthy:
+            from .i18n import language
+            from .public_home import news
+            try:
+                appointments, courses = news(engine, language())
+            except SQLAlchemyError:
+                app.logger.exception("Public home listings unavailable")
+                news_unavailable = True
+                healthy = False
         return render_template("index.html", version=__version__, healthy=healthy,
+                               public_appointments=appointments, public_training=courses,
+                               news_unavailable=news_unavailable,
                                mode=config["mode"]), 200 if healthy else 503
     if not terminal:
         app.add_url_rule("/", "index", index)

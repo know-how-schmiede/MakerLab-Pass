@@ -58,7 +58,7 @@ try{
   await admin.visit(origin+'/admin/settings/logs');
   assert.equal(await admin.evaluate(`document.querySelector('[name=retention_days]').value`),'30');
   assert.equal(await admin.evaluate(`[...document.querySelectorAll('[name=actions]')].every(e=>e.checked)`),true);
-  assert.ok(await admin.evaluate(`document.querySelectorAll('[data-log-entry]').length>0 && document.querySelectorAll('[data-log-entry]').length<=20`));
+  assert.ok(await admin.evaluate(`document.querySelectorAll('[data-log-entry]').length>0 && document.querySelectorAll('[data-log-entry]').length<=100`));
   assert.equal(await admin.evaluate(`!!document.querySelector('a[href$="/download"]')`),false);
   assert.equal(await admin.evaluate(`getComputedStyle(document.querySelector('.log-preview')).overflowY`),'auto');
   await admin.capture('einstellungen');

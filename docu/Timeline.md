@@ -2,9 +2,15 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.17
+**Aktuelle Version:** 0.6.18
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 15. Dezember 2026 — Version 0.6.18 — automatische Startseitenlisten und 100 Logeinträge
+
+- Nutzer bestimmt Version 0.6.18 und erhöht die gewünschte Anzeige unter Tägliche Logdateien von 20 auf 100. Vorschau und Hinweis angepasst; wartende und bereits exportierte Ereignisse weiter dedupliziert, neueste zuerst. Test mit 125 Ereignissen plus wartendem Eintrag und unterbrochenem Export auf 100 eindeutige Vorschauzeilen erweitert. Downloadpaginierung und Aufbewahrung bleiben eigenständig.
+- Öffentliche Platzhalter durch Datenbanklisten ersetzt: nächste drei geplante zukünftige persönliche Termine und drei aktuelle veröffentlichte Einweisungen verschiedener aktiver Module. Entwürfe, archivierte Inhalte, vergangene/abgesagte/abgeschlossene Termine ausgefiltert. Inhaltssprache, lokale Terminzeit, Dauer und Ort beziehungsweise Veröffentlichungsdatum sichtbar; keine Teilnehmer, Ersteller, Kontakte, Notizen oder Checklisten veröffentlicht. Aktuelle veröffentlichte Version bevorzugt in der ausgewählten Oberflächensprache, danach Englisch und andere vorhandene Sprachen. Originaltitel unverändert. Anmeldung zu bestehenden geschützten Übersichten verlinkt; Spamhinweis erhalten.
+- Eigene Leermeldungen für beide Kacheln und gesonderte Verfügbarkeitsmeldung mit HTTP 503 bei Datenbankfehlern. Englischer Standard und temporäre Sprachwahl erhalten. Vier neue Startseitenregressionen plus Anpassung bestehender Log-/Leermeldungstests; Reihenfolge, Grenzen, Version-/Sprachwahl, Ausschlüsse, Zeitzone, Datenschutz, Escaping und Fehlerzustände geprüft. Alle **539 Pythonprüfungen** erfolgreich, ohne ausgelassene Tests. Der Gesamtlauf deckte eine fehlende Katalogkennung für die feste Zeitzonenbezeichnung auf; die Kennung wird jetzt unverändert ausgegeben. Danach alle neun betroffenen Sprachprüfungen und alle sieben Startseitenprüfungen erneut erfolgreich. Zusätzlich alle **23 Betriebs-/Updateprüfungen**, JavaScript-Syntaxprüfung des angepassten Log-Capture-Skripts, Dokumentationsprüfung mit 144 Dokumenten und 1158 lokalen Verweisen sowie git diff --check erfolgreich. Visuelle Desktop-/Mobilprüfung und reale Serverübernahme offen. Version 0.6.18, Schema 0026, keine neue Bibliothek oder Diensteinrichtung. Arbeitsanweisung, Bedienung, Design, Prüfplan und Updateanleitung fortgeschrieben.
 
 ## 15. Dezember 2026 — Version 0.6.17 — Englisch als Standard und temporäre öffentliche Sprachwahl
 
