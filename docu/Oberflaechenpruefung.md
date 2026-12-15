@@ -2,9 +2,15 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.15 · **Stand:** 15. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.6.16 · **Stand:** 15. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.6.16: öffentliche Startseite
+
+Drei neue Startseitenregressionen prüfen die freigegebenen deutschen Nutzentexte, genau drei Kacheln, Hinweis auf zukünftige Daten, echte Registrierungs-/Anmeldelinks, bestehende Logoreferenz, Spamhinweis, Version nur im Footer/Haupttitel, Ausschluss von Personen-/Installationsdetails und unveränderte Bereitschaftsantworten. Sprachabgrenzung zwischen deutscher öffentlicher Startseite, englischer anonymer Anmeldung und persönlicher Kontopräferenz geprüft. Bestehende Hilfe-/Footerprüfungen berücksichtigen nur für / die geänderte Sprache. Capture-Runtime-Werkzeug erwartet die neue Nutzentitelzeile statt Application ready; JavaScript-Syntaxprüfung erfolgreich.
+
+Browserzugang zur visuellen Prüfung erneut abgefragt, jedoch technisch nicht verfügbar. Keine Screenshots erzeugt oder Desktop-/Mobilabnahme behauptet. Kein lokaler Vorschauprozess gestartet, keine echte Registrierung oder Mail ausgelöst und keine Produktionskonfiguration verändert. Alle **529 Pythonprüfungen ohne Fehler oder ausgelassene Tests** in vier isolierten Testprozessen erfolgreich. Zusätzlich alle **23 Betriebs-/Updateprüfungen**, JavaScript-Syntaxprüfung, Dokumentationsprüfung mit 134 Markdown-/HTML-Dokumenten und 1118 lokalen Verweisen sowie git diff --check erfolgreich. Reales Serverupdate sowie visuelle Desktop-/Mobilprüfung bleiben offen.
 
 ## Lokale Prüfung 0.6.15: Spamhinweis und SMTP-Auswahl
 

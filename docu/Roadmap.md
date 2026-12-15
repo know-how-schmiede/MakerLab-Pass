@@ -2,9 +2,13 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.15 · **Stand:** 15. Dezember 2026
+**Aktuelle Version:** 0.6.16 · **Stand:** 15. Dezember 2026
 
 Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der Nutzer hat den echten SMTP-Test inzwischen begonnen; der TLS-Versuch scheitert am abgelaufenen selbstsignierten Relayzertifikat. Die ausdrückliche Freigabe für Plain-SMTP in 0.6.15 ersetzt die frühere Verschiebung. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
+
+## Öffentliche Startseite 0.6.16
+
+Nach vorab freigegebenem Entwurf lokal umgesetzt: deutsche Nutzenerklärung, Registrierung im dunklen Logokasten und drei Kacheln für persönliche Einweisungen, neue Einweisungen und wichtige Hinweise. Erste zwei Kacheln zunächst Platzhalter **Bald hier**, dritte mit Spam-/Junkhinweis. Öffentliche Datenanbindung für Termine und neue Einweisungen bleibt späterer Ausbau; keine personenbezogenen Daten auf der Startseite. [Bedienung](Konten-und-Anmeldung.md#öffentliche-startseite-ab-0616). Schema bleibt 0026. Serverupdate und visuelle Desktop-/Mobilabnahme offen.
 
 ## Teilabnahme 0.6.15: Serverupdate und Mail-Empfang
 

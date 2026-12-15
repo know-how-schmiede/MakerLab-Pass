@@ -54,7 +54,7 @@ class WebpageTest(unittest.TestCase):
                 page = client.get(path).text
                 self.assertIn('href="https://makerlab.example.org/"', page)
                 self.assertIn('href="https://makerlab.example.org/imprint?a=1&amp;b=2"', page)
-                self.assertIn('Privacy policy', page)
+                self.assertIn('Datenschutz' if path == '/' else 'Privacy policy', page)
                 self.assertNotIn('test-1@', page)
         finally:
             fresh.extensions['makerlab_engine'].dispose()

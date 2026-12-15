@@ -4,7 +4,9 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.6.15** · **Status: 0.6.15 production revision verified; actual email receipt confirmed; normal delivery activation and visual acceptance pending**
+**Version: 0.6.16** · **Status: 0.6.16 production revision verified; actual email receipt confirmed; normal delivery activation and visual acceptance pending**
+
+Version **0.6.16** turns the public landing page into a German introduction for new MakerPass users. It explains training, personal instruction appointments, records and team messages; the existing dark logo card invites visitors to create an account. Three cards prepare future appointment/training listings and show the current spam-folder notice. The first two cards are explicit placeholders. Authenticated users still go to their private overview; account language preferences and the readiness endpoint are preserved. Schema remains **0026**. [Workflow and checks](docu/Konten-und-Anmeldung.md#öffentliche-startseite-ab-0616). Server rollout and visual desktop/mobile acceptance remain open.
 
 Version **0.6.15** adds an explicitly selected unencrypted SMTP relay mode without authentication and an important bilingual spam/junk-folder notice on the public sign-in page. STARTTLS remains the default with full certificate verification and no automatic fallback. Existing mail settings are preserved; changing transport requires a fresh successful test before enabling delivery. Schema remains **0026**. Production **0.6.14** with HTTPS and admin login has now been confirmed; the SMTP TLS test failed on an expired self-signed relay certificate. See the [mail setup and checks](docu/E-Mail-und-Zertifikate.md#smtp-relay-ohne-verschlüsselung-ab-0615). Version 0.6.15 is published and its production revision is verified over HTTPS. The user confirmed actual email receipt. Normal delivery activation, inbox/spam placement and visual desktop/mobile acceptance remain open.
 

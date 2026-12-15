@@ -2,9 +2,17 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.6.15 · **Stand:** 15. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.6.16 · **Stand:** 15. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
+
+## Auftrag 0.6.16: öffentliche Startseite für neue Nutzer
+
+Nutzer beauftragt ausdrücklich V0.6.16 und verlangt vor Umsetzung einen Vorschlag. Freigegeben mit **ok umsetzen**: vorhandene Farben, Logo und Anordnung behalten; links Nutzen von MakerPass für Online-Einweisungen, persönliche Termine, Nachweise/Gültigkeit und Teamnachrichten erklären. Dunklen Logokasten mit Accountaufforderung, echtem Registrierungsbutton und zusätzlichem Anmeldelink versehen. Drei Kacheln für persönliche Einweisungen, neue Einweisungen und wichtige Hinweise; erste zwei ausdrücklich zunächst Platzhalter, dritte mit aktivem Spam-/Junkhinweis. Keine dynamischen öffentlichen Termine, Teilnehmer, persönlichen Buchungen oder Einweisungsdaten in diesem Auftrag ausliefern; auch kein neuer Hinweise-Editor.
+
+Freigegebene deutsche Texte über den bestehenden Übersetzungskatalog verwenden. Ausschließlich die anonyme Startseite / erhält Deutsch als festgelegte Sprache; HTML-lang und Content-Language stimmen überein. Persönliche Sprachpräferenz und andere öffentliche Seiten nicht umstellen. Angemeldete Nutzer weiterhin zur geschützten Übersicht führen. Technische Installations-/Roadmapmeldungen und Version im Hauptinhalt entfernen; Version im Titel und Footer erhalten. HTTP-Bereitschaftsstatus und /health/ready weiter prüfen, auch bei fehlender Revision oder Datenbankbereitschaft.
+
+Version 0.6.16, Schema 0026 unverändert. Drei neue Startseitenregressionen sowie bestehende Runtime-, Hilfe- und Footerprüfungen an das bewusst geänderte öffentliche Sprachverhalten angepasst. Geteilten Terminübersetzungsschlüssel unverändert lassen; für öffentliche Kachel eigene Kennung verwenden. Alle **529 Pythonprüfungen ohne Fehler oder ausgelassene Tests** in vier isolierten Testprozessen erfolgreich. Zusätzlich alle **23 Betriebs-/Updateprüfungen**, JavaScript-Syntaxprüfung, Dokumentationsprüfung mit 134 Markdown-/HTML-Dokumenten und 1118 lokalen Verweisen sowie git diff --check erfolgreich. Browserzugang erneut nicht verfügbar, daher visuelle Desktop-/Mobilabnahme offen. Letzter bestätigter Serverstand bleibt 0.6.15; reale Übernahme von 0.6.16 noch offen.
 
 ## Teilabnahme 0.6.15: veröffentlicht, installiert und Mail empfangen
 

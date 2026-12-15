@@ -2,9 +2,16 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.15
+**Aktuelle Version:** 0.6.16
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 15. Dezember 2026 — Version 0.6.16 — öffentliche Startseite für neue MakerPass-Nutzer
+
+- Nutzer verlangt vor Umsetzung einen Vorschlag für die öffentliche Startseite und gibt Aufbau/Texte anschließend mit **ok umsetzen** frei. Bestehendes Logo, Farben und zweispaltiges Intro erhalten. Links Nutzen für Online-Einweisungen, persönliche Termine, Nachweise/Gültigkeit und Teamnachrichten erklären. Dunkler Logokasten wirbt für einen eigenen Account; Registrierungsbutton und zusätzlicher Anmeldelink führen zu bestehenden Kontoabläufen.
+- Drei Kacheln für persönliche Einweisungen, neue Einweisungen und wichtige Hinweise. Erste zwei ehrlich als zukünftige Inhalte kennzeichnen, dritte mit sichtbarem Spam-/Junkhinweis. Keine Live-Termine, Teilnehmer-/Buchungsdaten, Kurslisten oder neuer Hinweise-Editor in diesem Auftrag. Technische Installationskarte und veraltete Entwicklungsversprechen entfernt. Zentrale Version im Footer/Titel erhalten, keine Hero-Versionszeile.
+- Öffentliche Startseite / auf Deutsch gemäß freigegebenem Entwurf; Sprache und Content-Language konsistent. Andere öffentliche Seiten und persönliche Kontosprachen bleiben bestehen; angemeldete Nutzer weiter zur eigenen Übersicht. Öffentliche Texte verwenden eigene Katalogkennungen ohne Änderung vorhandener Terminbeschriftungen. Technische Bereitschaft einschließlich 503 bei fehlendem Release-/Datenbankstand bleibt über Status und /health/ready prüfbar.
+- Drei neue Startseitenregressionen, passende Aktualisierung bestehender Runtime-/Hilfe-/Footerprüfungen und Capture-Runtime-Erwartung. Alle **529 Pythonprüfungen ohne Fehler oder ausgelassene Tests** in vier isolierten Testprozessen erfolgreich. Zusätzlich alle **23 Betriebs-/Updateprüfungen**, JavaScript-Syntaxprüfung, Dokumentationsprüfung mit 134 Markdown-/HTML-Dokumenten und 1118 lokalen Verweisen sowie git diff --check erfolgreich. Browserzugang technisch nicht verfügbar; daher keine visuelle Desktop-/Mobilabnahme behaupten. Keine echte Registrierung, Mail oder Produktionsänderung durch Codex. Version 0.6.16, Schema 0026 unverändert; keine neue Bibliothek oder Dienstneueinrichtung. [Bedienung](Konten-und-Anmeldung.md#öffentliche-startseite-ab-0616), Design-/Sprach-/Betriebsprüfungen und Updatehinweise fortgeschrieben. Echtes Serverupdate und visuelle Nutzerabnahme noch offen.
 
 ## 15. Dezember 2026 — Version 0.6.15 — realer E-Mail-Empfang und Serverübernahme bestätigt
 

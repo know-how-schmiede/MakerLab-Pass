@@ -177,3 +177,5 @@ footer .footer-content{align-items:flex-start;flex-wrap:wrap;gap:20px}
 @media(max-width:640px){.appointment-fields {grid-template-columns:1fr}.appointment-heading {display:block}}
 
 .login-mail-notice{margin:16px 0 24px;padding:14px 18px}.login-mail-notice h3{margin:0 0 8px}.login-mail-notice p{margin:8px 0}
+
+.public-home{padding-bottom:64px}.public-home .intro>*{min-width:0}.signup-card h2{line-height:1.25}.signup-card .account-signin{display:block;color:#fff;font-weight:650;margin-top:16px;text-underline-offset:3px}.public-home .grid .landing-card-notice{background:#fff5d6;border-top:4px solid var(--accent)}

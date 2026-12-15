@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.15 · **Stand:** 15. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.6.16 · **Stand:** 15. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Nutzerorientierte öffentliche Startseite 0.6.16
+
+Freigegebener Entwurf: vorhandenes zweispaltiges Intro beibehalten, links deutlicher Nutzentitel **Dein Einstieg ins MakerLab.** und erklärender Fließtext, rechts bestehendes Logo auf dunkler Fläche mit Kontoaufforderung. Gelber Primärbutton **Account erstellen**, darunter gut kontrastierter weißer Anmeldelink. Technische Statuskarte und historische Entwicklungsversprechen durch Nutzerinformationen ersetzen. Keine zusätzliche Versionszeile im Hero; zentrale Version nur im Titel und Footer.
+
+Darunter drei bestehende Kachelspalten weiterverwenden: **Persönliche Einweisungen**, **Neue Einweisungen**, **Wichtige Hinweise**. Zukünftige Datenbereiche ehrlich mit **Bald hier** und beschreibendem Platzhalter markieren. Hinweise-Kachel mit heller gelber Fläche und gelbem oberen Rand hervorheben, Spam-/Junkhinweis fett setzen. Bestehende responsive Umbrüche erhalten, Intro-Kinder dürfen schrumpfen, unten ausreichend Abstand zum Footer. Keine neue Bildmarke oder Icons erforderlich. [Bedienung](Konten-und-Anmeldung.md#öffentliche-startseite-ab-0616). Visuelle Desktop-/Mobilabnahme wegen ausgefallenem Browserzugang noch offen; keine Screenshotabnahme aus HTML-Prüfung ableiten.
 
 ## Mailtransport und öffentlicher Spamhinweis ab 0.6.15
 

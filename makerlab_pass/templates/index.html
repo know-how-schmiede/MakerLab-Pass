@@ -1,40 +1,39 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ ui_language() }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="MakerLab Pass installation status and next steps.">
+  <meta name="description" content="{{ _('Prepare for the MakerLab: complete online training, book personal instruction appointments and keep track of your records with your own MakerPass account.') }}">
   <title>{{ _("MakerLab Pass – Version") }} {{ version }}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
 </head>
 <body>
   <a class="skip" href="#main">{{ _("Skip to content") }}</a>
   {% include 'masthead.html' %}
-  <main id="main" class="wrap">
-    <div class="eyebrow">{{ _("Homeoffice test environment") if mode == 'homeoffice' else _("Initial deployment") }}</div>
+  <main id="main" class="wrap public-home">
+    <div class="eyebrow">{{ _("Training · appointments · records") }}</div>
     <section class="intro" aria-labelledby="page-title">
       <div>
-        <h1 id="page-title">{{ _("Your MakerLab.") }}<br><span>{{ _("Ready to grow.") }}</span></h1>
-        <p class="lead">{{ _("The foundation is running. This is the first step towards training, certificates and NFC check-in for your MakerLab.") }}</p>
-        <p class="version">{{ _("MakerLab Pass · Version") }} {{ version }}</p>
+        <h1 id="page-title">{{ _("Your start") }}<br><span>{{ _("in the MakerLab.") }}</span></h1>
+        <p class="lead">{{ _("MakerPass helps you prepare for the MakerLab: complete online training, book appointments for personal instruction and keep track of your records and their validity. Reach the MakerLab team through messages.") }}</p>
       </div>
-      <div class="pass-card">
+      <div class="pass-card signup-card">
         <img src="{{ url_for('logo') }}" alt="MakerLab Pass" width="180" height="180">
-        <div class="card-label">{{ _("Installation status") }}</div>
-        <h2>{{ _("Application ready") if healthy else _("Setup needs attention") }}</h2>
-        <p>{{ _("Web application and database are responding.") if healthy else _("The database or release configuration is not ready. Check the service journal.") }}</p>
-        <a class="button" href="{{ url_for('health') }}">{{ _("Check service readiness") }}</a>
+        <div class="card-label">{{ _("Your MakerPass account") }}</div>
+        <h2>{{ _("Start with your own account.") }}</h2>
+        <p>{{ _("Create your MakerPass account and manage your training, appointments and records in one place.") }}</p>
+        <a class="button" href="{{ url_for('accounts.register') }}">{{ _("Create a MakerPass account") }}</a>
+        <a class="account-signin" href="{{ url_for('accounts.login') }}">{{ _("Already registered? Sign in") }}</a>
       </div>
     </section>
     <section class="next" aria-labelledby="next-title">
-      <div class="section-heading"><h2 id="next-title">{{ _("What comes next") }}</h2><p>{{ _("The portal is being built step by step.") }}</p></div>
+      <div class="section-heading"><h2 id="next-title">{{ _("News from the MakerLab") }}</h2></div>
       <div class="grid">
-        <article><span class="tag">{{ _("Setup: 0.1.1") }}</span><h3>{{ _("Kiosk test terminal") }}</h3><p>{{ _("Setup for a separate container with Chromium and Windows Remote Desktop is available. Live kiosk acceptance and NFC reader tests follow.") }}</p></article>
-        <article><span class="tag">{{ _("Available: 0.2.0") }}</span><h3>{{ _("Accounts & access") }}</h3><p>{{ _("Sign-in and role-based account management. Self-registration requires configured email delivery.") }}</p><a class="button" href="{{ url_for('accounts.login') }}">{{ _("Sign in") }}</a></article>
-        <article><span class="tag">{{ _("Planned: 0.5.0") }}</span><h3>{{ _("Attendance & insights") }}</h3><p>{{ _("Arrival and departure records, followed by an optional student challenge and attendance levels.") }}</p></article>
+        <article><span class="tag">{{ _("Coming here soon") }}</span><h3>{{ _("Upcoming personal instruction") }}</h3><p>{{ _("Upcoming appointments for personal instruction will appear here.") }}</p></article>
+        <article><span class="tag">{{ _("Coming here soon") }}</span><h3>{{ _("New training") }}</h3><p>{{ _("New training will be introduced here.") }}</p></article>
+        <article class="landing-card-notice"><span class="tag">{{ _("Good to know") }}</span><h3>{{ _("Important notices") }}</h3><p><strong>{{ _("Please also check your spam or junk folder for confirmation emails and password reset links.") }}</strong></p></article>
       </div>
     </section>
-    <aside class="notice"><strong>{{ _("Accounts and training are available.") }}</strong> {{ _("Read PDF instructions online, confirm completion and view your training records. Certificates and attendance follow in later releases.") }}</aside>
   </main>
   {% include 'footer.html' %}
 </body>

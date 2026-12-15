@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Oberflächenprüfungen](Oberflaechenpruefung.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.15 · **Stand:** 15. Dezember 2026 · **Status:** Einweisungsabläufe und Terminverwaltung mit Teilnehmergrenzen lokal geprüft; reale 0.6.15-Abnahme offen; frühere Abnahmen erhalten
+**Version:** 0.6.16 · **Stand:** 15. Dezember 2026 · **Status:** Einweisungsabläufe und Terminverwaltung mit Teilnehmergrenzen lokal geprüft; reale 0.6.16-Abnahme offen; frühere Abnahmen erhalten
 
 ## Maximale Teilnehmerzahl ab 0.6.14
 

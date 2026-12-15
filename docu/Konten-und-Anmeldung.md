@@ -2,7 +2,15 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.15 · **Stand:** 15. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.6.16 · **Stand:** 15. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+
+## Öffentliche Startseite ab 0.6.16
+
+Vor der Anmeldung begrüßt **Dein Einstieg ins MakerLab.** neue Nutzer. Der Einführungstext erklärt Online-Einweisungen, Buchung persönlicher Einweisungstermine, Nachweise und deren Gültigkeit sowie Nachrichten an das MakerLab-Team. Im dunklen Kasten mit dem bestehenden Logo führt **Account erstellen** direkt zur vorhandenen Registrierung /register. **Schon registriert? Anmelden** sowie der Anmeldebutton im Kopf führen zu /login. Die sichtbare Version steht dezent im Footer; die Titelzeile enthält ebenfalls die zentrale Projektversion.
+
+Unter **Aktuelles aus dem MakerLab** stehen genau drei Kacheln: **Persönliche Einweisungen**, **Neue Einweisungen** und **Wichtige Hinweise**. Die ersten beiden sind mit **Bald hier** gekennzeichnet und erklären, dass später Termine beziehungsweise neue Einweisungen erscheinen. In 0.6.16 werden dort keine tatsächlichen Termine, personenbezogenen Buchungen oder Einweisungslisten geladen. Die dritte, gelb hervorgehobene Kachel bittet bereits jetzt um Kontrolle des Spam-/Junkordners für Bestätigungs-E-Mails und Passwortlinks. Die spätere Datenanbindung bleibt eine eigene Erweiterung.
+
+Die öffentliche Startseite ist wie im freigegebenen Textentwurf deutsch. Bestehende Kontosprachen und die anderen öffentlichen Konto-/Hilfeseiten behalten ihr bisheriges Verhalten. Nach Anmeldung führt / weiterhin zur persönlichen Übersicht. Zum Prüfen der neuen öffentlichen Startseite daher abmelden oder ein privates Browserfenster verwenden. HTML, Links, Hinweis, Version und Sprachabgrenzung lokal geprüft; visuelle Desktop-/Mobilabnahme und reales Serverupdate noch offen.
 
 ## Spamhinweis 0.6.15 auf dem Produktionsserver ausgeliefert
 

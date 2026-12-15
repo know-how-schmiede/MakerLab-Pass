@@ -1,12 +1,13 @@
 """Explicit UI translations; account data and learning content are never translated.
 
-English message IDs remain the default. Missing German entries fall back to English.
+English message IDs remain the default. The anonymous landing page is German.
+Missing German entries fall back to English.
 No browser header, query argument or process-global language changes a user's choice.
 """
 import json
 from pathlib import Path
 
-from flask import g, has_request_context
+from flask import g, has_request_context, request
 
 LANGUAGES = {"en": "English", "de": "Deutsch"}
 GERMAN = json.loads((Path(__file__).parent / "translations" / "de.json").read_text(encoding="utf-8"))
@@ -31,6 +32,8 @@ CLIENT_MESSAGES = (
 
 def language():
     account = getattr(g, "account", None) if has_request_context() else None
+    if account is None and has_request_context() and request.endpoint == "index":
+        return "de"
     selected = getattr(account, "ui_language", "en")
     return selected if selected in LANGUAGES else "en"
 

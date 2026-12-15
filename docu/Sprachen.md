@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Konten und Anmeldung](Konten-und-Anmeldung.md) · [Einweisungen](Einweisungen.md) · [Oberflächenprüfung](Oberflaechenpruefung.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.15 · **Stand:** 15. Dezember 2026
+**Version:** 0.6.16 · **Stand:** 15. Dezember 2026
+
+## Öffentliche Startseite auf Deutsch ab 0.6.16
+
+Der vorab freigegebene deutsche Textentwurf gilt ausschließlich für die öffentliche Startseite /. Dort werden deutsche Katalogtexte, HTML-lang de und Content-Language de ausgeliefert. Die Auswahl ist ausdrücklich festgelegt und erfolgt nicht anhand von Browserheader, IP-Adresse oder URL-Parametern. Englische Originalkennungen bleiben im Katalog vorhanden. Andere öffentliche Seiten behalten Englisch, die Anmeldeseite zusätzlich den zweisprachigen Spamhinweis aus 0.6.15. Persönliche Kontosprachen bleiben unverändert; angemeldete Nutzer werden von / zur eigenen Übersicht weitergeleitet.
+
+Öffentliche Kacheltexte verwenden eigene Kennungen, damit die vorhandene Übersetzung **Termine für persönliche Einweisungen** im geschützten Portal unverändert bleibt. Root-/Login-/Portalsprachabgrenzung, unveränderte Kontopräferenz und Katalogabdeckung sind Teil der Regressionen.
 
 ## Sprache im eigenen Profil wählen
 
@@ -14,7 +20,7 @@ Die Auswahl wird am eigenen Benutzerkonto gespeichert. Sie bleibt nach Abmeldung
 
 Das separate Sprachformular benötigt keine erneute Eingabe der übrigen Profildaten. Das Speichern der persönlichen Angaben verändert die Sprache nicht. Bei der Verwaltung eines fremden Kontos bleibt die eigene Oberflächensprache maßgeblich; die Sprachwahl ändert ausschließlich das angemeldete Konto.
 
-Englisch bleibt der Standard für neue und bestehende Konten. Öffentliche Seiten und die Anmeldeseite bleiben ohne angemeldetes Konto englisch. Es gibt keine automatische Auswahl anhand von Browser, IP-Adresse oder URL-Parametern.
+Englisch bleibt der Standard für neue und bestehende Konten. Öffentliche Konto-/Hilfeseiten bleiben ohne angemeldetes Konto englisch; Ausnahme ist die ausdrücklich deutsch gestaltete Startseite / ab 0.6.16. Es gibt keine automatische Auswahl anhand von Browser, IP-Adresse oder URL-Parametern.
 
 ## Umfang und Inhalte
 
