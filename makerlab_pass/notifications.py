@@ -71,6 +71,9 @@ def effective_mail(db, config, for_test=False, with_password=True):
 
 
 def smtp_deliver(message, settings):
+    if (settings["transport"] not in {"plain", "starttls", "tls"}
+            or settings["transport"] == "plain" and (settings.get("username") or settings.get("password"))):
+        raise smtplib.SMTPNotSupportedError("Invalid SMTP transport or authentication on an unencrypted relay")
     options = dict(host=settings["host"], port=settings["port"], timeout=20)
     context = ssl.create_default_context()
     client = (smtplib.SMTP_SSL(**options, context=context) if settings["transport"] == "tls"

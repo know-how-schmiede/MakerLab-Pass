@@ -74,6 +74,9 @@ def send_mail(engine, config, limit=20):
                 with os.fdopen(fd, "wb") as output:
                     output.write(message.as_bytes())
             else:
+                if (settings["transport"] not in {"plain", "starttls", "tls"}
+                        or settings["transport"] == "plain" and (settings.get("username") or settings.get("password"))):
+                    raise smtplib.SMTPNotSupportedError("Invalid SMTP transport or authentication on an unencrypted relay")
                 options = dict(host=settings["host"], port=settings["port"], timeout=20)
                 context = ssl.create_default_context()
                 if settings["transport"] == "tls":

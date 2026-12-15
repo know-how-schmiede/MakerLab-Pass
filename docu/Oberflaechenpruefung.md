@@ -2,9 +2,13 @@
 
 [README](../README.md) · [Bedienung: Konten und Anmeldung](Konten-und-Anmeldung.md) · [Betrieb](Betrieb.md) · [Designvorlagen](Design-Guide.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.14 · **Stand:** 13. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
+**Version:** 0.6.15 · **Stand:** 15. Dezember 2026 · **Status:** Lokale Prüfaufnahmen und historische Betriebsnachweise
 
 Dieses Dokument sammelt lokale Browserprüfungen, synthetische Testbilder und frühere Betriebsbeobachtungen. Die aktuellen Nutzeraufnahmen erläutern die [Bedienung der Anwendung](Konten-und-Anmeldung.md#bedienung-mit-bildschirmaufnahmen-024). Gestaltungsvorlagen stehen ausschließlich im [Design-Guide](Design-Guide.md).
+
+## Lokale Prüfung 0.6.15: Spamhinweis und SMTP-Auswahl
+
+Öffentliches HTML von /login enthält den wichtigen deutsch-/englischsprachigen Spam-/Junkhinweis vor dem Passwortfeld. Neue SMTP-Auswahl und Hilfetexte sind im deutschen Katalog enthalten; alle 526 Pythonprüfungen inklusive Sprachkatalogabdeckung erfolgreich. Versuch der visuellen Browserprüfung an einer eigenen temporären Loopback-Testinstanz mit synthetischen Konten technisch abgebrochen: Browserzugang nicht verfügbar, anschließender nativer Zugriff mit abgelaufener Tool-Fortsetzung fehlgeschlagen. Keine Desktop-/Mobil-Sichtprüfung oder Screenshotabnahme behaupten. Reale Anmeldeseite und Mailauswahl nach Serverupdate sowie visueller Nachtest bleiben offen. Keine echte Mail oder Produktionsänderung durch Codex.
 
 ## Lokale Prüfung 0.6.14: Teilnehmergrenze und ausgebuchte Termine
 

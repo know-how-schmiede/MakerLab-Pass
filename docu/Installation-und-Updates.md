@@ -2,13 +2,21 @@
 
 [README](../README.md) · [Betriebsleitfaden](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.14 · **Stand:** 13. Dezember 2026
+**Version:** 0.6.15 · **Stand:** 15. Dezember 2026
 
 Diese Anleitung führt von einem bereits erstellten Debian-13-LXC in Proxmox zur ersten MakerLab-Pass-Webseite. Sie unterscheidet den Produktionsbetrieb mit HTTPS vom privaten Homeoffice-Testbetrieb mit HTTP. Für die Produktion gilt die Reihenfolge: **Zertifikat beantragen → HTTPS-Reverse-Proxy einrichten → MakerLab Pass mit der endgültigen HTTPS-Adresse installieren → Zugriff und Anmeldung prüfen.** Danach erklärt sie, wie du die Anwendung aktualisierst, den Zustand prüfst und Fehler einordnest. Du arbeitest in der Proxmox-Konsole des Containers als `root`. Die Webseite öffnest du später im Browser deines normalen PCs.
 
 Ab **0.6.0** kann der NFC-Test mit der [Desktop-App für Windows und Linux](Desktop-Terminal.md) erfolgen, seit 0.6.1 auch mit eigenem Zorin-Paket. Reader direkt am App-PC anschließen, Server und bestehenden Stations-Anzeigeschlüssel im GUI einstellen. Für die **Einweisungsanzeige 0.6.2 zuerst den Server regulär auf den bereitgestellten 0.6.2-Stand und dann die Desktop-App aktualisieren**; Schema bleibt 0019, keine neue Migration oder Serverbibliothek. Desktop-Abhängigkeiten ausschließlich im App-Paket beziehungsweise eigener Desktop-Umgebung verwenden, nicht in der Server-Umgebung installieren. Der vorhandene Terminal-LXC muss nicht erneut eingerichtet werden.
 
 Die aktuelle Anwendung enthält Konten, PDF-Einweisungen, externe Zertifikate, Tätigkeitsregeln, SMTP/Ablaufmails, NFC/Anwesenheit und den internen Chat. Nach der erfolgreichen Neuinstallation von **0.3.4** hat der Nutzer auch das erfolgreiche Update auf **0.5.0** bestätigt. Genaue Revision und Schemaausgabe wurden nicht neu übermittelt. Der einmalige Serviceschritt unter [Nach dem Update](#nach-dem-update) betrifft ältere Stände ohne eingerichtete Hintergrunddienste. Direkt nach dem Installationsabschluss folgt unten die [Einrichtung des ersten Admins](#nach-der-installation-ersten-admin-einrichten). Das separate Kiosk-Erstsetup hat eine eigene [Anleitung mit Prüfplan](Kiosk-Testterminal.md).
+
+## Update 0.6.15: internes SMTP-Relay und Spamhinweis
+
+Reguläres Backendupdate mit vorheriger Sicherung; **Schema 0026 bleibt unverändert**. Keine neue Bibliothek, Desktop-App oder Dienstneueinrichtung erforderlich. Neue Auswahl **Ohne Verschlüsselung (Relay ohne Anmeldung)** wird erst nach dem Update sichtbar. Vorhandene Mail-Einstellungen werden beim Update nicht automatisch auf diesen Modus umgestellt. Anschließend den ausdrücklichen Nutzerwunsch unter [SMTP-Relay ohne Verschlüsselung](E-Mail-und-Zertifikate.md#smtp-relay-ohne-verschlüsselung-ab-0615) umsetzen: speichern, Testmail und tatsächlichen Empfang prüfen, dann Versand aktivieren. Der wichtige Spamhinweis erscheint öffentlich auf /login.
+
+Am **15. Dezember 2026** hat der Nutzer die neue Produktionsinstallation **0.6.14**, Revision **07bafa0dbf41f50c0fb11e634c48a41e185f20aa**, Schema **0026**, unter https://makerpass.hs-pforzheim.de bestätigt. Debian 13 LXC, 4 GiB RAM, zwei CPU-Kerne, 24 GiB Systemlaufwerk. NGINX läuft im selben Container und leitet HTTPS intern an 127.0.0.1:8080 weiter. Die lokale systemd-Ergänzung **/etc/systemd/system/makerlab-pass.service.d/10-local-backend.conf** setzt hierfür den vollständigen Startbefehl mit zwei Workern und 300 Sekunden Zeitlimit; bei künftigen Änderungen an Port, Workerzahl oder Startoptionen diese lokale Ergänzung mitprüfen. Automatische Anwendungsupdates sind ausgeschaltet. Dienststarts, Bereitschaft über HTTPS, HTTP-Weiterleitung, Adminanlage/-anmeldung und erneute Prüfung nach Debian-Paketaktualisierung sind bestätigt.
+
+Das von der Hochschule gelieferte Webzertifikat gilt bis **2. Juli 2027**. Erneuerung vorher organisieren. Code, vertrauliche Konfiguration und Zertifikatsschlüssel liegen getrennt. Der bisherige SMTP-Test war nicht erfolgreich; daraus keine reale Mailabnahme ableiten. Die neue Version 0.6.15 ist lokal vorbereitet und vom Nutzer zur Veröffentlichung freigegeben; Serverupdate und Mail-/Hinweisabnahme stehen noch aus. Eine gesonderte ausführliche Einsteigeranleitung zum tatsächlich durchgeführten Zertifikats-/Installationsablauf bleibt für später vorgesehen.
 
 ## Teilnehmergrenze für Termine 0.6.14 und Schema 0026
 

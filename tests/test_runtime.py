@@ -23,6 +23,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class RuntimeTest(unittest.TestCase):
+    def test_plain_smtp_config_validates_relay_host_port_sender_and_no_credentials(self):
+        # setUp creates an isolated configuration without an account_mail block.
+        source = self.config_file.read_text(encoding="utf-8")
+        block = '\n[account_mail]\ntransport = "plain"\nhost = "smtp.example.edu"\nport = 25\nfrom_address = "makerlab@example.edu"\n'
+        self.config_file.write_text(source + block, encoding="utf-8")
+        self.assertEqual(load_config(self.config_file)["account_mail"]["transport"], "plain")
+        for invalid in (block + 'username = "test"\npassword = "secret"\n',
+                        block + 'password = "secret"\n', block.replace('host = "smtp.example.edu"', 'host = ""'),
+                        block.replace('port = 25', 'port = 0'),
+                        block.replace('makerlab@example.edu', 'invalid')):
+            with self.subTest(configuration=invalid):
+                self.config_file.write_text(source + invalid, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    load_config(self.config_file)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

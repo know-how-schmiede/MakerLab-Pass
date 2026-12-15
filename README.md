@@ -4,7 +4,9 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.6.14** · **Status: appointment capacity implemented and tested locally; deployment and live acceptance pending; email tests deferred**
+**Version: 0.6.15** · **Status: plain SMTP relay and public spam notice implemented; 526 local Python checks passed; 0.6.15 deployment and live mail acceptance pending**
+
+Version **0.6.15** adds an explicitly selected unencrypted SMTP relay mode without authentication and an important bilingual spam/junk-folder notice on the public sign-in page. STARTTLS remains the default with full certificate verification and no automatic fallback. Existing mail settings are preserved; changing transport requires a fresh successful test before enabling delivery. Schema remains **0026**. Production **0.6.14** with HTTPS and admin login has now been confirmed; the SMTP TLS test failed on an expired self-signed relay certificate. See the [mail setup and checks](docu/E-Mail-und-Zertifikate.md#smtp-relay-ohne-verschlüsselung-ab-0615). Version 0.6.15 is approved for publication; server rollout and actual delivery remain pending.
 
 MakerLab Pass is a participant portal for a university makerspace. It provides account registration and approval, profiles, a configurable permissions matrix, PDF-based training with explicit reading acknowledgement, optional quizzes and separate personal instruction. The personal homepage shows available training and current record validity.
 
@@ -91,6 +93,7 @@ Version 0.5.5 fixes the untranslated certificate review filter and adds **Open c
 Version 0.5.6 explains unavailable chat actions directly in account rows. An active account still needs to complete any mandatory initial-password change; a manually provisioned account does not need verified email just to chat. Existing access rules remain in force. Schema stays at 0012.
 
 Version 0.5.7 adds **Reset user password** under account management. Authorized admins confirm with their own password, set a new initial password and share it directly with the user. Portal/terminal sessions and unused account links are revoked; the user must choose a different personal password at the next sign-in. No mail delivery is required. Account approval, role and email verification remain unchanged. The separate permission and protected-account scope apply; schema remains 0012. See the [account guide](docu/Konten-und-Anmeldung.md).
+
 
 ## First installation in a homeoffice LXC
 

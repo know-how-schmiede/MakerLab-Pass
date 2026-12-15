@@ -2,7 +2,11 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Betrieb](Betrieb.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.14 · **Stand:** 13. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+**Version:** 0.6.15 · **Stand:** 15. Dezember 2026 · **Status:** Gestaltungsregeln und Designvorlagen
+
+## Mailtransport und öffentlicher Spamhinweis ab 0.6.15
+
+SMTP-Auswahl um **Ohne Verschlüsselung (Relay ohne Anmeldung)** ergänzen, STARTTLS als Vorgabe erhalten. Direkt am Formular die Klartextübertragung und den Relaybetrieb ohne Zugangsdaten erläutern; Zertifikatsprüfung nur für die TLS-Modi beschreiben. Die öffentliche Anmeldeseite erhält vor den Eingabefeldern einen gelben Hinweisblock mit wichtigem Titel, ausdrücklicher Nennung von Spam/Junk und Bezug auf Bestätigungs-/Passwortmails. Beide Sprachen vor Kenntnis der Kontopräferenz sichtbar anbieten; semantisches aside mit role note, betiteltem Hinweis und lang-Attributen. Keine bestimmte Zustellung oder Ursache der Spamklassifizierung behaupten. [Bedienung](Konten-und-Anmeldung.md#wichtiger-spamhinweis-auf-der-anmeldeseite-ab-0615). Visuelle Desktop-/Mobilabnahme offen.
 
 ## Maximale Teilnehmerzahl ab 0.6.14
 

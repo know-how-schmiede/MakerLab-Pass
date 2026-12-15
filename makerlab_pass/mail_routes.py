@@ -19,9 +19,9 @@ def smtp_values(saved):
         "transport": request.form.get("transport"), "username": text_value("username", 254, False),
         "from_name": text_value("from_name", 100, False), "from_address": email(request.form.get("from_address", "")),
         "reply_to": email(request.form["reply_to"]) if request.form.get("reply_to", "").strip() else ""}
-    if (values["transport"] not in {"starttls", "tls"} or not re.fullmatch(r"[A-Za-z0-9._:-]+", values["host"])
+    if (values["transport"] not in {"plain", "starttls", "tls"} or not re.fullmatch(r"[A-Za-z0-9._:-]+", values["host"])
             or any(ord(c) < 32 or ord(c) == 127 for key in ("username", "from_name") for c in values[key])):
-        raise ValueError("Enter a valid SMTP host and TLS transport; control characters are not permitted.")
+        raise ValueError("Enter a valid SMTP host and transport; control characters are not permitted.")
     secret = saved.get("secret_ciphertext", "")
     supplied = request.form.get("password", "")
     if request.form.get("remove_password") == "yes":
@@ -30,6 +30,8 @@ def smtp_values(saved):
         if len(supplied) > 1024:
             raise ValueError("SMTP password is too long.")
         secret = encrypt(current_app.config["MAKERLAB_CONFIG"], supplied)
+    if values["transport"] == "plain" and (values["username"] or secret):
+        raise ValueError("Clear the username and remove the stored password to use unencrypted SMTP.")
     if values["username"] and not secret:
         raise ValueError("Enter a password for SMTP authentication, or clear the username for a relay.")
     return {**values, "secret_ciphertext": secret}

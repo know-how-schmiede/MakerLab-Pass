@@ -175,3 +175,5 @@ footer .footer-content{align-items:flex-start;flex-wrap:wrap;gap:20px}
 .appointment-participant .check {margin:0}
 .appointment-participant p {margin:.3rem 0}
 @media(max-width:640px){.appointment-fields {grid-template-columns:1fr}.appointment-heading {display:block}}
+
+.login-mail-notice{margin:16px 0 24px;padding:14px 18px}.login-mail-notice h3{margin:0 0 8px}.login-mail-notice p{margin:8px 0}

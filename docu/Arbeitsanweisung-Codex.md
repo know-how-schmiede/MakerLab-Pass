@@ -2,9 +2,15 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Projektversion:** 0.6.14 · **Stand:** 13. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
+**Projektversion:** 0.6.15 · **Stand:** 15. Dezember 2026 · **Status:** Arbeitsgrundlage für die folgenden Entwicklungsschritte
 
 Diese Anweisung beschreibt die Umsetzung des frühen LXC-Testbetriebs, der Anwesenheitserfassung und des darauf aufbauenden Studierenden-Dashboards mit Challenge und Anwesenheitslevel. Der erste Serverstand 0.1.0 und das separate Kiosk-Erstsetup 0.1.1 sind installiert. Nach der gezielten Revisionsrechte-Reparatur hat der Nutzer den echten Serverupdateweg auf 0.1.2 mit Exit-Code 0, aktivem Dienst, Schema 0001 und passender Antwortrevision nachgewiesen. Kiosk-Anzeige, Dienste, Loopback-Bindung und Browser-Wiederanlauf mit erneuter RDP-Anzeige sind bestätigt. Datenerhalt anhand befüllter Testdatensätze, Wiederherstellung und einzelne Kiosk-/Sicherheitsnachweise bleiben offen. Registrierung und Kontoverwaltung sind in 0.2.0 lokal umgesetzt und geprüft. Adminanlage, Adminanmeldung, Abweisung eines unbekannten Benutzers und Backendzugang sind inzwischen im Nutzerbetrieb bestätigt; die übrige Abnahme und weitere Fachmodule bleiben offen.
+
+## Auftrag 0.6.15: freigegebenes Plain-SMTP und wichtiger Spamhinweis
+
+Nutzer beauftragt am 15. Dezember 2026 ausdrücklich einen auswählbaren Modus ohne Verschlüsselung für das Hochschul-Relay analog NeoFab, bis verschlüsselter Versand mit dem RZ geklärt ist. Kein stiller Wechsel bestehender TLS-Einstellungen und keine Abschaltung der TLS-Zertifikatsprüfung. Modus plain nur ohne Benutzername/Passwort, serverseitig in Formular, lokaler Konfiguration und beiden Versandwegen absichern. Test-/Aktivierungssperre und Revisions-/CSRF-/System-Admin-Grenzen erhalten. Spätere Umstellung auf STARTTLS/TLS ohne erneute Installation ermöglichen. Zusätzlich auf /login einen auffälligen Hinweis auf mögliche Spam-/Junkablage von Bestätigungs- und Passwortmails anzeigen, öffentlich zweisprachig vor Kenntnis der persönlichen Kontosprache.
+
+Version 0.6.15, Schema weiterhin 0026. Sechs neue Regressionen und alle 526 Pythonprüfungen erfolgreich; reales SMTP in lokalen Tests vollständig simulieren. Kein echtes Postfach oder Produktionskonto durch Codex verwenden. Browsersteuerung technisch ausgefallen, daher visuelle Desktop-/Mobilprüfung offen. Mailbedienung, technische Grenzen, bestätigte Installation 0.6.14, Prüfstände und offene Serverübernahme dokumentieren. Der Nutzer hat anschließend ausdrücklich V0.6.15 zur Verwendung und damit zur zuvor angefragten Veröffentlichung freigegeben. Serverupdate noch nicht als erfolgt melden. Der echte SMTP-Test unter 0.6.14 ist fehlgeschlagen (selbstsigniertes, seit 11. April 2026 abgelaufenes Mailserver-Zertifikat); inzwischen ausdrücklich freigegebene weitere Mailarbeit ersetzt die frühere Verschiebung echter Mailtests.
 
 ## Auftrag 0.6.14: maximale Teilnehmerzahl je Termin
 

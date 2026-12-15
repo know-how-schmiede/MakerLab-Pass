@@ -42,12 +42,14 @@ def load_config(filename: str | Path | None = None) -> dict:
         raise ValueError("Keep legacy smtp_enabled false; configure delivery in Settings > Email or account_mail")
     mail = config.setdefault("account_mail", {"transport": "disabled"})
     transport = mail.get("transport", "disabled")
-    if transport not in {"disabled", "file", "starttls", "tls"}:
+    if transport not in {"disabled", "file", "plain", "starttls", "tls"}:
         raise ValueError("Invalid account mail transport")
     mail["transport"] = transport
     if transport == "file" and config["mode"] != "homeoffice":
         raise ValueError("File mail is only permitted for homeoffice test data")
-    if transport in {"starttls", "tls"}:
+    if transport in {"plain", "starttls", "tls"}:
+        if transport == "plain" and (mail.get("username") or mail.get("password")):
+            raise ValueError("Unencrypted SMTP requires a relay without authentication")
         if not isinstance(mail.get("host"), str) or not mail["host"] or any(c.isspace() for c in mail["host"]):
             raise ValueError("Account SMTP host required")
         if not isinstance(mail.get("port"), int) or not 1 <= mail["port"] <= 65535:

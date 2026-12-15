@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Roadmap](Roadmap.md) · [Arbeitsanweisung](Arbeitsanweisung-Codex.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.14 · **Stand:** 13. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+**Version:** 0.6.15 · **Stand:** 15. Dezember 2026 · **Status:** Rollenwahl, Profillink und Avatar-Anzeige im Chat/Profil bestätigt; weitere Funktions-/Betriebsabnahme offen
+
+## Wichtiger Spamhinweis auf der Anmeldeseite ab 0.6.15
+
+Vor den Zugangsfeldern steht ein gelb hinterlegter, als Hinweis ausgezeichneteter Block **Wichtig / Important**. Er bittet auf Deutsch und Englisch ausdrücklich darum, Spam- oder Junkordner nach Bestätigungs-E-Mails und Passwortlinks von MakerLab Pass zu durchsuchen. Beide Sprachen sind bewusst schon vor der Anmeldung sichtbar, bevor eine persönliche Sprachwahl bekannt ist. Die bestehende Kontosprachwahl und die englische öffentliche Oberfläche bleiben bestehen. Der Hinweis behauptet keine garantierte Zustellung und keine bereits nachgewiesene Spamklassifizierung des neuen Servers. Nutzer meldet Spamablage bei NeoFab und erwartet sie auch bei MakerPass.
+
+Öffentliches Rendering und Position vor dem Passwortfeld lokal geprüft. Visuelle Desktop-/Mobilprüfung wegen technischer Störung der Browsersteuerung offen; echtes Backendupdate und Nutzerabnahme des Hinweises ebenfalls offen. [SMTP-Modus und Prüfplan](E-Mail-und-Zertifikate.md#smtp-relay-ohne-verschlüsselung-ab-0615).
 
 ## Hiwi-Datenschutz ab 0.6.10
 

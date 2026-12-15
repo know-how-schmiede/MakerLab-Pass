@@ -3,6 +3,11 @@
 {% block content %}
 <div class="account-heading"><p class="eyebrow">{{ _("Your MakerLab account") }}</p><h1>{{ _("Welcome back.") }}</h1><p>{{ _("Sign in to see your account status and manage your profile.") }}</p></div>
 <section class="form-card narrow"><h2>{{ _("Sign in") }}</h2>
+<aside class="notice login-mail-notice" role="note" aria-labelledby="login-mail-notice-title">
+<h3 id="login-mail-notice-title">Wichtig / Important</h3>
+<p lang="de"><strong>Bitte auch den Spam- oder Junkordner prüfen.</strong> E-Mails von MakerLab Pass können dort landen, insbesondere Bestätigungs-E-Mails und Links zum Zurücksetzen des Passworts.</p>
+<p lang="en"><strong>Please also check your spam or junk folder.</strong> Emails from MakerLab Pass may arrive there, including confirmation emails and password reset links.</p>
+</aside>
 <form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
 <label>{{ _("Email address") }}<input name="email" type="email" autocomplete="username" maxlength="254" required></label>
 <label>{{ _("Password") }}<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>

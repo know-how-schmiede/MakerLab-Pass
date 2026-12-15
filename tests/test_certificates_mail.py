@@ -5,6 +5,7 @@ import io
 import json
 from pathlib import Path
 import smtplib
+import ssl
 import unittest
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
@@ -151,7 +152,7 @@ class CertificatesMailTest(unittest.TestCase):
 
     def test_mail_configuration_validation_and_wrong_key(self):
         self.login()
-        for changes in ({"host":"smtp.example\n.edu"}, {"port":"0"}, {"transport":"plain"},
+        for changes in ({"host":"smtp.example\n.edu"}, {"port":"0"}, {"transport":"unknown"},
                         {"from_name":"Name\r\nBcc: other@example.edu"}, {"from_address":"bad"},
                         {"username":"test", "password":""}):
             self.post(MAIL, self.smtp_form(**changes))
@@ -159,6 +160,94 @@ class CertificatesMailTest(unittest.TestCase):
                 self.assertIsNone(read_setting(db, SMTP_KEY))
         with self.assertRaises(ValueError):
             decrypt({**self.config,"secret_key":"other-secret"}, encrypt(self.config,"secret"))
+
+    def test_plain_relay_test_gate_both_workers_and_return_to_tls(self):
+        from makerlab_pass.account_mail import send_mail
+        self.login()
+        self.assertEqual(self.post(MAIL, self.smtp_form(transport="plain", port="25",
+            username="", password="")).status_code, 302)
+        with Session(self.engine) as db:
+            saved = read_setting(db, SMTP_KEY)
+            self.assertEqual((saved["transport"], saved["secret_ciphertext"], saved["enabled"]), ("plain", "", False))
+        self.post(MAIL, {"action": "enable", "revision": "1"})
+        with Session(self.engine) as db:
+            self.assertFalse(read_setting(db, SMTP_KEY)["enabled"])
+        self.post(MAIL, {"action": "test", "revision": "1"})
+        with patch("smtplib.SMTP") as smtp, patch("smtplib.SMTP_SSL") as direct_tls:
+            self.assertEqual(send_outbox(self.engine, self.config), 1)
+            smtp.assert_called_once_with(host="smtp.example.edu", port=25, timeout=20)
+            smtp.return_value.starttls.assert_not_called()
+            smtp.return_value.login.assert_not_called()
+            smtp.return_value.send_message.assert_called_once()
+            direct_tls.assert_not_called()
+        with Session(self.engine) as db:
+            self.assertEqual(read_setting(db, SMTP_KEY)["last_test_result"], "accepted")
+        self.post(MAIL, {"action": "enable", "revision": "1"})
+        participant = self.add_account()
+        with Session(self.engine) as db:
+            address = db.get(UserAccount, participant).email_normalized
+        self.post("/password/forgot", {"email": address})
+        with patch("smtplib.SMTP") as smtp, patch("smtplib.SMTP_SSL") as direct_tls:
+            self.assertEqual(send_mail(self.engine, self.config), 1)
+            smtp.return_value.starttls.assert_not_called()
+            smtp.return_value.login.assert_not_called()
+            smtp.return_value.send_message.assert_called_once()
+            direct_tls.assert_not_called()
+        self.post(MAIL, self.smtp_form(1, transport="starttls", username="", password=""))
+        with Session(self.engine) as db:
+            saved = read_setting(db, SMTP_KEY)
+            self.assertEqual((saved["transport"], saved["enabled"], saved["last_test_result"]),
+                ("starttls", False, "not tested"))
+
+    def test_plain_relay_requires_explicit_credential_removal(self):
+        self.save_smtp()
+        self.post(MAIL, self.smtp_form(1, transport="plain", username="", password=""))
+        with Session(self.engine) as db:
+            self.assertEqual(read_setting(db, SMTP_KEY)["transport"], "starttls")
+        response = self.post(MAIL, self.smtp_form(1, transport="plain", username="", password="",
+            remove_password="yes"))
+        self.assertEqual(response.status_code, 302)
+        with Session(self.engine) as db:
+            saved = read_setting(db, SMTP_KEY)
+            self.assertEqual((saved["transport"], saved["secret_ciphertext"]), ("plain", ""))
+        for changes in ({"username": "test", "password": "secret"}, {"username": "", "password": "secret"}):
+            self.post(MAIL, self.smtp_form(2, transport="plain", **changes))
+            with Session(self.engine) as db:
+                self.assertEqual(read_setting(db, SMTP_KEY)["revision"], 2)
+
+    def test_tls_failure_never_falls_back_to_plain_or_sends_mail(self):
+        from email.message import EmailMessage
+        from makerlab_pass.notifications import smtp_deliver
+        with patch("smtplib.SMTP") as smtp:
+            smtp.return_value.starttls.side_effect = ssl.SSLCertVerificationError("synthetic expired certificate")
+            with self.assertRaises(ssl.SSLCertVerificationError):
+                smtp_deliver(EmailMessage(), {"host": "smtp.example.edu", "port": 25,
+                    "transport": "starttls", "from_address": "makerlab@example.edu"})
+            smtp.assert_called_once()
+            smtp.return_value.send_message.assert_not_called()
+            smtp.return_value.login.assert_not_called()
+
+    def test_plain_credentials_are_also_rejected_by_both_workers(self):
+        from email.message import EmailMessage
+        from makerlab_pass.account_mail import send_mail
+        from makerlab_pass.notifications import smtp_deliver
+        settings = {"transport": "plain", "host": "smtp.example.edu", "port": 25,
+            "from_address": "makerlab@example.edu", "username": "test", "password": "secret"}
+        self.post("/register", accounts.AccountsTest.registration(self))
+        with patch("smtplib.SMTP") as smtp:
+            with self.assertRaises(smtplib.SMTPNotSupportedError):
+                smtp_deliver(EmailMessage(), settings)
+            self.assertEqual(send_mail(self.engine, {**self.config, "account_mail": settings}), 0)
+            smtp.assert_not_called()
+
+    def test_public_login_has_bilingual_spam_notice_before_credentials(self):
+        page = self.client.get("/login")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn('role="note"', page.text)
+        self.assertIn('lang="de"', page.text)
+        self.assertIn("Spam- oder Junkordner", page.text)
+        self.assertIn("confirmation emails and password reset links", page.text)
+        self.assertLess(page.text.index('id="login-mail-notice-title"'), page.text.index('name="password"'))
 
     def test_smtp_audit_failure_rolls_back_configuration(self):
         self.login()

@@ -1586,5 +1586,10 @@
   "Fully booked": "Ausgebucht",
   "%(count)s participants maximum": "Maximal %(count)s Teilnehmer",
   "%(count)s places available": "%(count)s Plätze frei",
-  "No participant limit (existing appointment)": "Ohne Teilnehmergrenze (bestehender Termin)"
+  "No participant limit (existing appointment)": "Ohne Teilnehmergrenze (bestehender Termin)",
+  "No encryption (relay without authentication)": "Ohne Verschlüsselung (Relay ohne Anmeldung)",
+  "STARTTLS and TLS always verify certificates. No encryption sends email contents in plaintext; use only a trusted relay without a username or password. Stored credentials are encrypted.": "Bei STARTTLS und TLS werden Zertifikate immer geprüft. Ohne Verschlüsselung werden E-Mail-Inhalte im Klartext übertragen; verwende dies nur für ein vertrauenswürdiges Relay ohne Benutzername oder Passwort. Gespeicherte Zugangsdaten sind verschlüsselt.",
+  "Enter a valid SMTP host and transport; control characters are not permitted.": "Gib einen gültigen SMTP-Host und Übertragungsmodus ein; Steuerzeichen sind nicht erlaubt.",
+  "Clear the username and remove the stored password to use unencrypted SMTP.": "Leere den Benutzernamen und entferne das gespeicherte Passwort, um SMTP ohne Verschlüsselung zu verwenden.",
+  "Configure email delivery, check the outbox and set expiry reminders.": "Richte den E-Mail-Versand ein, prüfe den Postausgang und lege Ablauferinnerungen fest."
 }

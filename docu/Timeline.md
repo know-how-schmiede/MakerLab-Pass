@@ -2,9 +2,22 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Roadmap](Roadmap.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.14
+**Aktuelle Version:** 0.6.15
 
 Diese Timeline dokumentiert tatsächliche Änderungen. Neue Einträge stehen immer direkt unter dieser Einführung, vor allen älteren Einträgen. Auch bei mehreren Einträgen am selben Tag steht die neueste Änderung zuerst. Jeder Eintrag nennt Datum, Projektversion, Änderungen und gegebenenfalls offene Prüfungen. Geplante Arbeit gehört in die [Roadmap](Roadmap.md).
+
+## 15. Dezember 2026 — Version 0.6.15 — freigegebenes SMTP-Relay und wichtiger Spamhinweis
+
+- Nutzer gibt ausdrücklich unverschlüsselten Relaybetrieb analog NeoFab frei, bis SMTP-TLS mit dem RZ geklärt ist. Neue auswählbare Option ohne Verschlüsselung ausschließlich ohne Anmeldung; serverseitige Prüfung in Formular, Konfiguration und beiden Versandwegen. TLS-Modi behalten Zertifikatsprüfung ohne automatischen Rückfall. Bestehende SMTP-Einstellungen, Rechte, Revisions-/CSRF-Schutz und Test-/Aktivierungssperre erhalten. Spätere Umstellung auf STARTTLS/TLS bleibt im selben Dialog möglich.
+- Öffentliche Anmeldeseite erhält einen auffälligen Hinweis auf mögliche Spam-/Junkablage von Bestätigungs- und Passwortmails, bewusst auf Deutsch und Englisch vor Kenntnis der Kontosprache. Keine garantierte Zustellung oder reale Spamklassifizierung des neuen Servers behaupten.
+- Sechs neue Regressionen und alle **526 Pythonprüfungen ohne Fehler oder ausgelassene Tests** in vier isolierten Testprozessen erfolgreich. Mailtests simulieren SMTP; keine echte Nachricht versendet. Visuelle Desktop-/Mobilprüfung technisch blockiert durch nicht verfügbaren Browserzugang und fehlgeschlagene native Tool-Fortsetzung. Dokumentationsprüfung mit 134 Markdown-/HTML-Dokumenten und 1111 lokalen Verweisen sowie git diff --check erfolgreich. Zentrale Version 0.6.15, Schema 0026 unverändert; keine neue Bibliothek, Desktop-App oder Dienstneueinrichtung.
+- [SMTP-Bedienung und Prüfplan](E-Mail-und-Zertifikate.md#smtp-relay-ohne-verschlüsselung-ab-0615), [Spamhinweis](Konten-und-Anmeldung.md#wichtiger-spamhinweis-auf-der-anmeldeseite-ab-0615), Arbeitsanweisung und Betriebs-/Updatehinweise ergänzt. Der Nutzer hat anschließend ausdrücklich **V0.6.15 verwenden** bestätigt und damit die zuvor angefragte Veröffentlichung freigegeben. Echtes Serverupdate, visuelle Abnahme, Relayberechtigung, SMTP-Annahme/Zustellung und Versandaktivierung für 0.6.15 offen.
+
+## 15. Dezember 2026 — Version 0.6.14 — neue Produktionsinstallation und fehlgeschlagener SMTP-TLS-Test
+
+- Nutzer richtet den Debian-13-LXC MakerPass unter 141.47.91.121 mit 4 GiB RAM und zwei CPU-Kernen ein. Hochschul-DNS für makerpass.hs-pforzheim.de bestätigt. Webzertifikat und Schlüsselpaar erfolgreich geprüft, Schlüssel geschützt unter /etc/nginx/ssl/makerpass.hs-pforzheim.de abgelegt; Ablauf 2. Juli 2027. NGINX-TLS-1.3-Prüfung mit gültiger Kette/Servernamen, Browserzugriff, HTTP-Weiterleitung und passphrasefreier Dienstneustart bestätigt. Private Schlüssel nicht im Repository speichern.
+- Neuinstallation 0.6.14 mit Revision 07bafa0dbf41f50c0fb11e634c48a41e185f20aa und Schema 0026, Produktionsmodus und automatischen Updates no bestätigt. Lokale systemd-Ergänzung begrenzt Gunicorn auf 127.0.0.1:8080. HTTPS-Reverse-Proxy mit Upload-/Zeitlimits eingerichtet; Status, Bereitschaft über HTTPS, Adminanlage und Browseranmeldung sowie erneute Dienst-/Browserprüfung nach Debian-Paketupdates vom Nutzer bestätigt.
+- Erster echter SMTP-Test an 141.47.2.1:25 mit STARTTLS schlägt fehl. Reverse-/Forward-DNS mail1.fh-pforzheim.de bestätigt; auch mit SNI selbstsigniertes Zertifikat, gültig nur bis 11. April 2026, vorgefunden. Kein erfolgreicher Mailversand abgenommen. NeoFab-Aufnahme zeigt TLS/SSL aus und keine Zugangsdaten. Nutzer erlaubt anschließend Plain-SMTP und beauftragt wichtigen Spamhinweis für 0.6.15. Erneuerung des Webzertifikats und Klärung von verschlüsseltem Mailversand mit dem RZ bleiben offen. Eine ausführliche Einsteigeranleitung zum bestätigten Installationsablauf ist auf später verschoben.
 
 ## 13. Dezember 2026 — Version 0.6.14 — maximale Teilnehmerzahl für Einweisungstermine
 

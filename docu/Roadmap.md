@@ -2,9 +2,13 @@
 
 [README](../README.md) · [Projektdokumentation](MakerLab-Pass_Projektdokumentation.md) · [Timeline](Timeline.md) · [Datenbank](Datenbank.md) · [Betrieb](Betrieb.md) · [Design-Guide](Design-Guide.md)
 
-**Aktuelle Version:** 0.6.14 · **Stand:** 13. Dezember 2026
+**Aktuelle Version:** 0.6.15 · **Stand:** 15. Dezember 2026
 
-Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der echte SMTP-Test bleibt auf Nutzerwunsch auf später verschoben. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
+Die Roadmap beschreibt umgesetzte und folgende Meilensteine. Das Update auf 0.5.0 wurde vom Nutzer bestätigt. Version 0.5.2 mit gemeinsamem Team-Chat ist lokal umgesetzt und geprüft; die reale Chat-Abnahme im LXC steht aus. Der Nutzer hat den echten SMTP-Test inzwischen begonnen; der TLS-Versuch scheitert am abgelaufenen selbstsignierten Relayzertifikat. Die ausdrückliche Freigabe für Plain-SMTP in 0.6.15 ersetzt die frühere Verschiebung. Frühere Nutzerabnahmen bleiben dokumentiert. Die zentrale Projektversion steht in [version.py](../version.py); genaue Änderungs- und Abnahmestände stehen in der [Timeline](Timeline.md). Zielversionen künftiger Funktionen sind vorläufig und haben keine zugesagten Termine.
+
+## SMTP-Relay und Spamhinweis 0.6.15
+
+Auf ausdrücklichen Nutzerwunsch lokal umgesetzt und mit 526 Pythonprüfungen getestet: wählbares unverschlüsseltes SMTP ohne Anmeldung, sichere TLS-Modi ohne automatische Herabstufung und wichtiger öffentlicher Spamhinweis auf Deutsch/Englisch. Schema bleibt 0026. 0.6.14 ist inzwischen im neuen Produktions-LXC mit HTTPS und Adminanmeldung bestätigt; der verschlüsselte Mailtest scheitert am selbstsignierten, abgelaufenen Relayzertifikat. [SMTP-Bedienung und Prüfplan](E-Mail-und-Zertifikate.md#smtp-relay-ohne-verschlüsselung-ab-0615). Veröffentlichung von 0.6.15 vom Nutzer freigegeben; reales Update, visueller Browsernachtest und echte Mailzustellung offen. Verschlüsselten SMTP-Zugang später mit dem RZ klären.
 
 ## Maximale Teilnehmerzahl 0.6.14
 

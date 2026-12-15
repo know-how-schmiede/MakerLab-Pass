@@ -2,9 +2,21 @@
 
 [README](../README.md) · [Installation](Installation-und-Updates.md) · [Konten](Konten-und-Anmeldung.md) · [Einweisungen](Einweisungen.md) · [Betrieb](Betrieb.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.14 · **Stand:** 13. Dezember 2026
+**Version:** 0.6.15 · **Stand:** 15. Dezember 2026
 
 Version 0.4.0 ergänzt SMTP im Backend, externe PDF-Zertifikate, Tätigkeitsregeln und automatische Ablaufmails. Die folgenden Bilder stammen aus einem isolierten lokalen Test mit synthetischen Konten und simuliertem Mailserver. Sie belegen keine echte E-Mail-Zustellung oder Installation von 0.4.0 im LXC. Die englische Anwendungssprache bleibt bestehen.
+
+## SMTP-Relay ohne Verschlüsselung ab 0.6.15
+
+Auf ausdrücklichen Nutzerwunsch steht unter **Einstellungen → E-Mail → Verschlüsselung** zusätzlich **Ohne Verschlüsselung (Relay ohne Anmeldung)** zur Auswahl. Dieser Modus überträgt E-Mail-Inhalte im Klartext und ist für das bestätigte interne Hochschul-Relay vorgesehen. Benutzername und Passwort bleiben leer; ein früher gespeichertes Passwort vor dem Wechsel ausdrücklich über **Gespeichertes Passwort entfernen** löschen. Der Server lehnt Zugangsdaten bei diesem Modus ab, auch wenn Formulardaten manipuliert werden. STARTTLS bleibt die Vorgabe. Bei STARTTLS und direktem TLS bleiben Vertrauens-, Namens- und Gültigkeitsprüfung eingeschaltet; es gibt keinen automatischen Rückfall auf unverschlüsselten Versand.
+
+Nach dem Backendupdate: SMTP-Host **141.47.2.1**, Port **25**, den freigegebenen unverschlüsselten Modus und Absender **makerpass@hs-pforzheim.de** speichern. **Test-E-Mail senden**, nach dem Versandlauf die Seite neu laden und sowohl den Status **accepted** als auch den tatsächlichen Empfang einschließlich Spamordner prüfen. Erst danach **Versand aktivieren**. Die Auswahl gilt für Testmails, Kontobestätigung/Passwortlinks, Chat und Ablauferinnerungen. Änderungen der Verbindung deaktivieren den normalen Versand und verlangen erneut einen erfolgreichen Test.
+
+Der bisherige verschlüsselte SMTP-Test mit 0.6.14 scheitert bereits bei TLS: mail1.fh-pforzheim.de / 141.47.2.1 liefert ein selbstsigniertes Zertifikat mit Ablauf **11. April 2026** aus. Ein vertrauenswürdig hinterlegtes, aber abgelaufenes Zertifikat würde die Gültigkeitsprüfung weiterhin nicht bestehen. NeoFab ist laut Nutzeraufnahme ohne TLS/SSL und ohne Anmeldung konfiguriert. Der Nutzer hat denselben unverschlüsselten Relaybetrieb für MakerPass ausdrücklich freigegeben, bis das RZ einen geeigneten verschlüsselten Zugang bestätigt. Später im selben Auswahlfeld STARTTLS oder TLS und die bestätigten RZ-Werte setzen, speichern, erneut testen und aktivieren. Das HTTPS-Zertifikat der Webseite ist davon unabhängig.
+
+### Prüfstand 0.6.15
+
+Sechs neue Regressionen; alle **526 Pythonprüfungen** ohne Fehler oder ausgelassene Tests erfolgreich. Geprüft: bewusst gewähltes Plain-Relay in beiden Versandwegen, Test-/Aktivierungssperre, Geheimnisentfernung, Ablehnung von Anmeldung im Plain-Modus, fortbestehende TLS-Zertifikatsprüfung ohne Rückfall, spätere Rückkehr zu STARTTLS und zweisprachiger öffentlicher Spamhinweis. SMTP-Aufrufe sind in lokalen Tests simuliert; keine echte Mail versendet. Kein Schemawechsel, keine neue Bibliothek oder Dienstkonfiguration. Visuelle Desktop-/Mobilprüfung wegen ausgefallener Browsersteuerung noch offen. Veröffentlichung durch Nutzerfreigabe V0.6.15 autorisiert; reales Serverupdate, Relayberechtigung, Annahme/Zustellung und Versandaktivierung noch offen.
 
 ## LXC-Vorbereitung und verschobener Mailtest
 
@@ -22,7 +34,7 @@ Vor dem späteren Mailtest muss der Container den gewählten SMTP-Host per DNS a
 
 ## SMTP im Backend einrichten
 
-Als System-Admin **Settings → Email** öffnen. Host, Port und den vom Mailanbieter vorgeschriebenen Transport eintragen: **STARTTLS** oder **TLS from connection start**. TLS-Zertifikate werden immer geprüft. Benutzername und Passwort nur eintragen, wenn der Relayserver eine Anmeldung verlangt. Absenderadresse und optional Absendername sowie Reply-to festlegen.
+Als System-Admin **Settings → Email** öffnen. Host, Port und den vom Mailanbieter vorgeschriebenen Transport eintragen: **STARTTLS** oder **TLS from connection start**. Bei STARTTLS und direktem TLS werden Zertifikate immer geprüft. Der ausdrücklich gewählte Modus ohne Verschlüsselung verwendet kein TLS und ist nur für ein vertrauenswürdiges Relay ohne Anmeldung vorgesehen. Benutzername und Passwort nur eintragen, wenn der Relayserver eine Anmeldung verlangt. Absenderadresse und optional Absendername sowie Reply-to festlegen.
 
 1. **Save SMTP settings** wählen. Zugangsdaten werden verschlüsselt gespeichert; das Passwort erscheint beim erneuten Aufruf nicht. Ein leeres Passwortfeld behält das vorhandene Passwort. **Remove stored password** entfernt es ausdrücklich; bei einem Relay ohne Anmeldung auch den Benutzernamen leeren.
 2. **Send test email** wählen. Die Testmail geht ausschließlich an die bestätigte Adresse des angemeldeten System-Admins. Der Versand läuft im Hintergrund, auch solange normaler Versand deaktiviert ist. Nach etwa 30 Sekunden die Seite neu laden.

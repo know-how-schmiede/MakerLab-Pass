@@ -2,7 +2,13 @@
 
 [README](../README.md) · [Projekt](MakerLab-Pass_Projektdokumentation.md) · [Datenbank](Datenbank.md) · [Design-Guide](Design-Guide.md) · [Roadmap](Roadmap.md) · [Timeline](Timeline.md)
 
-**Version:** 0.6.14 · **Stand:** 13. Dezember 2026
+**Version:** 0.6.15 · **Stand:** 15. Dezember 2026
+
+## SMTP-Betrieb 0.6.15
+
+Das ausdrücklich freigegebene Hochschul-Relay kann mit **plain** ohne Anmeldung verwendet werden. STARTTLS bleibt Standard, TLS-Modi prüfen Zertifikate weiterhin vollständig. Keine automatische Rückfallverbindung auf Plain bei TLS-Fehlern. Zugangsdaten im unverschlüsselten Modus werden bereits bei der Konfiguration und zusätzlich vor Verbindungsaufbau in beiden Mailworkern abgewiesen. SMTP ist unabhängig vom Web-HTTPS-Zertifikat. Änderungen der SMTP-Verbindung verlangen wie bisher einen neuen Test vor Versandaktivierung. [Bedienung und Prüfplan](E-Mail-und-Zertifikate.md#smtp-relay-ohne-verschlüsselung-ab-0615).
+
+Produktionsinstallation 0.6.14 mit lokalem NGINX und Port 8080 ausschließlich an 127.0.0.1 am 15. Dezember 2026 bestätigt. Die lokale systemd-Ergänzung **10-local-backend.conf** überschreibt den gesamten Gunicorn-Startbefehl und bleibt bei Updates erhalten; spätere Änderungen des Startbefehls auch dort nachführen. Automatische GitHub-Updates sind ausgeschaltet. Neues 0.6.15-Backend noch nicht installiert, echte SMTP-Zustellung offen. Schema unverändert 0026.
 
 ## Teilnehmergrenze für Termine 0.6.14 und Schema 0026
 
