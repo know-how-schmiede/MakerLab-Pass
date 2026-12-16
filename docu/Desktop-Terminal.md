@@ -8,6 +8,8 @@ Die Python-/Qt-App läuft auf Windows und Linux mit grafischer Sitzung. Der PC/S
 
 Ab **0.6.1** gibt es zusätzlich ein eigenes [Zorin-OS-18.2-Paket mit DEB-Installation](ZorinOS-Terminal.md), gebaut auf Ubuntu 24.04. Das bestehende Ubuntu-26.04-Paket von 0.6.0 nicht für Zorin verwenden. **Für die neue Kartenaufnahme Backend und App auf 0.6.3 aktualisieren**, anschließend den separaten Aufnahmeschlüssel derselben Station ergänzen. Vorhandener Anzeigeschlüssel und Kartenzuordnungen bleiben erhalten.
 
+Nach einem erfolgreichen Release-Build stehen Windows- und Zorin/Linux-Pakete bei den GitHub-Releases bereit. Der Workflow baut sie beim Push eines zur Projektversion passenden Tags `v<Version>` und veröffentlicht sie zusammen mit SHA-256-Prüfsummen. Manuelle Workflowläufe liefern zunächst Actions-Artefakte; Einzelheiten stehen in der [Zorin-Anleitung](ZorinOS-Terminal.md#paket-reproduzieren). Das Linux-Archiv basiert auf Ubuntu 24.04; Kompatibilität mit anderen Distributionen hängt von deren Systembibliotheken ab.
+
 ## Terminalhinweis zum Erstpasswortwechsel (0.6.4)
 
 Der Nutzer hat am 10. Dezember 2026 die Ursache der zuvor nicht angezeigten Karte gefunden: **erste Anmeldung und Änderung des Startpassworts waren noch nicht erfolgt**. Dafür ist kein Löschen oder erneutes Zuordnen der Karte erforderlich. Die separate Löschfunktion bleibt verfügbar.

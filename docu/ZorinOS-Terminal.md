@@ -8,6 +8,8 @@ Eigenes x86_64-Paket für das vom Nutzer gewünschte **Zorin OS 18.2**. Die offi
 
 ## Installation mit Software
 
+Nach einem erfolgreichen Release-Build stehen die Pakete bei den GitHub-Releases des Projekts. Dort das zur gewünschten Version gehörende `makerlab-pass-terminal_<Version>_zorinos18.2_amd64.deb` und die zugehörige `SHA256SUMS-<Version>-zorin.txt` herunterladen. Der unten genannte Dateiname 0.6.4 ist ein Beispiel; die Release-Version steht im Dateinamen.
+
 1. **makerlab-pass-terminal_0.6.4_zorinos18.2_amd64.deb** auf den Zorin-Rechner kopieren. Für die neue Stationsaufnahme zuerst das MakerPass-Backend regulär auf **0.6.4** aktualisieren (Schema 0021).
 2. Datei doppelt anklicken und über Software installieren. Das normale Zorin-Benutzerpasswort wird für die Installation benötigt.
 3. Im Zorin-Menü **MakerLab Pass Terminal** öffnen, als normaler Benutzer.
@@ -57,6 +59,8 @@ Vorhandene Karten, Benutzer, Einstellungen und Anzeigeschlüssel bleiben nutzbar
 Die DEB-Installation liegt unter **/opt/makerlab-pass-terminal** und stellt einen Zorin-Menüeintrag bereit. Konfiguration und Schlüssel liegen weiterhin im Benutzerprofil. Beim Wechsel von einer entpackten App auf DEB-Installation Autostart in den Einstellungen erneut speichern, damit der Pfad zur installierten App aktualisiert wird. Windows-/Ubuntu-26.04-Pakete von 0.6.0 werden nicht umbenannt oder überschrieben.
 
 ## Paket reproduzieren
+
+Der GitHub-Actions-Workflow `Desktop packages` baut die Pakete für Zorin/Linux und Windows. Ein gepushter Git-Tag `v<Version>` veröffentlicht sie als Assets des entsprechenden GitHub-Releases, sofern er zur Version in `version.py` passt und beide Builds erfolgreich sind. Ein manueller Workflowlauf stellt sie zunächst als Actions-Artefakte bereit. GitHub Actions und Schreibrechte für Releases müssen im Repository aktiviert sein. Der Ordner `dist/` bleibt für lokale Buildausgaben ignoriert; er wird nicht automatisch eingecheckt.
 
 Der Paketbau erfolgt isoliert mit Docker. Die Buildumgebung installiert ihre Abhängigkeiten ausschließlich im Ubuntu-24.04-Image. Projektgeheimnisse, virtuelle Umgebungen und bestehende Pakete sind vom Buildkontext ausgeschlossen.
 
