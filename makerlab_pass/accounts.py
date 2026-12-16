@@ -897,6 +897,10 @@ def manage_account(account_id):
             else:
                 abort(400)
         flash("Account updated.")
+        if action == "approve" and request.args.get("return_to") == "list":
+            fields = ("q", "person_group", "organization_unit_id", "study_program_id", "status", "role")
+            return redirect(url_for("accounts.administration", **{
+                name: request.args[name] for name in fields if request.args.get(name)}))
         return redirect(url_for("accounts.manage_account", account_id=account_id))
     return render_profile("accounts/manage.html", target=target, person=person)
 

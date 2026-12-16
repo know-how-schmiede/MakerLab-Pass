@@ -4,7 +4,9 @@
 
 Safety training, certificates, and NFC check-in for makerspaces.
 
-**Version: 0.6.18** · **Status: implemented locally; server rollout and visual desktop/mobile acceptance pending**
+**Version: 0.6.19** · **Status: implemented locally; server rollout and visual desktop/mobile acceptance pending**
+
+Version **0.6.19** adds an account approval button directly to the filtered account list for eligible pending accounts. Existing approval permissions, account scope, setup requirements and audit logging remain in force; filters are retained after approval. Schema remains **0026**.
 
 Version **0.6.18** fills the public home page with up to three upcoming personal instruction appointments and three current published training modules. Each card explains when no matching entries are available; database failures have a separate message. Public fields exclude participants and internal notes. The daily log preview now shows up to **100 entries** instead of 20, including pending events without export duplicates. English remains the default with the existing temporary language control. Schema stays **0026**. [Home page rules](docu/Konten-und-Anmeldung.md#automatische-startseitenlisten-ab-0618), [log preview](docu/Protokollierung.md#100-aktuelle-logeinträge-ab-0618). Server rollout and visual desktop/mobile acceptance remain open.
 

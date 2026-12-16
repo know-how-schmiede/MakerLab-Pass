@@ -333,6 +333,7 @@
   "Answer": "Antwort",
   "Application ready": "Anwendung bereit",
   "Approve account": "Konto freigeben",
+  "Approve account for %(name)s": "Konto für %(name)s freigeben",
   "Archive module": "Modul archivieren",
   "Archive this version": "Diese Version archivieren",
   "Archive version": "Version archivieren",

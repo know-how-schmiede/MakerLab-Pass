@@ -737,6 +737,33 @@ class AccountsTest(unittest.TestCase):
         with Session(self.engine) as db:
             self.assertEqual((db.get(UserAccount, pending).status, db.get(UserAccount, pending).role), ("pending", "participant"))
 
+    def test_account_list_approval_preserves_filter_and_existing_checks(self):
+        ready = self.add_account(status="pending")
+        incomplete = self.add_account(status="pending", verified=False)
+        active = self.add_account()
+        self.login()
+        page = self.client.get('/admin?status=pending')
+        self.assertIn(f'/admin/accounts/{ready}?', page.text)
+        self.assertNotIn(f'/admin/accounts/{incomplete}?', page.text)
+        self.assertNotIn(f'/admin/accounts/{active}?', page.text)
+        response = self.post(f'/admin/accounts/{ready}?return_to=list&status=pending', {'action': 'approve'})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.location, '/admin?status=pending')
+        self.assertNotIn(f'/admin/accounts/{ready}?', self.client.get('/admin').text)
+        with Session(self.engine) as db:
+            self.assertEqual(db.get(UserAccount, ready).status, 'active')
+            self.assertTrue(db.scalar(select(AuditEvent).where(
+                AuditEvent.action == 'account.approved', AuditEvent.target_account_id == ready)))
+        self.assertEqual(self.post(f'/admin/accounts/{ready}?return_to=list', {'action': 'approve'}).status_code, 409)
+        self.assertEqual(self.post(f'/admin/accounts/{incomplete}?return_to=list', {'action': 'approve'}).status_code, 409)
+        unapproved = self.add_account(status='pending')
+        self.assertEqual(self.client.post(f'/admin/accounts/{unapproved}?return_to=list',
+                                         data={'action': 'approve', 'csrf': 'invalid'}).status_code, 400)
+        staff = self.add_account('staff')
+        protected = self.add_account('system_admin', status='pending')
+        self.login(staff)
+        self.assertEqual(self.post(f'/admin/accounts/{protected}?return_to=list', {'action': 'approve'}).status_code, 403)
+
     def test_hiwi_retains_own_profile_access_and_staff_retains_approval_rights(self):
         hiwi = self.add_account("hiwi")
         participant = self.add_account(status="pending")
