@@ -4,6 +4,10 @@
 
 **Version:** 0.6.18 · **Stand:** 15. Dezember 2026
 
+## Anzeige über HTTPS (0.6.18)
+
+Die Desktop-Anzeige und die Kartenaufnahme unterstützen Produktions-HTTPS. Backend und Desktop-App müssen beide diesen aktualisierten Stand von 0.6.18 verwenden. Unter **Einstellungen → Stationen → Terminalanzeige** für die aktive Station einen Anzeigeschlüssel erzeugen. Der bestehende Aufnahmeschlüssel bleibt erhalten. In der App mit F10 dieselbe HTTPS-Serveradresse und denselben Reader wählen, **Anzeige und Kartenaufnahme** einstellen und beide Schlüssel derselben Station eintragen. Den privaten HTTP-Testbetrieb ausschalten, **Verbindung prüfen** und **Speichern und starten** wählen. Eine zugeordnete, aktive Karte auflegen: Die App zeigt die Person und ihre Einweisungen; bei Erstpasswortwechsel erscheint ein entsprechender Hinweis. Kartenaufnahme pausiert die Anzeige während eines Scanauftrags. Der Anzeigeschlüssel ist 90 Tage gültig und erlaubt keine Kartenverwaltung oder Anwesenheitsbuchung. Das HTTPS-Zertifikat muss auf dem App-Rechner vertrauenswürdig sein. Eine reale HTTPS-/Reader-Abnahme steht noch aus.
+
 Die Python-/Qt-App läuft auf Windows und Linux mit grafischer Sitzung. Der PC/SC-Reader steckt direkt am jeweiligen Rechner. Bestehende Konten und Karten bleiben im MakerPass-Server. Ohne nutzbare Karte erscheint das freigegebene MakerPass-Logo. Bei bekannter Karte stehen links mittig der Name und darunter die aktuelle lokale Uhrzeit im Format **HH:mm**. Rechts folgen die **erfolgten Einweisungen mit grünem Haken**, darunter die **ausstehenden mit rotem Ausrufezeichen**. Abheben, unbekannte/gesperrte Karte und Verbindungsfehler entfernen Name und Einweisungen gemeinsam. Keine Anwesenheitsbuchung und keine dauerhafte UID-Speicherung. Die bisherige Terminal-LXC-Installation kann bestehen bleiben.
 
 Ab **0.6.1** gibt es zusätzlich ein eigenes [Zorin-OS-18.2-Paket mit DEB-Installation](ZorinOS-Terminal.md), gebaut auf Ubuntu 24.04. Das bestehende Ubuntu-26.04-Paket von 0.6.0 nicht für Zorin verwenden. **Für die neue Kartenaufnahme Backend und App auf 0.6.3 aktualisieren**, anschließend den separaten Aufnahmeschlüssel derselben Station ergänzen. Vorhandener Anzeigeschlüssel und Kartenzuordnungen bleiben erhalten.
@@ -88,7 +92,7 @@ Leere Gruppen sind ausdrücklich beschriftet. Lange Titel umbrechen und lange Li
 
 Backend regulär auf **0.6.4** aktualisieren. Schema **0020** ergänzt dauerhafte Erfassungsstationen; keine neue Serverabhängigkeit. Der vorhandene Stations-Anzeigeschlüssel aus 0.5.22 ist weiter verwendbar; bei vorhandenem Schlüssel nicht erneut erzeugen. Falls erforderlich als System-Admin unter Einstellungen → Allgemein den NFC-HTTP-Test freigeben, unter Einstellungen → Stationen eine aktive Station speichern und im Abschnitt Terminalanzeige im HTTP-Testbetrieb einen Anzeigeschlüssel erzeugen. Dieser Schlüssel erlaubt Anzeige-/Statusabfragen einschließlich Einweisungstiteln und ihrer Gültigkeitsgruppe, keine Kontoänderung oder Anwesenheitsbuchung.
 
-Die neue schmale Statusabfrage prüft Schlüssel und aktive Station ohne Karte. Sie benötigt denselben privaten HTTP-Testzugang wie die Anzeige; Browser-Cookies und Origin-Header sind abgewiesen. Die erste App-Version ist für diesen ausdrücklich freigegebenen HTTP-Testbetrieb vorgesehen; spätere produktive Stationsaktionen bleiben ein eigener Ausbau.
+Die Statusabfrage prüft Schlüssel und aktive Station ohne Karte. Sie verwendet denselben HTTPS- oder privaten HTTP-Testzugang wie die Anzeige; Browser-Cookies und Origin-Header sind abgewiesen. Der separate mTLS-Terminalweg für Anwesenheitsbuchungen bleibt davon unabhängig.
 
 ## Windows starten
 

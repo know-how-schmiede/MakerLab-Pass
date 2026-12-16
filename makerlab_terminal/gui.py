@@ -191,7 +191,7 @@ class SettingsDialog(QDialog):
         layout.addLayout(form)
         self.check = QPushButton('Verbindung prüfen')
         layout.addWidget(self.check)
-        self.status = QLabel('Anzeigeschlüssel: Backend → Einstellungen → Stationen → Terminalanzeige im HTTP-Testbetrieb.')
+        self.status = QLabel('Anzeigeschlüssel: Backend → Einstellungen → Stationen → Terminalanzeige.')
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         self.status.setWordWrap(True)
         self.status.setMinimumHeight(65)

@@ -82,9 +82,9 @@ class DisplayState:
 
 class DisplayClient(EnrollmentClient):
     def __init__(self,config):
-        if config.get('http_test') is not True or not re.fullmatch(r'[A-Za-z0-9_-]{43}',config.get('station_key','')):
-            raise ReaderError('HTTP-Testfreigabe und gueltiger eigener Stationsschluessel sind erforderlich.')
-        super().__init__(config['portal_url'],http_test=True)
+        if not config.get('portal_url') or not re.fullmatch(r'[A-Za-z0-9_-]{43}',config.get('station_key','')):
+            raise ReaderError('Portaladresse und gueltiger eigener Stationsschluessel sind erforderlich.')
+        super().__init__(config['portal_url'],http_test=config.get('http_test') is True)
         self.token=config['station_key']
 
     def lookup(self,uid):

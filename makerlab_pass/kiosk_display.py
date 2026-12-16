@@ -1,4 +1,4 @@
-"""Read-only private HTTP test station: card lookup without portal or visit rights."""
+"""Read-only station display: card lookup without portal or visit rights."""
 import hmac
 import re
 import secrets
@@ -38,7 +38,10 @@ def display_trainings(person_id):
 
 
 def enabled():
-    return private_http_portal() and http_test_settings()['enabled']
+    config = current_app.config['MAKERLAB_CONFIG']
+    from urllib.parse import urlsplit
+    return (config['mode'] == 'production' and urlsplit(config['public_url']).scheme == 'https') or (
+        private_http_portal() and http_test_settings()['enabled'])
 
 
 @bp.post('/admin/settings/stations/<int:station_id>/display-key')

@@ -57,6 +57,23 @@ class KioskDisplayTest(TestCase):
         return self.app.test_client(use_cookies=False).post('/api/kiosk-display/scan',json={'uid':uid},headers={
             'X-MakerLab-Enrollment':'1','X-MakerLab-HTTP-Test':'1','Authorization':'Bearer '+token,**headers})
 
+    def test_production_https_display_key_status_and_card_lookup(self):
+        self.app.config['MAKERLAB_CONFIG']['mode'] = 'production'
+        self.app.config['MAKERLAB_CONFIG']['public_url'] = 'https://makerpass.example.org'
+        target = self.add_account(); self.card(target); self.login()
+        station = self.station(); token = self.key(station)
+        device = self.app.test_client(use_cookies=False)
+        headers = {'X-MakerLab-Enrollment': '1', 'Authorization': 'Bearer ' + token}
+        status = device.post('/api/kiosk-display/status', json={}, headers=headers)
+        self.assertEqual(status.status_code, 200)
+        self.assertEqual(status.json['station_id'], station)
+        scan = device.post('/api/kiosk-display/scan', json={'uid': '01020304'}, headers=headers)
+        self.assertEqual(scan.json['name'], 'Synthetic User')
+        self.assertEqual(device.post('/api/kiosk-display/status', json={},
+                                     headers={**headers, 'Origin': 'https://foreign.example'}).status_code, 403)
+        self.assertEqual(device.post('/api/kiosk-display/status', json={},
+                                     headers={**headers, 'Authorization': 'Bearer ' + 'X' * 43}).status_code, 403)
+
     def test_desktop_status_checks_key_without_cards_and_preserves_scope(self):
         self.enable();station=self.station();token=self.key(station)
         device=self.app.test_client(use_cookies=False)

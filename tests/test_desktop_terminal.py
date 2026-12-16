@@ -19,6 +19,12 @@ KEY = 'S' * 43
 
 
 class ConfigTest(TestCase):
+    def test_https_display_and_combined_modes_do_not_require_http_test(self):
+        settings = Settings('https://makerpass.example.org', 'Synthetic', http_test=False)
+        settings.validate(KEY)
+        settings.mode = 'combined'
+        settings.validate(KEY, 'E' * 43)
+
     def test_modes_migrate_old_settings_and_require_only_their_own_keys(self):
         with TemporaryDirectory() as directory:
             path = Path(directory)/'settings.json'
